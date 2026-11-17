@@ -1,7 +1,7 @@
 import { createMemoryTransportPair, createSession } from '@noah/protocol'
 import type { ConsoleAPICalledEvent } from '@noah/protocol'
 import { afterEach, describe, expect, it } from 'vitest'
-import { createAgent } from '../src'
+import { createAgent, defineDomain } from '../src'
 import type { Agent } from '../src'
 
 let agent: Agent | undefined
@@ -97,5 +97,23 @@ describe('runtime extras', () => {
   it('rejects unknown methods', async () => {
     const session = setup()
     await expect(session.send('Page.getInfo', {})).rejects.toThrow("'Page.getInfo' wasn't found")
+  })
+})
+
+describe('domains', () => {
+  it('registers late domains with use()', async () => {
+    agent = createAgent()
+    const [client, server] = createMemoryTransportPair()
+    agent.connect(server)
+    const session = createSession(client)
+    const factory = defineDomain(() => ({
+      names: ['Page'],
+      handlers: { 'Page.reload': () => ({}) },
+    }))
+    const release = agent.use(factory)
+    expect(agent.use(factory)).toBe(release)
+    await expect(session.send('Page.reload', {})).resolves.toEqual({})
+    release()
+    await expect(session.send('Page.reload', {})).rejects.toThrow("'Page.reload' wasn't found")
   })
 })

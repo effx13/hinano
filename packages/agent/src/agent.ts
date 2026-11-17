@@ -9,11 +9,7 @@ import type {
   Transport,
 } from '@noah/protocol'
 import type { AgentEvent, Domain, DomainContext, DomainFactory } from './domain'
-import { domDomain } from './domains/dom'
-import { networkDomain } from './domains/network'
-import { pageDomain } from './domains/page'
 import { runtimeDomain } from './domains/runtime'
-import { storageDomain } from './domains/storage'
 import { ObjectStore } from './object-store'
 
 export interface AgentOptions {
@@ -25,16 +21,11 @@ export interface Agent {
   readonly store: ObjectStore
   connect(transport: Transport): () => void
   call<M extends MethodName>(method: M, params: ParamsOf<M>): Promise<ResultOf<M>>
+  use(factory: DomainFactory): () => void
   dispose(): void
 }
 
-export const defaultDomains: DomainFactory[] = [
-  runtimeDomain,
-  domDomain,
-  networkDomain,
-  storageDomain,
-  pageDomain,
-]
+export const defaultDomains: DomainFactory[] = [runtimeDomain]
 
 interface Connection {
   transport: Transport
@@ -69,18 +60,36 @@ export function createAgent(options: AgentOptions = {}): Agent {
   }
 
   const context: DomainContext = { target, store, emit, call }
-  const domains = (options.domains ?? defaultDomains).map((factory) => factory(context))
+  const domains: Domain[] = []
+  const used = new Map<DomainFactory, () => void>()
 
-  for (const domain of domains) {
+  const use = (factory: DomainFactory): (() => void) => {
+    const existing = used.get(factory)
+    if (existing) return existing
+    const domain = factory(context)
+    domains.push(domain)
     for (const name of domain.names) owners.set(name, domain)
-    for (const [method, handler] of Object.entries(domain.handlers)) {
-      handlers.set(method, handler as AnyHandler)
-    }
-  }
-  for (const domain of domains) {
+    const methods = Object.entries(domain.handlers)
+    for (const [method, handler] of methods) handlers.set(method, handler as AnyHandler)
     const cleanup = domain.install?.()
-    if (cleanup) cleanups.push(cleanup)
+    const release = () => {
+      if (!used.has(factory)) return
+      used.delete(factory)
+      cleanup?.()
+      domain.dispose?.()
+      domains.splice(domains.indexOf(domain), 1)
+      for (const name of domain.names) if (owners.get(name) === domain) owners.delete(name)
+      for (const [method] of methods) handlers.delete(method)
+      connections.forEach((connection) =>
+        domain.names.forEach((name) => connection.enabled.delete(name)),
+      )
+    }
+    used.set(factory, release)
+    return release
   }
+
+  ;(options.domains ?? defaultDomains).forEach(use)
+  cleanups.push(() => Array.from(used.values()).forEach((release) => release()))
 
   const toggle = (connection: Connection, method: string): boolean => {
     const dot = method.indexOf('.')
@@ -105,6 +114,7 @@ export function createAgent(options: AgentOptions = {}): Agent {
   return {
     store,
     call,
+    use,
     connect(transport) {
       const connection: Connection = { transport, enabled: new Set() }
       connections.add(connection)
@@ -130,7 +140,6 @@ export function createAgent(options: AgentOptions = {}): Agent {
     dispose() {
       connections.clear()
       cleanups.splice(0).forEach((cleanup) => cleanup())
-      domains.forEach((domain) => domain.dispose?.())
       store.clear()
     },
   }
