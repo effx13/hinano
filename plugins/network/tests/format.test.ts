@@ -99,13 +99,13 @@ describe('network store', () => {
       ['ok', 200, true],
       ['broken', 500, true],
     ])
-    expect(counts.at(-1)).toBe(1)
+    expect(counts[counts.length - 1]).toBe(1)
     expect(updates).toHaveBeenCalled()
     expect((await store.getResponseBody(entries[1]!.id)).body).toBe('nope')
 
     store.clear()
     expect(store.snapshot()).toHaveLength(0)
-    expect(counts.at(-1)).toBe(0)
+    expect(counts[counts.length - 1]).toBe(0)
     store.dispose()
     agent.dispose()
   })

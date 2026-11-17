@@ -31,10 +31,10 @@ function headerItems(headers: Record<string, string> | undefined) {
 function HeadersTab(props: { entry: NetworkEntry }) {
   const entry = () => props.entry
   const status = () => {
-    const { status, statusText, failed } = entry()
+    const { status: code, statusText, failed } = entry()
     if (failed) return failed
-    if (status === undefined) return 'Pending'
-    return `${status} ${statusText ?? ''}`.trim()
+    if (code === undefined) return 'Pending'
+    return `${code} ${statusText ?? ''}`.trim()
   }
 
   return (
