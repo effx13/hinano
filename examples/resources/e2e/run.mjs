@@ -2,8 +2,14 @@ import { launch } from './cdp.mjs'
 import { testInfo } from './info.mjs'
 import { testStorage } from './storage.mjs'
 import { testDatabases } from './databases.mjs'
+import { testSources } from './sources.mjs'
 
-const suites = { info: testInfo, storage: testStorage, databases: testDatabases }
+const suites = {
+  info: testInfo,
+  storage: testStorage,
+  databases: testDatabases,
+  sources: testSources,
+}
 const only = process.argv.slice(2)
 const page = await launch()
 

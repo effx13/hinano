@@ -3,7 +3,7 @@ import type { Plugin } from 'vite'
 import { defineConfig } from 'vite'
 
 const big = Array.from(
-  { length: 20_000 },
+  { length: 12_000 },
   (_, index) => `function line${index}(value) { return value + ${index} } // line ${index + 1}`,
 ).join('\n')
 
