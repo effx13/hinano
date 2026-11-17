@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>noah · resources</title>
+    <script src="/noah.js"></script>
+    <link rel="stylesheet" href="./demo.css" />
+    <style>
+      .inline-style {
+        color: rebeccapurple;
+      }
+    </style>
+    <script>
+      window.inlineGreeting = function inlineGreeting(name) {
+        return 'Hello, ' + name
+      }
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1 class="inline-style">Resources demo</h1>
+      <p>Seeds web storage, cookies, IndexedDB and Cache Storage for the noah panels.</p>
+      <section class="actions">
+        <button data-action="local">localStorage.setItem</button>
+        <button data-action="session">sessionStorage.setItem</button>
+        <button data-action="remove">localStorage.removeItem</button>
+        <button data-action="cookie">document.cookie</button>
+        <button data-action="idb">IndexedDB put</button>
+      </section>
+      <p id="status">Seeding…</p>
+    </main>
+    <script src="./seed.js"></script>
+    <script src="/generated/big.js"></script>
+    <script src="/generated/min.js"></script>
+  </body>
+</html>

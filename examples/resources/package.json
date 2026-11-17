@@ -1,0 +1,16 @@
+{
+  "name": "@noah-examples/resources",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "e2e": "node e2e/run.mjs"
+  },
+  "dependencies": {
+    "@noah/devtools": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "catalog:"
+  }
+}
