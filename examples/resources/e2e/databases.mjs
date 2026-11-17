@@ -1,0 +1,85 @@
+/** IndexedDB browsing with seeded data, Cache Storage and service workers. */
+export async function testDatabases(page) {
+  const { evaluate, waitFor, tap, texts, check, screenshot, root } = page
+
+  await page.showPanel('Resources')
+  await tap('.rs .subtab', 'IndexedDB')
+  await waitFor(`${root}.querySelector('.rs .rs-row')`)
+  check('lists databases', (await texts('.rs .rs-row')).includes('noah-demo'))
+
+  await tap('.rs .rs-row', 'noah-demo')
+  await waitFor(`${root}.querySelectorAll('.rs .rs-row').length === 2`)
+  const stores = await texts('.rs .rs-row .rs-row-main > span:first-child')
+  check('lists object stores', stores.join(',') === 'settings,users', stores.join(','))
+  check('shows the database version', (await texts('.rs .rs-meta')).includes('Version 2'))
+
+  await tap('.rs .rs-row .rs-row-main > span:first-child', 'users')
+  await waitFor(`${root}.querySelectorAll('.rs .rs-entry').length > 0`)
+  check('pages entries', (await texts('.rs .rs-pager-label'))[0] === '1–50 of 120', (await texts('.rs .rs-pager-label'))[0])
+  check('renders 50 rows', (await evaluate(`${root}.querySelectorAll('.rs .rs-entry').length`)) === 50)
+
+  await tap('.rs .rs-entry .tree-label')
+  const expanded = await waitFor(`[...${root}.querySelectorAll('.rs .rs-entry .tree-children .p-name')].map((node) => node.textContent).join(',')`)
+  check('expands a value as an object tree', /email/.test(expanded) && /roles/.test(expanded), expanded)
+  await screenshot('indexeddb')
+
+  await tap('.rs .icon-button', 'Next page')
+  check('next page', !!(await waitFor(`${root}.querySelector('.rs .rs-pager-label').textContent === '51–100 of 120'`)))
+  const firstKey = await evaluate(`${root}.querySelector('.rs .rs-entry-key').textContent`)
+  check('next page starts at key 51', firstKey === '51', firstKey)
+
+  await evaluate(`(() => {
+    const select = ${root}.querySelector('.rs .rs-subbar select')
+    select.value = 'by-name'
+    select.dispatchEvent(new Event('change'))
+  })()`)
+  const indexKey = await waitFor(`${root}.querySelector('.rs .rs-pager-label').textContent === '1–50 of 120' && ${root}.querySelector('.rs .rs-entry-key').textContent`)
+  check('reads through an index', /^"Ada \d+"→ \d+$/.test(indexKey.replace(/\s+→/, '→')), indexKey)
+
+  await tap('.rs .rs-entry .icon-button', 'Delete entry')
+  check('deletes an entry', !!(await waitFor(`${root}.querySelector('.rs .rs-pager-label').textContent === '1–50 of 119'`)))
+
+  await tapPage(page)
+  await tap('.rs .rs-crumbs .icon-button', 'Back')
+  await tap('.rs .rs-row .rs-row-main > span:first-child', 'settings')
+  check('page writes to IndexedDB show after refresh', !!(await waitFor(`[...${root}.querySelectorAll('.rs .rs-entry-key')].some((node) => node.textContent === '"last-click"')`)))
+
+  await tap('.rs .rs-danger', 'Clear')
+  await tap('.rs .rs-danger', 'Clear store?')
+  check('clears a store', !!(await waitFor(`${root}.querySelector('.rs .rs-pager-label').textContent === '0 entries'`)))
+
+  await tap('.rs .rs-crumbs .icon-button', 'Back')
+  await tap('.rs .rs-danger', 'Delete database')
+  await tap('.rs .rs-danger', 'Delete?')
+  check('deletes the database', !!(await waitFor(`!(${root}.querySelector('.rs .rs-trail').textContent.includes('noah-demo')) && ![...${root}.querySelectorAll('.rs .rs-row')].some((row) => row.textContent.includes('noah-demo'))`)))
+  check('database is gone from the page', (await evaluate(`indexedDB.databases().then((list) => list.some((db) => db.name === 'noah-demo'))`)) === false)
+
+  await tap('.rs .subtab', 'Cache')
+  await waitFor(`${root}.querySelectorAll('.rs .rs-row').length >= 2`)
+  check('lists caches', (await texts('.rs .rs-row')).join(',') === 'demo-v1,images-v1')
+  await tap('.rs .rs-row', 'demo-v1')
+  await waitFor(`${root}.querySelectorAll('.rs .rs-entry').length === 2`)
+  const urls = await texts('.rs .rs-url')
+  check('lists cache entries', urls.includes('/api/profile.json') && urls.includes('/demo.css'), urls.join(','))
+  check('shows response details', (await texts('.rs .rs-row-sub')).some((text) => text.includes('application/json')))
+  await screenshot('cache')
+  await tap('.rs .rs-entry .icon-button', 'Delete entry')
+  check('deletes a cache entry', !!(await waitFor(`${root}.querySelectorAll('.rs .rs-entry').length === 1`)))
+  await tap('.rs .rs-danger', 'Delete cache')
+  await tap('.rs .rs-danger', 'Delete?')
+  check('deletes a cache', !!(await waitFor(`(${root}.querySelector('.rs .rs-trail').textContent === 'Cache Storage') && [...${root}.querySelectorAll('.rs .rs-row')].map((row) => row.textContent).join() === 'images-v1'`)))
+
+  await tap('.rs .subtab', 'Workers')
+  await waitFor(`${root}.querySelector('.rs .rs-url')`)
+  check('lists service workers', (await texts('.rs .rs-url')).includes(`${await evaluate('location.origin')}/`))
+  check('shows storage usage', (await texts('.rs .rs-meta')).some((text) => / of .* used/.test(text)))
+  await screenshot('workers')
+  await tap('.rs .rs-danger', 'Unregister')
+  await tap('.rs .rs-danger', 'Confirm?')
+  check('unregisters a service worker', !!(await waitFor(`!${root}.querySelector('.rs .rs-url')`)))
+}
+
+async function tapPage(page) {
+  await page.tapPage('button', 'IndexedDB put')
+  await page.waitFor(`new Promise((resolve) => setTimeout(() => resolve(true), 300))`)
+}

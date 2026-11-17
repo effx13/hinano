@@ -119,9 +119,9 @@ function helpers(ws) {
       touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
     })
 
-  const center = (selector, text) =>
+  const center = (selector, text, scope = root) =>
     evaluate(`(() => {
-      const nodes = [...${root}.querySelectorAll(${JSON.stringify(selector)})]
+      const nodes = [...${scope}.querySelectorAll(${JSON.stringify(selector)})]
       const text = ${JSON.stringify(text ?? null)}
       const node = text === null ? nodes[0] : nodes.find((item) => item.textContent.trim() === text || item.getAttribute('aria-label') === text)
       if (!node) return null
@@ -130,8 +130,8 @@ function helpers(ws) {
       return [rect.x + rect.width / 2, rect.y + rect.height / 2]
     })()`)
 
-  const tap = async (selector, text) => {
-    const point = await center(selector, text)
+  const tap = async (selector, text, scope) => {
+    const point = await center(selector, text, scope)
     if (!point) throw new Error(`nothing to tap for ${selector} ${text ?? ''}`)
     await touch('touchStart', point[0], point[1])
     await touch('touchEnd', point[0], point[1])
@@ -207,11 +207,20 @@ function helpers(ws) {
     await sleep(300)
   }
 
+  const tapPage = (selector, label) => tap(selector, label, 'document')
+
+  const texts = (selector) =>
+    evaluate(
+      `[...${root}.querySelectorAll(${JSON.stringify(selector)})].map((node) => node.textContent.trim())`,
+    )
+
   return {
     send,
     evaluate,
     waitFor,
     tap,
+    tapPage,
+    texts,
     type,
     key,
     selectAll,

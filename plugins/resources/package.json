@@ -31,6 +31,7 @@
   },
   "devDependencies": {
     "@noah/vite-config": "workspace:*",
+    "fake-indexeddb": "6.2.8",
     "happy-dom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
