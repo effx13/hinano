@@ -41,7 +41,8 @@ export function WorkersView(props: { session: Session }) {
     }
   }
 
-  const percent = (value: Usage) => (value.quota ? Math.min(100, (value.usage / value.quota) * 100) : 0)
+  const percent = (value: Usage) =>
+    value.quota ? Math.min(100, (value.usage / value.quota) * 100) : 0
 
   return (
     <div class="rs-view">
@@ -60,12 +61,22 @@ export function WorkersView(props: { session: Session }) {
                 when={!value().unsupported}
                 fallback={<p class="rs-hint">The Storage API is unavailable on this page.</p>}
               >
-                <div class="rs-meter" role="meter" aria-valuenow={percent(value())} aria-valuemin={0} aria-valuemax={100}>
+                <div
+                  class="rs-meter"
+                  role="meter"
+                  aria-valuenow={percent(value())}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
                   <span style={{ width: `${percent(value())}%` }} />
                 </div>
                 <p class="rs-meta">
                   {formatBytes(value().usage)} of {formatBytes(value().quota)} used
-                  {value().persisted === undefined ? '' : value().persisted ? ' · persistent' : ' · best effort'}
+                  {value().persisted === undefined
+                    ? ''
+                    : value().persisted
+                      ? ' · persistent'
+                      : ' · best effort'}
                 </p>
               </Show>
             )}

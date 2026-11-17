@@ -34,7 +34,8 @@ export const domStorageDomain = defineDomain(({ target, emit }) => {
     if (key === null) emit('DOMStorage.domStorageItemsCleared', { storageId })
     else if (newValue === null) {
       if (oldValue !== null) emit('DOMStorage.domStorageItemRemoved', { storageId, key })
-    } else if (oldValue === null) emit('DOMStorage.domStorageItemAdded', { storageId, key, newValue })
+    } else if (oldValue === null)
+      emit('DOMStorage.domStorageItemAdded', { storageId, key, newValue })
     else if (oldValue !== newValue) {
       emit('DOMStorage.domStorageItemUpdated', { storageId, key, oldValue, newValue })
     }
@@ -55,31 +56,40 @@ export const domStorageDomain = defineDomain(({ target, emit }) => {
     const proto = target.Storage?.prototype as StorageMethods | undefined
     if (proto) {
       restore = [
-        patchMethod(proto, 'setItem', (original) =>
-          function setItem(this: Storage, key: string, value: string) {
-            const id = areaOf(this)
-            const name = String(key)
-            const oldValue = id ? this.getItem(name) : null
-            original.call(this, key, value)
-            if (id) safely(() => notify(id, name, oldValue, this.getItem(name)))
-          },
+        patchMethod(
+          proto,
+          'setItem',
+          (original) =>
+            function setItem(this: Storage, key: string, value: string) {
+              const id = areaOf(this)
+              const name = String(key)
+              const oldValue = id ? this.getItem(name) : null
+              original.call(this, key, value)
+              if (id) safely(() => notify(id, name, oldValue, this.getItem(name)))
+            },
         ),
-        patchMethod(proto, 'removeItem', (original) =>
-          function removeItem(this: Storage, key: string) {
-            const id = areaOf(this)
-            const name = String(key)
-            const oldValue = id ? this.getItem(name) : null
-            original.call(this, key)
-            if (id) safely(() => notify(id, name, oldValue, null))
-          },
+        patchMethod(
+          proto,
+          'removeItem',
+          (original) =>
+            function removeItem(this: Storage, key: string) {
+              const id = areaOf(this)
+              const name = String(key)
+              const oldValue = id ? this.getItem(name) : null
+              original.call(this, key)
+              if (id) safely(() => notify(id, name, oldValue, null))
+            },
         ),
-        patchMethod(proto, 'clear', (original) =>
-          function clear(this: Storage) {
-            const id = areaOf(this)
-            const hadItems = !!id && this.length > 0
-            original.call(this)
-            if (id && hadItems) safely(() => notify(id, null, null, null))
-          },
+        patchMethod(
+          proto,
+          'clear',
+          (original) =>
+            function clear(this: Storage) {
+              const id = areaOf(this)
+              const hadItems = !!id && this.length > 0
+              original.call(this)
+              if (id && hadItems) safely(() => notify(id, null, null, null))
+            },
         ),
       ]
     }

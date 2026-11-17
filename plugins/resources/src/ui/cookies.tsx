@@ -32,7 +32,10 @@ export function CookiesView(props: { session: Session; active: () => boolean }) 
       const next = cookies.map((cookie) => ({ key: cookie.name, value: cookie.value }))
       const same =
         next.length === entries().length &&
-        next.every((entry, index) => entry.key === entries()[index]?.key && entry.value === entries()[index]?.value)
+        next.every(
+          (entry, index) =>
+            entry.key === entries()[index]?.key && entry.value === entries()[index]?.value,
+        )
       if (!same) setEntries(next)
       setError('')
     } catch (reason) {
@@ -85,7 +88,10 @@ export function CookiesView(props: { session: Session; active: () => boolean }) 
         </label>
         <label class="rs-field">
           <span>Expires</span>
-          <select class="rs-input" onChange={(event) => setLifetime(Number(event.currentTarget.value))}>
+          <select
+            class="rs-input"
+            onChange={(event) => setLifetime(Number(event.currentTarget.value))}
+          >
             <For each={LIFETIMES}>
               {(item, index) => (
                 <option value={index()} selected={index() === lifetime()}>
@@ -116,8 +122,8 @@ export function CookiesView(props: { session: Session; active: () => boolean }) 
           Secure
         </label>
         <p class="rs-hint">
-          Leave the path empty to delete the cookie on every path of this page. The browser keeps the
-          original attributes hidden, so set them again when saving.
+          Leave the path empty to delete the cookie on every path of this page. The browser keeps
+          the original attributes hidden, so set them again when saving.
         </p>
       </div>
     )
@@ -136,7 +142,8 @@ export function CookiesView(props: { session: Session; active: () => boolean }) 
     }
     const { success } = await props.session.send('Storage.setCookie', cookie)
     await load()
-    if (!success) throw new Error('The browser rejected this cookie. Check Secure, SameSite and domain.')
+    if (!success)
+      throw new Error('The browser rejected this cookie. Check Secure, SameSite and domain.')
   }
 
   const clear = async () => {
@@ -154,7 +161,10 @@ export function CookiesView(props: { session: Session; active: () => boolean }) 
       note={
         <>
           <Notice text={error()} />
-          <Notice kind="info" text="HttpOnly cookies are hidden from page scripts and are not listed." />
+          <Notice
+            kind="info"
+            text="HttpOnly cookies are hidden from page scripts and are not listed."
+          />
         </>
       }
       fields={fields}

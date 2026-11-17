@@ -45,7 +45,12 @@ export function Crumbs(props: { trail: string[]; onBack?: () => void; children?:
   return (
     <div class="toolbar rs-crumbs">
       <Show when={props.onBack}>
-        <button type="button" class="icon-button" aria-label="Back" onClick={() => props.onBack?.()}>
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Back"
+          onClick={() => props.onBack?.()}
+        >
           <ChevronLeftIcon />
         </button>
       </Show>

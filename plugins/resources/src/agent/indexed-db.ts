@@ -59,7 +59,8 @@ export const indexedDbDomain = defineDomain(({ target, store }) => {
     serialize(value, store, { group: INDEXED_DB_OBJECT_GROUP, preview: true })
 
   const keyOf = (remote: RemoteObject): IDBValidKey => {
-    if (remote.objectId && store.has(remote.objectId)) return store.get(remote.objectId) as IDBValidKey
+    if (remote.objectId && store.has(remote.objectId))
+      return store.get(remote.objectId) as IDBValidKey
     return remote.value as IDBValidKey
   }
 
@@ -134,10 +135,18 @@ export const indexedDbDomain = defineDomain(({ target, store }) => {
           return { databaseWithObjectStores }
         }),
 
-      'IndexedDB.requestData': ({ databaseName, objectStoreName, indexName, skipCount, pageSize }) =>
+      'IndexedDB.requestData': ({
+        databaseName,
+        objectStoreName,
+        indexName,
+        skipCount,
+        pageSize,
+      }) =>
         withDatabase(databaseName, async (db) => {
           store.releaseGroup(INDEXED_DB_OBJECT_GROUP)
-          const objectStore = db.transaction(objectStoreName, 'readonly').objectStore(objectStoreName)
+          const objectStore = db
+            .transaction(objectStoreName, 'readonly')
+            .objectStore(objectStoreName)
           const source = indexName ? objectStore.index(indexName) : objectStore
           const totalCount = await done(source.count())
           const page = await readPage(source, skipCount, Math.max(1, pageSize))

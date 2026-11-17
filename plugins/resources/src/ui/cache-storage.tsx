@@ -122,7 +122,13 @@ function CacheView(props: { session: Session; name: string; onBack: () => void }
       </Crumbs>
       <div class="toolbar rs-subbar">
         <span class="toolbar-spacer" />
-        <Pager skip={skip()} size={PAGE_SIZE} shown={entries().length} total={total()} onChange={setSkip} />
+        <Pager
+          skip={skip()}
+          size={PAGE_SIZE}
+          shown={entries().length}
+          total={total()}
+          onChange={setSkip}
+        />
       </div>
       <Notice text={error()} />
       <div class="rs-scroll">
@@ -164,7 +170,9 @@ export function CacheStorageView(props: { session: Session }) {
   return (
     <div class="rs-view">
       <Show when={cache()} fallback={<CacheList session={props.session} onOpen={setCache} />}>
-        {(name) => <CacheView session={props.session} name={name()} onBack={() => setCache(undefined)} />}
+        {(name) => (
+          <CacheView session={props.session} name={name()} onBack={() => setCache(undefined)} />
+        )}
       </Show>
     </div>
   )

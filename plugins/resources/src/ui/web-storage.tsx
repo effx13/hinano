@@ -35,7 +35,8 @@ export function createWebStorage(session: Session, isLocalStorage: boolean): Web
       if (mine(event.storageId)) put(event.key, event.newValue)
     }),
     session.on('DOMStorage.domStorageItemRemoved', (event) => {
-      if (mine(event.storageId)) setEntries((list) => list.filter((entry) => entry.key !== event.key))
+      if (mine(event.storageId))
+        setEntries((list) => list.filter((entry) => entry.key !== event.key))
     }),
     session.on('DOMStorage.domStorageItemsCleared', (event) => {
       if (mine(event.storageId)) setEntries([])
@@ -57,7 +58,11 @@ export function createWebStorage(session: Session, isLocalStorage: boolean): Web
 }
 
 /** Local or session storage view. Changes arrive as events, so writes never refetch. */
-export function WebStorageView(props: { session: Session; model: WebStorageModel; isLocalStorage: boolean }) {
+export function WebStorageView(props: {
+  session: Session
+  model: WebStorageModel
+  isLocalStorage: boolean
+}) {
   const storageId = () => ({ isLocalStorage: props.isLocalStorage })
 
   return (

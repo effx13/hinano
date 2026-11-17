@@ -108,7 +108,8 @@ export const storageDomain = defineDomain(({ target }) => {
 
       'Storage.getUsageAndQuota': async () => {
         const storage = (target.navigator as Navigator | undefined)?.storage
-        if (typeof storage?.estimate !== 'function') return { usage: 0, quota: 0, unsupported: true }
+        if (typeof storage?.estimate !== 'function')
+          return { usage: 0, quota: 0, unsupported: true }
         const estimate = await storage.estimate()
         const persisted =
           typeof storage.persisted === 'function' ? await storage.persisted() : undefined

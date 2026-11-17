@@ -81,7 +81,9 @@ describe('DOMStorage', () => {
     const session = setup()
     localStorage.setItem('a', '1')
     await session.send('DOMStorage.setDOMStorageItem', { storageId: local, key: 'b', value: '2' })
-    expect((await session.send('DOMStorage.getDOMStorageItems', { storageId: local })).entries).toEqual([
+    expect(
+      (await session.send('DOMStorage.getDOMStorageItems', { storageId: local })).entries,
+    ).toEqual([
       ['a', '1'],
       ['b', '2'],
     ])
@@ -115,7 +117,12 @@ describe('DOMStorage', () => {
     fake.localStorage.removeItem('k')
     fake.localStorage.removeItem('missing')
     fake.localStorage.clear()
-    fake.emitStorage({ storageArea: fake.localStorage, key: 'other', oldValue: null, newValue: 'tab' })
+    fake.emitStorage({
+      storageArea: fake.localStorage,
+      key: 'other',
+      oldValue: null,
+      newValue: 'tab',
+    })
     await Promise.resolve()
 
     expect(events).toEqual([

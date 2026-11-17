@@ -91,10 +91,11 @@ function EntryEditor(props: {
     }
   }
 
-  const edit = (setter: (text: string) => void) => (event: { currentTarget: { value: string } }) => {
-    setter(event.currentTarget.value)
-    setDirty(true)
-  }
+  const edit =
+    (setter: (text: string) => void) => (event: { currentTarget: { value: string } }) => {
+      setter(event.currentTarget.value)
+      setDirty(true)
+    }
 
   return (
     <form
@@ -105,7 +106,9 @@ function EntryEditor(props: {
       }}
     >
       <div class="rs-editor-head">
-        <span class="rs-editor-title">{props.entry ? `Edit ${props.noun}` : `New ${props.noun}`}</span>
+        <span class="rs-editor-title">
+          {props.entry ? `Edit ${props.noun}` : `New ${props.noun}`}
+        </span>
         <button type="button" class="icon-button" aria-label="Close editor" onClick={props.onClose}>
           <CloseIcon />
         </button>
@@ -166,8 +169,7 @@ export function EntriesView(props: EntriesViewProps) {
     const text = filter().toLowerCase()
     if (!text) return props.entries
     return props.entries.filter(
-      (entry) =>
-        entry.key.toLowerCase().includes(text) || entry.value.toLowerCase().includes(text),
+      (entry) => entry.key.toLowerCase().includes(text) || entry.value.toLowerCase().includes(text),
     )
   })
 

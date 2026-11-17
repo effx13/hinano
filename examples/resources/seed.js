@@ -75,7 +75,10 @@ const actions = {
   session: () => sessionStorage.setItem('clicked-at', new Date().toISOString()),
   remove: () => localStorage.removeItem('greeting'),
   cookie: () => (document.cookie = `clicked=${Date.now()}; path=/`),
-  idb: () => openDemoDb().then((db) => put(db, 'settings', Date.now(), 'last-click')),
+  idb: () =>
+    openDemoDb().then((db) =>
+      put(db, 'settings', Date.now(), 'last-click').finally(() => db.close()),
+    ),
 }
 
 document.querySelector('.actions').addEventListener('click', (event) => {

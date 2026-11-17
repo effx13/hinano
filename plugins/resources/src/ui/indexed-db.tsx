@@ -4,7 +4,17 @@ import { ChevronRightIcon, RefreshIcon, TrashIcon } from '@noah/ui/icons'
 import { EmptyState } from '@noah/ui/layout'
 import { ObjectTree, Value } from '@noah/ui/remote-object'
 import { ToolbarButton, ToolbarSelect } from '@noah/ui/toolbar'
-import { createEffect, createSignal, For, Match, on, onCleanup, Show, Switch } from 'solid-js'
+import {
+  batch,
+  createEffect,
+  createSignal,
+  For,
+  Match,
+  on,
+  onCleanup,
+  Show,
+  Switch,
+} from 'solid-js'
 import { ConfirmButton, Crumbs, errorMessage, Notice, Pager } from './common'
 
 const PAGE_SIZE = 50
@@ -108,7 +118,8 @@ function DatabaseView(props: {
       const { blocked } = await props.session.send('IndexedDB.deleteDatabase', {
         databaseName: props.name,
       })
-      if (blocked) setNotice('The page still has this database open. It is deleted once the page closes it.')
+      if (blocked)
+        setNotice('The page still has this database open. It is deleted once the page closes it.')
       else props.onBack()
     } catch (reason) {
       setError(errorMessage(reason))
@@ -130,7 +141,10 @@ function DatabaseView(props: {
           {(db) => (
             <>
               <div class="rs-meta">Version {db().version}</div>
-              <Show when={db().objectStores.length} fallback={<EmptyState title="No object stores" />}>
+              <Show
+                when={db().objectStores.length}
+                fallback={<EmptyState title="No object stores" />}
+              >
                 <For each={db().objectStores}>
                   {(store) => (
                     <button type="button" class="rs-row" onClick={() => props.onOpen(store)}>
@@ -173,7 +187,10 @@ function StoreView(props: {
     ...props.store.indexes.map((item) => ({ value: item.name, label: `Index: ${item.name}` })),
   ]
 
+  let request = 0
+
   const load = async () => {
+    const current = ++request
     setLoading(true)
     try {
       const result = await props.session.send('IndexedDB.requestData', {
@@ -183,13 +200,14 @@ function StoreView(props: {
         skipCount: skip(),
         pageSize: PAGE_SIZE,
       })
+      if (current !== request) return
       setEntries(result.objectStoreDataEntries)
       setTotal(result.totalCount)
       setError('')
     } catch (reason) {
-      setError(errorMessage(reason))
+      if (current === request) setError(errorMessage(reason))
     } finally {
-      setLoading(false)
+      if (current === request) setLoading(false)
     }
   }
 
@@ -235,14 +253,22 @@ function StoreView(props: {
             label="Index"
             value={index()}
             options={indexOptions()}
-            onChange={(value) => {
-              setSkip(0)
-              setIndex(value)
-            }}
+            onChange={(value) =>
+              batch(() => {
+                setSkip(0)
+                setIndex(value)
+              })
+            }
           />
         </Show>
         <span class="toolbar-spacer" />
-        <Pager skip={skip()} size={PAGE_SIZE} shown={entries().length} total={total()} onChange={setSkip} />
+        <Pager
+          skip={skip()}
+          size={PAGE_SIZE}
+          shown={entries().length}
+          total={total()}
+          onChange={setSkip}
+        />
       </div>
       <Notice text={error()} />
       <div class="rs-scroll" classList={{ 'rs-loading': loading() }}>
@@ -290,7 +316,9 @@ export function IndexedDbView(props: { session: Session }) {
   const [store, setStore] = createSignal<ObjectStoreInfo>()
 
   onCleanup(() => {
-    props.session.send('Runtime.releaseObjectGroup', { objectGroup: INDEXED_DB_OBJECT_GROUP }).catch(() => undefined)
+    props.session
+      .send('Runtime.releaseObjectGroup', { objectGroup: INDEXED_DB_OBJECT_GROUP })
+      .catch(() => undefined)
   })
 
   return (
