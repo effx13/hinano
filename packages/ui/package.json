@@ -1,0 +1,36 @@
+{
+  "name": "@noah/ui",
+  "version": "0.0.0",
+  "description": "Solid components and theme shared by noah panels",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noah/plugin-kit": "workspace:*",
+    "@noah/protocol": "workspace:*",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@noah/vite-config": "workspace:*",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-solid": "catalog:",
+    "vitest": "catalog:"
+  }
+}

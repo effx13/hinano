@@ -8,6 +8,9 @@ import type {
 import { createContext, createSignal, For, Match, Show, Switch, useContext } from 'solid-js'
 import { functionSignature } from './format'
 
+/**
+ * Protocol session used by remote object views to expand properties. Provide it once around a panel.
+ */
 export const SessionContext = createContext<Session>()
 
 function useSession(): Session {
@@ -78,6 +81,7 @@ function ObjectPreviewView(props: { preview: ObjectPreview; description?: string
   )
 }
 
+/** One-line preview of a remote object, such as `{a: 1, b: "x"}` or `ƒ handler(event)`. */
 export function ValueSummary(props: { value: RemoteObject }) {
   return (
     <Switch fallback={<span class="v-object">{props.value.description}</span>}>
@@ -105,6 +109,9 @@ export function ValueSummary(props: { value: RemoteObject }) {
   )
 }
 
+/**
+ * Renders any remote value the way the console does. Objects and functions become expandable trees.
+ */
 export function Value(props: { value: RemoteObject; quoted?: boolean }) {
   return (
     <Switch fallback={<ObjectTree value={props.value} />}>
@@ -132,6 +139,9 @@ export function Value(props: { value: RemoteObject; quoted?: boolean }) {
   )
 }
 
+/**
+ * Expandable tree for a page object. Children load on demand through `Runtime.getProperties`.
+ */
 export function ObjectTree(props: { value: RemoteObject; name?: string; dim?: boolean }) {
   const session = useSession()
   const [open, setOpen] = createSignal(false)
