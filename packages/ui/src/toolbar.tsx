@@ -18,7 +18,8 @@ export function ToolbarButton(
     children: JSX.Element
   } & Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, 'children'>,
 ) {
-  const [local, rest] = splitProps(props, ['label', 'active', 'children'])
+  // A spread onClick is delegated to document, which the shell's event isolation blocks; on:click is not.
+  const [local, rest] = splitProps(props, ['label', 'active', 'children', 'onClick'])
 
   return (
     <button
@@ -28,6 +29,11 @@ export function ToolbarButton(
       aria-label={local.label}
       aria-pressed={local.active === undefined ? undefined : local.active}
       title={local.label}
+      on:click={(event) => {
+        const handler = local.onClick as JSX.EventHandlerUnion<HTMLButtonElement, MouseEvent>
+        if (typeof handler === 'function') handler(event as never)
+        else handler?.[0](handler[1], event as never)
+      }}
       {...rest}
     >
       {local.children}
