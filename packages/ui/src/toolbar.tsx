@@ -18,13 +18,20 @@ export function ToolbarButton(
     children: JSX.Element
   } & Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, 'children'>,
 ) {
-  const [local, rest] = splitProps(props, ['label', 'active', 'children'])
+  const [local, rest] = splitProps(props, ['label', 'active', 'children', 'onClick'])
+
+  const click = (event: MouseEvent & { currentTarget: HTMLButtonElement; target: Element }) => {
+    const handler = local.onClick
+    if (typeof handler === 'function') handler(event)
+    else if (Array.isArray(handler)) handler[0](handler[1], event)
+  }
 
   return (
     <button
       type="button"
       class="icon-button"
       classList={{ active: !!local.active }}
+      onClick={click}
       aria-label={local.label}
       aria-pressed={local.active === undefined ? undefined : local.active}
       title={local.label}
