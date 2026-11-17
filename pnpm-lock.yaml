@@ -341,39 +341,6 @@ importers:
         specifier: workspace:*
         version: link:../../plugins/sources
     devDependencies:
-      '@noah/plugin-angular':
-        specifier: workspace:*
-        version: link:../../plugins/angular
-      '@noah/plugin-graphql':
-        specifier: workspace:*
-        version: link:../../plugins/graphql
-      '@noah/plugin-preact':
-        specifier: workspace:*
-        version: link:../../plugins/preact
-      '@noah/plugin-react':
-        specifier: workspace:*
-        version: link:../../plugins/react
-      '@noah/plugin-redux':
-        specifier: workspace:*
-        version: link:../../plugins/redux
-      '@noah/plugin-solid':
-        specifier: workspace:*
-        version: link:../../plugins/solid
-      '@noah/plugin-svelte':
-        specifier: workspace:*
-        version: link:../../plugins/svelte
-      '@noah/plugin-tanstack-query':
-        specifier: workspace:*
-        version: link:../../plugins/tanstack-query
-      '@noah/plugin-tanstack-router':
-        specifier: workspace:*
-        version: link:../../plugins/tanstack-router
-      '@noah/plugin-three':
-        specifier: workspace:*
-        version: link:../../plugins/three
-      '@noah/plugin-vue':
-        specifier: workspace:*
-        version: link:../../plugins/vue
       '@noah/vite-config':
         specifier: workspace:*
         version: link:../vite-config

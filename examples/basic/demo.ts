@@ -1,9 +1,3 @@
-interface NoahGlobal {
-  get(): { load(name: string): Promise<void> } | undefined
-}
-
-declare const Noah: NoahGlobal
-
 const actions: Record<string, () => void> = {
   log: () => console.log('hello', 42, true, null, undefined, 10n),
   format: () =>
@@ -35,7 +29,6 @@ const actions: Record<string, () => void> = {
     })
   },
   reject: () => void Promise.reject(new Error('rejected')),
-  load: () => void Noah.get()?.load('tanstack-query'),
 }
 
 document.querySelector('.actions')?.addEventListener('click', (event) => {

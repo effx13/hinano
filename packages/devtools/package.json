@@ -39,17 +39,6 @@
     "@noah/plugin-sources": "workspace:*"
   },
   "devDependencies": {
-    "@noah/plugin-angular": "workspace:*",
-    "@noah/plugin-graphql": "workspace:*",
-    "@noah/plugin-preact": "workspace:*",
-    "@noah/plugin-react": "workspace:*",
-    "@noah/plugin-redux": "workspace:*",
-    "@noah/plugin-solid": "workspace:*",
-    "@noah/plugin-svelte": "workspace:*",
-    "@noah/plugin-tanstack-query": "workspace:*",
-    "@noah/plugin-tanstack-router": "workspace:*",
-    "@noah/plugin-three": "workspace:*",
-    "@noah/plugin-vue": "workspace:*",
     "@noah/vite-config": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:",
