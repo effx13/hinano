@@ -1,0 +1,43 @@
+{
+  "name": "@noah/plugin-three",
+  "version": "0.0.0",
+  "description": "Three.js devtools for noah",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./bundle": "./dist/three.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "vite build && vite build --mode bundle && tsc -p tsconfig.build.json",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@noah/plugin-kit": "workspace:*"
+  },
+  "devDependencies": {
+    "@noah/protocol": "workspace:*",
+    "@noah/vite-config": "workspace:*",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  },
+  "noah": {
+    "plugin": {
+      "id": "three",
+      "name": "Three.js",
+      "description": "three.js scenes, objects, materials and renderer info",
+      "bundle": "dist/three.js",
+      "hook": "three"
+    }
+  }
+}

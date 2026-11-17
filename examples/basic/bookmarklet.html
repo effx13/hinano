@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>noah · bookmarklet target</title>
+    <link rel="stylesheet" href="./demo.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Plain page</h1>
+      <p>No devtools script here. Inject it with the bookmarklet from the main example.</p>
+      <p>Clicks: <output id="clicks">0</output></p>
+    </main>
+    <button id="under" class="under" type="button">underneath</button>
+    <script>
+      document.getElementById('under').addEventListener('click', function () {
+        var output = document.getElementById('clicks')
+        output.textContent = String(Number(output.textContent) + 1)
+      })
+    </script>
+  </body>
+</html>

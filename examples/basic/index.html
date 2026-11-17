@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>noah · script tag</title>
+    <link rel="stylesheet" href="./demo.css" />
+    <script src="/noah.js" data-open="true"></script>
+  </head>
+  <body>
+    <main>
+      <h1>noah</h1>
+      <p>Loaded with a single classic script tag.</p>
+      <nav>
+        <a href="./esm.html">ESM example</a>
+        <a id="bookmarklet" href="#">Bookmarklet</a>
+      </nav>
+      <section class="actions">
+        <button data-action="log">console.log</button>
+        <button data-action="format">%c / %o format</button>
+        <button data-action="objects">objects</button>
+        <button data-action="warn">console.warn</button>
+        <button data-action="error">console.error</button>
+        <button data-action="group">group</button>
+        <button data-action="throw">throw</button>
+        <button data-action="reject">unhandled rejection</button>
+        <button data-action="load">Noah.get().load('hello')</button>
+      </section>
+    </main>
+    <script type="module" src="./demo.ts"></script>
+  </body>
+</html>

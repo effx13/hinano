@@ -1,0 +1,42 @@
+{
+  "name": "@noah/plugin-angular",
+  "version": "0.0.0",
+  "description": "Angular devtools for noah",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./bundle": "./dist/angular.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "vite build && vite build --mode bundle && tsc -p tsconfig.build.json",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@noah/plugin-kit": "workspace:*"
+  },
+  "devDependencies": {
+    "@noah/protocol": "workspace:*",
+    "@noah/vite-config": "workspace:*",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  },
+  "noah": {
+    "plugin": {
+      "id": "angular",
+      "name": "Angular",
+      "description": "Angular component tree and change detection",
+      "bundle": "dist/angular.js"
+    }
+  }
+}

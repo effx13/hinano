@@ -1,0 +1,18 @@
+{
+  "name": "@noah-examples/basic",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "@noah/devtools": "workspace:*",
+    "@noah/plugin-hello": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "catalog:"
+  }
+}

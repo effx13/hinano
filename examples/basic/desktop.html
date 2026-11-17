@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>noah · desktop-only page</title>
+    <style>
+      noah-devtools {
+        display: none !important;
+      }
+      * {
+        font-family: serif !important;
+        color: red !important;
+      }
+      body {
+        width: 1200px;
+        font-size: 24px;
+      }
+    </style>
+    <script src="/noah.js"></script>
+  </head>
+  <body>
+    <h1>Page without a viewport meta tag and hostile global styles</h1>
+    <p>Pressed keys seen by the page: <output id="keys"></output></p>
+    <script>
+      document.addEventListener('keydown', function (event) {
+        document.getElementById('keys').textContent += event.key + ' '
+      })
+    </script>
+  </body>
+</html>

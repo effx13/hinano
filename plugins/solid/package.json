@@ -1,0 +1,43 @@
+{
+  "name": "@noah/plugin-solid",
+  "version": "0.0.0",
+  "description": "Solid devtools for noah",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./bundle": "./dist/solid.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "vite build && vite build --mode bundle && tsc -p tsconfig.build.json",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@noah/plugin-kit": "workspace:*"
+  },
+  "devDependencies": {
+    "@noah/protocol": "workspace:*",
+    "@noah/vite-config": "workspace:*",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  },
+  "noah": {
+    "plugin": {
+      "id": "solid",
+      "name": "Solid",
+      "description": "Solid owner tree, signals and stores",
+      "bundle": "dist/solid.js",
+      "hook": "solid"
+    }
+  }
+}

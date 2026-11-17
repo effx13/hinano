@@ -1,0 +1,43 @@
+{
+  "name": "@noah/plugin-redux",
+  "version": "0.0.0",
+  "description": "Redux devtools for noah",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./bundle": "./dist/redux.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "vite build && vite build --mode bundle && tsc -p tsconfig.build.json",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@noah/plugin-kit": "workspace:*"
+  },
+  "devDependencies": {
+    "@noah/protocol": "workspace:*",
+    "@noah/vite-config": "workspace:*",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  },
+  "noah": {
+    "plugin": {
+      "id": "redux",
+      "name": "Redux",
+      "description": "Redux actions, state and time travel (also Zustand, Jotai, MobX via the extension API)",
+      "bundle": "dist/redux.js",
+      "hook": "redux"
+    }
+  }
+}

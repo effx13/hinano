@@ -1,0 +1,332 @@
+import type {
+  ObjectPreview,
+  PropertyDescriptor,
+  PropertyPreview,
+  RemoteObject,
+  RemoteObjectSubtype,
+} from '@noah/protocol'
+import type { ObjectStore } from './object-store'
+
+const MAX_DESCRIPTION = 1000
+const MAX_PREVIEW_PROPS = 5
+const MAX_PREVIEW_INDICES = 100
+const MAX_PROPERTIES = 1000
+
+const toString = Object.prototype.toString
+
+function attempt<T>(fn: () => T, fallback: T): T {
+  try {
+    return fn()
+  } catch {
+    return fallback
+  }
+}
+
+function truncate(text: string, max = MAX_DESCRIPTION): string {
+  return text.length > max ? `${text.slice(0, max)}…` : text
+}
+
+function isNode(value: object): value is Node {
+  return typeof Node === 'function' && value instanceof Node
+}
+
+export function subtypeOf(value: unknown): RemoteObjectSubtype | undefined {
+  if (value === null) return 'null'
+  if (typeof value !== 'object') return undefined
+  if (Array.isArray(value)) return 'array'
+  if (isNode(value)) return 'node'
+  if (value instanceof Error) return 'error'
+  if (ArrayBuffer.isView(value)) return value instanceof DataView ? 'dataview' : 'typedarray'
+  const tag = attempt(() => toString.call(value).slice(8, -1), 'Object')
+  switch (tag) {
+    case 'RegExp':
+      return 'regexp'
+    case 'Date':
+      return 'date'
+    case 'Map':
+      return 'map'
+    case 'Set':
+      return 'set'
+    case 'WeakMap':
+      return 'weakmap'
+    case 'WeakSet':
+      return 'weakset'
+    case 'Promise':
+      return 'promise'
+    case 'ArrayBuffer':
+      return 'arraybuffer'
+    case 'Error':
+      return 'error'
+  }
+  return tag.endsWith('Iterator') ? 'iterator' : undefined
+}
+
+export function classNameOf(value: object): string {
+  return attempt(() => {
+    const proto = Object.getPrototypeOf(value)
+    const ctor = proto && proto.constructor
+    const name = typeof ctor === 'function' && ctor.name
+    return name || toString.call(value).slice(8, -1)
+  }, 'Object')
+}
+
+function describeNode(node: Node): string {
+  if (node.nodeType === 1) {
+    const el = node as Element
+    let text = el.tagName.toLowerCase()
+    if (el.id) text += `#${el.id}`
+    const cls = el.getAttribute('class')
+    if (cls && cls.trim()) text += `.${cls.trim().split(/\s+/).join('.')}`
+    return text
+  }
+  return node.nodeName
+}
+
+function describeFunction(fn: Function): string {
+  return truncate(
+    attempt(() => Function.prototype.toString.call(fn), 'function () { [native code] }'),
+  )
+}
+
+function sizeOf(value: { size: number }): number {
+  return attempt(() => value.size, 0)
+}
+
+export function describeObject(value: object, subtype: RemoteObjectSubtype | undefined): string {
+  const className = classNameOf(value)
+  switch (subtype) {
+    case 'array':
+      return `${className}(${(value as unknown[]).length})`
+    case 'typedarray':
+      return `${className}(${(value as Uint8Array).length})`
+    case 'arraybuffer':
+      return `ArrayBuffer(${(value as ArrayBuffer).byteLength})`
+    case 'map':
+    case 'set':
+      return `${className}(${sizeOf(value as Map<unknown, unknown>)})`
+    case 'node':
+      return describeNode(value as Node)
+    case 'regexp':
+      return String(value)
+    case 'date':
+      return attempt(() => (value as Date).toString(), 'Invalid Date')
+    case 'error': {
+      const error = value as Error
+      return truncate(
+        attempt(() => error.stack || `${error.name}: ${error.message}`, 'Error'),
+        4000,
+      )
+    }
+  }
+  return className
+}
+
+function unserializable(value: number | bigint): string | undefined {
+  if (typeof value === 'bigint') return `${value}n`
+  if (Number.isNaN(value)) return 'NaN'
+  if (value === Infinity) return 'Infinity'
+  if (value === -Infinity) return '-Infinity'
+  if (Object.is(value, -0)) return '-0'
+  return undefined
+}
+
+function previewValue(value: unknown): PropertyPreview['value'] {
+  switch (typeof value) {
+    case 'string':
+      return truncate(value, 100)
+    case 'number':
+    case 'bigint':
+      return unserializable(value) ?? String(value)
+    case 'boolean':
+    case 'undefined':
+      return String(value)
+    case 'symbol':
+      return String(value)
+    case 'function':
+      return ''
+  }
+  if (value === null) return 'null'
+  const subtype = subtypeOf(value)
+  if (subtype === 'error') return classNameOf(value as object)
+  return truncate(describeObject(value as object, subtype), 100)
+}
+
+function previewEntry(name: string, value: unknown): PropertyPreview {
+  const type = typeof value === 'object' || value === null ? 'object' : typeof value
+  const entry: PropertyPreview = { name, type, value: previewValue(value) }
+  const subtype = subtypeOf(value)
+  if (subtype) entry.subtype = subtype
+  return entry
+}
+
+export function createPreview(
+  value: object,
+  subtype: RemoteObjectSubtype | undefined,
+): ObjectPreview {
+  const properties: PropertyPreview[] = []
+  const isList = subtype === 'array' || subtype === 'typedarray'
+  const limit = isList ? MAX_PREVIEW_INDICES : MAX_PREVIEW_PROPS
+  let overflow = false
+  const keys = attempt(() => Object.keys(value), [] as string[])
+  for (const key of keys) {
+    if (properties.length >= limit) {
+      overflow = true
+      break
+    }
+    const descriptor = attempt(() => Object.getOwnPropertyDescriptor(value, key), undefined)
+    if (!descriptor) continue
+    if ('value' in descriptor) properties.push(previewEntry(key, descriptor.value))
+    else properties.push({ name: key, type: 'accessor' })
+  }
+  const preview: ObjectPreview = {
+    type: 'object',
+    description: describeObject(value, subtype),
+    overflow,
+    properties,
+  }
+  if (subtype) preview.subtype = subtype
+  return preview
+}
+
+export interface SerializeOptions {
+  group: string
+  preview?: boolean
+}
+
+export function serialize(
+  value: unknown,
+  store: ObjectStore,
+  options: SerializeOptions,
+): RemoteObject {
+  switch (typeof value) {
+    case 'undefined':
+      return { type: 'undefined' }
+    case 'string':
+    case 'boolean':
+      return { type: typeof value as 'string' | 'boolean', value }
+    case 'number': {
+      const special = unserializable(value)
+      return special
+        ? { type: 'number', unserializableValue: special, description: special }
+        : { type: 'number', value, description: String(value) }
+    }
+    case 'bigint': {
+      const text = `${value}n`
+      return { type: 'bigint', unserializableValue: text, description: text }
+    }
+    case 'symbol':
+      return {
+        type: 'symbol',
+        description: String(value),
+        objectId: store.register(value, options.group),
+      }
+    case 'function':
+      return {
+        type: 'function',
+        className: 'Function',
+        description: describeFunction(value),
+        objectId: store.register(value, options.group),
+      }
+  }
+  if (value === null) return { type: 'object', subtype: 'null', value: null }
+  const object = value as object
+  const subtype = subtypeOf(object)
+  const remote: RemoteObject = {
+    type: 'object',
+    className: classNameOf(object),
+    description: describeObject(object, subtype),
+    objectId: store.register(object, options.group),
+  }
+  if (subtype) remote.subtype = subtype
+  if (options.preview) remote.preview = createPreview(object, subtype)
+  return remote
+}
+
+function isIndexKey(key: string): boolean {
+  return /^(0|[1-9]\d*)$/.test(key)
+}
+
+function ownKeys(target: object): PropertyKey[] {
+  const names = attempt(() => Object.getOwnPropertyNames(target), [] as string[])
+  const symbols = attempt(() => Object.getOwnPropertySymbols(target), [] as symbol[])
+  let indices = 0
+  const keys: PropertyKey[] = []
+  for (const name of names) {
+    if (isIndexKey(name) && ++indices > MAX_PROPERTIES) continue
+    keys.push(name)
+  }
+  return keys.concat(symbols)
+}
+
+function entriesOf(
+  target: object,
+  subtype: RemoteObjectSubtype | undefined,
+): unknown[] | undefined {
+  if (subtype === 'map')
+    return attempt(
+      () =>
+        Array.from((target as Map<unknown, unknown>).entries(), ([key, value]) => ({ key, value })),
+      [],
+    )
+  if (subtype === 'set') return attempt(() => Array.from((target as Set<unknown>).values()), [])
+  return undefined
+}
+
+export function getProperties(
+  target: object,
+  store: ObjectStore,
+  options: { group: string; ownProperties: boolean; preview: boolean },
+): PropertyDescriptor[] {
+  const result: PropertyDescriptor[] = []
+  const seen = new Set<PropertyKey>()
+  const wrap = (value: unknown) =>
+    serialize(value, store, { group: options.group, preview: options.preview })
+  let current: object | null = target
+  let isOwn = true
+  while (current) {
+    for (const key of ownKeys(current)) {
+      if (seen.has(key)) continue
+      seen.add(key)
+      const descriptor = attempt(() => Object.getOwnPropertyDescriptor(current, key), undefined)
+      if (!descriptor) continue
+      const entry: PropertyDescriptor = {
+        name: String(key),
+        configurable: !!descriptor.configurable,
+        enumerable: !!descriptor.enumerable,
+        isOwn,
+      }
+      if ('value' in descriptor) {
+        entry.value = wrap(descriptor.value)
+        entry.writable = !!descriptor.writable
+      } else {
+        if (descriptor.get) entry.get = wrap(descriptor.get)
+        if (descriptor.set) entry.set = wrap(descriptor.set)
+      }
+      result.push(entry)
+    }
+    if (options.ownProperties) break
+    current = attempt(() => Object.getPrototypeOf(current), null)
+    isOwn = false
+  }
+  if (options.ownProperties) {
+    const entries = entriesOf(target, subtypeOf(target))
+    if (entries) {
+      result.push({
+        name: '[[Entries]]',
+        value: wrap(entries),
+        configurable: false,
+        enumerable: false,
+      })
+    }
+    const proto = attempt(() => Object.getPrototypeOf(target), null)
+    if (proto) {
+      result.push({
+        name: '[[Prototype]]',
+        value: serialize(proto, store, { group: options.group }),
+        configurable: false,
+        enumerable: false,
+      })
+    }
+  }
+  return result
+}

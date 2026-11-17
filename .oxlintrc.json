@@ -1,0 +1,36 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "vitest"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "perf": "warn"
+  },
+  "rules": {
+    "no-console": "off",
+    "no-underscore-dangle": "off",
+    "import/no-cycle": "error",
+    "typescript/consistent-type-imports": "error",
+    "unicorn/no-array-sort": "off",
+    "unicorn/no-null": "off"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.tsx"],
+      "rules": {
+        "no-unassigned-vars": "off"
+      }
+    },
+    {
+      "files": ["packages/agent/src/domains/runtime.ts"],
+      "rules": {
+        "no-eval": "off"
+      }
+    }
+  ],
+  "env": {
+    "builtin": true,
+    "browser": true
+  },
+  "ignorePatterns": ["**/dist/**"]
+}

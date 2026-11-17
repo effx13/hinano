@@ -1,0 +1,56 @@
+{
+  "name": "@noah/devtools",
+  "version": "0.0.0",
+  "description": "Mobile-first in-page devtools with a Chrome DevTools-like console and lazy plugins",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/noah.js",
+  "jsdelivr": "./dist/noah.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./bundle": "./dist/noah.js",
+    "./plugins/*": "./dist/plugins/*",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "vite build && vite build --mode bundle && tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noah/agent": "workspace:*",
+    "@noah/hooks": "workspace:*",
+    "@noah/plugin-kit": "workspace:*",
+    "@noah/protocol": "workspace:*",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@noah/plugin-angular": "workspace:*",
+    "@noah/plugin-graphql": "workspace:*",
+    "@noah/plugin-hello": "workspace:*",
+    "@noah/plugin-preact": "workspace:*",
+    "@noah/plugin-react": "workspace:*",
+    "@noah/plugin-redux": "workspace:*",
+    "@noah/plugin-solid": "workspace:*",
+    "@noah/plugin-svelte": "workspace:*",
+    "@noah/plugin-tanstack-query": "workspace:*",
+    "@noah/plugin-tanstack-router": "workspace:*",
+    "@noah/plugin-three": "workspace:*",
+    "@noah/plugin-vue": "workspace:*",
+    "@noah/vite-config": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-solid": "catalog:",
+    "vitest": "catalog:"
+  }
+}

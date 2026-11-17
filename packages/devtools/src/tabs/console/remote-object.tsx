@@ -1,0 +1,219 @@
+import type {
+  ObjectPreview,
+  PropertyDescriptor,
+  PropertyPreview,
+  RemoteObject,
+  Session,
+} from '@noah/protocol'
+import { createContext, createSignal, For, Match, Show, Switch, useContext } from 'solid-js'
+import { functionSignature } from './format'
+
+export const SessionContext = createContext<Session>()
+
+function useSession(): Session {
+  const session = useContext(SessionContext)
+  if (!session) throw new Error('noah: missing SessionContext')
+  return session
+}
+
+function isExpandable(value: RemoteObject): boolean {
+  return !!value.objectId && (value.type === 'object' || value.type === 'function')
+}
+
+function PreviewItem(props: { item: PropertyPreview }) {
+  return (
+    <Switch fallback={<span class="v-object">{props.item.value}</span>}>
+      <Match when={props.item.type === 'string'}>
+        <span class="v-string">"{props.item.value}"</span>
+      </Match>
+      <Match when={props.item.type === 'number' || props.item.type === 'bigint'}>
+        <span class="v-number">{props.item.value}</span>
+      </Match>
+      <Match when={props.item.type === 'boolean'}>
+        <span class="v-boolean">{props.item.value}</span>
+      </Match>
+      <Match when={props.item.type === 'undefined' || props.item.subtype === 'null'}>
+        <span class="v-null">{props.item.value}</span>
+      </Match>
+      <Match when={props.item.type === 'symbol'}>
+        <span class="v-symbol">{props.item.value}</span>
+      </Match>
+      <Match when={props.item.type === 'function'}>
+        <span class="v-function">ƒ</span>
+      </Match>
+      <Match when={props.item.type === 'accessor'}>
+        <span class="v-null">(...)</span>
+      </Match>
+    </Switch>
+  )
+}
+
+function ObjectPreviewView(props: { preview: ObjectPreview; description?: string }) {
+  const isArray = () => props.preview.subtype === 'array' || props.preview.subtype === 'typedarray'
+  const prefix = () => {
+    const name = props.description ?? ''
+    if (isArray()) return name.startsWith('Array(') ? name.slice(5) : name
+    return name === 'Object' ? '' : name
+  }
+  return (
+    <span class="preview">
+      <Show when={prefix()}>
+        <span class="v-class">{prefix()} </span>
+      </Show>
+      {isArray() ? '[' : '{'}
+      <For each={props.preview.properties}>
+        {(item, index) => (
+          <>
+            <Show when={index() > 0}>, </Show>
+            <Show when={!isArray() || !/^\d+$/.test(item.name)}>
+              <span class="p-name">{item.name}</span>:{' '}
+            </Show>
+            <PreviewItem item={item} />
+          </>
+        )}
+      </For>
+      <Show when={props.preview.overflow}>, …</Show>
+      {isArray() ? ']' : '}'}
+    </span>
+  )
+}
+
+export function ValueSummary(props: { value: RemoteObject }) {
+  return (
+    <Switch fallback={<span class="v-object">{props.value.description}</span>}>
+      <Match when={props.value.type === 'function'}>
+        <span class="v-function">
+          <i>ƒ </i>
+          {functionSignature(props.value.description)}
+        </span>
+      </Match>
+      <Match when={props.value.subtype === 'error'}>
+        <span class="v-error">{props.value.description}</span>
+      </Match>
+      <Match when={props.value.subtype === 'node'}>
+        <span class="v-node">{props.value.description}</span>
+      </Match>
+      <Match when={props.value.subtype === 'regexp'}>
+        <span class="v-regexp">{props.value.description}</span>
+      </Match>
+      <Match when={props.value.preview}>
+        {(preview) => (
+          <ObjectPreviewView preview={preview()} description={props.value.description} />
+        )}
+      </Match>
+    </Switch>
+  )
+}
+
+export function Value(props: { value: RemoteObject; quoted?: boolean }) {
+  return (
+    <Switch fallback={<ObjectTree value={props.value} />}>
+      <Match when={props.value.type === 'string'}>
+        <span class={props.quoted ? 'v-string' : 'v-text'}>
+          {props.quoted ? JSON.stringify(props.value.value) : String(props.value.value)}
+        </span>
+      </Match>
+      <Match when={props.value.type === 'number' || props.value.type === 'bigint'}>
+        <span class="v-number">{props.value.description ?? String(props.value.value)}</span>
+      </Match>
+      <Match when={props.value.type === 'boolean'}>
+        <span class="v-boolean">{String(props.value.value)}</span>
+      </Match>
+      <Match when={props.value.type === 'undefined'}>
+        <span class="v-null">undefined</span>
+      </Match>
+      <Match when={props.value.subtype === 'null'}>
+        <span class="v-null">null</span>
+      </Match>
+      <Match when={props.value.type === 'symbol'}>
+        <span class="v-symbol">{props.value.description}</span>
+      </Match>
+    </Switch>
+  )
+}
+
+export function ObjectTree(props: { value: RemoteObject; name?: string; dim?: boolean }) {
+  const session = useSession()
+  const [open, setOpen] = createSignal(false)
+  const [children, setChildren] = createSignal<PropertyDescriptor[]>()
+  const [error, setError] = createSignal<string>()
+
+  const toggle = async (event: MouseEvent) => {
+    event.stopPropagation()
+    if (!isExpandable(props.value)) return
+    const next = !open()
+    setOpen(next)
+    if (!next || children()) return
+    try {
+      const { result } = await session.send('Runtime.getProperties', {
+        objectId: props.value.objectId!,
+        ownProperties: true,
+        generatePreview: true,
+      })
+      setChildren(result)
+    } catch (reason) {
+      setError(String((reason as Error).message ?? reason))
+    }
+  }
+
+  return (
+    <span class="tree">
+      <span
+        class="tree-label"
+        classList={{ expandable: isExpandable(props.value), open: open() }}
+        onClick={toggle}
+      >
+        <Show when={props.name !== undefined}>
+          <span class="p-name" classList={{ dim: !!props.dim }}>
+            {props.name}
+          </span>
+          :{' '}
+        </Show>
+        <ValueSummary value={props.value} />
+      </span>
+      <Show when={open()}>
+        <div class="tree-children">
+          <Show when={error()}>
+            <div class="v-error">{error()}</div>
+          </Show>
+          <For each={children()}>{(property) => <PropertyRow property={property} />}</For>
+        </div>
+      </Show>
+    </span>
+  )
+}
+
+function PropertyRow(props: { property: PropertyDescriptor }) {
+  const dim = () => !props.property.enumerable
+  return (
+    <div class="tree-row">
+      <Show
+        when={props.property.value}
+        fallback={
+          <>
+            <span class="p-name" classList={{ dim: dim() }}>
+              {props.property.name}
+            </span>
+            : <span class="v-null">(...)</span>
+          </>
+        }
+      >
+        {(value) => (
+          <Show
+            when={isExpandable(value())}
+            fallback={
+              <>
+                <span class="p-name" classList={{ dim: dim() }}>
+                  {props.property.name}
+                </span>
+                : <Value value={value()} quoted />
+              </>
+            }
+          >
+            <ObjectTree value={value()} name={props.property.name} dim={dim()} />
+          </Show>
+        )}
+      </Show>
+    </div>
+  )
+}
