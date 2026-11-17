@@ -1,0 +1,124 @@
+import { defineDomain } from '@noah/agent'
+import { definePlugin } from '@noah/plugin-kit'
+import type { PluginContext } from '@noah/plugin-kit'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createNoah } from '../src'
+import type { NoahInstance } from '../src'
+
+declare module '@noah/plugin-kit' {
+  interface NoahCommands {
+    'test.double': (value: number) => number
+  }
+}
+
+let noah: NoahInstance | undefined
+
+afterEach(() => {
+  noah?.destroy()
+  noah = undefined
+  localStorage.clear()
+})
+
+describe('kernel', () => {
+  it('runs setup, installs agent domains and cleans up on remove', async () => {
+    const cleanup = vi.fn<() => void>()
+    const domain = defineDomain(() => ({
+      names: ['Page'],
+      handlers: { 'Page.reload': () => ({}) },
+    }))
+
+    noah = createNoah('test', {
+      hooks: false,
+      plugins: [definePlugin({ id: 'a', name: 'A', agent: domain, setup: () => cleanup })],
+    })
+
+    await expect(noah.session.send('Page.reload', {})).resolves.toEqual({})
+
+    noah.remove('a')
+    expect(cleanup).toHaveBeenCalledOnce()
+    await expect(noah.session.send('Page.reload', {})).rejects.toThrow("'Page.reload' wasn't found")
+  })
+
+  it('lets plugins talk through commands and extension points', async () => {
+    let context!: PluginContext
+
+    noah = createNoah('test', {
+      hooks: false,
+      plugins: [
+        definePlugin({
+          id: 'consumer',
+          name: 'Consumer',
+          setup: (ctx) => {
+            context = ctx
+          },
+        }),
+      ],
+    })
+
+    const result = context.commands.execute('test.double', 21)
+
+    noah.add(
+      definePlugin({
+        id: 'provider',
+        name: 'Provider',
+        setup: (ctx) => {
+          ctx.commands.register('test.double', (value) => value * 2)
+          ctx.extensions.contribute('settings.section', { id: 'provider', title: 'Provider' })
+        },
+      }),
+    )
+
+    await expect(result).resolves.toBe(42)
+    expect(context.extensions.list('settings.section').map((section) => section.title)).toEqual([
+      'Provider',
+    ])
+  })
+
+  it('refuses plugins built for a newer contract', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    noah = createNoah('test', { hooks: false })
+
+    noah.add({ id: 'future', name: 'Future', apiVersion: 99 })
+
+    expect(noah.plugins.isLoaded('future')).toBe(false)
+    warn.mockRestore()
+  })
+
+  it('only autoloads bundled plugin ids', () => {
+    localStorage.setItem(
+      'noah:settings',
+      JSON.stringify({ autoload: ['https://evil.example/x.js', 'known'] }),
+    )
+    const appended: string[] = []
+    const append = vi.spyOn(document.head, 'appendChild').mockImplementation((node) => {
+      appended.push((node as HTMLScriptElement).src)
+      return node
+    })
+
+    noah = createNoah('test', {
+      hooks: false,
+      manifests: [{ id: 'known', name: 'Known', integrity: 'sha384-abc' }],
+      pluginBaseUrl: 'https://cdn.example/plugins/',
+    })
+
+    expect(appended).toEqual(['https://cdn.example/plugins/known.js'])
+    append.mockRestore()
+  })
+
+  it('shows badges and panels in order', () => {
+    noah = createNoah('test', {
+      hooks: false,
+      plugins: [
+        definePlugin({ id: 'b', name: 'B', order: 2, render: () => undefined }),
+        definePlugin({ id: 'a', name: 'A', order: 1, render: () => undefined }),
+        definePlugin({ id: 'headless', name: 'Headless' }),
+      ],
+    })
+
+    expect(noah.plugins.list().map((plugin) => [plugin.id, plugin.hasPanel])).toEqual([
+      ['b', true],
+      ['a', true],
+      ['headless', false],
+    ])
+  })
+})

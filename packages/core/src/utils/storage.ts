@@ -1,4 +1,4 @@
-export type ThemeSetting = 'system' | 'light' | 'dark'
+import type { ThemeSetting } from '@noah/plugin-kit'
 
 export interface Settings {
   open: boolean

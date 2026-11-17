@@ -1,0 +1,10 @@
+import { library } from '@noah/vite-config'
+import solid from 'vite-plugin-solid'
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  ...library({ entry: 'src/index.ts', plugins: [solid({ solid: { delegateEvents: false } })] }),
+  test: {
+    environment: 'happy-dom',
+  },
+})

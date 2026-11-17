@@ -1,15 +1,15 @@
-import { useDevtools } from '../context'
+import { TerminalIcon } from '@noah/ui/icons'
 import { createDrag } from '../utils/drag'
-import { TerminalIcon } from './icons'
+import { useKernel } from './context'
 
 const SIZE = 44
 const MARGIN = 8
 
 export function Launcher() {
-  const { settings, setSettings, viewport, show } = useDevtools()
+  const kernel = useKernel()
 
   const clamp = (x: number, y: number) => {
-    const { width, height } = viewport()
+    const { width, height } = kernel.viewport()
     return {
       x: Math.min(Math.max(MARGIN, x), width - SIZE - MARGIN),
       y: Math.min(Math.max(MARGIN, y), height - SIZE - MARGIN),
@@ -17,20 +17,22 @@ export function Launcher() {
   }
 
   const position = () => {
-    const saved = settings.launcher
+    const saved = kernel.settings.launcher
     if (saved) return clamp(saved.x, saved.y)
-    const { width, height } = viewport()
+
+    const { width, height } = kernel.viewport()
     return clamp(width - SIZE - 16, height - SIZE - 96)
   }
 
   let start = { x: 0, y: 0 }
+
   const drag = createDrag({
     onStart: () => (start = position()),
     onMove: (dx, dy) => {
-      const { scale } = viewport()
-      setSettings('launcher', clamp(start.x + dx * scale, start.y + dy * scale))
+      const { scale } = kernel.viewport()
+      kernel.setSettings('launcher', clamp(start.x + dx * scale, start.y + dy * scale))
     },
-    onTap: () => show(),
+    onTap: () => kernel.show(),
   })
 
   return (
@@ -43,9 +45,9 @@ export function Launcher() {
       onPointerMove={drag.onPointerMove}
       onPointerUp={drag.onPointerUp}
       onPointerCancel={drag.onPointerCancel}
-      onClick={(event) => event.detail === 0 && show()}
+      onClick={(event) => event.detail === 0 && kernel.show()}
     >
-      <TerminalIcon />
+      <TerminalIcon size={22} />
     </button>
   )
 }

@@ -1,33 +1,29 @@
-import { For } from 'solid-js'
-import { useDevtools } from '../context'
+import { CloseIcon } from '@noah/ui/icons'
+import { For, Show } from 'solid-js'
 import { createDrag } from '../utils/drag'
-import { CloseIcon } from './icons'
+import { useKernel } from './context'
 import { PluginView } from './plugin-view'
 
 const MIN_HEIGHT = 160
 const TOP_GAP = 24
 
 export function Panel() {
-  const { settings, setSettings, plugins, viewport, hide } = useDevtools()
+  const kernel = useKernel()
 
   const height = () => {
-    const max = viewport().height - TOP_GAP
-    const preferred = settings.height || Math.round(viewport().height * 0.5)
+    const viewport = kernel.viewport().height
+    const max = viewport - TOP_GAP
+    const preferred = kernel.settings.height || Math.round(viewport * 0.5)
     return Math.max(Math.min(preferred, max), Math.min(MIN_HEIGHT, max))
   }
 
-  const activeId = () => {
-    const list = plugins()
-    return list.some((plugin) => plugin.id === settings.activeId)
-      ? settings.activeId
-      : (list[0]?.id ?? '')
-  }
-
   let start = 0
+
   const resize = createDrag({
     threshold: 0,
     onStart: () => (start = height()),
-    onMove: (_, dy) => setSettings('height', Math.round(start - dy * viewport().scale)),
+    onMove: (_, dy) =>
+      kernel.setSettings('height', Math.round(start - dy * kernel.viewport().scale)),
   })
 
   return (
@@ -35,7 +31,7 @@ export function Panel() {
       class="panel"
       role="dialog"
       aria-label="Devtools"
-      hidden={!settings.open}
+      hidden={!kernel.settings.open}
       style={{ height: `${height()}px` }}
     >
       <div
@@ -45,30 +41,43 @@ export function Panel() {
         onPointerUp={resize.onPointerUp}
         onPointerCancel={resize.onPointerCancel}
       />
+
       <header class="tabbar">
         <nav class="tabs" role="tablist">
-          <For each={plugins()}>
-            {(plugin) => (
+          <For each={kernel.panels()}>
+            {(entry) => (
               <button
                 type="button"
                 role="tab"
                 class="tab"
-                aria-selected={plugin.id === activeId()}
-                onClick={() => setSettings('activeId', plugin.id)}
+                aria-selected={entry.plugin.id === kernel.activeId()}
+                onClick={() => kernel.setSettings('activeId', entry.plugin.id)}
               >
-                {plugin.name}
+                {entry.plugin.name}
+                <Show when={entry.badge()}>
+                  <span class="tab-badge">{entry.badge()}</span>
+                </Show>
               </button>
             )}
           </For>
         </nav>
-        <button type="button" class="icon-button" aria-label="Close devtools" onClick={hide}>
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Close devtools"
+          onClick={() => kernel.hide()}
+        >
           <CloseIcon />
         </button>
       </header>
+
       <div class="views">
-        <For each={plugins()}>
-          {(plugin) => (
-            <PluginView plugin={plugin} active={settings.open && plugin.id === activeId()} />
+        <For each={kernel.panels()}>
+          {(entry) => (
+            <PluginView
+              entry={entry}
+              active={kernel.settings.open && entry.plugin.id === kernel.activeId()}
+            />
           )}
         </For>
       </div>

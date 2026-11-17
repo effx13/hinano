@@ -1,8 +1,10 @@
 import { render } from 'solid-js/web'
-import { DevtoolsContext } from './context'
-import type { DevtoolsContextValue } from './context'
+import { injectStyle } from '@noah/plugin-kit'
+import { uiStyles } from '@noah/ui/styles'
+import type { Kernel } from '../kernel/kernel'
+import shellStyles from '../styles/shell.css?inline'
+import { KernelContext } from './context'
 import { Devtools } from './devtools'
-import css from './styles/devtools.css?inline'
 
 const HOST_STYLE = [
   'all:initial',
@@ -59,22 +61,26 @@ function isolate(host: HTMLElement): void {
   for (const type of ISOLATED_EVENTS) host.addEventListener(type, stop)
 }
 
-export function mount(container: HTMLElement, context: DevtoolsContextValue): () => void {
+export function mount(container: HTMLElement, kernel: Kernel, nonce?: string): () => void {
   const host = document.createElement('noah-devtools')
-  host.setAttribute('style', HOST_STYLE)
+  // CSSOM writes are allowed under a strict CSP, unlike a style attribute.
+  host.style.cssText = HOST_STYLE
+
   const shadow = host.attachShadow({ mode: 'open' })
-  const style = document.createElement('style')
-  style.textContent = css
+  injectStyle(shadow, uiStyles + shellStyles, nonce)
+
   const root = document.createElement('div')
-  shadow.append(style, root)
-  context.attach(shadow)
+  shadow.append(root)
+  kernel.attach(shadow)
+
   isolate(host)
   container.appendChild(host)
+
   const dispose = render(
     () => (
-      <DevtoolsContext.Provider value={context}>
+      <KernelContext.Provider value={kernel}>
         <Devtools />
-      </DevtoolsContext.Provider>
+      </KernelContext.Provider>
     ),
     root,
   )

@@ -1,6 +1,12 @@
 import { createSignal, onCleanup } from 'solid-js'
 import type { Accessor } from 'solid-js'
-import type { Viewport } from '../context'
+export interface Viewport {
+  width: number
+  height: number
+  left: number
+  top: number
+  scale: number
+}
 
 function read(): Viewport {
   const visual = window.visualViewport

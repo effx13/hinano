@@ -1,8 +1,20 @@
-export function loadScript(url: string): Promise<void> {
+export interface ScriptOptions {
+  integrity?: string
+  nonce?: string
+}
+
+export function loadScript(url: string, options: ScriptOptions = {}): Promise<void> {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script')
     script.src = url
     script.async = true
+
+    if (options.nonce) script.setAttribute('nonce', options.nonce)
+    if (options.integrity) {
+      script.integrity = options.integrity
+      script.crossOrigin = 'anonymous'
+    }
+
     script.addEventListener('load', () => {
       script.remove()
       resolve()
@@ -15,7 +27,7 @@ export function loadScript(url: string): Promise<void> {
   })
 }
 
-export function importModule(url: string): Promise<Record<string, unknown>> {
+export function loadModule(url: string): Promise<Record<string, unknown>> {
   return import(/* @vite-ignore */ url)
 }
 
