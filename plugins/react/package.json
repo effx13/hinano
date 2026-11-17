@@ -7,7 +7,9 @@
     "dist"
   ],
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/frame/prepare.ts"
+  ],
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -19,17 +21,25 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "vite build && vite build --mode bundle && tsc -p tsconfig.build.json",
-    "typecheck": "tsc"
+    "build": "vite build --mode frame && vite build && vite build --mode bundle && tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run"
   },
   "dependencies": {
     "@noah/plugin-kit": "workspace:*"
   },
   "devDependencies": {
+    "@noah/hooks": "workspace:*",
     "@noah/protocol": "workspace:*",
     "@noah/vite-config": "workspace:*",
+    "happy-dom": "catalog:",
+    "react-devtools-inline": "8.0.0",
+    "react-dom-exp": "npm:react-dom@0.0.0-experimental-df6aa4ec-20261112",
+    "react-exp": "npm:react@0.0.0-experimental-df6aa4ec-20261112",
+    "react-is": "19.3.1",
     "typescript": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vitest": "catalog:"
   },
   "noah": {
     "plugin": {
