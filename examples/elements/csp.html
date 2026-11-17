@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'nonce-noah'; style-src 'self' 'nonce-noah'; connect-src 'self' ws:"
+    />
+    <title>noah · elements under CSP</title>
+    <link rel="stylesheet" href="./demo.css" />
+    <script src="/noah.js" nonce="noah"></script>
+  </head>
+  <body>
+    <main id="app">
+      <h1 id="title" class="big">Strict CSP</h1>
+      <section class="card">
+        <button id="target" type="button">Clicked <span id="clicks">0</span> times</button>
+      </section>
+    </main>
+  </body>
+</html>

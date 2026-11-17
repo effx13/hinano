@@ -156,6 +156,25 @@ textarea {
   color: var(--noah-name);
 }
 
+.v-node-link {
+  margin-left: 4px;
+  padding: 0 4px;
+  border: 1px solid var(--noah-border);
+  border-radius: 3px;
+  background: var(--noah-bg-alt);
+  color: var(--noah-accent);
+  font: inherit;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .v-node-link {
+    min-width: 32px;
+    min-height: 26px;
+  }
+}
+
 .v-error,
 .v-error-label {
   color: var(--noah-error-text);

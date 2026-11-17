@@ -1,5 +1,6 @@
 import { definePlugin, injectStyle } from '@noah/plugin-kit'
-import type { NoahPlugin } from '@noah/plugin-kit'
+import type { NoahPlugin, PluginContext } from '@noah/plugin-kit'
+import type { RemoteObject } from '@noah/protocol'
 import { render } from 'solid-js/web'
 import { ConsoleTab } from './console-tab'
 import { createConsoleStore } from './store'
@@ -11,6 +12,20 @@ declare module '@noah/plugin-kit' {
     /** Evaluates an expression in the console as if the user typed it. */
     'console.evaluate': (expression: string) => Promise<void>
     'console.clear': () => void
+  }
+}
+
+// Elements is optional, so its command is looked up by name instead of imported.
+type LooseCommands = {
+  has(id: string): boolean
+  execute(id: string, ...args: unknown[]): Promise<unknown>
+}
+
+function nodeRevealer(context: PluginContext) {
+  const commands = context.commands as unknown as LooseCommands
+  if (!commands.has('elements.revealObject')) return undefined
+  return (value: RemoteObject) => {
+    commands.execute('elements.revealObject', value.objectId).catch(() => {})
   }
 }
 
@@ -45,7 +60,13 @@ export function consolePlugin(): NoahPlugin {
     render(container, context) {
       const removeStyle = injectStyle(context.ui.root, css, context.ui.nonce)
       const dispose = render(
-        () => <ConsoleTab session={context.session} store={store!} />,
+        () => (
+          <ConsoleTab
+            session={context.session}
+            store={store!}
+            onRevealNode={nodeRevealer(context)}
+          />
+        ),
         container,
       )
 

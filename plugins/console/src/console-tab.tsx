@@ -1,9 +1,9 @@
-import type { Session } from '@noah/protocol'
+import type { RemoteObject, Session } from '@noah/protocol'
 import { createEffect, createMemo, createSignal, For, on } from 'solid-js'
 import { ClearIcon } from '@noah/ui/icons'
 import { ConsoleMessage } from './message'
 import { Prompt } from './prompt'
-import { SessionContext } from '@noah/ui/remote-object'
+import { NodeLinkContext, SessionContext } from '@noah/ui/remote-object'
 import { entryText } from './store'
 import type { ConsoleStore, Level } from './store'
 
@@ -16,7 +16,11 @@ const LEVEL_FILTERS: Array<{ value: string; label: string; levels: Level[] }> = 
 
 const STICK_THRESHOLD = 24
 
-export function ConsoleTab(props: { session: Session; store: ConsoleStore }) {
+export function ConsoleTab(props: {
+  session: Session
+  store: ConsoleStore
+  onRevealNode?: (value: RemoteObject) => void
+}) {
   const store = props.store
   const [filter, setFilter] = createSignal('')
   const [levelFilter, setLevelFilter] = createSignal('default')
@@ -47,46 +51,48 @@ export function ConsoleTab(props: { session: Session; store: ConsoleStore }) {
 
   return (
     <SessionContext.Provider value={props.session}>
-      <div class="console">
-        <div class="toolbar">
-          <button
-            type="button"
-            class="icon-button"
-            aria-label="Clear console"
-            onClick={store.clear}
+      <NodeLinkContext.Provider value={props.onRevealNode}>
+        <div class="console">
+          <div class="toolbar">
+            <button
+              type="button"
+              class="icon-button"
+              aria-label="Clear console"
+              onClick={store.clear}
+            >
+              <ClearIcon />
+            </button>
+            <input
+              class="filter"
+              type="search"
+              placeholder="Filter"
+              aria-label="Filter messages"
+              value={filter()}
+              onInput={(event) => setFilter(event.currentTarget.value)}
+            />
+            <select
+              class="select"
+              aria-label="Log levels"
+              value={levelFilter()}
+              onChange={(event) => setLevelFilter(event.currentTarget.value)}
+            >
+              <For each={LEVEL_FILTERS}>
+                {(item) => <option value={item.value}>{item.label}</option>}
+              </For>
+            </select>
+          </div>
+          <div
+            class="messages"
+            ref={list}
+            onScroll={() => {
+              stick = list.scrollHeight - list.scrollTop - list.clientHeight < STICK_THRESHOLD
+            }}
           >
-            <ClearIcon />
-          </button>
-          <input
-            class="filter"
-            type="search"
-            placeholder="Filter"
-            aria-label="Filter messages"
-            value={filter()}
-            onInput={(event) => setFilter(event.currentTarget.value)}
-          />
-          <select
-            class="select"
-            aria-label="Log levels"
-            value={levelFilter()}
-            onChange={(event) => setLevelFilter(event.currentTarget.value)}
-          >
-            <For each={LEVEL_FILTERS}>
-              {(item) => <option value={item.value}>{item.label}</option>}
-            </For>
-          </select>
+            <For each={visible()}>{(entry) => <ConsoleMessage entry={entry} />}</For>
+          </div>
+          <Prompt session={props.session} onRun={run} />
         </div>
-        <div
-          class="messages"
-          ref={list}
-          onScroll={() => {
-            stick = list.scrollHeight - list.scrollTop - list.clientHeight < STICK_THRESHOLD
-          }}
-        >
-          <For each={visible()}>{(entry) => <ConsoleMessage entry={entry} />}</For>
-        </div>
-        <Prompt session={props.session} onRun={run} />
-      </div>
+      </NodeLinkContext.Provider>
     </SessionContext.Provider>
   )
 }

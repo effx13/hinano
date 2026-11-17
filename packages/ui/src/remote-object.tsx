@@ -13,6 +13,35 @@ import { functionSignature } from './format'
  */
 export const SessionContext = createContext<Session>()
 
+/**
+ * Handler for opening a DOM node value elsewhere, such as in the Elements panel. When it is
+ * provided, node values get a small reveal button.
+ */
+export const NodeLinkContext = createContext<(value: RemoteObject) => void>()
+
+function NodeSummary(props: { value: RemoteObject }) {
+  const reveal = useContext(NodeLinkContext)
+  return (
+    <span class="v-node">
+      {props.value.description}
+      <Show when={reveal && props.value.objectId}>
+        <button
+          type="button"
+          class="v-node-link"
+          aria-label="Reveal in Elements"
+          title="Reveal in Elements"
+          onClick={(event) => {
+            event.stopPropagation()
+            reveal!(props.value)
+          }}
+        >
+          ↗
+        </button>
+      </Show>
+    </span>
+  )
+}
+
 function useSession(): Session {
   const session = useContext(SessionContext)
   if (!session) throw new Error('noah: missing SessionContext')
@@ -95,7 +124,7 @@ export function ValueSummary(props: { value: RemoteObject }) {
         <span class="v-error">{props.value.description}</span>
       </Match>
       <Match when={props.value.subtype === 'node'}>
-        <span class="v-node">{props.value.description}</span>
+        <NodeSummary value={props.value} />
       </Match>
       <Match when={props.value.subtype === 'regexp'}>
         <span class="v-regexp">{props.value.description}</span>

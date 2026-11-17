@@ -18,7 +18,7 @@ export function ToolbarButton(
     children: JSX.Element
   } & Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, 'children'>,
 ) {
-  const [local, rest] = splitProps(props, ['label', 'active', 'children'])
+  const [local, rest] = splitProps(props, ['label', 'active', 'children', 'onClick'])
 
   return (
     <button
@@ -28,6 +28,12 @@ export function ToolbarButton(
       aria-label={local.label}
       aria-pressed={local.active === undefined ? undefined : local.active}
       title={local.label}
+      // Spread handlers are delegated to document, which never sees shadow root clicks.
+      onClick={(event) => {
+        const handler = local.onClick
+        if (typeof handler === 'function') handler(event)
+        else if (handler) handler[0](handler[1], event)
+      }}
       {...rest}
     >
       {local.children}
