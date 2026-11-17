@@ -1,0 +1,151 @@
+import { defineDomain } from '@noah/agent'
+import type { Cookie } from '@noah/protocol'
+import { decodeBody } from './body'
+import { patchBeacon, patchFetch, patchXhr } from './http'
+import { createRecorder, now } from './recorder'
+import { observeResources } from './resources'
+import { patchEventSource, patchWebSocket } from './sockets'
+
+type Win = typeof globalThis
+
+function pluginPrefix(target: Win): string | undefined {
+  const script = target.document?.currentScript as HTMLScriptElement | null | undefined
+  if (script?.tagName !== 'SCRIPT' || !script.src) return undefined
+  return script.src.replace(/[^/]*$/, 'plugins/')
+}
+
+function readCookies(target: Win): Cookie[] {
+  const raw = target.document?.cookie ?? ''
+  return raw
+    .split(';')
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => {
+      const index = part.indexOf('=')
+      const name = index < 0 ? '' : part.slice(0, index)
+      const value = index < 0 ? part : part.slice(index + 1)
+      try {
+        return { name: decodeURIComponent(name), value: decodeURIComponent(value) }
+      } catch {
+        return { name, value }
+      }
+    })
+}
+
+function watchNavigation(target: Win, onChange: (url: string) => void): () => void {
+  const history = target.history
+  let last = target.location?.href
+  const check = () => {
+    const url = target.location?.href
+    if (url && url !== last) {
+      last = url
+      onChange(url)
+    }
+  }
+
+  const pushState = history?.pushState
+  if (pushState) {
+    history.pushState = function (this: History, ...args: Parameters<History['pushState']>) {
+      const result = pushState.apply(this, args)
+      check()
+      return result
+    }
+  }
+  target.addEventListener?.('popstate', check)
+
+  return () => {
+    target.removeEventListener?.('popstate', check)
+    if (pushState && history.pushState !== pushState) history.pushState = pushState
+  }
+}
+
+/**
+ * Page-side `Network` domain. It patches fetch, XMLHttpRequest, sendBeacon, WebSocket and
+ * EventSource and reads Resource Timing, so requests are captured from the moment noah loads.
+ */
+export const networkDomain = defineDomain(({ target, emit }) => {
+  const recorder = createRecorder(emit)
+  const originalFetch = typeof target.fetch === 'function' ? target.fetch : undefined
+
+  const record = (requestId: string) => {
+    const item = recorder.get(requestId)
+    if (!item) throw new Error(`No resource with given identifier found`)
+    return item
+  }
+
+  return {
+    names: ['Network'],
+
+    install() {
+      const installedAt = now()
+      const cleanups = [
+        patchFetch(target, recorder),
+        patchXhr(target, recorder),
+        patchBeacon(target, recorder),
+        patchWebSocket(target, recorder),
+        patchEventSource(target, recorder),
+        observeResources(target, recorder, {
+          fetch: originalFetch,
+          ignorePrefix: pluginPrefix(target),
+          installedAt,
+        }),
+        watchNavigation(target, (url) => emit('Network.navigated', { url, timestamp: now() })),
+      ]
+
+      return () => {
+        cleanups.forEach((cleanup) => cleanup?.())
+        recorder.clear()
+      }
+    },
+
+    replay: () => recorder.replay(),
+
+    handlers: {
+      async 'Network.getResponseBody'({ requestId }) {
+        const item = record(requestId)
+        if (!item.body && item.load) {
+          const loaded = await item.load()
+          if (loaded) recorder.store(item, loaded)
+        }
+        if (!item.body) throw new Error('No data found for resource with given identifier')
+        return decodeBody(item.body)
+      },
+
+      'Network.getRequestPostData'({ requestId }) {
+        const item = record(requestId)
+        if (item.postData === undefined) throw new Error('No post data available for the request')
+        return { postData: item.postData }
+      },
+
+      'Network.replayXHR'({ requestId }) {
+        const item = record(requestId)
+        if (!item.replay) throw new Error('This request cannot be replayed')
+        item.replay()
+        return {}
+      },
+
+      'Network.clearLog'() {
+        recorder.clear()
+        return {}
+      },
+
+      'Network.getCookies'() {
+        return { cookies: readCookies(target) }
+      },
+
+      'Network.setCookie'({ name, value, path, expires }) {
+        let cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; path=${path ?? '/'}`
+        if (expires !== undefined) cookie += `; expires=${new Date(expires).toUTCString()}`
+        target.document.cookie = cookie
+        return { success: readCookies(target).some((item) => item.name === name) }
+      },
+
+      'Network.deleteCookies'({ name, path }) {
+        const expired = `${encodeURIComponent(name)}=; expires=Thu, 01 Jan 1970 00:00:00 GMT`
+        target.document.cookie = `${expired}; path=${path ?? '/'}`
+        if (!path) target.document.cookie = expired
+        return {}
+      },
+    },
+  }
+})

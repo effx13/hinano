@@ -26,6 +26,16 @@ export interface NetworkRequest {
   hasPostData?: boolean
 }
 
+/** Phases of a request in milliseconds, taken from Resource Timing when the browser exposes them. */
+export interface NetworkTiming {
+  queueing?: number
+  dns?: number
+  connect?: number
+  ssl?: number
+  waiting?: number
+  download?: number
+}
+
 export interface NetworkResponse {
   url: string
   status: number
@@ -42,18 +52,26 @@ export interface Initiator {
   stack?: StackTrace
 }
 
+/** A WebSocket message. Opcode 1 is text; binary frames carry only a size summary. */
+export interface WebSocketFrame {
+  opcode: number
+  payloadData: string
+}
+
 export interface Cookie {
   name: string
   value: string
 }
 
+// Event timestamps are epoch milliseconds with sub-millisecond precision
+// (`performance.timeOrigin + performance.now()`).
 declare module '../messages' {
   interface ProtocolMethods {
     'Network.enable': { params: Record<string, never>; result: Record<string, never> }
     'Network.disable': { params: Record<string, never>; result: Record<string, never> }
     'Network.getResponseBody': {
       params: { requestId: RequestId }
-      result: { body: string; base64Encoded: boolean }
+      result: { body: string; base64Encoded: boolean; truncated?: boolean }
     }
     'Network.getRequestPostData': {
       params: { requestId: RequestId }
@@ -96,6 +114,10 @@ declare module '../messages' {
       requestId: RequestId
       timestamp: number
       encodedDataLength: number
+      decodedBodySize?: number
+      /** The stored body stops at the size cap. */
+      bodyTruncated?: boolean
+      timing?: NetworkTiming
     }
     'Network.loadingFailed': {
       requestId: RequestId
@@ -108,14 +130,19 @@ declare module '../messages' {
     'Network.webSocketFrameSent': {
       requestId: RequestId
       timestamp: number
-      response: { opcode: number; payloadData: string }
+      response: WebSocketFrame
     }
     'Network.webSocketFrameReceived': {
       requestId: RequestId
       timestamp: number
-      response: { opcode: number; payloadData: string }
+      response: WebSocketFrame
     }
-    'Network.webSocketClosed': { requestId: RequestId; timestamp: number }
+    'Network.webSocketClosed': {
+      requestId: RequestId
+      timestamp: number
+      code?: number
+      reason?: string
+    }
     'Network.eventSourceMessageReceived': {
       requestId: RequestId
       timestamp: number
@@ -123,5 +150,7 @@ declare module '../messages' {
       eventId: string
       data: string
     }
+    /** The page changed its URL without reloading, through `history.pushState` or back/forward. */
+    'Network.navigated': { url: string; timestamp: number }
   }
 }

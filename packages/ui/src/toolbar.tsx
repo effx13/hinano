@@ -20,20 +20,22 @@ export function ToolbarButton(
 ) {
   const [local, rest] = splitProps(props, ['label', 'active', 'children', 'onClick'])
 
+  const click = (event: MouseEvent & { currentTarget: HTMLButtonElement; target: Element }) => {
+    const handler = local.onClick
+    if (typeof handler === 'function') handler(event)
+    else if (Array.isArray(handler)) handler[0](handler[1], event)
+  }
+
+  // With a spread, onClick is delegated to document, which the shell's event isolation blocks.
   return (
     <button
       type="button"
       class="icon-button"
       classList={{ active: !!local.active }}
+      on:click={click as (event: MouseEvent) => void}
       aria-label={local.label}
       aria-pressed={local.active === undefined ? undefined : local.active}
       title={local.label}
-      // Spread handlers are delegated to document, which never sees shadow root clicks.
-      onClick={(event) => {
-        const handler = local.onClick
-        if (typeof handler === 'function') handler(event)
-        else if (handler) handler[0](handler[1], event)
-      }}
       {...rest}
     >
       {local.children}
