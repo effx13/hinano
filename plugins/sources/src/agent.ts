@@ -47,6 +47,20 @@ function truncate(content: string) {
     : { content, base64Encoded: false }
 }
 
+async function fetchText(url: string): Promise<string> {
+  if (!pageFetch) throw new Error('This browser cannot fetch resources')
+  let response: Response
+  try {
+    response = await pageFetch(url, { credentials: 'same-origin' })
+  } catch {
+    throw new Error(
+      'Could not read this file. It is probably on another origin that does not allow reading it (CORS).',
+    )
+  }
+  if (!response.ok) throw new Error(`Could not read this file: HTTP ${response.status}`)
+  return response.text()
+}
+
 /** Lists scripts, stylesheets and other files the page loaded, and reads their text. */
 export const sourcesDomain = defineDomain(({ target }) => {
   const doc = () => target.document
@@ -126,20 +140,6 @@ export const sourcesDomain = defineDomain(({ target }) => {
     }
 
     return resources
-  }
-
-  const fetchText = async (url: string) => {
-    if (!pageFetch) throw new Error('This browser cannot fetch resources')
-    let response: Response
-    try {
-      response = await pageFetch(url, { credentials: 'same-origin' })
-    } catch {
-      throw new Error(
-        'Could not read this file. It is probably on another origin that does not allow reading it (CORS).',
-      )
-    }
-    if (!response.ok) throw new Error(`Could not read this file: HTTP ${response.status}`)
-    return response.text()
   }
 
   const content = async (id: string) => {

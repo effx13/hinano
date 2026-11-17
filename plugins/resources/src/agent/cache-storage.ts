@@ -1,6 +1,20 @@
 import { defineDomain } from '@noah/agent'
 import type { CacheEntry } from '@noah/protocol'
 
+async function describe(cache: Cache, request: Request): Promise<CacheEntry> {
+  const response = await cache.match(request)
+  const length = Number(response?.headers.get('content-length'))
+
+  return {
+    requestURL: request.url,
+    requestMethod: request.method,
+    responseStatus: response?.status ?? 0,
+    responseType: response?.type ?? '',
+    contentType: response?.headers.get('content-type') ?? undefined,
+    contentLength: Number.isFinite(length) && length > 0 ? length : undefined,
+  }
+}
+
 /** Page-side `CacheStorage` domain for the Cache API. */
 export const cacheStorageDomain = defineDomain(({ target }) => {
   const cachesOf = (): CacheStorage | undefined =>
@@ -16,20 +30,6 @@ export const cacheStorageDomain = defineDomain(({ target }) => {
     const caches = required()
     if (!(await caches.has(name))) throw new Error(`Cache "${name}" does not exist`)
     return caches.open(name)
-  }
-
-  const describe = async (cache: Cache, request: Request): Promise<CacheEntry> => {
-    const response = await cache.match(request)
-    const length = Number(response?.headers.get('content-length'))
-
-    return {
-      requestURL: request.url,
-      requestMethod: request.method,
-      responseStatus: response?.status ?? 0,
-      responseType: response?.type ?? '',
-      contentType: response?.headers.get('content-type') ?? undefined,
-      contentLength: Number.isFinite(length) && length > 0 ? length : undefined,
-    }
   }
 
   return {

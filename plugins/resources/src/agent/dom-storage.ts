@@ -2,6 +2,12 @@ import { defineDomain } from '@noah/agent'
 import { patchMethod } from '@noah/plugin-kit'
 import type { StorageId, StorageItem } from '@noah/protocol'
 
+function safely(report: () => void) {
+  try {
+    report()
+  } catch {}
+}
+
 type StorageMethods = Pick<Storage, 'setItem' | 'removeItem' | 'clear'>
 
 /**
@@ -39,12 +45,6 @@ export const domStorageDomain = defineDomain(({ target, emit }) => {
     else if (oldValue !== newValue) {
       emit('DOMStorage.domStorageItemUpdated', { storageId, key, oldValue, newValue })
     }
-  }
-
-  const safely = (report: () => void) => {
-    try {
-      report()
-    } catch {}
   }
 
   const onStorage = (event: StorageEvent) => {

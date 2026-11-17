@@ -22,6 +22,11 @@ const KIND_CLASS = [
   'hl-prop',
 ]
 
+function grow<T extends Uint32Array | Uint8Array>(array: T, next: T): T {
+  next.set(array)
+  return next
+}
+
 const COMMENT = 1
 const STRING = 2
 const NUMBER = 3
@@ -71,7 +76,7 @@ const GRAMMARS: Record<Exclude<CodeLanguage, 'text'>, { pattern: RegExp; kinds: 
 export function codeLanguage(url: string, mimeType = ''): CodeLanguage {
   const path = url.split(/[?#]/)[0]!.toLowerCase()
   if (/json/.test(mimeType) || /\.(json|map)$/.test(path)) return 'json'
-  if (/css/.test(mimeType) || /\.css$/.test(path)) return 'css'
+  if (mimeType.includes('css') || path.endsWith('.css')) return 'css'
   if (/html/.test(mimeType) || /\.html?$/.test(path)) return 'html'
   if (/javascript|ecmascript|module/.test(mimeType) || /\.(m?js|cjs|jsx|ts|tsx)$/.test(path))
     return 'js'
@@ -102,10 +107,6 @@ export function tokenize(code: string, language: CodeLanguage): Tokens {
       const start = match.index + match[0].indexOf(text)
       if (count === capacity) {
         capacity *= 2
-        const grow = <T extends Uint32Array | Uint8Array>(array: T, next: T) => (
-          next.set(array),
-          next
-        )
         starts = grow(starts, new Uint32Array(capacity))
         ends = grow(ends, new Uint32Array(capacity))
         kinds = grow(kinds, new Uint8Array(capacity))

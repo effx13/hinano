@@ -72,7 +72,7 @@ describe('IndexedDB', () => {
   })
 
   it('reads pages of data as remote objects', async () => {
-    const { session, agent } = setup()
+    const { session, agent: current } = setup()
     const first = await session.send('IndexedDB.requestData', {
       databaseName: 'shop',
       objectStoreName: 'products',
@@ -89,7 +89,7 @@ describe('IndexedDB', () => {
     })
 
     const objectId = first.objectStoreDataEntries[0]!.value.objectId!
-    expect(agent.store.has(objectId)).toBe(true)
+    expect(current.store.has(objectId)).toBe(true)
 
     const last = await session.send('IndexedDB.requestData', {
       databaseName: 'shop',
@@ -106,7 +106,7 @@ describe('IndexedDB', () => {
       'p24',
       'p25',
     ])
-    expect(agent.store.has(objectId)).toBe(false)
+    expect(current.store.has(objectId)).toBe(false)
   })
 
   it('deletes entries, clears stores and deletes databases', async () => {
