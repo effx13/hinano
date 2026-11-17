@@ -37,6 +37,8 @@ export interface CSSProperty {
 
 export interface CSSRuleMatch {
   selector: string
+  /** The parts of a selector list that match the node. */
+  matchingSelectors?: string[]
   origin: 'regular' | 'inline' | 'user-agent'
   styleSheetUrl?: string
   media?: string[]
@@ -49,7 +51,7 @@ declare module '../messages' {
     'DOM.disable': { params: Record<string, never>; result: Record<string, never> }
     'DOM.getDocument': { params: { depth?: number }; result: { root: DOMNode } }
     'DOM.requestChildNodes': {
-      params: { nodeId: NodeId; depth?: number }
+      params: { nodeId: NodeId; depth?: number; limit?: number }
       result: Record<string, never>
     }
     'DOM.querySelector': {
@@ -69,7 +71,6 @@ declare module '../messages' {
       result: { nodeIds: NodeId[] }
     }
     'DOM.discardSearchResults': { params: { searchId: string }; result: Record<string, never> }
-    'DOM.pushNodesToFrontend': { params: { nodeId: NodeId }; result: { path: NodeId[] } }
     'DOM.getOuterHTML': { params: { nodeId: NodeId }; result: { outerHTML: string } }
     'DOM.setOuterHTML': {
       params: { nodeId: NodeId; outerHTML: string }
