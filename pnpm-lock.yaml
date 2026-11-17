@@ -236,6 +236,16 @@ importers:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
 
+  examples/resources:
+    dependencies:
+      '@noah/devtools':
+        specifier: workspace:*
+        version: link:../../packages/devtools
+    devDependencies:
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
+
   packages/agent:
     dependencies:
       '@noah/protocol':
@@ -762,6 +772,9 @@ importers:
       '@noah/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
+      fake-indexeddb:
+        specifier: 6.2.8
+        version: 6.2.8
       happy-dom:
         specifier: 'catalog:'
         version: 21.0.4
@@ -1778,6 +1791,10 @@ packages:
   expect-type@1.4.0:
     resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
     engines: {node: '>=12.0.0'}
+
+  fake-indexeddb@6.2.8:
+    resolution: {integrity: sha512-mpVW/HLUqwKXJ6F/s0hMgdK1eQfM4ncTHDioNGHWL0WKV3VcZCoZq1NKgboBbAge07aRCO7L48yziKssL59XEQ==}
+    engines: {node: '>=18'}
 
   fast-string-truncated-width@3.0.3:
     resolution: {integrity: sha512-0jjjIEL6+0jag3l2XWWizO64/aZVtpiGE3t0Zgqxv0DPuxiMjvB3M24fCyhZUO4KomJQPj3LTSUnDP3GpdwC0g==}
@@ -2852,6 +2869,8 @@ snapshots:
       '@types/estree': 1.0.10
 
   expect-type@1.4.0: {}
+
+  fake-indexeddb@6.2.8: {}
 
   fast-string-truncated-width@3.0.3: {}
 

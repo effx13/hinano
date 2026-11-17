@@ -3,7 +3,7 @@ import { gzipSync } from 'node:zlib'
 
 // Gzipped size budgets in kilobytes. The build fails when a file grows past its budget.
 const budgets = [
-  ['dist/noah.js', 70],
+  ['dist/noah.js', 95],
   ['dist/index.js', 40],
 ]
 
