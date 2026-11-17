@@ -32,8 +32,12 @@ function replaceConstructor<T extends object>(
     },
   })
 
+  const proto = Original.prototype as { constructor: unknown }
   ;(target as Record<string, unknown>)[name] = Wrapped
+  proto.constructor = Wrapped
+
   return () => {
+    if (proto.constructor === Wrapped) proto.constructor = Original
     if ((target as Record<string, unknown>)[name] === Wrapped) {
       ;(target as Record<string, unknown>)[name] = Original
     }

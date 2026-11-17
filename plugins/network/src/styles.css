@@ -1,3 +1,271 @@
-.placeholder {
-  padding: 12px;
+.network {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.network .record.active {
+  color: var(--noah-error-text);
+}
+
+.chips {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--noah-border);
+  scrollbar-width: none;
+}
+
+.chip {
+  flex: none;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: var(--noah-muted);
+  cursor: pointer;
+}
+
+.chip[aria-checked='true'] {
+  background: var(--noah-bg-hover);
+  color: var(--noah-text);
+}
+
+.network-body {
+  flex: 1;
+  min-height: 0;
+}
+
+.network-summary {
+  flex: none;
+  padding: 3px 8px;
+  overflow: hidden;
+  border-top: 1px solid var(--noah-border);
+  color: var(--noah-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.network .grid tbody tr.failed {
+  color: var(--noah-error-text);
+}
+
+.network .grid tbody tr.failed.selected {
+  background: var(--noah-error-bg);
+  color: var(--noah-error-text);
+}
+
+.network .grid tbody tr.pending td {
+  color: var(--noah-muted);
+}
+
+.request-method {
+  margin-right: 4px;
+  font-weight: 600;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--noah-bg);
+}
+
+.details-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  border-bottom: 1px solid var(--noah-border);
+}
+
+.details-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.notice {
+  flex: none;
+  padding: 0 8px;
+  color: var(--noah-accent);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--noah-border);
+  scrollbar-width: none;
+}
+
+.action {
+  flex: none;
+  white-space: nowrap;
+}
+
+.details-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.details-scroll {
+  min-height: 100%;
+}
+
+.pad {
+  padding: 8px;
+}
+
+.status-error {
+  color: var(--noah-error-text);
+}
+
+.truncated {
+  margin: 0;
+  padding: 4px 8px;
+  background: var(--noah-warning-bg);
+  color: var(--noah-warning-text);
+}
+
+.image-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+}
+
+.image-preview img {
+  max-width: 100%;
+  max-height: 60vh;
+  background: repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 16px 16px;
+}
+
+.html-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  border: 0;
+  background: #fff;
+}
+
+.timing {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.timing-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30% 64px;
+  align-items: center;
+  gap: 8px;
+}
+
+.timing-bar {
+  height: 8px;
+  background: var(--noah-bg-alt);
+}
+
+.timing-bar span {
+  display: block;
+  height: 100%;
+  background: var(--noah-accent);
+}
+
+.timing-value {
+  text-align: right;
+  font-family: var(--noah-font-mono);
+}
+
+.messages {
+  font-family: var(--noah-font-mono);
+}
+
+.frame {
+  display: flex;
+  gap: 6px;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--noah-bg-alt);
+}
+
+.frame-sent {
+  background: color-mix(in srgb, var(--noah-accent) 8%, transparent);
+}
+
+.frame-dir {
+  flex: none;
+  width: 1em;
+  font-weight: 700;
+}
+
+.frame-sent .frame-dir {
+  color: var(--noah-accent);
+}
+
+.frame-received .frame-dir,
+.frame-event .frame-dir {
+  color: var(--noah-string);
+}
+
+.frame-data {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.frame-name {
+  color: var(--noah-keyword);
+}
+
+.frame-time {
+  flex: none;
+  color: var(--noah-muted);
+}
+
+.stack-frame {
+  padding: 2px 0;
+  font-family: var(--noah-font-mono);
+  word-break: break-all;
+}
+
+.paused {
+  color: var(--noah-warning-text);
+}
+
+@media (pointer: coarse) {
+  .chip {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 16px;
+  }
+
+  .details-header {
+    height: 44px;
+  }
+
+  .action {
+    height: 36px;
+  }
+
+  .frame {
+    padding: 8px;
+  }
 }
