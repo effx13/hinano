@@ -11,6 +11,7 @@
     "no-underscore-dangle": "off",
     "import/no-cycle": "error",
     "typescript/consistent-type-imports": "error",
+    "unicorn/no-array-reverse": "off",
     "unicorn/no-array-sort": "off",
     "unicorn/no-null": "off"
   },

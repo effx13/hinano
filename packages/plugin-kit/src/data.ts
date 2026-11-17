@@ -22,10 +22,13 @@ export function formatDuration(ms: number): string {
   return `${minutes} min ${Math.round((ms % 60_000) / 1000)} s`
 }
 
+function pad(value: number, size = 2): string {
+  return String(value).padStart(size, '0')
+}
+
 /** Formats a timestamp as wall-clock time with milliseconds, such as `14:03:22.418`. */
 export function formatTime(timestamp: number): string {
   const date = new Date(timestamp)
-  const pad = (value: number, size = 2) => String(value).padStart(size, '0')
   return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.${pad(date.getMilliseconds(), 3)}`
 }
 
