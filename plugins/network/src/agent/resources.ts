@@ -40,7 +40,7 @@ const INITIATOR_TYPES: Record<string, ResourceType> = {
 }
 
 const CAPTURED = new Set(['fetch', 'xmlhttprequest', 'beacon'])
-const CAPTURED_TYPES = new Set<ResourceType>(['Fetch', 'XHR', 'Beacon'])
+const CAPTURED_TYPES = new Set<ResourceType>(['Fetch', 'XHR', 'Beacon', 'EventSource'])
 
 export function classify(url: string, initiatorType: string): { type: ResourceType; mime: string } {
   let path = url
@@ -106,6 +106,14 @@ export function observeResources(
     if (!response.body) return undefined
     const { bytes, truncated } = await readStream(response.body, bodyLimit(mime))
     return bytesBody(bytes, mime, truncated)
+  }
+
+  // EventSource connections show up as `other` resources; they are already recorded.
+  const isCaptured = (url: string) => {
+    for (const record of recorder.records.values()) {
+      if (record.request.url === url && CAPTURED_TYPES.has(record.type)) return true
+    }
+    return false
   }
 
   const enrich = (entry: PerformanceResourceTiming) => {
@@ -174,10 +182,10 @@ export function observeResources(
   const handle = (entry: PerformanceEntry) => {
     const resource = entry as PerformanceResourceTiming
     const initiatorType = resource.initiatorType || 'other'
+    const late = entry.startTime + origin >= options.installedAt
     try {
-      if (!CAPTURED.has(initiatorType)) add(resource, initiatorType)
-      else if (entry.startTime + origin < options.installedAt) add(resource, initiatorType)
-      else enrich(resource)
+      if (late && (CAPTURED.has(initiatorType) || isCaptured(entry.name))) enrich(resource)
+      else add(resource, initiatorType)
     } catch {}
   }
 

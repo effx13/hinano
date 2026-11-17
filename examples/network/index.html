@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>noah · network</title>
+    <script src="/noah.js"></script>
+    <link rel="stylesheet" href="./demo.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Network</h1>
+      <p>Each button makes a request that shows up in the Network panel.</p>
+      <img src="/api/image.png?from=markup" width="16" height="16" alt="" />
+      <section class="actions">
+        <button data-action="json">fetch JSON</button>
+        <button data-action="post">fetch POST JSON</button>
+        <button data-action="form">fetch form data</button>
+        <button data-action="xhr">XHR</button>
+        <button data-action="html">fetch HTML</button>
+        <button data-action="image">fetch image</button>
+        <button data-action="slow">slow fetch</button>
+        <button data-action="abort">aborted fetch</button>
+        <button data-action="error">500 error</button>
+        <button data-action="offline">network error</button>
+        <button data-action="beacon">sendBeacon</button>
+        <button data-action="websocket">WebSocket</button>
+        <button data-action="events">EventSource</button>
+        <button data-action="img">image tag</button>
+        <button data-action="script">script tag</button>
+        <button data-action="navigate">pushState</button>
+      </section>
+      <pre id="output"></pre>
+    </main>
+    <script type="module" src="./demo.ts"></script>
+  </body>
+</html>
