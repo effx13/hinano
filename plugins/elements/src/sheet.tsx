@@ -7,10 +7,15 @@ export interface SheetAction {
 }
 
 export function ActionSheet(props: { title: string; actions: SheetAction[]; onClose(): void }) {
+  // A tap that opened the sheet must not also close it through the backdrop.
+  const opened = Date.now()
+
   return (
     <div
       class="el-backdrop"
-      onClick={(event) => event.target === event.currentTarget && props.onClose()}
+      onClick={(event) =>
+        event.target === event.currentTarget && Date.now() - opened > 400 && props.onClose()
+      }
     >
       <div class="el-sheet" role="menu" aria-label={props.title}>
         <div class="el-sheet-title">{props.title}</div>

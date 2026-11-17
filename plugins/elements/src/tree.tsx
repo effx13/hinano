@@ -86,6 +86,11 @@ function longPress(element: HTMLElement, onPress: () => void) {
     event.stopPropagation()
     event.preventDefault()
   }
+  // Without this the tap's synthetic click lands on the sheet that just opened.
+  const touchEnd = (event: TouchEvent) => {
+    cancel()
+    if (fired && event.cancelable) event.preventDefault()
+  }
   const menu = (event: Event) => {
     event.preventDefault()
     cancel()
@@ -97,6 +102,7 @@ function longPress(element: HTMLElement, onPress: () => void) {
   element.addEventListener('pointermove', move)
   element.addEventListener('pointerup', cancel)
   element.addEventListener('pointercancel', cancel)
+  element.addEventListener('touchend', touchEnd)
   element.addEventListener('click', click, true)
   element.addEventListener('contextmenu', menu)
   onCleanup(() => {
@@ -105,6 +111,7 @@ function longPress(element: HTMLElement, onPress: () => void) {
     element.removeEventListener('pointermove', move)
     element.removeEventListener('pointerup', cancel)
     element.removeEventListener('pointercancel', cancel)
+    element.removeEventListener('touchend', touchEnd)
     element.removeEventListener('click', click, true)
     element.removeEventListener('contextmenu', menu)
   })
