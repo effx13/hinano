@@ -37,21 +37,21 @@ function px(value: string): number {
   return parseFloat(value) || 0
 }
 
-function inset(rect: Rect, sides: Sides): Rect {
+function inset(rect: Rect, by: Sides): Rect {
   return {
-    x: rect.x + sides.left,
-    y: rect.y + sides.top,
-    width: Math.max(0, rect.width - sides.left - sides.right),
-    height: Math.max(0, rect.height - sides.top - sides.bottom),
+    x: rect.x + by.left,
+    y: rect.y + by.top,
+    width: Math.max(0, rect.width - by.left - by.right),
+    height: Math.max(0, rect.height - by.top - by.bottom),
   }
 }
 
-function outset(rect: Rect, sides: Sides): Rect {
+function outset(rect: Rect, by: Sides): Rect {
   return inset(rect, {
-    top: -sides.top,
-    right: -sides.right,
-    bottom: -sides.bottom,
-    left: -sides.left,
+    top: -by.top,
+    right: -by.right,
+    bottom: -by.bottom,
+    left: -by.left,
   })
 }
 
@@ -187,6 +187,25 @@ export function elementAt(doc: Document, x: number, y: number): Element | undefi
   return undefined
 }
 
+function place(box: HTMLElement, outer: Rect, inner: Rect | undefined) {
+  Object.assign(box.style, {
+    left: `${outer.x}px`,
+    top: `${outer.y}px`,
+    width: `${outer.width}px`,
+    height: `${outer.height}px`,
+  })
+  if (!inner) return
+  box.style.borderTopWidth = `${Math.max(0, inner.y - outer.y)}px`
+  box.style.borderLeftWidth = `${Math.max(0, inner.x - outer.x)}px`
+  box.style.borderRightWidth = `${Math.max(0, outer.x + outer.width - inner.x - inner.width)}px`
+  box.style.borderBottomWidth = `${Math.max(0, outer.y + outer.height - inner.y - inner.height)}px`
+}
+
+function swallow(event: Event) {
+  event.preventDefault()
+  event.stopImmediatePropagation()
+}
+
 export interface Overlay {
   highlight(node: Node): void
   hide(): void
@@ -267,20 +286,6 @@ export function createOverlay(win: Window & typeof globalThis, options: OverlayO
     shadow.append(label)
   }
 
-  const place = (box: HTMLElement, outer: Rect, inner: Rect | undefined) => {
-    Object.assign(box.style, {
-      left: `${outer.x}px`,
-      top: `${outer.y}px`,
-      width: `${outer.width}px`,
-      height: `${outer.height}px`,
-    })
-    if (!inner) return
-    box.style.borderTopWidth = `${Math.max(0, inner.y - outer.y)}px`
-    box.style.borderLeftWidth = `${Math.max(0, inner.x - outer.x)}px`
-    box.style.borderRightWidth = `${Math.max(0, outer.x + outer.width - inner.x - inner.width)}px`
-    box.style.borderBottomWidth = `${Math.max(0, outer.y + outer.height - inner.y - inner.height)}px`
-  }
-
   const draw = () => {
     frame = 0
     if (!current) return
@@ -339,11 +344,6 @@ export function createOverlay(win: Window & typeof globalThis, options: OverlayO
     swallowUntil = Date.now() + 600
     highlight(element)
     options.onPick(element)
-  }
-
-  const swallow = (event: Event) => {
-    event.preventDefault()
-    event.stopImmediatePropagation()
   }
 
   const onEvent = (event: Event) => {

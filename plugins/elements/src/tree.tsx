@@ -117,6 +117,10 @@ function longPress(element: HTMLElement, onPress: () => void) {
   })
 }
 
+function indent(depth: number) {
+  return { 'padding-left': `${depth * INDENT + 18}px` }
+}
+
 function OpenTag(props: {
   node: ModelNode
   selected: boolean
@@ -179,8 +183,6 @@ function TreeNode(props: {
   const open = () => expandable() && node.expanded()
   const list = createMemo(() => (open() ? children(model, node) : []))
   const hidden = () => Math.max(0, node.count() - (node.children()?.length ?? 0))
-  const indent = (depth: number) => ({ 'padding-left': `${depth * INDENT + 18}px` })
-
   const toggle = () => model.expand(node.id, !node.expanded())
 
   const tap = () => {

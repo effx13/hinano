@@ -25,6 +25,11 @@ function outerHTML(node: Node): string {
   return node.nodeValue ?? node.textContent ?? ''
 }
 
+function documentOrder(a: Node, b: Node): number {
+  if (a === b) return 0
+  return a.compareDocumentPosition(b) & 4 ? -1 : 1
+}
+
 function searchNodes(doc: Document, query: string): Node[] {
   const results = new Set<Node>()
   const text = query.trim().toLowerCase()
@@ -62,9 +67,7 @@ function searchNodes(doc: Document, query: string): Node[] {
   const ordered = Array.from(results).filter(
     (node) => !node.parentElement?.closest('noah-devtools'),
   )
-  const position = (a: Node, b: Node) =>
-    a === b ? 0 : a.compareDocumentPosition(b) & 4 /* FOLLOWING */ ? -1 : 1
-  return ordered.sort(position).slice(0, MAX_SEARCH_RESULTS)
+  return ordered.sort(documentOrder).slice(0, MAX_SEARCH_RESULTS)
 }
 
 /** Page-side protocol domains used by the Elements panel: `DOM`, `CSS` and `Overlay`. */
