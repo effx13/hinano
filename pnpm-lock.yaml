@@ -238,7 +238,7 @@ importers:
         specifier: 'catalog:'
         version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
 
-  packages/devtools:
+  packages/core:
     dependencies:
       '@noah/agent':
         specifier: workspace:*
@@ -252,9 +252,64 @@ importers:
       '@noah/protocol':
         specifier: workspace:*
         version: link:../protocol
+      '@noah/ui':
+        specifier: workspace:*
+        version: link:../ui
       solid-js:
         specifier: 'catalog:'
         version: 1.9.19
+    devDependencies:
+      '@noah/vite-config':
+        specifier: workspace:*
+        version: link:../vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.16(solid-js@1.9.19)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
+
+  packages/devtools:
+    dependencies:
+      '@noah/agent':
+        specifier: workspace:*
+        version: link:../agent
+      '@noah/core':
+        specifier: workspace:*
+        version: link:../core
+      '@noah/plugin-console':
+        specifier: workspace:*
+        version: link:../../plugins/console
+      '@noah/plugin-elements':
+        specifier: workspace:*
+        version: link:../../plugins/elements
+      '@noah/plugin-info':
+        specifier: workspace:*
+        version: link:../../plugins/info
+      '@noah/plugin-kit':
+        specifier: workspace:*
+        version: link:../plugin-kit
+      '@noah/plugin-network':
+        specifier: workspace:*
+        version: link:../../plugins/network
+      '@noah/plugin-resources':
+        specifier: workspace:*
+        version: link:../../plugins/resources
+      '@noah/plugin-settings':
+        specifier: workspace:*
+        version: link:../../plugins/settings
+      '@noah/plugin-sources':
+        specifier: workspace:*
+        version: link:../../plugins/sources
     devDependencies:
       '@noah/plugin-angular':
         specifier: workspace:*
@@ -262,9 +317,6 @@ importers:
       '@noah/plugin-graphql':
         specifier: workspace:*
         version: link:../../plugins/graphql
-      '@noah/plugin-hello':
-        specifier: workspace:*
-        version: link:../../plugins/hello
       '@noah/plugin-preact':
         specifier: workspace:*
         version: link:../../plugins/preact
@@ -304,12 +356,6 @@ importers:
       vite:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
-      vite-plugin-solid:
-        specifier: 'catalog:'
-        version: 2.11.16(solid-js@1.9.19)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
 
   packages/hooks:
     dependencies:
@@ -335,6 +381,9 @@ importers:
 
   packages/plugin-kit:
     dependencies:
+      '@noah/agent':
+        specifier: workspace:*
+        version: link:../agent
       '@noah/protocol':
         specifier: workspace:*
         version: link:../protocol
@@ -342,12 +391,18 @@ importers:
       '@noah/vite-config':
         specifier: workspace:*
         version: link:../vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
       vite:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
 
   packages/protocol:
     devDependencies:
@@ -360,6 +415,37 @@ importers:
       vite:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
+
+  packages/ui:
+    dependencies:
+      '@noah/plugin-kit':
+        specifier: workspace:*
+        version: link:../plugin-kit
+      '@noah/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@noah/vite-config':
+        specifier: workspace:*
+        version: link:../vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.16(solid-js@1.9.19)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
       vitest:
         specifier: 'catalog:'
         version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
@@ -394,6 +480,77 @@ importers:
       vite:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
+
+  plugins/console:
+    dependencies:
+      '@noah/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@noah/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@noah/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@noah/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.16(solid-js@1.9.19)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
+
+  plugins/elements:
+    dependencies:
+      '@noah/agent':
+        specifier: workspace:*
+        version: link:../../packages/agent
+      '@noah/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@noah/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@noah/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@noah/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.16(solid-js@1.9.19)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
 
   plugins/graphql:
     dependencies:
@@ -432,6 +589,80 @@ importers:
       vite:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
+
+  plugins/info:
+    dependencies:
+      '@noah/agent':
+        specifier: workspace:*
+        version: link:../../packages/agent
+      '@noah/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@noah/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@noah/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@noah/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.16(solid-js@1.9.19)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
+
+  plugins/network:
+    dependencies:
+      '@noah/agent':
+        specifier: workspace:*
+        version: link:../../packages/agent
+      '@noah/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@noah/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@noah/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@noah/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.16(solid-js@1.9.19)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
 
   plugins/preact:
     dependencies:
@@ -490,6 +721,77 @@ importers:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
 
+  plugins/resources:
+    dependencies:
+      '@noah/agent':
+        specifier: workspace:*
+        version: link:../../packages/agent
+      '@noah/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@noah/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@noah/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@noah/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.16(solid-js@1.9.19)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
+
+  plugins/settings:
+    dependencies:
+      '@noah/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@noah/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@noah/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@noah/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.16(solid-js@1.9.19)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
+
   plugins/solid:
     dependencies:
       '@noah/plugin-kit':
@@ -508,6 +810,43 @@ importers:
       vite:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
+
+  plugins/sources:
+    dependencies:
+      '@noah/agent':
+        specifier: workspace:*
+        version: link:../../packages/agent
+      '@noah/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@noah/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@noah/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@noah/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.16(solid-js@1.9.19)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
 
   plugins/svelte:
     dependencies:

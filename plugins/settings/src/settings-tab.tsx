@@ -1,54 +1,73 @@
+import type { PluginContext, SettingsSection, ThemeSetting } from '@noah/plugin-kit'
+import { isSafeUrl } from '@noah/plugin-kit'
 import { createSignal, For, onCleanup, Show } from 'solid-js'
-import { useDevtools } from '../../context'
-import type { ThemeSetting } from '../../utils/storage'
+import { SectionView } from './section-view'
 
-const CORE_PLUGINS = new Set([
-  'console',
-  'elements',
-  'network',
-  'application',
-  'sources',
-  'info',
-  'settings',
-])
+const THEMES: Array<{ value: ThemeSetting; label: string }> = [
+  { value: 'system', label: 'System' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+]
 
-export function SettingsTab() {
-  const devtools = useDevtools()
+function useSubscription<T>(read: () => T, subscribe: (listener: () => void) => () => void) {
+  const [value, setValue] = createSignal(read())
+  onCleanup(subscribe(() => setValue(() => read())))
+  return value
+}
+
+export function SettingsTab(props: { context: PluginContext }) {
+  const { plugins, ui, extensions } = props.context
+
+  const loaded = useSubscription(() => plugins.list(), plugins.subscribe)
+  const autoload = useSubscription(() => plugins.autoload().slice(), plugins.subscribe)
+  const [detected, setDetected] = createSignal(plugins.detectedHooks())
+  const [theme, setTheme] = createSignal(ui.themeSetting())
+  const [sections, setSections] = createSignal<SettingsSection[]>(
+    extensions.list('settings.section'),
+  )
+
   const [url, setUrl] = createSignal('')
   const [status, setStatus] = createSignal<{ ok: boolean; text: string }>()
   const [busy, setBusy] = createSignal<string>()
 
-  const isLoaded = (id: string) => devtools.plugins().some((plugin) => plugin.id === id)
-  const [detected, setDetected] = createSignal(devtools.detectedHooks())
-  const timer = setInterval(() => setDetected(devtools.detectedHooks()), 2000)
+  const timer = setInterval(() => setDetected(plugins.detectedHooks()), 2000)
   onCleanup(() => clearInterval(timer))
+  onCleanup(extensions.subscribe('settings.section', setSections))
 
-  const sortedBuiltins = () => {
+  const isLoaded = (id: string) => loaded().some((plugin) => plugin.id === id)
+
+  const manifests = () => {
     const found = detected()
-    return devtools.builtins
+    const score = (hook?: string) => Number(!!hook && found.includes(hook))
+    return plugins
+      .manifests()
       .slice()
-      .sort(
-        (a, b) =>
-          Number(!!b.hook && found.includes(b.hook)) - Number(!!a.hook && found.includes(a.hook)),
-      )
+      .sort((a, b) => score(b.hook) - score(a.hook) || a.name.localeCompare(b.name))
   }
-
-  const toggleAutoload = (id: string, enabled: boolean) =>
-    devtools.setSettings('autoload', (list) =>
-      enabled ? Array.from(new Set(list.concat(id))) : list.filter((item) => item !== id),
-    )
 
   const load = async (target: string) => {
     setBusy(target)
     setStatus()
+
     try {
-      await devtools.load(target)
+      await plugins.load(target)
       setStatus({ ok: true, text: `Loaded ${target}` })
     } catch (error) {
       setStatus({ ok: false, text: String((error as Error).message ?? error) })
     } finally {
       setBusy()
     }
+  }
+
+  const submitUrl = (event: SubmitEvent) => {
+    event.preventDefault()
+    const value = url().trim()
+
+    if (!isSafeUrl(value)) {
+      setStatus({ ok: false, text: 'Only http and https URLs can be loaded' })
+      return
+    }
+    void load(value)
   }
 
   return (
@@ -59,25 +78,25 @@ export function SettingsTab() {
           <span>Theme</span>
           <select
             class="select"
-            value={devtools.settings.theme}
-            onChange={(event) =>
-              devtools.setSettings('theme', event.currentTarget.value as ThemeSetting)
-            }
+            value={theme()}
+            onChange={(event) => {
+              const value = event.currentTarget.value as ThemeSetting
+              setTheme(value)
+              ui.setThemeSetting(value)
+            }}
           >
-            <option value="system">System</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
+            <For each={THEMES}>{(item) => <option value={item.value}>{item.label}</option>}</For>
           </select>
         </label>
-        <button type="button" class="button" onClick={() => devtools.setSettings('launcher', null)}>
+        <button type="button" class="button" onClick={() => ui.resetLauncher()}>
           Reset launcher position
         </button>
       </section>
 
-      <Show when={devtools.builtins.length}>
+      <Show when={plugins.manifests().length}>
         <section>
           <h3>Integrations</h3>
-          <For each={sortedBuiltins()}>
+          <For each={manifests()}>
             {(manifest) => (
               <div class="integration">
                 <div class="integration-text">
@@ -93,8 +112,10 @@ export function SettingsTab() {
                   <label class="check">
                     <input
                       type="checkbox"
-                      checked={devtools.settings.autoload.includes(manifest.id)}
-                      onChange={(event) => toggleAutoload(manifest.id, event.currentTarget.checked)}
+                      checked={autoload().includes(manifest.id)}
+                      onChange={(event) =>
+                        plugins.setAutoload(manifest.id, event.currentTarget.checked)
+                      }
                     />
                     Load automatically
                   </label>
@@ -115,13 +136,8 @@ export function SettingsTab() {
 
       <section>
         <h3>Load script</h3>
-        <form
-          class="row"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (url().trim()) void load(url().trim())
-          }}
-        >
+        <p class="muted">Scripts run with full access to this page. Only load code you trust.</p>
+        <form class="row" onSubmit={submitUrl}>
           <input
             class="filter"
             type="url"
@@ -140,13 +156,21 @@ export function SettingsTab() {
         </Show>
       </section>
 
+      <For
+        each={sections()
+          .slice()
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))}
+      >
+        {(section) => <SectionView section={section} context={props.context} />}
+      </For>
+
       <section>
         <h3>Plugins</h3>
-        <For each={devtools.plugins().filter((plugin) => !CORE_PLUGINS.has(plugin.id))}>
+        <For each={loaded().filter((plugin) => !plugin.preset)}>
           {(plugin) => (
             <div class="row">
               <span>{plugin.name}</span>
-              <button type="button" class="button" onClick={() => devtools.remove(plugin.id)}>
+              <button type="button" class="button" onClick={() => plugins.remove(plugin.id)}>
                 Remove
               </button>
             </div>
@@ -154,7 +178,7 @@ export function SettingsTab() {
         </For>
       </section>
 
-      <p class="muted">noah v{devtools.version}</p>
+      <p class="muted">noah v{props.context.version}</p>
     </div>
   )
 }

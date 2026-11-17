@@ -1,7 +1,8 @@
 import type { RemoteObject } from '@noah/protocol'
 import { describe, expect, it } from 'vitest'
-import { parseCompletionQuery } from '../src/tabs/console/completion'
-import { formatArgs, functionSignature, sanitizeStyle } from '../src/tabs/console/format'
+import { parseCompletionQuery } from '../src/completion'
+import { functionSignature } from '@noah/ui/format'
+import { formatArgs, sanitizeStyle } from '../src/format'
 
 const str = (value: string): RemoteObject => ({ type: 'string', value })
 const num = (value: number): RemoteObject => ({ type: 'number', value, description: String(value) })

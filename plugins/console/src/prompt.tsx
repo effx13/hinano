@@ -1,6 +1,6 @@
 import type { Session } from '@noah/protocol'
 import { createSignal, For, onCleanup, Show } from 'solid-js'
-import { PlayIcon } from '../../components/icons'
+import { PlayIcon } from '@noah/ui/icons'
 import { createCompleter, parseCompletionQuery } from './completion'
 import type { CompletionQuery } from './completion'
 

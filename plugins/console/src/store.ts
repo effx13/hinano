@@ -6,7 +6,7 @@ import type {
   Session,
   StackTrace,
 } from '@noah/protocol'
-import { createSignal, onCleanup } from 'solid-js'
+import { createSignal } from 'solid-js'
 import { plainText } from './format'
 
 export type Level = 'verbose' | 'info' | 'warning' | 'error'
@@ -38,8 +38,9 @@ export function entryText(entry: ConsoleEntry): string {
   return entry.text ?? entry.args.map(plainText).join(' ')
 }
 
-export function createConsoleStore(session: Session) {
+export function createConsoleStore(session: Session, onErrorCount?: (count: number) => void) {
   const [entries, setEntries] = createSignal<ConsoleEntry[]>([])
+  let errors = 0
   let nextId = 1
   let depth = 0
   let pending: ConsoleEntry[] = []
@@ -59,6 +60,8 @@ export function createConsoleStore(session: Session) {
     entry: Omit<ConsoleEntry, 'id' | 'depth' | 'timestamp'> & { timestamp?: number },
   ) => {
     pending.push({ timestamp: Date.now(), ...entry, id: nextId++, depth })
+    if (entry.level === 'error') onErrorCount?.(++errors)
+
     if (!scheduled) {
       scheduled = true
       queueMicrotask(flush)
@@ -68,6 +71,8 @@ export function createConsoleStore(session: Session) {
   const reset = () => {
     pending = []
     depth = 0
+    errors = 0
+    onErrorCount?.(0)
     setEntries([])
   }
 
@@ -109,7 +114,6 @@ export function createConsoleStore(session: Session) {
     session.on('Runtime.consoleAPICalled', onConsole),
     session.on('Runtime.exceptionThrown', onException),
   ]
-  onCleanup(() => disposers.forEach((dispose) => dispose()))
 
   void session.send('Runtime.enable', {})
 
@@ -139,7 +143,9 @@ export function createConsoleStore(session: Session) {
     void session.send('Runtime.discardConsoleEntries', {})
   }
 
-  return { entries, evaluate, clear }
+  const dispose = () => disposers.forEach((off) => off())
+
+  return { entries, evaluate, clear, dispose }
 }
 
 export type ConsoleStore = ReturnType<typeof createConsoleStore>

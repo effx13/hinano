@@ -1,11 +1,11 @@
 import type { Session } from '@noah/protocol'
 import { createEffect, createMemo, createSignal, For, on } from 'solid-js'
-import { ClearIcon } from '../../components/icons'
+import { ClearIcon } from '@noah/ui/icons'
 import { ConsoleMessage } from './message'
 import { Prompt } from './prompt'
-import { SessionContext } from './remote-object'
-import { createConsoleStore, entryText } from './store'
-import type { Level } from './store'
+import { SessionContext } from '@noah/ui/remote-object'
+import { entryText } from './store'
+import type { ConsoleStore, Level } from './store'
 
 const LEVEL_FILTERS: Array<{ value: string; label: string; levels: Level[] }> = [
   { value: 'default', label: 'Default levels', levels: ['info', 'warning', 'error'] },
@@ -16,8 +16,8 @@ const LEVEL_FILTERS: Array<{ value: string; label: string; levels: Level[] }> = 
 
 const STICK_THRESHOLD = 24
 
-export function ConsoleTab(props: { session: Session }) {
-  const store = createConsoleStore(props.session)
+export function ConsoleTab(props: { session: Session; store: ConsoleStore }) {
+  const store = props.store
   const [filter, setFilter] = createSignal('')
   const [levelFilter, setLevelFilter] = createSignal('default')
   let list!: HTMLDivElement

@@ -1,0 +1,157 @@
+.console {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.messages {
+  flex: 1;
+  overscroll-behavior: contain;
+  min-height: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  font-family: var(--noah-font-mono);
+}
+
+.message {
+  position: relative;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--noah-bg-alt);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.level-warning {
+  background: var(--noah-warning-bg);
+  color: var(--noah-warning-text);
+  border-bottom-color: var(--noah-warning-border);
+}
+
+.level-error {
+  background: var(--noah-error-bg);
+  color: var(--noah-error-text);
+  border-bottom-color: var(--noah-error-border);
+}
+
+.level-verbose {
+  color: var(--noah-muted);
+}
+
+.kind-command::before,
+.kind-result::before {
+  position: absolute;
+  left: 0;
+  width: 14px;
+  text-align: center;
+  color: var(--noah-muted);
+}
+
+.kind-command::before {
+  content: '›';
+  color: var(--noah-accent);
+}
+
+.kind-result::before {
+  content: '‹';
+}
+
+.kind-command,
+.kind-result {
+  padding-left: 16px !important;
+}
+
+.v-system {
+  font-style: italic;
+}
+
+.prompt {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  flex: none;
+  border-top: 1px solid var(--noah-border);
+  font-family: var(--noah-font-mono);
+}
+
+.prompt-caret {
+  flex: none;
+  width: 16px;
+  padding-top: 6px;
+  text-align: center;
+  color: var(--noah-accent);
+}
+
+.prompt textarea {
+  flex: 1;
+  min-height: 32px;
+  max-height: 40vh;
+  padding: 6px 4px;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.prompt .run {
+  height: 32px;
+  color: var(--noah-accent);
+}
+
+.suggestions {
+  position: absolute;
+  left: 16px;
+  bottom: 100%;
+  max-width: calc(100% - 32px);
+  max-height: 180px;
+  margin: 0;
+  padding: 2px 0;
+  overflow: auto;
+  list-style: none;
+  background: var(--noah-bg);
+  border: 1px solid var(--noah-border);
+  border-radius: 4px;
+  box-shadow: var(--noah-shadow);
+}
+
+.suggestions li {
+  padding: 4px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.suggestions li[aria-selected='true'] {
+  background: var(--noah-accent);
+  color: #fff;
+}
+
+@media (pointer: coarse) {
+  .messages {
+    font-size: 13px;
+  }
+
+  .message {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .prompt-caret {
+    padding-top: 12px;
+  }
+
+  .prompt textarea {
+    min-height: 44px;
+    padding: 12px 4px;
+  }
+
+  .prompt .run {
+    height: 44px;
+    min-width: 48px;
+  }
+
+  .suggestions li {
+    padding: 10px 14px;
+    font-size: 15px;
+  }
+}

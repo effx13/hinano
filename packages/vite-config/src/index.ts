@@ -74,6 +74,7 @@ export function bundle(
       emptyOutDir: false,
       sourcemap: true,
       minify: true,
+      license: { fileName: `${options.fileName}.licenses.md` },
       lib: {
         entry: options.entry,
         name: options.name ?? '__noah_bundle__',
