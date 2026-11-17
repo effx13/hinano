@@ -233,6 +233,14 @@ export const elementsDomain = defineDomain(({ target, store, emit }) => {
         }
         return { nodeId: tracker.push(value as Node) }
       },
+      'DOM.storeAsGlobal': ({ nodeId }) => {
+        const node = tracker.node(nodeId)
+        let index = 1
+        while (`temp${index}` in target) index++
+        const name = `temp${index}`
+        ;(target as Record<string, unknown>)[name] = node
+        return { name }
+      },
       'DOM.setInspectedNode': ({ nodeId }) => {
         inspected = tracker.node(nodeId)
         defineInspected()

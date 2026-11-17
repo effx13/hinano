@@ -49,6 +49,10 @@ declare module '../messages' {
   interface ProtocolMethods {
     'DOM.enable': { params: Record<string, never>; result: Record<string, never> }
     'DOM.disable': { params: Record<string, never>; result: Record<string, never> }
+    'CSS.enable': { params: Record<string, never>; result: Record<string, never> }
+    'CSS.disable': { params: Record<string, never>; result: Record<string, never> }
+    'Overlay.enable': { params: Record<string, never>; result: Record<string, never> }
+    'Overlay.disable': { params: Record<string, never>; result: Record<string, never> }
     'DOM.getDocument': { params: { depth?: number }; result: { root: DOMNode } }
     'DOM.requestChildNodes': {
       params: { nodeId: NodeId; depth?: number; limit?: number }
@@ -97,6 +101,8 @@ declare module '../messages' {
       result: { object: RemoteObject }
     }
     'DOM.requestNode': { params: { objectId: RemoteObjectId }; result: { nodeId: NodeId } }
+    /** Assigns a node to the next free `tempN` global and returns that name. */
+    'DOM.storeAsGlobal': { params: { nodeId: NodeId }; result: { name: string } }
     'DOM.setInspectedNode': { params: { nodeId: NodeId }; result: Record<string, never> }
     'CSS.getComputedStyleForNode': {
       params: { nodeId: NodeId }
