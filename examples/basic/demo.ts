@@ -35,7 +35,7 @@ const actions: Record<string, () => void> = {
     })
   },
   reject: () => void Promise.reject(new Error('rejected')),
-  load: () => void Noah.get()?.load('hello'),
+  load: () => void Noah.get()?.load('tanstack-query'),
 }
 
 document.querySelector('.actions')?.addEventListener('click', (event) => {

@@ -10,6 +10,7 @@ export default defineConfig({
         esm: resolve(import.meta.dirname, 'esm.html'),
         bookmarklet: resolve(import.meta.dirname, 'bookmarklet.html'),
         desktop: resolve(import.meta.dirname, 'desktop.html'),
+        csp: resolve(import.meta.dirname, 'csp.html'),
       },
     },
   },

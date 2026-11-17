@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'nonce-noah'; style-src 'self' 'nonce-noah'; connect-src 'self' ws:"
+    />
+    <title>noah · strict CSP</title>
+    <script src="/noah.js" nonce="noah" data-open="true"></script>
+  </head>
+  <body>
+    <h1>Strict Content Security Policy</h1>
+    <p>Inline styles and eval are blocked here. The devtools UI should still be styled.</p>
+  </body>
+</html>
