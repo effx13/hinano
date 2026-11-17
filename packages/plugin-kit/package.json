@@ -19,14 +19,18 @@
   },
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@noah/agent": "workspace:*",
     "@noah/protocol": "workspace:*"
   },
   "devDependencies": {
     "@noah/vite-config": "workspace:*",
+    "happy-dom": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vitest": "catalog:"
   }
 }
