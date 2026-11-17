@@ -346,8 +346,9 @@
   }
 
   .rs-actions .button,
-  .rs-manual .button {
-    height: 40px;
+  .rs-manual .button,
+  .rs-danger {
+    height: 44px;
     min-width: 88px;
     font-size: 16px;
   }

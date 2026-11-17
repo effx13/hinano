@@ -101,6 +101,11 @@ export async function testSources(page) {
   check('highlights CSS properties', (await texts('.src-file .hl-prop')).includes('color'))
 
   await back(page)
+  await page.tap('.src-item .src-item-name', 'missing.js')
+  const missing = await waitFor(`${root}.querySelector('.src-file .empty')?.textContent`)
+  check('explains files it cannot read', /HTTP 404/.test(missing || ''), missing)
+
+  await back(page)
   await open(page, '(index)')
   check('shows the page HTML', (await texts('.src-file .hl-tag')).includes('<html'))
 }

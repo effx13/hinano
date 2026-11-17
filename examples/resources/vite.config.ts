@@ -21,6 +21,10 @@ const serveGenerated: Plugin = {
   name: 'noah-example:generated',
   configureServer(server) {
     server.middlewares.use((request, response, next) => {
+      if (request.url === '/generated/missing.js') {
+        response.statusCode = 404
+        return response.end('Not found')
+      }
       const body = generated[request.url ?? '']
       if (body === undefined) return next()
       response.setHeader('content-type', 'text/javascript')
