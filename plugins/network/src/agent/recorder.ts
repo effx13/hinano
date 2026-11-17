@@ -30,9 +30,9 @@ export interface RequestRecord {
   closed?: ProtocolEvents['Network.webSocketClosed']
   body?: StoredBody
   postData?: string
-  /** Re-issues the request through the patched APIs. */
+  // Re-issues the request through the patched APIs.
   replay?: () => void
-  /** Reads the body on demand when it was not captured, such as a script tag. */
+  // Reads the body on demand when it was not captured, such as a script tag.
   load?: () => Promise<StoredBody | undefined>
   messages: Array<
     Event<

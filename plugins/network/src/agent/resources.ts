@@ -83,9 +83,9 @@ export function entryTiming(entry: PerformanceResourceTiming): NetworkTiming | u
 }
 
 export interface ResourceOptions {
-  /** Original fetch, so loading a body on demand is not captured as a new request. */
+  // Original fetch, so loading a body on demand is not captured as a new request.
   fetch?: typeof fetch
-  /** URLs under this prefix, such as noah's own plugin files, are skipped. */
+  // URLs under this prefix, such as noah's own plugin files, are skipped.
   ignorePrefix?: string
   installedAt: number
 }

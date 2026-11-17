@@ -282,6 +282,21 @@ describe('network agent', () => {
     expect(FakeXhr.prototype.send.name).toBe('send')
   })
 
+  it('keeps the last 500 requests and releases evicted bodies', async () => {
+    const { target, session } = setup()
+    for (let index = 0; index < 501; index++) await target.fetch(`/item/${index}`)
+    await settle()
+
+    const { of } = collect(session)
+    await session.send('Network.enable', {})
+    await settle()
+
+    const sent = of('Network.requestWillBeSent')
+    expect(sent).toHaveLength(500)
+    expect(sent[0]?.request.url).toBe('http://localhost/item/1')
+    await expect(session.send('Network.getResponseBody', { requestId: 'n1' })).rejects.toThrow()
+  })
+
   it('reads and writes cookies', async () => {
     const { session } = setup()
     await session.send('Network.setCookie', { name: 'flavor', value: 'choco chip' })

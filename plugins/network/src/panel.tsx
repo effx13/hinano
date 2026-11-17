@@ -36,7 +36,6 @@ function matches(entry: NetworkEntry, text: string): boolean {
   return negate ? !hit : hit
 }
 
-/** The Network panel: a filterable request list with a details view. */
 export function NetworkPanel(props: { store: NetworkStore }) {
   const store = props.store
   const [filter, setFilter] = createSignal('')

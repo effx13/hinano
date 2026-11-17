@@ -258,7 +258,6 @@ function InitiatorTab(props: { entry: NetworkEntry }) {
   )
 }
 
-/** Tabs and actions for one request. */
 export function Details(props: {
   entry: NetworkEntry
   store: NetworkStore

@@ -140,19 +140,23 @@ export function patchFetch(target: Win, recorder: Recorder): (() => void) | unde
     const promise = original.apply(this ?? target, args)
     if (!record) return promise
 
+    // Chained, so a rejection the page leaves unhandled still reaches `unhandledrejection`.
     const active = record
-    promise.then(
+    return promise.then(
       (response) => {
         try {
           capture(active, response)
         } catch {}
+        return response
       },
       (error: unknown) => {
-        const aborted = (error as Error)?.name === 'AbortError'
-        recorder.fail(active, aborted ? 'net::ERR_ABORTED' : String(error), aborted)
+        try {
+          const aborted = (error as Error)?.name === 'AbortError'
+          recorder.fail(active, aborted ? 'net::ERR_ABORTED' : String(error), aborted)
+        } catch {}
+        throw error
       },
     )
-    return promise
   }
 
   target.fetch = wrapped as typeof fetch

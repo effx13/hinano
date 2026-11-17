@@ -141,6 +141,17 @@ check(
   })()`),
 )
 check(
+  'unhandled fetch rejections still reach the page',
+  await ev(`new Promise((done) => {
+    const listener = () => { removeEventListener('unhandledrejection', listener); done(true) }
+    addEventListener('unhandledrejection', listener)
+    fetch('http://127.0.0.1:1/unhandled')
+    setTimeout(() => done(false), 3000)
+  })`),
+)
+await ev(`Noah.get().load('redux').then(() => true, () => false)`)
+await sleep(300)
+check(
   'XMLHttpRequest prototype is intact',
   await ev(`new XMLHttpRequest() instanceof XMLHttpRequest`),
 )
@@ -188,7 +199,14 @@ check(
   'resource timing entries are listed',
   names.some((name) => name.endsWith('image.png?from=markup')),
 )
-check('noah plugin files are not listed', !names.some((name) => /plugins\//.test(name)))
+const urls = await ev(
+  `[...${root}.querySelectorAll('.network .request-name')].map((el) => el.title)`,
+)
+check(
+  'noah plugin files are not listed',
+  (await ev(`performance.getEntriesByName(location.origin + '/plugins/redux.js').length > 0`)) &&
+    !urls.some((url) => url.includes('/plugins/redux.js')),
+)
 check(
   'failed rows are marked',
   await ev(
@@ -231,6 +249,16 @@ const expected = [
   `--data-raw '{"query":"query Users { users { id } }","variables":{"first":10}}'`,
 ].join(' \\\n  ')
 check('copy as cURL produces the expected command', curl === expected, curl)
+await tap(byText('.action', 'Replay'))
+await sleep(500)
+await tap(`${root}.querySelector('[aria-label="Close details"]')`)
+check(
+  'replay issues the request again',
+  (await ev(
+    `[...${root}.querySelectorAll('.network .request-name')].filter((el) => el.textContent.endsWith('echo?source=button')).length`,
+  )) === 2,
+)
+await tap(row('echo?source=button'))
 await tap(byText('.subtab', 'Payload'))
 const payload = await ev(`${root}.querySelector('.details-body').textContent`)
 check(
@@ -345,9 +373,19 @@ check(
   'preserve log is offered in Settings',
   (await ev(`${root}.querySelector('.settings')?.textContent ?? ''`)).includes('Preserve log'),
 )
-await tap(
-  `[...${root}.querySelectorAll('.tab')].find((el) => el.textContent.startsWith('Network'))`,
-)
+const networkTab = `[...${root}.querySelectorAll('.tab')].find((el) => el.textContent.startsWith('Network'))`
+const settingsTab = `[...${root}.querySelectorAll('.tab')].find((el) => el.textContent.startsWith('Settings'))`
+const preserve = `[...${root}.querySelectorAll('.settings label')].find((el) => el.textContent.includes('Preserve log')).querySelector('input')`
+const rowCount = `${root}.querySelectorAll('.network .grid tbody tr').length`
+await tap(preserve)
+await tap(networkTab)
+const kept = await ev(rowCount)
+await ev(`history.pushState({}, '', '?route=1')`)
+await sleep(300)
+check('preserve log keeps requests across in-page navigation', (await ev(rowCount)) === kept)
+await tap(settingsTab)
+await tap(preserve)
+await tap(networkTab)
 
 await ev(`history.pushState({}, '', '?route=2')`)
 await sleep(300)

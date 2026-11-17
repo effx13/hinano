@@ -61,7 +61,7 @@ export function typeLabel(type: ResourceType): string {
   return TYPE_LABEL[type] ?? 'other'
 }
 
-/** Last path segment plus query, like the Name column in Chrome. */
+// Last path segment plus query, like the Name column in Chrome.
 export function nameOf(url: string): string {
   try {
     const parsed = new URL(url)

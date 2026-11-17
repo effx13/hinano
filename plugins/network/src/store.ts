@@ -14,6 +14,7 @@ import { isFailed, nameOf } from './format'
 export const MAX_ENTRIES = 500
 const MAX_MESSAGES = 500
 
+/** A WebSocket frame or EventSource message. */
 export interface NetworkMessage {
   kind: 'sent' | 'received' | 'event'
   timestamp: number
@@ -53,6 +54,7 @@ export interface NetworkEntry {
   messages: NetworkMessage[]
 }
 
+/** A captured response body; binary data is base64. */
 export interface ResponseBody {
   body: string
   base64Encoded: boolean

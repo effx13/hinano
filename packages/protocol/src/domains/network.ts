@@ -52,6 +52,7 @@ export interface Initiator {
   stack?: StackTrace
 }
 
+/** A WebSocket message. Opcode 1 is text; binary frames carry only a size summary. */
 export interface WebSocketFrame {
   opcode: number
   payloadData: string
