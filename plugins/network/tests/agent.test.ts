@@ -1,4 +1,4 @@
-import { createAgent } from '@noah/agent'
+﻿import { createAgent } from '@noah/agent'
 import type { Agent } from '@noah/agent'
 import { createMemoryTransportPair, createSession } from '@noah/protocol'
 import type { EventName, ProtocolEvents, Session } from '@noah/protocol'
@@ -294,7 +294,9 @@ describe('network agent', () => {
     const sent = of('Network.requestWillBeSent')
     expect(sent).toHaveLength(500)
     expect(sent[0]?.request.url).toBe('http://localhost/item/1')
-    await expect(session.send('Network.getResponseBody', { requestId: 'n1' })).rejects.toThrow()
+    await expect(session.send('Network.getResponseBody', { requestId: 'n1' })).rejects.toThrow(
+      'No resource with given identifier',
+    )
   })
 
   it('reads and writes cookies', async () => {
