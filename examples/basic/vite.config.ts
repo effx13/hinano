@@ -3,6 +3,7 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   publicDir: resolve(import.meta.dirname, '../../packages/devtools/dist'),
+  server: { port: 5300, strictPort: true },
   build: {
     rolldownOptions: {
       input: {

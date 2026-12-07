@@ -3,15 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "pnpm -r --filter \"./packages/**\" --filter \"./plugins/**\" build",
-    "dev": "pnpm build && pnpm --filter \"./examples/**\" dev",
+    "build": "turbo run build --filter=./packages/* --filter=./plugins/*",
+    "dev": "node scripts/dev.mjs",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "test": "pnpm -r --if-present test",
-    "typecheck": "pnpm -r --if-present typecheck",
-    "check": "pnpm format:check && pnpm lint && pnpm build && pnpm typecheck && pnpm test",
+    "test": "turbo run test --filter=./packages/* --filter=./plugins/*",
+    "typecheck": "turbo run typecheck",
+    "check": "pnpm format:check && pnpm lint && turbo run build typecheck test",
     "changeset": "changeset",
     "changeset:version": "changeset version && pnpm install --no-frozen-lockfile && pnpm format",
     "changeset:publish": "changeset publish"
@@ -20,7 +20,8 @@
     "@changesets/changelog-github": "^1.0.1",
     "@changesets/cli": "^3.0.3",
     "oxfmt": "^0.78.0",
-    "oxlint": "^1.94.0"
+    "oxlint": "^1.94.0",
+    "turbo": "^2.11.13"
   },
   "engines": {
     "node": ">=22.18.0",

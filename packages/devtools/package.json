@@ -22,7 +22,8 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "vite build && vite build --mode bundle && tsc -p tsconfig.build.json && node scripts/size.mjs",
+    "build:js": "vite build && vite build --mode bundle && node scripts/size.mjs",
+    "build:types": "tsc -p tsconfig.build.json",
     "typecheck": "tsc",
     "size": "node scripts/size.mjs"
   },

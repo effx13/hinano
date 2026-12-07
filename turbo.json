@@ -1,0 +1,34 @@
+{
+  "$schema": "./node_modules/turbo/schema.json",
+  "ui": "stream",
+  "tasks": {
+    "build:js": {
+      "dependsOn": [],
+      "inputs": ["$TURBO_DEFAULT$", "!tests/**", "!e2e/**", "!**/*.md"],
+      "outputs": ["dist/**", "node_modules/.noah-frame/**"]
+    },
+    "build:types": {
+      "dependsOn": ["build:js", "^build:types"],
+      "inputs": ["$TURBO_DEFAULT$", "!tests/**", "!e2e/**", "!**/*.md"],
+      "outputs": ["dist/**/*.d.ts", "dist/**/*.d.ts.map"]
+    },
+    "build": {
+      "dependsOn": ["^build", "build:js", "build:types"],
+      "outputs": ["dist/**"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "!e2e/**", "!**/*.md"],
+      "outputs": []
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "!e2e/**", "!**/*.md"],
+      "outputs": []
+    },
+    "build:js-all": {
+      "dependsOn": ["build:js", "^build:js-all"],
+      "cache": false
+    }
+  }
+}
