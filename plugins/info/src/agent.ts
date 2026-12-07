@@ -40,7 +40,21 @@ function round(value: number): number {
   return Math.round(value * 10) / 10
 }
 
-/** Navigation timing phases that have happened, in page order. */
+/**
+ * Turns a navigation timing entry into the phases drawn in the Info panel waterfall: Redirect,
+ * DNS, Connect, TLS, Request, Response, DOM interactive, DOMContentLoaded, DOM complete and
+ * Load event.
+ *
+ * Phases that did not happen (no redirect, a reused connection, plain HTTP) or have not
+ * finished yet are left out. Times are milliseconds since navigation start, rounded to 0.1 ms.
+ *
+ * @param entry - Usually `performance.getEntriesByType('navigation')[0]`.
+ * @returns The phases that have both a start and an end, in page order.
+ *
+ * @example
+ * const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
+ * if (entry) console.table(navigationPhases(entry))
+ */
 export function navigationPhases(entry: PerformanceNavigationTiming): TimingPhase[] {
   const phases: Array<[string, number, number]> = [
     ['Redirect', entry.redirectStart, entry.redirectEnd],
@@ -74,7 +88,24 @@ function navigationInfo(win: Window): PageInfo['navigation'] {
   }
 }
 
-/** Collects page, browser and device details. */
+/**
+ * Reads a snapshot of page, browser and device details: URL, title, user agent, languages,
+ * platform, screen and viewport sizes, device pixel ratio, timezone, color scheme and reduced
+ * motion preferences, touch support, memory, network connection, navigation timing, and
+ * whether the page runs as an installed web app.
+ *
+ * This is what `Page.getInfo` returns and what the Info panel shows. It runs synchronously in
+ * the page and has no side effects.
+ *
+ * @remarks
+ * Several fields depend on non-standard APIs and are `undefined` where the browser lacks them:
+ * `memory` (`performance.memory`, Chromium only), `connection` and `deviceMemory` (not in
+ * Safari or Firefox). On iOS Safari `standalone` is read from `navigator.standalone`, elsewhere
+ * from the `display-mode: standalone` media query.
+ *
+ * @param win - The window to describe, normally `window`.
+ * @returns A plain, JSON-serializable object.
+ */
 export function collectPageInfo(win: Window): PageInfo {
   const nav = win.navigator as Navigator & NavigatorExtras
   const doc = win.document
@@ -135,7 +166,15 @@ export function collectPageInfo(win: Window): PageInfo {
   }
 }
 
-/** Page-side `Page.getInfo` and `Page.reload`. */
+/**
+ * Page-side handlers for `Page.getInfo` (returns {@link collectPageInfo} for the page) and
+ * `Page.reload` (reloads the page after a short delay so the response can be sent first).
+ *
+ * {@link infoPlugin} already includes it as its `agent`. Use it directly only when assembling a
+ * custom agent with `createAgent`. It only adds these two handlers and emits no events, so it
+ * can sit next to other domains that handle `Page` methods, such as `sourcesDomain` from
+ * `@noah/plugin-sources`.
+ */
 export const infoDomain = defineDomain(({ target }) => ({
   names: [],
   handlers: {

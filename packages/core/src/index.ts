@@ -11,41 +11,127 @@ import { loadSettings } from './utils/storage'
 
 export { scriptBase } from './utils/loader'
 
+/** Options for `createNoah` and for `init` from `@noah/devtools`. */
 export interface NoahOptions {
-  /** Plugins to add right away, in addition to any queued by script tags. */
+  /**
+   * Plugins to add right away, in this order. Plugins that script tags queued with
+   * `registerPlugin` before noah started are added first. With `init` from `@noah/devtools`
+   * these come after the default panels.
+   */
   plugins?: NoahPlugin[]
-  /** Bundled plugins that can be loaded later by id. */
+  /**
+   * Bundled plugins that can be loaded later by id with `load`, and that are listed in the
+   * Settings panel. The script-tag bundle fills this in; npm users rarely need it.
+   *
+   * @default []
+   */
   manifests?: readonly PluginManifest[]
-  /** Base URL that bundled plugin files are served from, ending with a slash. */
+  /**
+   * Base URL that bundled plugin files are served from, ending with a slash. A manifest with
+   * id `react` is fetched from `<pluginBaseUrl>react.js`. Without it, manifests cannot be
+   * loaded by id.
+   */
   pluginBaseUrl?: string
-  /** Element the devtools host is appended to. Defaults to `document.body`. */
+  /**
+   * Element the devtools host element is appended to. The UI itself is fixed-positioned and
+   * isolated in a shadow root, so the container only matters for stacking and lifetime.
+   *
+   * @default document.body
+   */
   container?: HTMLElement
+  /**
+   * Whether the devtools window starts open. When omitted, the window reopens if it was open
+   * when the page was last left.
+   */
   defaultOpen?: boolean
+  /**
+   * Theme to start with. When omitted, the user's last choice from Settings is used, which
+   * defaults to `system`. A value passed here overrides and replaces the stored choice.
+   */
   theme?: ThemeSetting
-  /** CSP nonce applied to injected scripts and styles. */
+  /**
+   * CSP nonce applied to the scripts and fallback styles noah injects, and exposed to plugins
+   * as `context.ui.nonce`. Needed on pages whose Content Security Policy uses nonces.
+   */
   nonce?: string
-  /** Reuse an agent that was created earlier, so it has captured early logs and requests. */
+  /**
+   * Reuse an agent that was created earlier, so the panels show the logs, errors and requests
+   * it captured before the UI started. When omitted, a new agent is created with only the
+   * `Runtime` domain plus the domains of `plugins`.
+   */
   agent?: Agent
-  /** Set to `false` to skip installing early framework hooks. */
+  /**
+   * Set to `false` to skip installing early framework hooks, such as the React DevTools
+   * global hook stub. Hooks must be installed before the framework loads to see it.
+   *
+   * @default true
+   */
   hooks?: boolean
 }
 
+/**
+ * A running devtools instance, returned by `createNoah`, and by `init` from
+ * `@noah/devtools` or the global `Noah.init()`.
+ */
 export interface NoahInstance {
+  /** Version of the noah build. */
   readonly version: string
+  /** Protocol session connected to the page agent, the same one plugins get. */
   readonly session: Session
+  /** The page-side agent that captures console output, errors and requests. */
   readonly agent: Agent
+  /** Lists, loads and removes plugins. Same as `context.plugins`. */
   readonly plugins: PluginsApi
+  /**
+   * Opens the devtools window.
+   *
+   * @param pluginId - Selects this plugin's tab. Unknown ids only open the window.
+   */
   show(pluginId?: string): void
+  /** Closes the devtools window. Capturing continues in the background. */
   hide(): void
+  /** Opens the window if it is closed, and closes it if it is open. */
   toggle(): void
+  /**
+   * Adds a plugin at runtime: installs its page-side domains and runs its `setup`. A plugin
+   * with the id of a loaded one replaces it. Plugins built for a newer API version are
+   * refused with a console warning.
+   *
+   * @param plugin - The plugin to add.
+   */
   add(plugin: NoahPlugin): void
+  /**
+   * Removes a plugin: runs its cleanups, removes its tab and uninstalls its page-side
+   * domains. Does nothing for unknown ids.
+   *
+   * @param pluginId - The plugin's id.
+   */
   remove(pluginId: string): void
-  /** Loads a bundled plugin by id, or any script or module by URL. */
+  /**
+   * Loads a bundled plugin by id, or any script or module by URL, and adds the plugin it
+   * contains.
+   *
+   * @param idOrUrl - A manifest id such as `react`, or a URL.
+   * @param options - `type: 'module'` imports the URL as an ES module and adds its `default`
+   * or `plugin` export; otherwise it is loaded as a classic script that calls
+   * `registerPlugin`.
+   * @returns Resolves once the file has run. Rejects for unknown ids and failed requests.
+   *
+   * @see {@link PluginsApi.load}
+   */
   load(idOrUrl: string, options?: { type?: 'script' | 'module' }): Promise<void>
+  /**
+   * Removes the UI, runs every plugin's cleanups and disconnects the session. The agent is
+   * not disposed, so a passed-in agent can be reused by a new instance.
+   */
   destroy(): void
 }
 
-/** Installs early framework hooks, skipping the ones the user turned off. */
+/**
+ * Installs early framework hooks, skipping the ones the user turned off in Settings. Call it
+ * before your framework loads when you create the devtools later, so integrations such as
+ * React can still find the app. Calling it again does not reinstall existing hooks.
+ */
 export function installEarlyHooks(): void {
   installHooks({ exclude: loadSettings().disabledHooks })
 }
@@ -56,8 +142,28 @@ function whenReady(callback: () => void): void {
 }
 
 /**
- * Creates a devtools instance with only the plugins you pass. Use the
- * `@noah/devtools` package for the ready-made bundle with the default panels.
+ * Creates a devtools instance with only the plugins you pass, for custom builds that do not
+ * want the default panels. Most apps should use `init` from `@noah/devtools` instead.
+ *
+ * Installs early hooks, connects a session to the agent, adds the plugins (and any plugins
+ * queued by script tags), then mounts the UI once `document.body` exists and loads the
+ * bundled plugins the user marked for autoload.
+ *
+ * @param version - Version string reported to plugins as `context.version`.
+ * @param options - Plugins, agent, theme and mounting options.
+ * @returns The new instance. Each call creates an independent instance; avoid running two
+ * at once, since they share the global plugin queue.
+ *
+ * @remarks
+ * When you pass no `agent`, the new agent only gets the `Runtime` domain, and plugin domains
+ * are installed as plugins are added. Pass an agent created with `createAgent` early in page
+ * startup to capture activity from before the UI is created.
+ *
+ * @example
+ * import { createNoah } from '@noah/core'
+ * import { consolePlugin } from '@noah/plugin-console'
+ *
+ * const noah = createNoah('custom', { plugins: [consolePlugin()], defaultOpen: true })
  */
 export function createNoah(version: string, options: NoahOptions = {}): NoahInstance {
   if (options.hooks !== false) installEarlyHooks()

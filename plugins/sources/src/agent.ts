@@ -1,7 +1,10 @@
 import { defineDomain } from '@noah/agent'
 import type { FrameResource, ResourceType } from '@noah/protocol'
 
-/** Largest content returned by `Page.getResourceContent`, in characters. */
+/**
+ * Largest content `Page.getResourceContent` returns, in characters (one million). Longer files
+ * are cut at this length and the result has `truncated: true`.
+ */
 export const MAX_CONTENT = 1_000_000
 
 const MAX_RESOURCES = 2000
@@ -61,7 +64,28 @@ async function fetchText(url: string): Promise<string> {
   return response.text()
 }
 
-/** Lists scripts, stylesheets and other files the page loaded, and reads their text. */
+/**
+ * Page-side handlers for `Page.getResourceTree` and `Page.getResourceContent`, behind the
+ * Sources panel.
+ *
+ * The resource tree lists the document, external and inline scripts, stylesheet links and
+ * inline styles, and every `http(s)` resource in Resource Timing, de-duplicated by URL and
+ * capped at 2000 files. Resource types are guessed from the file extension or initiator.
+ *
+ * Content is read with the page's own `fetch` (same-origin credentials), so it may come from the
+ * HTTP cache or be a newer version than the one the page ran. Inline blocks are read from the
+ * DOM, and the document falls back to the current `outerHTML` when it cannot be fetched.
+ *
+ * {@link sourcesPlugin} already includes it as its `agent`. Use it directly only when
+ * assembling a custom agent with `createAgent`.
+ *
+ * @remarks
+ * Cross-origin files fail with a CORS error message unless the server allows reading them.
+ * Resource Timing buffers only a limited number of entries (250 by default), so on busy pages
+ * early resources may be missing.
+ *
+ * @see {@link MAX_CONTENT}
+ */
 export const sourcesDomain = defineDomain(({ target }) => {
   const doc = () => target.document
 

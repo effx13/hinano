@@ -141,7 +141,23 @@ export function prettyCode(code: string, language: 'js' | 'css'): string {
   return out.join('\n')
 }
 
-/** Formats JSON, JavaScript or CSS for reading. Returns the input unchanged when it cannot. */
+/**
+ * Formats minified code for reading. This is the `{}` button in the Sources viewer.
+ *
+ * JSON is parsed and printed with two-space indentation. JavaScript and CSS get a line break
+ * after `{`, `}` and `;` with two-space indentation; strings, comments, template literals and
+ * regular expressions are copied as they are. It is a fast re-indenter, not a full formatter,
+ * so the output is meant for reading, not for running.
+ *
+ * @param code - The source text.
+ * @param language - `json`, `js` or `css`. Other languages are returned unchanged.
+ * @returns The formatted code, or `code` itself when it is invalid JSON or the language is
+ * not supported.
+ *
+ * @example
+ * prettyPrint('{"a":1,"b":[2,3]}', 'json')
+ * prettyPrint('a{color:red;margin:0}', 'css')
+ */
 export function prettyPrint(code: string, language: CodeLanguage): string {
   if (language === 'json') {
     try {

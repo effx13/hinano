@@ -1,11 +1,46 @@
 import type { JSX } from 'solid-js'
 
+/**
+ * Props shared by {@link Icon} and every built-in icon such as
+ * {@link RefreshIcon}.
+ */
 export interface IconProps {
+  /**
+   * Width and height in CSS pixels. The 24×24 artwork scales to fit.
+   *
+   * @default 16
+   */
   size?: number
+  /**
+   * Accessible name. With a title the icon gets `role="img"` and a `<title>`
+   * element (which browsers also show as a tooltip); without one it is
+   * `aria-hidden`, which is right when the surrounding control already has a
+   * label, as `ToolbarButton` from `@noah/ui/toolbar` does.
+   */
   title?: string
 }
 
-/** Base 24×24 stroke icon. Wrap your own paths in it to match the built-in set. */
+/**
+ * Base 24×24 stroke icon that every built-in icon is drawn with: no fill,
+ * 2px round strokes in `currentColor`, so it takes the text color of its
+ * parent. Wrap your own SVG paths in it so custom icons match the built-in
+ * set.
+ *
+ * @param props.size - See {@link IconProps.size}.
+ * @param props.title - See {@link IconProps.title}.
+ * @param props.children - SVG shapes drawn in a `0 0 24 24` view box.
+ * @returns An `<svg>` element with the `icon` class.
+ *
+ * @example
+ * import { Icon } from '@noah/ui/icons'
+ *
+ * const BugIcon = () => (
+ *   <Icon>
+ *     <rect x="7" y="6" width="10" height="14" rx="5" />
+ *     <path d="M12 10v6M4 13h3M17 13h3" />
+ *   </Icon>
+ * )
+ */
 export function Icon(props: IconProps & { children: JSX.Element }) {
   return (
     <svg
@@ -31,6 +66,7 @@ function icon(paths: () => JSX.Element) {
   return (props: IconProps) => <Icon {...props}>{paths()}</Icon>
 }
 
+/** Prompt chevron with an underscore. Used for the floating launcher button that opens noah. */
 export const TerminalIcon = icon(() => (
   <>
     <path d="m4 17 6-5-6-5" />
@@ -38,6 +74,7 @@ export const TerminalIcon = icon(() => (
   </>
 ))
 
+/** Diagonal cross, for closing a details pane or removing a filter. */
 export const CloseIcon = icon(() => (
   <>
     <path d="M18 6 6 18" />
@@ -45,6 +82,7 @@ export const CloseIcon = icon(() => (
   </>
 ))
 
+/** Circle with a slash, for clearing a log such as the console or the network list. */
 export const ClearIcon = icon(() => (
   <>
     <circle cx="12" cy="12" r="9" />
@@ -52,8 +90,10 @@ export const ClearIcon = icon(() => (
   </>
 ))
 
+/** Right-pointing triangle, for running code or resuming. */
 export const PlayIcon = icon(() => <path d="m7 4 13 8-13 8z" />)
 
+/** Two vertical bars, for pausing a live view. */
 export const PauseIcon = icon(() => (
   <>
     <path d="M8 5v14" />
@@ -61,8 +101,10 @@ export const PauseIcon = icon(() => (
   </>
 ))
 
+/** Circle, for toggling recording. Pair it with the `active` prop of `ToolbarButton`. */
 export const RecordIcon = icon(() => <circle cx="12" cy="12" r="6" />)
 
+/** Circular arrow, for reloading data from the page. */
 export const RefreshIcon = icon(() => (
   <>
     <path d="M20 11a8 8 0 1 0-2.3 5.7" />
@@ -70,6 +112,7 @@ export const RefreshIcon = icon(() => (
   </>
 ))
 
+/** Magnifying glass, for search fields and search toggles. */
 export const SearchIcon = icon(() => (
   <>
     <circle cx="11" cy="11" r="7" />
@@ -77,8 +120,10 @@ export const SearchIcon = icon(() => (
   </>
 ))
 
+/** Funnel, for showing filter options. */
 export const FilterIcon = icon(() => <path d="M3 5h18l-7 8v6l-4-2v-4z" />)
 
+/** Trash can, for deleting stored entries such as a cache or a database. */
 export const TrashIcon = icon(() => (
   <>
     <path d="M4 7h16" />
@@ -88,6 +133,7 @@ export const TrashIcon = icon(() => (
   </>
 ))
 
+/** Two overlapping sheets, for copying to the clipboard. */
 export const CopyIcon = icon(() => (
   <>
     <rect x="8" y="8" width="12" height="12" rx="2" />
@@ -95,6 +141,7 @@ export const CopyIcon = icon(() => (
   </>
 ))
 
+/** Arrow into a tray, for saving content as a file. */
 export const DownloadIcon = icon(() => (
   <>
     <path d="M12 4v12" />
@@ -103,12 +150,16 @@ export const DownloadIcon = icon(() => (
   </>
 ))
 
+/** Right chevron, for collapsed tree items and "open" or "next" actions. */
 export const ChevronRightIcon = icon(() => <path d="m9 6 6 6-6 6" />)
 
+/** Down chevron, for expanded tree items and dropdowns. */
 export const ChevronDownIcon = icon(() => <path d="m6 9 6 6 6-6" />)
 
+/** Left chevron, for "back" buttons that leave a details view on narrow screens. */
 export const ChevronLeftIcon = icon(() => <path d="m15 6-6 6 6 6" />)
 
+/** Cursor in a selection frame, for picking an element on the page. */
 export const InspectIcon = icon(() => (
   <>
     <path d="M4 4h7M4 4v7M20 20h-7M20 20v-7" />
@@ -116,6 +167,7 @@ export const InspectIcon = icon(() => (
   </>
 ))
 
+/** Gear drawn as a hub with spokes, for opening settings. */
 export const SettingsIcon = icon(() => (
   <>
     <circle cx="12" cy="12" r="3" />
@@ -123,6 +175,7 @@ export const SettingsIcon = icon(() => (
   </>
 ))
 
+/** Arrow leaving a box, for opening something in a new tab or another panel. */
 export const ExternalIcon = icon(() => (
   <>
     <path d="M14 4h6v6" />
@@ -131,8 +184,10 @@ export const ExternalIcon = icon(() => (
   </>
 ))
 
+/** Plus sign, for adding an entry. */
 export const PlusIcon = icon(() => <path d="M12 5v14M5 12h14" />)
 
+/** Pencil, for editing a value in place. */
 export const EditIcon = icon(() => (
   <>
     <path d="M4 20h4L19 9l-4-4L4 16z" />

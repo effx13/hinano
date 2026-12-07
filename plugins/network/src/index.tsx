@@ -13,26 +13,119 @@ export { networkDomain } from './agent'
 export { toCurl, toFetch } from './format'
 export type { NetworkEntry, NetworkMessage, ResponseBody } from './store'
 
-/** Read-only access to the requests captured by the Network panel. */
+/**
+ * Read-only access to the requests captured by the Network panel, for other plugins that want
+ * to build on them (a GraphQL inspector, a HAR exporter, an API mock recorder).
+ *
+ * {@link networkPlugin} provides it under the `network` service id during `setup`, so it is
+ * available as soon as the plugin is added, even if the Network tab is never opened.
+ *
+ * @remarks
+ * The service sees exactly what the panel shows: pausing recording in the panel stops new
+ * entries, and clearing the panel or a page navigation (unless "Preserve log" is on) empties
+ * the list. Use `context.services.wait('network')` rather than `get`, because plugin setup
+ * order is not guaranteed and the Network plugin may be absent (for example with
+ * `init({ defaults: false })`), in which case `wait` never resolves.
+ *
+ * @example
+ * import { definePlugin } from '@noah/plugin-kit'
+ * import type {} from '@noah/plugin-network'
+ *
+ * export const slowRequests = definePlugin({
+ *   id: 'slow-requests',
+ *   name: 'Slow requests',
+ *   setup(context) {
+ *     let off: (() => void) | undefined
+ *     void context.services.wait('network').then((network) => {
+ *       off = network.subscribe(() => {
+ *         const slow = network
+ *           .list()
+ *           .filter((entry) => entry.end !== undefined && entry.end - entry.start > 1000)
+ *         context.ui.setBadge(slow.length || undefined)
+ *       })
+ *     })
+ *     return () => off?.()
+ *   },
+ * })
+ *
+ * @see {@link NetworkEntry} for the shape of each request.
+ */
 export interface NetworkService {
-  /** Requests in the order they started, oldest first. At most the last 500 are kept. */
+  /**
+   * Returns the captured requests in the order they started, oldest first. Only the last 500
+   * are kept. Each call returns a new array; the entries in it keep updating as responses
+   * arrive.
+   */
   list(): readonly NetworkEntry[]
-  /** Calls the listener after requests are added, updated or cleared. */
+  /**
+   * Calls `listener` after requests are added, updated or cleared. Updates are batched, so the
+   * listener runs at most once per microtask with no arguments; call {@link NetworkService.list}
+   * to read the new state.
+   *
+   * @param listener - Called after each batch of changes.
+   * @returns A function that removes the listener.
+   */
   subscribe(listener: () => void): Unsubscribe
-  /** Response body as text, or base64 for binary data. Bodies over 1 MB are truncated. */
+  /**
+   * Fetches the response body of a captured request. Results are cached per request.
+   *
+   * @param requestId - {@link NetworkEntry.id} of the request.
+   * @returns The body as text, or base64 for binary data. Text over 1 MB and binary data over
+   * 256 KB come back with `truncated: true`.
+   * @throws When the request is unknown, was evicted, or has no body (for example a failed
+   * request or a WebSocket).
+   */
   getResponseBody(requestId: RequestId): Promise<ResponseBody>
+  /**
+   * Fetches the full request body, including bodies over 64 KB that are not inlined in
+   * {@link NetworkEntry.postData}. Bodies are kept up to 1 MB.
+   *
+   * @param requestId - {@link NetworkEntry.id} of the request.
+   * @returns The request body as text.
+   * @throws When the request is unknown or had no body.
+   */
   getRequestPostData(requestId: RequestId): Promise<string>
 }
 
 declare module '@noah/plugin-kit' {
   interface NoahServices {
+    /**
+     * Captured requests from the Network panel, provided by {@link networkPlugin}.
+     *
+     * @see {@link NetworkService}
+     */
     network: NetworkService
   }
 }
 
 const PRESERVE_LOG = 'preserveLog'
 
-/** Requests made by the page with headers, timing and bodies. */
+/**
+ * Creates the Network panel: every request the page makes, with headers, timing, request and
+ * response bodies, WebSocket and EventSource messages, filters, replay, and copy as cURL or
+ * `fetch`.
+ *
+ * It is one of the default panels, so `init()` already adds it. Call the factory yourself
+ * only when starting with `init({ defaults: false })` or composing noah with `createNoah`.
+ *
+ * Besides the tab, the plugin:
+ * - installs {@link networkDomain} in the page agent, which captures requests even while the
+ *   panel is closed;
+ * - provides the {@link NetworkService} as the `network` service during `setup`;
+ * - shows the number of failed requests (network errors and HTTP 4xx/5xx) as the tab badge;
+ * - adds a "Preserve log" switch to the Settings panel, saved in the plugin storage under
+ *   `preserveLog` (`localStorage` key `noah:plugin:network:preserveLog`). It is off by default,
+ *   so the list clears when the page navigates or calls `history.pushState`.
+ *
+ * @returns A new plugin instance with id `network`. Create one per noah instance.
+ *
+ * @example
+ * import { init, consolePlugin, networkPlugin } from '@noah/devtools'
+ *
+ * init({ defaults: false, plugins: [consolePlugin(), networkPlugin()] })
+ *
+ * @see {@link NetworkService} to read the captured requests from another plugin.
+ */
 export function networkPlugin(): NoahPlugin {
   let store: NetworkStore | undefined
 

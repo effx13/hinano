@@ -11,6 +11,10 @@ import { vueHook } from './vue'
 export type { HookDefinition, HookHandle } from './types'
 export type { ReactFiberRoot, ReactHookHandle, ReactHookTarget, ReactStubHook } from './react'
 
+/**
+ * Every early hook noah knows about, in install order. Only hooks whose `install` returns a
+ * handle end up in the registry; at the moment that is `react`, the others are placeholders.
+ */
 export const hookDefinitions: readonly HookDefinition[] = [
   reactHook,
   preactHook,
@@ -21,11 +25,23 @@ export const hookDefinitions: readonly HookDefinition[] = [
   solidHook,
 ]
 
+/**
+ * Installed hooks keyed by id, stored on `window.__NOAH_HOOKS__`. Read single entries with
+ * `getHook(id)` from `@noah/plugin-kit`.
+ */
 export type HookRegistry = Record<string, HookHandle>
 
+/** Options for {@link installHooks}. */
 export interface InstallHooksOptions {
+  /** Only install hooks with these ids. When omitted, every hook is a candidate. */
   include?: readonly string[]
+  /** Skip hooks with these ids, even if `include` lists them. */
   exclude?: readonly string[]
+  /**
+   * Window to install the hooks into, for example an iframe's `contentWindow`.
+   *
+   * @default globalThis
+   */
   target?: typeof globalThis
 }
 
@@ -34,6 +50,33 @@ function registryOf(target: typeof globalThis): HookRegistry {
   return host[HOOKS_KEY] || (host[HOOKS_KEY] = {})
 }
 
+/**
+ * Installs early framework hooks so devtools integrations loaded later can still find the
+ * app, for example a stand-in `__REACT_DEVTOOLS_GLOBAL_HOOK__` that records React renderers
+ * and roots until the React plugin takes over.
+ *
+ * Hooks only work when installed before the framework initializes, so run this first thing
+ * on the page, or import `@noah/hooks/auto` as your very first import. `init` from
+ * `@noah/devtools` calls it for you, which is enough when `init` runs before the framework
+ * is imported.
+ *
+ * Safe to call repeatedly: hooks already in the registry are kept, and a hook whose install
+ * throws is skipped.
+ *
+ * @param options - Which hooks to install and where.
+ * @returns The registry, including hooks installed earlier.
+ *
+ * @remarks
+ * If the page already defines `__REACT_DEVTOOLS_GLOBAL_HOOK__`, for example because the React
+ * DevTools browser extension is installed, the React hook leaves it alone and only reports
+ * detection.
+ *
+ * @example
+ * import { installHooks } from '@noah/hooks'
+ *
+ * installHooks({ include: ['react'] })
+ * const { createRoot } = await import('react-dom/client')
+ */
 export function installHooks(options: InstallHooksOptions = {}): HookRegistry {
   const target = options.target ?? globalThis
   const registry = registryOf(target)
@@ -49,6 +92,12 @@ export function installHooks(options: InstallHooksOptions = {}): HookRegistry {
   return registry
 }
 
+/**
+ * Returns the ids of installed hooks that have seen their framework on this page.
+ *
+ * @param target - Window whose registry is read.
+ * @returns Hook ids, such as `['react']`. Empty when no hooks are installed.
+ */
 export function detectedHooks(target: typeof globalThis = globalThis): string[] {
   const registry = registryOf(target)
   return Object.keys(registry).filter((id) => {

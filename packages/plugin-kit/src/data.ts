@@ -1,4 +1,15 @@
-/** Formats a byte count for display, such as `12.3 kB`. */
+/**
+ * Formats a byte count for display, such as `12.3 kB`, using decimal units (1 kB = 1000 B)
+ * like browser devtools do.
+ *
+ * @param bytes - Byte count. Negative values keep their sign.
+ * @param digits - Decimal places for kB and above. Plain bytes are never rounded.
+ * @returns The formatted size, or `–` for `NaN` and infinite values.
+ *
+ * @example
+ * formatBytes(512) // '512 B'
+ * formatBytes(1_234_567) // '1.2 MB'
+ */
 export function formatBytes(bytes: number, digits = 1): string {
   if (!Number.isFinite(bytes)) return '–'
   const units = ['B', 'kB', 'MB', 'GB']
@@ -12,7 +23,18 @@ export function formatBytes(bytes: number, digits = 1): string {
   return `${sign}${unit === 0 ? value : value.toFixed(digits)} ${units[unit]}`
 }
 
-/** Formats milliseconds for display, such as `340 ms` or `1.25 s`. */
+/**
+ * Formats a duration for display, picking the unit by size: `µs` below 1 ms, whole `ms`
+ * below a second, `s` with two decimals below a minute, then `min` and `s`.
+ *
+ * @param ms - Duration in milliseconds.
+ * @returns The formatted duration, or `–` for `NaN` and infinite values.
+ *
+ * @example
+ * formatDuration(0.42) // '420 µs'
+ * formatDuration(1250) // '1.25 s'
+ * formatDuration(125_000) // '2 min 5 s'
+ */
 export function formatDuration(ms: number): string {
   if (!Number.isFinite(ms)) return '–'
   if (ms < 1) return `${Math.round(ms * 1000)} µs`
@@ -26,29 +48,72 @@ function pad(value: number, size = 2): string {
   return String(value).padStart(size, '0')
 }
 
-/** Formats a timestamp as wall-clock time with milliseconds, such as `14:03:22.418`. */
+/**
+ * Formats a timestamp as local wall-clock time with milliseconds, such as `14:03:22.418`,
+ * for log and request timelines.
+ *
+ * @param timestamp - Epoch milliseconds, as from `Date.now()`. Not a `performance.now()` value.
+ */
 export function formatTime(timestamp: number): string {
   const date = new Date(timestamp)
   return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.${pad(date.getMilliseconds(), 3)}`
 }
 
-/** Shortens text to `max` characters, ending with an ellipsis. */
+/**
+ * Shortens text to at most `max` characters, replacing the end with a single `…` character
+ * when it is cut.
+ *
+ * @param text - Text to shorten.
+ * @param max - Maximum length of the result, including the ellipsis.
+ */
 export function truncate(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, Math.max(0, max - 1))}…` : text
 }
 
-/** Limits for {@link toPlain}. */
+/** Limits for {@link toPlain} and {@link safeStringify}. */
 export interface ToPlainOptions {
+  /**
+   * Nesting depth after which objects are replaced by `{…}` and arrays by `Array(n)`.
+   *
+   * @default 6
+   */
   depth?: number
+  /**
+   * Maximum number of keys per object, items per array, and entries per Map or Set. The rest
+   * are dropped silently.
+   *
+   * @default 200
+   */
   maxKeys?: number
+  /**
+   * Maximum string length. Longer strings are cut and end with `…`.
+   *
+   * @default 10000
+   */
   maxString?: number
 }
 
 const CIRCULAR = '[Circular]'
 
 /**
- * Turns any page value into JSON-safe data. Handles cycles, Maps, Sets, Dates, errors, DOM
- * nodes and functions, and stops at the given depth.
+ * Turns any page value into JSON-safe data that can be displayed, stored or sent over the
+ * protocol, without throwing.
+ *
+ * Conversions:
+ * - Dates become ISO strings, RegExps their source text, and errors `{ name, message, stack }`.
+ * - Maps become arrays of `[key, value]` pairs and Sets arrays of values.
+ * - DOM nodes become `<tagname>`, functions `ƒ name()`, and bigints `123n`.
+ * - `NaN` and infinities become strings, and `undefined` stays `undefined`.
+ * - Repeated references within one path become `[Circular]`, and getters that throw become
+ *   `[Thrown]`.
+ * - Only own enumerable string keys of plain objects and class instances are kept.
+ *
+ * @param value - Any value.
+ * @param options - Depth, key and string limits.
+ * @returns A structure of plain objects, arrays and primitives.
+ *
+ * @example
+ * context.storage.set('lastState', toPlain(store.getState(), { depth: 4 }))
  */
 export function toPlain(value: unknown, options: ToPlainOptions = {}): unknown {
   const { depth = 6, maxKeys = 200, maxString = 10_000 } = options
@@ -110,7 +175,19 @@ export function toPlain(value: unknown, options: ToPlainOptions = {}): unknown {
   return visit(value, 0)
 }
 
-/** `JSON.stringify` that never throws, built on {@link toPlain}. */
+/**
+ * `JSON.stringify` that never throws, built on {@link toPlain}. Use it to copy or download
+ * page values that may contain cycles, DOM nodes or bigints.
+ *
+ * @param value - Any value.
+ * @param space - Indentation, as for `JSON.stringify`.
+ * @param options - Limits passed to {@link toPlain}.
+ * @returns JSON text, `undefined` for a top-level `undefined`, or `String(value)` as a last
+ * resort.
+ *
+ * @example
+ * await copyText(safeStringify(entry, 2))
+ */
 export function safeStringify(value: unknown, space?: number, options?: ToPlainOptions): string {
   try {
     return JSON.stringify(toPlain(value, options), null, space) ?? 'undefined'
@@ -119,7 +196,21 @@ export function safeStringify(value: unknown, space?: number, options?: ToPlainO
   }
 }
 
-/** Keeps the last `capacity` items. `push` returns the item that was dropped, if any. */
+/**
+ * Creates a fixed-size buffer that keeps the last `capacity` items, for logs and event
+ * histories that must not grow without bound.
+ *
+ * The returned object has `push(item)`, which returns the oldest item when it was evicted so
+ * you can release its resources, `toArray()` for a copy oldest-first, `clear()` and a
+ * `size` getter.
+ *
+ * @param capacity - Maximum number of items kept.
+ *
+ * @example
+ * const entries = createRingBuffer<LogEntry>(1000)
+ * const dropped = entries.push(entry)
+ * if (dropped) release(dropped)
+ */
 export function createRingBuffer<T>(capacity: number) {
   const items: T[] = []
   return {
@@ -137,7 +228,12 @@ export function createRingBuffer<T>(capacity: number) {
   }
 }
 
-/** Returns a short unique id, optionally prefixed. */
+/**
+ * Returns a short id that is unique enough for UI keys and DOM ids, built from the current
+ * time and random characters. Not cryptographically secure.
+ *
+ * @param prefix - Text put in front of the id, such as `row-`.
+ */
 export function uid(prefix = ''): string {
   return `${prefix}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
 }

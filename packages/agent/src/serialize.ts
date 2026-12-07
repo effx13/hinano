@@ -30,6 +30,21 @@ function isNode(value: object): value is Node {
   return typeof Node === 'function' && value instanceof Node
 }
 
+/**
+ * Classifies a value into a protocol {@link RemoteObjectSubtype}.
+ *
+ * @param value - Any value.
+ * @returns `'null'` for `null`, a subtype for recognized objects (arrays, DOM nodes, errors,
+ * typed arrays, regexps, dates, maps, sets, promises, iterators and so on), or `undefined`
+ * for plain objects and non-objects.
+ *
+ * @example
+ * ```ts
+ * subtypeOf([1, 2]) // 'array'
+ * subtypeOf(new Map()) // 'map'
+ * subtypeOf({}) // undefined
+ * ```
+ */
 export function subtypeOf(value: unknown): RemoteObjectSubtype | undefined {
   if (value === null) return 'null'
   if (typeof value !== 'object') return undefined
@@ -61,6 +76,13 @@ export function subtypeOf(value: unknown): RemoteObjectSubtype | undefined {
   return tag.endsWith('Iterator') ? 'iterator' : undefined
 }
 
+/**
+ * Best-effort class name of an object, as shown in `RemoteObject.className`.
+ *
+ * @param value - Any object.
+ * @returns The prototype's `constructor.name`, else the `Symbol.toStringTag` / internal tag
+ * (`'Object'` for null-prototype objects), else `'Object'` if inspecting it throws.
+ */
 export function classNameOf(value: object): string {
   return attempt(() => {
     const proto = Object.getPrototypeOf(value)
@@ -188,11 +210,37 @@ export function createPreview(
   return preview
 }
 
+/** Options for {@link serialize}. */
 export interface SerializeOptions {
+  /** Object group for any ids the value gets, such as {@link CONSOLE_GROUP} or your panel's own. */
   group: string
+  /**
+   * Attach an `ObjectPreview` to object results.
+   * @default false
+   */
   preview?: boolean
 }
 
+/**
+ * Converts a page-side value into a protocol {@link RemoteObject}, registering it in the store
+ * when it cannot be sent inline.
+ *
+ * @param value - Any value.
+ * @param store - Store that receives objects, functions and symbols (usually `context.store`).
+ * @param options - Object group and whether to build a preview.
+ * @returns A remote object. Strings, booleans, finite numbers and `null` are inlined;
+ * `NaN`, infinities, `-0` and bigints use `unserializableValue`; objects, functions and
+ * symbols get an `objectId` plus `className` and `description`.
+ *
+ * @remarks
+ * Getters are never invoked. Every call registers a new id, even
+ * for a value that is already in the store.
+ *
+ * @example
+ * ```ts
+ * const remote = serialize(document.body, context.store, { group: 'my-panel', preview: true })
+ * ```
+ */
 export function serialize(
   value: unknown,
   store: ObjectStore,
@@ -272,6 +320,19 @@ function entriesOf(
   return undefined
 }
 
+/**
+ * Lists an object's properties as protocol property descriptors, the way
+ * `Runtime.getProperties` does.
+ *
+ * @param target - Object to inspect.
+ * @param store - Store that receives object-valued properties.
+ * @param options - `group` for new ids; `ownProperties` to list only own properties plus the
+ * synthetic `[[Entries]]` (Map and Set contents) and `[[Prototype]]` entries, or `false` to
+ * walk the prototype chain instead; `preview` to attach previews to object values.
+ * @returns Descriptors with string keys before symbols on each level. Accessors are reported
+ * with their `get`/`set` functions and are never invoked. Only the first 1000 index keys of
+ * an object are listed.
+ */
 export function getProperties(
   target: object,
   store: ObjectStore,

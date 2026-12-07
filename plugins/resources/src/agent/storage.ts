@@ -57,7 +57,18 @@ function scopeOf(registration: ServiceWorkerRegistration): ServiceWorkerRegistra
   }
 }
 
-/** Page-side `Storage` domain: cookies, usage and quota, and service workers. */
+/**
+ * Page-side `Storage` protocol domain: reads, sets and deletes cookies, reports storage usage
+ * and quota from `navigator.storage.estimate()`, and lists or unregisters service workers.
+ *
+ * @remarks
+ * Cookies go through `document.cookie`, so `HttpOnly` cookies are invisible and only name and
+ * value can be read back. Deleting a cookie without a path or domain tries every path and
+ * domain that could have set it on the current URL. Service workers need a secure context;
+ * elsewhere `Storage.getServiceWorkers` reports `unsupported: true`.
+ *
+ * @see {@link resourcesDomains}
+ */
 export const storageDomain = defineDomain(({ target }) => {
   const doc = () => target.document
   const read = () => parseCookies(doc().cookie)

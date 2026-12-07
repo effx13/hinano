@@ -5,6 +5,13 @@ import type { AgentEvent } from '../domain'
 import { getProperties, serialize } from '../serialize'
 import { captureStack, parseStack } from '../stack'
 
+/**
+ * Object group of console arguments, reported exceptions, and `Runtime.evaluate` /
+ * `Runtime.callFunctionOn` results that did not name a group.
+ *
+ * @remarks
+ * `Runtime.discardConsoleEntries` and `console.clear()` release this whole group.
+ */
 export const CONSOLE_GROUP = 'console'
 const MAX_ENTRIES = 1000
 
@@ -53,6 +60,23 @@ function parseUnserializable(text: string): unknown {
   return undefined
 }
 
+/**
+ * The built-in `Runtime` domain: console capture, uncaught errors, evaluation and object
+ * inspection. Installed by default (see {@link defaultDomains}).
+ *
+ * @remarks
+ * On install it wraps the target's `console` methods (the original is still called) and
+ * listens for `error` and `unhandledrejection`. The last 1000 console calls and exceptions
+ * are buffered and replayed on `Runtime.enable`; older entries are dropped and their
+ * objects released. The buffer and the hooks exist from agent creation, so logs written
+ * before the devtools open are not lost.
+ *
+ * Evaluation uses an indirect `eval` in the realm where the agent code runs, not in
+ * `AgentOptions.target`.
+ *
+ * Because the console is wrapped, code in the same realm that logs from inside a
+ * `Runtime.consoleAPICalled` listener creates an endless loop.
+ */
 export const runtimeDomain = defineDomain(({ target, store, emit }) => {
   const entries: AgentEvent[] = []
   let exceptionId = 0

@@ -3,16 +3,27 @@ import type { HookDefinition, HookHandle } from './types'
 const KEY = '__REACT_DEVTOOLS_GLOBAL_HOOK__'
 const MAX_RENDERERS = 16
 
-/** The part of a React fiber root the hook looks at. */
+/**
+ * The part of a React fiber root the hook looks at. A root whose current element is empty
+ * has been unmounted.
+ */
 export interface ReactFiberRoot {
+  /** The committed fiber tree of the root. */
   current: { memoizedState?: { element?: unknown } | null }
 }
 
-/** Hook methods React calls on every commit. */
+/**
+ * Hook methods React calls on every commit. The real React DevTools backend implements them;
+ * the stub forwards to it once {@link ReactStubHook.target} is set.
+ */
 export interface ReactHookTarget {
+  /** Called after React commits a root, with the renderer id it got from `inject`. */
   onCommitFiberRoot(id: number, root: ReactFiberRoot, priority?: unknown, didError?: boolean): void
+  /** Called for each fiber removed during a commit. */
   onCommitFiberUnmount(id: number, fiber: unknown): void
+  /** Called after passive effects of a commit have run. */
   onPostCommitFiberRoot(id: number, root: ReactFiberRoot): void
+  /** Called when React enters or leaves Strict Mode double rendering. */
   setStrictMode?(id: number, on: boolean): void
 }
 
@@ -22,18 +33,36 @@ export interface ReactHookTarget {
  * `target`, translating renderer ids through `ids`.
  */
 export interface ReactStubHook extends ReactHookTarget {
+  /** Tells React that fiber-based devtools are supported, so it registers its renderer. */
   readonly supportsFiber: true
+  /** Tells React Server Components that a devtools hook is listening. */
   readonly supportsFlight: true
+  /** Renderers registered through `inject`, keyed by stub id. At most 16 are kept. */
   readonly renderers: Map<number, unknown>
+  /** Currently mounted roots per stub renderer id, kept up to date on every commit. */
   readonly roots: Map<number, Set<ReactFiberRoot>>
+  /**
+   * Maps stub renderer ids to the ids the real DevTools hook assigned when the React plugin
+   * re-injected the renderers. Calls for unmapped ids are not forwarded.
+   */
   readonly ids: Map<number, number>
+  /** The real DevTools hook to forward commits to, or `null` until the React plugin sets it. */
   target: ReactHookTarget | null
+  /**
+   * Called by React when a renderer such as `react-dom` initializes.
+   *
+   * @returns The id React passes to every later call.
+   */
   inject(renderer: unknown): number
+  /** Returns the live set of mounted roots for a renderer, creating it if needed. */
   getFiberRoots(id: number): Set<ReactFiberRoot>
+  /** Called by React to check for dead-code elimination in production builds. Does nothing. */
   checkDCE(fn: unknown): void
+  /** Forwards Strict Mode changes to the real hook. */
   setStrictMode(id: number, on: boolean): void
 }
 
+/** Registry entry of the `react` early hook, read with `getHook<ReactHookHandle>('react')`. */
 export interface ReactHookHandle extends HookHandle {
   /** The stub, or `undefined` when the page already had a hook, such as the browser extension's. */
   readonly stub: ReactStubHook | undefined

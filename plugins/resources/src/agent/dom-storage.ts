@@ -11,8 +11,19 @@ function safely(report: () => void) {
 type StorageMethods = Pick<Storage, 'setItem' | 'removeItem' | 'clear'>
 
 /**
- * Page-side `DOMStorage` domain. While a client has it enabled, writes from the page and from
- * other tabs are reported as events.
+ * Page-side `DOMStorage` protocol domain for `localStorage` and `sessionStorage`: reads all
+ * items and sets, removes or clears them.
+ *
+ * While a client has the domain enabled, it wraps `Storage.prototype.setItem`, `removeItem` and
+ * `clear` and listens for `storage` events, so writes from the page and from other tabs are
+ * reported as `DOMStorage.domStorageItemAdded`, `Updated`, `Removed` and `ItemsCleared` events.
+ * The original methods are restored when the last client disables it.
+ *
+ * @remarks
+ * Direct property writes such as `localStorage.foo = '1'` bypass `setItem` and are not reported
+ * until the next refresh.
+ *
+ * @see {@link resourcesDomains}
  */
 export const domStorageDomain = defineDomain(({ target, emit }) => {
   let restore: Array<() => void> = []

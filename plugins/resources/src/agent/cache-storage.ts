@@ -15,7 +15,17 @@ async function describe(cache: Cache, request: Request): Promise<CacheEntry> {
   }
 }
 
-/** Page-side `CacheStorage` domain for the Cache API. */
+/**
+ * Page-side `CacheStorage` protocol domain for the Cache API: lists cache names, reads entries
+ * in pages (URL, method, status, content type and length), and deletes entries or whole caches.
+ *
+ * @remarks
+ * Cache Storage exists only in secure contexts, so on plain `http:` pages (other than
+ * `localhost`) `CacheStorage.requestCacheNames` reports `unsupported: true`. Entry methods never
+ * create a cache; they fail when the named cache does not exist.
+ *
+ * @see {@link resourcesDomains}
+ */
 export const cacheStorageDomain = defineDomain(({ target }) => {
   const cachesOf = (): CacheStorage | undefined =>
     (target as { caches?: CacheStorage }).caches ?? undefined

@@ -129,7 +129,24 @@ function shellQuote(value: string): string {
 
 const SKIPPED_HEADERS = new Set(['host', 'content-length', 'connection'])
 
-/** Builds a `curl` command for the request, in the style of Chrome's "Copy as cURL (bash)". */
+/**
+ * Builds a bash `curl` command that repeats the request, like Chrome's "Copy as cURL (bash)".
+ *
+ * `-X` is added only when curl would not infer the method on its own, `Host`, `Content-Length`
+ * and `Connection` headers are left out, and values with quotes or non-ASCII characters use
+ * `$'...'` quoting. Lines are joined with ` \` continuations.
+ *
+ * @param entry - The request to convert. Only its URL, method, request headers and inlined
+ * `postData` are used, so a body larger than 64 KB is missing from the command.
+ * @returns A multi-line shell command.
+ *
+ * @example
+ * const network = await context.services.wait('network')
+ * const last = network.list().at(-1)
+ * if (last) await navigator.clipboard.writeText(toCurl(last))
+ *
+ * @see {@link toFetch}
+ */
 export function toCurl(entry: NetworkEntry): string {
   const parts = [`curl ${shellQuote(entry.url)}`]
   const body = entry.postData
@@ -146,7 +163,15 @@ export function toCurl(entry: NetworkEntry): string {
   return parts.join(' \\\n  ')
 }
 
-/** Builds a `fetch()` call for the request. */
+/**
+ * Builds a `fetch()` call that repeats the request, for pasting into a console.
+ *
+ * @param entry - The request to convert. Only its URL, method, request headers and inlined
+ * `postData` are used, so a body larger than 64 KB is missing from the call.
+ * @returns JavaScript source ending with `;`, with the init object pretty-printed as JSON.
+ *
+ * @see {@link toCurl}
+ */
 export function toFetch(entry: NetworkEntry): string {
   const init: Record<string, unknown> = { method: entry.method }
   if (Object.keys(entry.requestHeaders).length) init.headers = entry.requestHeaders

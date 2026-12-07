@@ -21,7 +21,19 @@ function plainKeyPath(keyPath: string | string[] | null): string | string[] | nu
   return Array.isArray(keyPath) ? Array.from(keyPath) : keyPath
 }
 
-/** Page-side `IndexedDB` domain: lists databases and reads object stores in pages. */
+/**
+ * Page-side `IndexedDB` protocol domain: lists databases with their object stores and indexes,
+ * reads records in pages from a store or index, and deletes records, clears stores or deletes
+ * databases.
+ *
+ * @remarks
+ * Inspecting never creates or upgrades a database: opening a name that does not exist is
+ * aborted. Connections it opens close themselves on `versionchange`, so they do not block the
+ * page's own upgrades. Listing databases needs `indexedDB.databases()`; where it is missing,
+ * `IndexedDB.requestDatabaseNames` reports `unsupported: true`.
+ *
+ * @see {@link resourcesDomains}
+ */
 export const indexedDbDomain = defineDomain(({ target, store }) => {
   const factory = (): IDBFactory => {
     const idb = target.indexedDB

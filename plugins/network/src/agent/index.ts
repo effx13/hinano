@@ -60,8 +60,23 @@ function watchNavigation(target: Win, onChange: (url: string) => void): () => vo
 }
 
 /**
- * Page-side `Network` domain. It patches fetch, XMLHttpRequest, sendBeacon, WebSocket and
- * EventSource and reads Resource Timing, so requests are captured from the moment noah loads.
+ * Page-side `Network` protocol domain behind the Network panel.
+ *
+ * When installed it wraps `fetch`, `XMLHttpRequest`, `navigator.sendBeacon`, `WebSocket` and
+ * `EventSource`, reads Resource Timing for everything else the page loads, and patches
+ * `history.pushState` to report `Network.navigated`. It also answers `Network.getCookies`,
+ * `Network.setCookie` and `Network.deleteCookies` from `document.cookie`.
+ *
+ * {@link networkPlugin} already includes it as its `agent`, and `init()` installs it with the
+ * default panels. Use it directly only when assembling a custom agent with `createAgent`.
+ *
+ * @remarks
+ * Headers, bodies and socket messages are captured only from the moment the domain is
+ * installed, so start noah as early as possible (first in `<head>` for the script tag).
+ * Requests that happened earlier still appear from Resource Timing, but with less detail. The
+ * agent keeps at most 500 requests, 500 messages per socket, 1 MB of text and 256 KB of binary
+ * data per body. Lazily loaded noah plugin bundles are left out of the list. Uninstalling
+ * restores the original globals.
  */
 export const networkDomain = defineDomain(({ target, emit }) => {
   const recorder = createRecorder(emit)

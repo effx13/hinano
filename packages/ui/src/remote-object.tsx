@@ -9,13 +9,49 @@ import { createContext, createSignal, For, Match, Show, Switch, useContext } fro
 import { functionSignature } from './format'
 
 /**
- * Protocol session used by remote object views to expand properties. Provide it once around a panel.
+ * Protocol session that {@link ObjectTree} and {@link Value} use to load the
+ * properties of page objects (`Runtime.getProperties`). Provide it once around
+ * your panel with the session from the plugin context.
+ *
+ * @remarks
+ * Required: an `ObjectTree`, or a `Value` showing an object or function,
+ * throws `noah: missing SessionContext` when it renders without a provider.
+ * Primitive values and {@link ValueSummary} work without one.
+ *
+ * @example
+ * import { SessionContext, Value } from '@noah/ui/remote-object'
+ *
+ * function ResultsPanel(props: { session: Session; results: RemoteObject[] }) {
+ *   return (
+ *     <SessionContext.Provider value={props.session}>
+ *       <For each={props.results}>{(result) => <Value value={result} />}</For>
+ *     </SessionContext.Provider>
+ *   )
+ * }
  */
 export const SessionContext = createContext<Session>()
 
 /**
- * Handler for opening a DOM node value elsewhere, such as in the Elements panel. When it is
- * provided, node values get a small reveal button.
+ * Handler for revealing a DOM node value somewhere else, typically selecting
+ * it in the Elements panel. When a handler is provided, node values in
+ * {@link ValueSummary}, {@link Value} and {@link ObjectTree} get a small `↗`
+ * reveal button that calls it with the node's remote object. The button only
+ * appears for nodes that have an `objectId`, and its click does not toggle the
+ * surrounding tree.
+ *
+ * @remarks
+ * Leave the provider out when there is nowhere to reveal nodes, for example
+ * when the Elements plugin is not installed, and no button is shown.
+ *
+ * @example
+ * import { NodeLinkContext } from '@noah/ui/remote-object'
+ *
+ * const reveal = (value: RemoteObject) =>
+ *   context.commands.execute('elements.revealObject', value.objectId)
+ *
+ * <NodeLinkContext.Provider value={reveal}>
+ *   <ConsoleMessages />
+ * </NodeLinkContext.Provider>
  */
 export const NodeLinkContext = createContext<(value: RemoteObject) => void>()
 
@@ -110,7 +146,25 @@ function ObjectPreviewView(props: { preview: ObjectPreview; description?: string
   )
 }
 
-/** One-line preview of a remote object, such as `{a: 1, b: "x"}` or `ƒ handler(event)`. */
+/**
+ * One-line, non-interactive preview of a remote object, such as
+ * `{a: 1, b: "x"}`, `(3) [1, 2, 3]` or `ƒ handler(event)`, the way the console
+ * shows collapsed values.
+ *
+ * Functions show their signature, errors, regular expressions and DOM nodes
+ * show their description, and other objects show the property preview the
+ * agent generated (`generatePreview`), falling back to the description, such
+ * as `Object` or `Map(2)`.
+ *
+ * @param props.value - Remote object to summarize, usually of type `'object'`
+ * or `'function'`. For a complete rendering of any value, including
+ * primitives, use {@link Value}.
+ * @returns An inline element.
+ *
+ * @remarks
+ * Does not need {@link SessionContext}. DOM nodes get a reveal button when a
+ * {@link NodeLinkContext} handler is provided.
+ */
 export function ValueSummary(props: { value: RemoteObject }) {
   return (
     <Switch fallback={<span class="v-object">{props.value.description}</span>}>
@@ -139,7 +193,34 @@ export function ValueSummary(props: { value: RemoteObject }) {
 }
 
 /**
- * Renders any remote value the way the console does. Objects and functions become expandable trees.
+ * Renders any remote value the way the console does: primitives as colored
+ * text, and objects and functions as an expandable {@link ObjectTree}.
+ *
+ * Use it for evaluation results, log arguments and stored values that came
+ * from the page through the protocol.
+ *
+ * @param props.value - Remote object from the protocol, such as the `result`
+ * of `Runtime.evaluate`.
+ * @param props.quoted - Show strings JSON-quoted and colored, as inside
+ * objects (`"hello"`), instead of as plain text, as for top-level
+ * `console.log` arguments (`hello`). Defaults to `false`.
+ * @returns An inline element.
+ *
+ * @remarks
+ * Objects and functions need a {@link SessionContext} provider above them and
+ * throw without one.
+ *
+ * @example
+ * import { SessionContext, Value } from '@noah/ui/remote-object'
+ *
+ * const { result } = await session.send('Runtime.evaluate', {
+ *   expression: 'window.location',
+ *   generatePreview: true,
+ * })
+ *
+ * <SessionContext.Provider value={session}>
+ *   <Value value={result} />
+ * </SessionContext.Provider>
  */
 export function Value(props: { value: RemoteObject; quoted?: boolean }) {
   return (
@@ -169,7 +250,38 @@ export function Value(props: { value: RemoteObject; quoted?: boolean }) {
 }
 
 /**
- * Expandable tree for a page object. Children load on demand through `Runtime.getProperties`.
+ * Expandable tree for an object that lives in the inspected page. It starts
+ * collapsed, showing a {@link ValueSummary}; the first time it is opened it
+ * loads the object's own properties, with previews, through
+ * `Runtime.getProperties`, and keeps them for later toggles. Nested objects
+ * become their own trees, so deep structures load one level at a time.
+ *
+ * Non-enumerable properties are dimmed, and accessor properties are shown as
+ * `(...)` without running the getter. If loading fails, the error message is
+ * shown inside the tree. Clicks on the tree do not propagate, so it can sit
+ * inside clickable rows.
+ *
+ * @param props.value - Remote object to show. Only values of type `'object'`
+ * or `'function'` with an `objectId` can be expanded; others render as a
+ * static summary.
+ * @param props.name - Property name shown before the value, followed by a
+ * colon.
+ * @param props.dim - Show the name dimmed, as for non-enumerable properties.
+ * Defaults to `false`.
+ * @returns An inline tree element.
+ *
+ * @remarks
+ * Needs a {@link SessionContext} provider and throws without one. The loaded
+ * properties are a snapshot: they do not update when the page object changes,
+ * so render a new tree to refresh. For data that is already local, use
+ * `JsonTree` from `@noah/ui/json-tree`.
+ *
+ * @example
+ * import { ObjectTree, SessionContext } from '@noah/ui/remote-object'
+ *
+ * <SessionContext.Provider value={context.session}>
+ *   <ObjectTree name="value" value={record.value} />
+ * </SessionContext.Provider>
  */
 export function ObjectTree(props: { value: RemoteObject; name?: string; dim?: boolean }) {
   const session = useSession()

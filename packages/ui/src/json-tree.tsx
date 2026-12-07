@@ -1,10 +1,22 @@
 import { createSignal, For, Match, Show, Switch } from 'solid-js'
 
+/** Props of {@link JsonTree}. */
 export interface JsonTreeProps {
+  /**
+   * Data to show. Objects and arrays become expandable nodes; strings are shown
+   * JSON-quoted, numbers, bigints and booleans as-is, and anything else
+   * (`null`, `undefined`, functions, symbols) through `String()`.
+   */
   value: unknown
-  /** Property name shown before the value. */
+  /** Property name shown before the value, followed by a colon. */
   name?: string
-  /** How many levels start expanded. */
+  /**
+   * How many levels start expanded. `0` starts fully collapsed, `1` shows the
+   * top-level entries. It only sets the initial state; after that, each node is
+   * toggled by the user.
+   *
+   * @default 1
+   */
   expandDepth?: number
 }
 
@@ -38,8 +50,32 @@ function Leaf(props: { value: unknown }) {
 }
 
 /**
- * Expandable view of plain data, such as a parsed JSON response or a store
- * snapshot. Use `ObjectTree` from `@noah/ui/remote-object` for live page objects.
+ * Expandable view of plain, local data, such as a parsed JSON response, a
+ * storage value or a store snapshot.
+ *
+ * Collapsed objects show a short summary such as `{id, name, tags, …}` (first
+ * three keys) and arrays show `Array(n)`. Children are rendered only while
+ * their parent is open, and at most 500 entries are listed per object or
+ * array; the rest are silently left out.
+ *
+ * @param props - See {@link JsonTreeProps}.
+ * @returns An inline tree element.
+ *
+ * @remarks
+ * The value must already live in the devtools: use `ObjectTree` or `Value` from
+ * `@noah/ui/remote-object` for objects that live in the inspected page.
+ * Entries are read with `Object.entries`, so `Map`, `Set`, `Date` and class
+ * instances without own enumerable properties appear as `{}`. Circular data is
+ * fine as long as the user does not expand it forever, since nothing is
+ * rendered before a node opens.
+ *
+ * @example
+ * import { JsonTree } from '@noah/ui/json-tree'
+ *
+ * <JsonTree value={JSON.parse(responseBody)} expandDepth={2} />
+ *
+ * @example
+ * <JsonTree name="user" value={{ id: 1, roles: ['admin'] }} expandDepth={0} />
  */
 export function JsonTree(props: JsonTreeProps) {
   const depth = () => props.expandDepth ?? 1

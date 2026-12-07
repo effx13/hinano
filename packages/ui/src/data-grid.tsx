@@ -1,26 +1,98 @@
 import type { JSX } from 'solid-js'
 import { createMemo, createSignal, For, Show } from 'solid-js'
 
+/**
+ * Describes one column of a {@link DataGrid}: its header, width, how to read a
+ * cell value from a row and, optionally, how to render the cell.
+ *
+ * @example
+ * const status: DataGridColumn<Request> = {
+ *   id: 'status',
+ *   title: 'Status',
+ *   width: '64px',
+ *   align: 'end',
+ *   value: (request) => request.status,
+ * }
+ */
 export interface DataGridColumn<T> {
+  /**
+   * Stable identifier of the column. The grid uses it to remember which column
+   * is sorted, so keep it the same when you rebuild the `columns` array.
+   */
   id: string
+  /** Header text. */
   title: string
-  /** CSS width such as `80px` or `30%`. Columns without one share the rest. */
+  /**
+   * CSS width of the column, such as `80px` or `30%`. Columns without a width
+   * share the remaining space.
+   */
   width?: string
-  /** Value used for sorting and as the default cell text. */
+  /**
+   * Reads the cell's primitive value from a row. It is used for sorting and,
+   * when there is no `render`, as the cell text (`undefined` renders as an empty
+   * cell). A column without `value` cannot be sorted.
+   */
   value?: (row: T) => string | number | undefined
-  /** Custom cell content. Falls back to `value`. */
+  /**
+   * Custom cell content, such as a status badge or a name with an icon. When it
+   * is set, `value` is still used for sorting but not for display.
+   */
   render?: (row: T) => JSX.Element
+  /**
+   * Set to `false` to stop the header from toggling sort order. Columns are
+   * sortable by default as long as they have a `value`.
+   *
+   * @default true
+   */
   sortable?: boolean
+  /**
+   * Horizontal alignment of the header and cells. Use `'end'` for numbers such
+   * as sizes and durations.
+   *
+   * @default 'start'
+   */
   align?: 'start' | 'end'
 }
 
+/** Props of {@link DataGrid}. */
 export interface DataGridProps<T> {
+  /**
+   * Columns to show, in order. The array may change over time, for example to
+   * hide columns when a details pane takes up space.
+   */
   columns: ReadonlyArray<DataGridColumn<T>>
+  /**
+   * Rows to show, in their natural order. Filter them before passing them in;
+   * the grid only sorts. Every row is rendered (there is no virtualization), so
+   * cap very long lists yourself.
+   */
   rows: readonly T[]
+  /**
+   * Returns a unique, stable key for a row. It is compared against `selected`
+   * with `===`.
+   */
   rowKey: (row: T) => string | number
+  /**
+   * Key of the selected row, as returned by `rowKey`. The selected row gets the
+   * `selected` class and `aria-selected="true"`. Leave it `undefined` when
+   * nothing is selected.
+   */
   selected?: string | number
+  /**
+   * Called when a row is clicked or tapped. Selection is controlled: the grid
+   * does not change `selected` itself, so update it here, and clear it when the
+   * same row is clicked again if you want clicks to toggle.
+   */
   onSelect?: (row: T) => void
+  /**
+   * Extra class names for a row, such as `'failed'` or `'pending'`, to style
+   * its state from your panel's CSS.
+   */
   rowClass?: (row: T) => string | undefined
+  /**
+   * Content shown below the header when `rows` is empty, typically an
+   * `EmptyState` from `@noah/ui/layout`.
+   */
   empty?: JSX.Element
 }
 
@@ -36,6 +108,48 @@ function compare(a: string | number | undefined, b: string | number | undefined)
 /**
  * Table with a sticky header, sortable columns and row selection. Built for
  * request lists, storage entries and similar logs.
+ *
+ * Clicking a sortable header cycles through ascending, descending and the
+ * original row order. The sort state lives inside the grid and is reset when
+ * the grid is unmounted. Values compare with `<`, so strings sort by code unit
+ * rather than locale, and `undefined` values go last in ascending order and
+ * first in descending order.
+ *
+ * @param props - See {@link DataGridProps}.
+ * @returns A scrollable table element.
+ *
+ * @remarks
+ * Selection is fully controlled through `selected` and `onSelect`. Rows get
+ * larger padding on touch screens (`pointer: coarse`) so they are easy to tap.
+ * The grid relies on `uiStyles` from `@noah/ui/styles`, which the noah shell
+ * already injects into the devtools shadow root.
+ *
+ * @example
+ * import { DataGrid } from '@noah/ui/data-grid'
+ * import type { DataGridColumn } from '@noah/ui/data-grid'
+ * import { EmptyState } from '@noah/ui/layout'
+ *
+ * const columns: DataGridColumn<Entry>[] = [
+ *   { id: 'key', title: 'Key', value: (entry) => entry.key },
+ *   { id: 'size', title: 'Size', width: '72px', align: 'end', value: (entry) => entry.size },
+ * ]
+ *
+ * function Entries(props: { entries: Entry[] }) {
+ *   const [selected, setSelected] = createSignal<string>()
+ *   return (
+ *     <DataGrid
+ *       columns={columns}
+ *       rows={props.entries}
+ *       rowKey={(entry) => entry.key}
+ *       selected={selected()}
+ *       onSelect={(entry) => setSelected(entry.key === selected() ? undefined : entry.key)}
+ *       empty={<EmptyState title="No entries" />}
+ *     />
+ *   )
+ * }
+ *
+ * @see `SplitView` from `@noah/ui/split-view` to show the selected row's
+ * details next to the grid.
  */
 export function DataGrid<T>(props: DataGridProps<T>) {
   const [sort, setSort] = createSignal<Sort>()

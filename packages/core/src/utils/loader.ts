@@ -39,6 +39,15 @@ export function isUrl(value: string): boolean {
   )
 }
 
+/**
+ * Returns the directory URL of a script element, ending with a slash, such as
+ * `https://cdn.example.com/noah/` for `.../noah/noah.js`. The script-tag bundle uses it with
+ * `document.currentScript` to find its lazy plugin files next to itself.
+ *
+ * @param script - Usually `document.currentScript`, which is only set while a classic
+ * script runs synchronously.
+ * @returns The base URL, or `undefined` for inline scripts, modules and `null`.
+ */
 export function scriptBase(script: HTMLOrSVGScriptElement | null): string | undefined {
   const src = script && 'src' in script ? script.src : ''
   return src ? src.slice(0, src.lastIndexOf('/') + 1) : undefined

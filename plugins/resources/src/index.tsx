@@ -82,7 +82,33 @@ function ResourcesPanel(props: { context: PluginContext }) {
   )
 }
 
-/** Local and session storage, cookies, IndexedDB, Cache Storage and service workers. */
+/**
+ * Creates the Resources panel, with tabs for `localStorage`, `sessionStorage`, cookies,
+ * IndexedDB, Cache Storage and service workers. Storage entries and cookies can be added,
+ * edited and deleted; IndexedDB stores, caches and service worker registrations can be browsed,
+ * cleared or removed.
+ *
+ * It is one of the default panels, so `init()` already adds it. Call the factory yourself only
+ * when starting with `init({ defaults: false })` or composing noah with `createNoah`.
+ *
+ * The plugin installs {@link resourcesDomains} in the page agent and has no `setup` work. Web
+ * storage is live while the tab is open, including writes from the page and from other tabs.
+ * The last selected tab is saved in the plugin storage under `tab` (`localStorage` key
+ * `noah:plugin:resources:tab`).
+ *
+ * @remarks
+ * Cookies are read and written through `document.cookie`, so `HttpOnly` cookies are not visible
+ * and cookie attributes such as expiry are not shown. Listing IndexedDB databases needs
+ * `indexedDB.databases()`, which older Firefox versions lack. noah's own `localStorage` keys
+ * (prefixed `noah:`) appear in the Local tab like any other key.
+ *
+ * @returns A new plugin instance with id `resources`. Create one per noah instance.
+ *
+ * @example
+ * import { init, resourcesPlugin } from '@noah/devtools'
+ *
+ * init({ defaults: false, plugins: [resourcesPlugin()] })
+ */
 export function resourcesPlugin(): NoahPlugin {
   return definePlugin({
     id: 'resources',

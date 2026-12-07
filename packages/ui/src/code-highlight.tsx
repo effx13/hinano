@@ -1,13 +1,36 @@
 import type { JSX } from 'solid-js'
 import { createEffect, createMemo, createSignal, For, on, onCleanup, onMount } from 'solid-js'
 
+/**
+ * Languages the built-in highlighter understands. `'js'` also covers
+ * TypeScript and JSX well enough for reading; `'text'` turns highlighting off.
+ *
+ * @see {@link codeLanguage} to pick one from a URL or MIME type.
+ */
 export type CodeLanguage = 'js' | 'css' | 'html' | 'json' | 'text'
 
-/** Token spans as parallel arrays of offsets and kinds, so large files stay cheap. */
+/**
+ * Highlight tokens of a piece of code, stored as parallel typed arrays instead
+ * of objects so that files with hundreds of thousands of tokens stay cheap.
+ * Token `i` covers `code.slice(starts[i], ends[i])` and has kind `kinds[i]`.
+ * Tokens are sorted by offset and never overlap.
+ *
+ * @remarks
+ * The arrays are over-allocated: only the first `count` entries are valid.
+ *
+ * @see {@link tokenize}
+ */
 export interface Tokens {
+  /** Start offset of each token in the code, in UTF-16 code units. */
   starts: Uint32Array
+  /** End offset (exclusive) of each token. */
   ends: Uint32Array
+  /**
+   * Kind of each token (comment, string, number, keyword, tag, attribute or
+   * property), mapped to an `hl-*` class by {@link segments}.
+   */
   kinds: Uint8Array
+  /** Number of valid tokens at the start of the arrays. */
   count: number
 }
 
@@ -72,7 +95,25 @@ const GRAMMARS: Record<Exclude<CodeLanguage, 'text'>, { pattern: RegExp; kinds: 
   },
 }
 
-/** Picks a language from a file name or MIME type. */
+/**
+ * Picks a highlight language from a URL or file name and, optionally, a MIME
+ * type. The query string and hash are ignored, and a MIME type wins over the
+ * file extension.
+ *
+ * Maps JSON and source maps (`.json`, `.map`) to `'json'`, `.css` to `'css'`,
+ * `.html`/`.htm` to `'html'`, and `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.tsx`
+ * to `'js'`. Anything else is `'text'`.
+ *
+ * @param url - Resource URL or file name, such as
+ * `https://example.com/app.js?v=3`.
+ * @param mimeType - MIME type from the response, if known. Defaults to an
+ * empty string.
+ * @returns The language to pass to {@link CodeViewer} or {@link tokenize}.
+ *
+ * @example
+ * codeLanguage('https://example.com/main.css?v=2') // 'css'
+ * codeLanguage('/api/user', 'application/json; charset=utf-8') // 'json'
+ */
 export function codeLanguage(url: string, mimeType = ''): CodeLanguage {
   const path = url.split(/[?#]/)[0]!.toLowerCase()
   if (/json/.test(mimeType) || /\.(json|map)$/.test(path)) return 'json'
@@ -83,7 +124,18 @@ export function codeLanguage(url: string, mimeType = ''): CodeLanguage {
   return 'text'
 }
 
-/** Splits code into highlight tokens. Unknown languages produce no tokens. */
+/**
+ * Splits code into highlight tokens with a small, regex-based grammar. It is
+ * fast and forgiving rather than exact: unterminated strings and comments are
+ * tolerated, and nothing is ever thrown for malformed input.
+ *
+ * {@link CodeViewer} calls this for you; use it directly only to build your own
+ * highlighted view together with {@link segments}.
+ *
+ * @param code - Source text.
+ * @param language - Grammar to use. `'text'` produces no tokens.
+ * @returns Tokens in source order. See {@link Tokens}.
+ */
 export function tokenize(code: string, language: CodeLanguage): Tokens {
   const grammar = language === 'text' ? undefined : GRAMMARS[language]
   let capacity = 256
@@ -121,7 +173,16 @@ export function tokenize(code: string, language: CodeLanguage): Tokens {
   return { starts, ends, kinds, count }
 }
 
-/** Offsets where each line starts. */
+/**
+ * Computes the offset at which each line of `code` starts. Lines are split on
+ * `\n` only, so a `\r` from CRLF line endings stays at the end of its line.
+ *
+ * @param code - Source text.
+ * @returns One entry per line; the first is always `0`, and an empty string
+ * has one line.
+ *
+ * @see {@link lineAt} for the reverse lookup.
+ */
 export function lineStarts(code: string): Uint32Array {
   let lines = 1
   for (let index = code.indexOf('\n'); index >= 0; index = code.indexOf('\n', index + 1)) lines++
@@ -133,7 +194,17 @@ export function lineStarts(code: string): Uint32Array {
   return starts
 }
 
-/** Index of the line that contains `offset`. */
+/**
+ * Finds the line that contains a character offset, with a binary search.
+ *
+ * @param starts - Line start offsets from {@link lineStarts}.
+ * @param offset - Character offset in the same code.
+ * @returns Zero-based line index. Offsets past the end map to the last line.
+ *
+ * @example
+ * const starts = lineStarts('a\nbc\nd')
+ * lineAt(starts, 3) // 1
+ */
 export function lineAt(starts: Uint32Array, offset: number): number {
   let low = 0
   let high = starts.length - 1
@@ -156,14 +227,42 @@ function firstEndingAfter(ends: ArrayLike<number>, count: number, offset: number
   return low
 }
 
+/** A run of text that shares the same highlight classes, from {@link segments}. */
 export interface Segment {
+  /** The text of the run. */
   text: string
+  /**
+   * Space-separated classes for the run: an `hl-*` token class such as
+   * `hl-string`, plus `hl-match` (and `hl-current` for the current hit) inside
+   * search hits. Empty for plain text.
+   */
   className: string
 }
 
 /**
- * Highlighted pieces of the code between `from` and `to`, with search hits marked.
- * `matches` holds sorted start offsets of hits of length `matchLength`.
+ * Cuts the code between `from` and `to` into runs that share the same token
+ * kind and search-hit state, ready to render as `<span>`s. This is the
+ * building block {@link CodeViewer} uses for each visible line.
+ *
+ * @param code - Source text.
+ * @param tokens - Tokens of the same code, from {@link tokenize}.
+ * @param from - Start offset of the range, usually a line start.
+ * @param to - End offset (exclusive) of the range.
+ * @param matches - Start offsets of search hits, sorted ascending. Defaults to
+ * none.
+ * @param matchLength - Length of every search hit. With `0`, hits are not
+ * marked. Defaults to `0`.
+ * @param current - Index into `matches` of the hit to mark with `hl-current`.
+ * Defaults to `-1`, meaning none.
+ * @returns Contiguous segments that together cover exactly `from` to `to`, or
+ * an empty array when the range is empty. The classes need
+ * {@link codeViewerStyles}.
+ *
+ * @example
+ * const code = 'const a = "x"'
+ * segments(code, tokenize(code, 'js'), 0, code.length, [6], 1, 0)
+ * // [{ text: 'const', className: 'hl-keyword' }, { text: ' ', className: '' },
+ * //  { text: 'a', className: 'hl-match hl-current' }, ...]
  */
 export function segments(
   code: string,
@@ -213,14 +312,34 @@ export function segments(
   return result
 }
 
+/** Props of {@link CodeViewer}. */
 export interface CodeViewerProps {
+  /**
+   * Full text to show. Changing it re-tokenizes the whole text, so avoid
+   * updating it on every keystroke of an unrelated input.
+   */
   code: string
+  /** Highlight grammar. Use {@link codeLanguage} to pick one from a URL. */
   language: CodeLanguage
-  /** Sorted start offsets of search hits. */
+  /**
+   * Start offsets of search hits in `code`, sorted ascending. Every hit is
+   * `matchLength` characters long.
+   */
   matches?: readonly number[]
+  /**
+   * Length of every search hit, usually the query length. Hits are not marked
+   * while it is `0`.
+   *
+   * @default 0
+   */
   matchLength?: number
-  /** Index into `matches` to highlight and scroll to. */
+  /**
+   * Index into `matches` of the current hit. It is marked more strongly, and
+   * whenever `current` or `matches` changes the viewer scrolls to bring it into
+   * view, centering it if it was off screen.
+   */
   current?: number
+  /** Extra class names for the scroll container, added after `hl-scroll`. */
   class?: string
 }
 
@@ -229,8 +348,52 @@ const OVERSCAN = 20
 const MAX_LINE = 4000
 
 /**
- * Read-only code view with line numbers, syntax highlighting and search hits. Only the visible
- * lines are in the DOM, and very long lines are cut, so large files stay smooth.
+ * Read-only code view with line numbers, syntax highlighting and search hits,
+ * built for scripts and stylesheets of any size.
+ *
+ * Only the lines in view (plus a margin above and below) are in the DOM, so
+ * multi-megabyte bundles scroll smoothly on phones. Lines longer than 4000
+ * characters, typical of minified files, are cut and end with
+ * `… N more characters`; search hits beyond the cut are not shown, so
+ * pretty-print minified code first.
+ *
+ * @param props - See {@link CodeViewerProps}.
+ * @returns A scroll container that fills its parent's height.
+ *
+ * @remarks
+ * The viewer's styles are not part of `uiStyles`: inject
+ * {@link codeViewerStyles} into your panel's root, as shown below, or the
+ * lines will overlap. Give the parent a definite height, because the viewer
+ * scrolls itself (`height: 100%`). Lines have a fixed height of 18px and
+ * never wrap.
+ *
+ * @example
+ * import { injectStyle } from '@noah/plugin-kit'
+ * import { CodeViewer, codeLanguage, codeViewerStyles } from '@noah/ui/code-highlight'
+ *
+ * render(container, context) {
+ *   const removeStyle = injectStyle(context.ui.root, codeViewerStyles + css, context.ui.nonce)
+ *   const dispose = render(
+ *     () => <CodeViewer code={source} language={codeLanguage(url, mimeType)} />,
+ *     container,
+ *   )
+ *   return () => {
+ *     dispose()
+ *     removeStyle()
+ *   }
+ * }
+ *
+ * @example
+ * <CodeViewer
+ *   code={text()}
+ *   language="js"
+ *   matches={matches()}
+ *   matchLength={query().length}
+ *   current={current()}
+ * />
+ *
+ * @see `CodeView` from `@noah/ui/layout` for a lighter, unhighlighted view of
+ * short text.
  */
 export function CodeViewer(props: CodeViewerProps) {
   let scroller!: HTMLDivElement
@@ -362,7 +525,18 @@ export function CodeViewer(props: CodeViewerProps) {
   )
 }
 
-/** Styles for {@link CodeViewer}. Inject them next to the panel styles. */
+/**
+ * CSS for {@link CodeViewer} and the `hl-*` classes returned by
+ * {@link segments}. Colors come from the `--noah-*` theme tokens, so it follows
+ * the light and dark themes.
+ *
+ * @remarks
+ * Not included in `uiStyles`. Inject it into `context.ui.root` together with
+ * your panel's own styles, and remove it in the `render` cleanup.
+ *
+ * @example
+ * const removeStyle = injectStyle(context.ui.root, codeViewerStyles + css, context.ui.nonce)
+ */
 export const codeViewerStyles = `
 .hl-scroll{position:relative;height:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;font-family:var(--noah-font-mono);font-size:12px}
 .hl-inner{position:relative;min-width:100%}

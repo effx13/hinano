@@ -70,7 +70,20 @@ function searchNodes(doc: Document, query: string): Node[] {
   return ordered.sort(documentOrder).slice(0, MAX_SEARCH_RESULTS)
 }
 
-/** Page-side protocol domains used by the Elements panel: `DOM`, `CSS` and `Overlay`. */
+/**
+ * Page-side `DOM`, `CSS` and `Overlay` protocol domains behind the Elements panel. They give
+ * page nodes stable ids, report mutations, read and edit nodes, attributes and inline styles,
+ * resolve matched CSS rules, and draw the highlight overlay and element picker.
+ *
+ * {@link elementsPlugin} already includes it as its `agent`. Use it directly only when
+ * assembling a custom agent with `createAgent`.
+ *
+ * @remarks
+ * Large trees are sent in pieces: 150 children per node until more are requested, text nodes
+ * cut at 10,000 characters, search results capped at 1000 and matched rules at 500. Selecting a
+ * node defines `$0` in the page, and "Store as global variable" creates `temp1`, `temp2` and so
+ * on.
+ */
 export const elementsDomain = defineDomain(({ target, store, emit }) => {
   const tracker = createNodeTracker(emit)
   const searches = new Map<string, Node[]>()

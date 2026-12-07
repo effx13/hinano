@@ -14,10 +14,34 @@ function canAdopt(root: StyleRoot, win: (Window & typeof globalThis) | null): bo
 }
 
 /**
- * Adds a stylesheet to a shadow root or document and returns a function that
- * removes it. Uses constructable stylesheets where supported, so it also works
- * on pages with a strict Content Security Policy. Older browsers fall back to a
- * `<style>` tag carrying `nonce` (pass `context.ui.nonce`).
+ * Adds a stylesheet to a shadow root or document and returns a function that removes it.
+ *
+ * Plugin panels render inside the devtools shadow root, so their CSS must be injected into
+ * `context.ui.root` rather than the page's `<head>`. Each call adds a separate sheet, so
+ * inject once per render and remove it in the cleanup.
+ *
+ * @param root - `context.ui.root`, an iframe document, or any document or shadow root.
+ * @param css - Stylesheet text.
+ * @param nonce - CSP nonce for the `<style>` fallback. Pass `context.ui.nonce`.
+ * @returns A function that removes exactly this sheet.
+ *
+ * @remarks
+ * Uses constructable stylesheets (`adoptedStyleSheets`) where supported, so it also works on
+ * pages whose Content Security Policy forbids inline styles. Older browsers, including iOS
+ * Safari before 16.4, fall back to a `<style>` element that needs the nonce on such pages.
+ * The sheet is created in the root's own window, which matters for iframes.
+ *
+ * @example
+ * import css from './styles.css?inline'
+ *
+ * render(container, context) {
+ *   const removeStyle = injectStyle(context.ui.root, css, context.ui.nonce)
+ *   const unmount = mountPanel(container)
+ *   return () => {
+ *     unmount()
+ *     removeStyle()
+ *   }
+ * }
  */
 export function injectStyle(root: ShadowRoot | Document, css: string, nonce?: string): () => void {
   const target = root as StyleRoot
