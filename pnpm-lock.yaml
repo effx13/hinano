@@ -236,6 +236,22 @@ importers:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
 
+  examples/react:
+    dependencies:
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@noah/devtools':
+        specifier: workspace:*
+        version: link:../../packages/devtools
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
+
   examples/resources:
     dependencies:
       '@noah/devtools':
@@ -341,6 +357,9 @@ importers:
         specifier: workspace:*
         version: link:../../plugins/sources
     devDependencies:
+      '@noah/plugin-react':
+        specifier: workspace:*
+        version: link:../../plugins/react
       '@noah/vite-config':
         specifier: workspace:*
         version: link:../vite-config
@@ -686,18 +705,39 @@ importers:
         specifier: workspace:*
         version: link:../../packages/plugin-kit
     devDependencies:
+      '@noah/hooks':
+        specifier: workspace:*
+        version: link:../../packages/hooks
       '@noah/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
       '@noah/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      react-devtools-inline:
+        specifier: 8.0.0
+        version: 8.0.0
+      react-dom-exp:
+        specifier: npm:react-dom@0.0.0-experimental-df6aa4ec-20261112
+        version: react-dom@0.0.0-experimental-df6aa4ec-20261112(react@0.0.0-experimental-df6aa4ec-20261112)
+      react-exp:
+        specifier: npm:react@0.0.0-experimental-df6aa4ec-20261112
+        version: react@0.0.0-experimental-df6aa4ec-20261112
+      react-is:
+        specifier: 19.3.1
+        version: 19.3.1
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
       vite:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@26.6.6)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(yaml@2.9.1))
 
   plugins/redux:
     dependencies:
@@ -1121,6 +1161,9 @@ packages:
   '@jridgewell/resolve-uri@3.1.3':
     resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
     engines: {node: '>=6.0.0'}
+
+  '@jridgewell/sourcemap-codec@1.5.5':
+    resolution: {integrity: sha512-cYQ9310grqxueWbl+WuIUIaiUaDcj7WOq5fVhEljNVgRfOUhY9fy2zTvfoqWsnebh8Sl70VScFbICvJnLKB0Og==}
 
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
@@ -1976,10 +2019,40 @@ packages:
     resolution: {integrity: sha512-RVHEU9/Pp1Fnjr/MpAJsZoADukCKhfIi15OunEYiGktIkYLkPVvC1sioWolGDS7XByMTx9m/IGbro0Js13zhnQ==}
     engines: {node: ^10 || ^12 || >=14}
 
+  react-devtools-inline@8.0.0:
+    resolution: {integrity: sha512-GPkPAX4W75tvUqdgSAmykpoOQ+TABcX+OoL7oGPqg1wOXJ9WY8gL7liN961rc7uQqUoOw1MD1Rv48wwclNW9bw==}
+
+  react-dom@0.0.0-experimental-df6aa4ec-20261112:
+    resolution: {integrity: sha512-cwNWhnLDsw1k/ofAGmk2H2fXF7rNizBNDkeUK/QA8ZR6TZjsFHm40RWmAZxV8c28OdypM7dWVy4sNbtYhcVcjQ==}
+    peerDependencies:
+      react: 0.0.0-experimental-df6aa4ec-20261112
+
+  react-dom@19.3.1:
+    resolution: {integrity: sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==}
+    peerDependencies:
+      react: ^19.3.1
+
+  react-is@19.3.1:
+    resolution: {integrity: sha512-RRieF6IyxQBkcK6pP8xOHprLTPW6QjRkbGdImtqNme+/hYVwCZkLQLdlZGOhUqXwkS9IEynaGvPJtv6XB/cz0Q==}
+
+  react@0.0.0-experimental-df6aa4ec-20261112:
+    resolution: {integrity: sha512-TVsTUjrkDpPxQ1/5SA2kU7SjIPx0fNi5zkjjOQsD9THe1dyI5xvzXd57FeERJS63TiozI0noBccR3L+qGJn+EQ==}
+    engines: {node: '>=0.10.0'}
+
+  react@19.3.1:
+    resolution: {integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==}
+    engines: {node: '>=0.10.0'}
+
   rolldown@1.2.19:
     resolution: {integrity: sha512-QIiV1J9d0pzN4jeeTH4sjPy0AZ6cAy2cG0ExeoE1+U8Rvj+hR3gYkokx0YbeUNGlZqiQJJ2utcETe0oKXwzsuA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
+
+  scheduler@0.0.0-experimental-df6aa4ec-20261112:
+    resolution: {integrity: sha512-Z2OSopRmnCkQwBLYapP06kZpVBooxv22IUlKG7sWUjON/be6xZpql5LIYMp4XS3Gb0smuDmgH5mTwskHBvUwvA==}
+
+  scheduler@0.28.0:
+    resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
 
   semver@6.3.2:
     resolution: {integrity: sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ==}
@@ -2015,6 +2088,10 @@ packages:
     resolution: {integrity: sha512-F3aPsX6hVw9ttm5LYlth8Q15x6MlI/J3Dn+o3EQyRTtTxidepSTwAYdozt01/YA+7ObcciagGEyXIopGZzQtbA==}
     peerDependencies:
       solid-js: ^1.3
+
+  source-map-js@0.6.2:
+    resolution: {integrity: sha512-/3GptzWzu0+0MBQFrDKzw/DvvMTUORvgY6k6jd/VS6iCR4RDTKWH6v6WPwQoUO8667uQEf9Oe38DxAYWY5F/Ug==}
+    engines: {node: '>=0.10.0'}
 
   source-map-js@1.2.2:
     resolution: {integrity: sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw==}
@@ -2453,6 +2530,8 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
 
   '@jridgewell/resolve-uri@3.1.3': {}
+
+  '@jridgewell/sourcemap-codec@1.5.5': {}
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
@@ -3025,6 +3104,27 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.2.2
 
+  react-devtools-inline@8.0.0:
+    dependencies:
+      '@jridgewell/sourcemap-codec': 1.5.5
+      source-map-js: 0.6.2
+
+  react-dom@0.0.0-experimental-df6aa4ec-20261112(react@0.0.0-experimental-df6aa4ec-20261112):
+    dependencies:
+      react: 0.0.0-experimental-df6aa4ec-20261112
+      scheduler: 0.0.0-experimental-df6aa4ec-20261112
+
+  react-dom@19.3.1(react@19.3.1):
+    dependencies:
+      react: 19.3.1
+      scheduler: 0.28.0
+
+  react-is@19.3.1: {}
+
+  react@0.0.0-experimental-df6aa4ec-20261112: {}
+
+  react@19.3.1: {}
+
   rolldown@1.2.19:
     dependencies:
       '@oxc-project/types': 0.156.0
@@ -3046,6 +3146,10 @@ snapshots:
       '@rolldown/binding-wasm32-wasi': 1.2.19
       '@rolldown/binding-win32-arm64-msvc': 1.2.19
       '@rolldown/binding-win32-x64-msvc': 1.2.19
+
+  scheduler@0.0.0-experimental-df6aa4ec-20261112: {}
+
+  scheduler@0.28.0: {}
 
   semver@6.3.2: {}
 
@@ -3075,6 +3179,8 @@ snapshots:
       solid-js: 1.9.19
     transitivePeerDependencies:
       - supports-color
+
+  source-map-js@0.6.2: {}
 
   source-map-js@1.2.2: {}
 

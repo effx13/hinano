@@ -39,6 +39,7 @@
     "@noah/plugin-sources": "workspace:*"
   },
   "devDependencies": {
+    "@noah/plugin-react": "workspace:*",
     "@noah/vite-config": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:",

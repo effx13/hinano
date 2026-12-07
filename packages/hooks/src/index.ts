@@ -9,6 +9,7 @@ import type { HookDefinition, HookHandle } from './types'
 import { vueHook } from './vue'
 
 export type { HookDefinition, HookHandle } from './types'
+export type { ReactFiberRoot, ReactHookHandle, ReactHookTarget, ReactStubHook } from './react'
 
 export const hookDefinitions: readonly HookDefinition[] = [
   reactHook,
