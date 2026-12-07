@@ -9,6 +9,7 @@ import type { HookDefinition, HookHandle } from './types'
 import { vueHook } from './vue'
 
 export type { HookDefinition, HookHandle } from './types'
+export type { ThreeHookHandle } from './three'
 export type { ReduxEntry, ReduxHookHandle, ReduxStore } from './redux'
 export type { ReactFiberRoot, ReactHookHandle, ReactHookTarget, ReactStubHook } from './react'
 

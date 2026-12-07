@@ -48,6 +48,7 @@
     "@noah/plugin-redux": "workspace:*",
     "@noah/plugin-tanstack-query": "workspace:*",
     "@noah/plugin-tanstack-router": "workspace:*",
+    "@noah/plugin-three": "workspace:*",
     "@noah/vite-config": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:",

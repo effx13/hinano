@@ -1,0 +1,136 @@
+.three {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.three-count {
+  flex: none;
+  padding: 0 6px;
+  color: var(--noah-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.three-tree,
+.three-body {
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.three-tree {
+  list-style: none;
+}
+
+.three-detail {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.three-body {
+  flex: 1;
+  height: auto;
+  padding: 4px 8px 16px;
+}
+
+.three-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding-right: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.three-row[aria-selected='true'] {
+  background: var(--noah-bg-hover);
+}
+
+.three-twisty {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--noah-muted);
+}
+
+.three-twisty svg {
+  width: 14px;
+  height: 14px;
+}
+
+.three-name {
+  overflow: hidden;
+  font-family: var(--noah-font-mono);
+  text-overflow: ellipsis;
+}
+
+.three-hidden {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.three-type {
+  color: var(--noah-muted);
+  font-size: 11px;
+}
+
+.three-note {
+  padding: 8px 0;
+  color: var(--noah-muted);
+}
+
+.three-vector {
+  display: grid;
+  grid-template-columns: 5.5em repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  align-items: center;
+  padding: 2px 0;
+}
+
+.three-vector-label {
+  color: var(--noah-name);
+}
+
+.three-number {
+  min-width: 0;
+  height: 26px;
+  padding: 0 4px;
+  border: 1px solid var(--noah-border);
+  border-radius: 4px;
+  background: var(--noah-bg);
+  color: inherit;
+  font-family: var(--noah-font-mono);
+  font-size: 12px;
+}
+
+.three-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 6px 0;
+}
+
+.three-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+}
+
+.three-renderer-select {
+  margin: 4px 0;
+}

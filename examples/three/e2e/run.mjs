@@ -1,0 +1,120 @@
+// End-to-end check of the three.js plugin with a WebGL scene, using touch input.
+// Usage: start `pnpm dev three`, then `node examples/three/e2e/run.mjs`.
+// Env: ORIGIN (default http://localhost:5309), PORT (Chrome debugging, default 9409), SHOTS (dir).
+import { mkdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { launch, PAGE_HELPERS, sleep } from '../../tanstack/e2e/cdp.mjs'
+
+const origin = process.env.ORIGIN ?? 'http://localhost:5309'
+const shots = process.env.SHOTS ?? join(tmpdir(), 'noah-three-e2e')
+mkdirSync(shots, { recursive: true })
+
+let failures = 0
+const check = (name, ok, detail = '') => {
+  if (!ok) failures += 1
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`)
+}
+
+const browser = await launch({ port: Number(process.env.PORT ?? 9409), shots })
+const { evaluate, tap, waitFor, screenshot } = browser
+
+const names = () =>
+  evaluate(`[...__noah().querySelectorAll('.three-row .three-name')].map((e) => e.textContent)`)
+const cube = `__NOAH_HOOKS__.three.scenes[0].getObjectByName('cube')`
+const field = (label) =>
+  `(__noah().querySelector('[aria-label="${label}"]') || [...__noah().querySelectorAll('.three-toggle')].find((e) => e.textContent.trim() === '${label}').querySelector('input'))`
+
+try {
+  await browser.goto(`${origin}/`)
+  await evaluate(PAGE_HELPERS)
+  await waitFor(`Noah.get() && Noah.get().plugins.isLoaded('three')`)
+
+  check(
+    'the hook saw the scene',
+    (await evaluate(`__NOAH_HOOKS__.three.scenes.map((s) => s.name).join()`)) === 'Garden',
+  )
+  check(
+    'the hook saw the renderer',
+    (await evaluate(`__NOAH_HOOKS__.three.renderers.length`)) === 1,
+  )
+  check('the hook knows the revision', (await evaluate(`__NOAH_HOOKS__.three.revision`)) === '186')
+
+  await tap(await waitFor(`__inNoah('.launcher')`))
+  let tab = await waitFor(`__inNoah('.tab', 'Three.js')`)
+  for (let i = 0; i < 6 && (tab[0] < 8 || tab[0] > 330); i++) {
+    const bar = await evaluate(`__inNoah('.tab')`)
+    await browser.swipe([300, bar[1]], [tab[0] > 330 ? -200 : 200, 0])
+    tab = await evaluate(`__inNoah('.tab', 'Three.js')`)
+  }
+  await tap(tab)
+  await waitFor(`__inNoah('.three-row')`)
+  check(
+    'shows the top of the scene graph',
+    (await names()).join() === 'Garden,AmbientLight,sun,planets',
+    (await names()).join(),
+  )
+
+  const planets = await evaluate(
+    `[...__noah().querySelectorAll('.three-row')].findIndex((e) => e.textContent.includes('planets'))`,
+  )
+  await tap(
+    await evaluate(
+      `__center(__noah().querySelectorAll('.three-row')[${planets}].querySelector('.three-twisty'))`,
+    ),
+  )
+  await sleep(100)
+  check(
+    'expands a group',
+    (await names()).join() === 'Garden,AmbientLight,sun,planets,cube,ball',
+    (await names()).join(),
+  )
+
+  await tap(await evaluate(`__inNoah('.three-name', 'cube')`))
+  await sleep(100)
+  const details = await evaluate(`__noah().querySelector('.three-body').textContent`)
+  check(
+    'shows the selected mesh',
+    details.includes('Mesh') && details.includes('BoxGeometry') && details.includes('Triangles12'),
+    details.slice(0, 120),
+  )
+  await screenshot('cube')
+
+  await evaluate(`${field('Visible')}.click()`)
+  check('hides an object', (await evaluate(`${cube}.visible`)) === false)
+  check(
+    'marks hidden objects in the tree',
+    await evaluate(`!!__noah().querySelector('.three-hidden')`),
+  )
+
+  await evaluate(`(() => {
+    const input = ${field('Position x')}
+    input.focus()
+    input.value = '2.5'
+    input.dispatchEvent(new Event('change'))
+    input.blur()
+  })()`)
+  check('moves an object', (await evaluate(`${cube}.position.x`)) === 2.5)
+
+  await evaluate(`${field('Wireframe')}.click()`)
+  check('toggles wireframe', (await evaluate(`${cube}.material.wireframe`)) === true)
+
+  await tap(await waitFor(`__inNoah('.subtab', 'Renderer')`))
+  await sleep(1200)
+  const info = await evaluate(`__noah().querySelector('.three-body').textContent`)
+  check(
+    'shows renderer stats',
+    /Draw calls[1-9]/.test(info) && info.includes('WebGL'),
+    info.slice(0, 120),
+  )
+  await screenshot('renderer')
+} catch (error) {
+  failures += 1
+  console.log('FAIL', error)
+  await screenshot('error').catch(() => undefined)
+} finally {
+  await browser.close()
+}
+
+console.log(failures ? `${failures} failed` : 'all passed')
+process.exit(failures ? 1 : 0)

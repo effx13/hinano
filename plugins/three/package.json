@@ -21,16 +21,24 @@
   "scripts": {
     "build:js": "vite build && vite build --mode bundle",
     "build:types": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test": "vitest run"
   },
   "dependencies": {
-    "@noah/plugin-kit": "workspace:*"
+    "@noah/hooks": "workspace:*",
+    "@noah/plugin-kit": "workspace:*",
+    "@noah/ui": "workspace:*",
+    "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@noah/protocol": "workspace:*",
     "@noah/vite-config": "workspace:*",
+    "@types/three": "0.186.0",
+    "happy-dom": "catalog:",
+    "three": "0.186.0",
     "typescript": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vite-plugin-solid": "catalog:",
+    "vitest": "catalog:"
   },
   "noah": {
     "plugin": {

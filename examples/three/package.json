@@ -1,0 +1,21 @@
+{
+  "name": "@noah-examples/three",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@noah/devtools": "workspace:*",
+    "three": "0.186.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.186.0",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

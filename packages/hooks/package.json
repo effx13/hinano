@@ -35,8 +35,10 @@
   "devDependencies": {
     "@noah/vite-config": "workspace:*",
     "@reduxjs/toolkit": "2.15.0",
+    "@types/three": "0.186.0",
     "happy-dom": "catalog:",
     "redux": "5.0.1",
+    "three": "0.186.0",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:",
