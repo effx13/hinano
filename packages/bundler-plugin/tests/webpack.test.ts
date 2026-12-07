@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest'
+import { NoahWebpackPlugin } from '../src/webpack'
+import type { CompilerLike } from '../src/webpack-like'
+
+class RawSource {
+  constructor(readonly value: string | Buffer) {}
+  source() {
+    return this.value
+  }
+}
+
+function fakeCompiler(
+  options: Partial<CompilerLike['options']> & { name?: string; publicPath?: string } = {},
+) {
+  const assets: Record<string, RawSource> = {
+    'index.html': new RawSource('<html><head></head><body></body></html>'),
+    'main.js': new RawSource('app'),
+  }
+  const stages: Array<[number, (assets: Record<string, RawSource>) => void]> = []
+  const compilation = {
+    outputOptions: { publicPath: options.publicPath ?? 'auto' },
+    hooks: {
+      processAssets: {
+        tap: (opts: { stage: number }, fn: (a: Record<string, RawSource>) => void) =>
+          stages.push([opts.stage, fn]),
+      },
+    },
+    emitAsset: (name: string, source: RawSource) => (assets[name] = source),
+    updateAsset: (name: string, source: RawSource) => (assets[name] = source),
+    getAsset: (name: string) => assets[name],
+  }
+  let onCompilation: ((c: typeof compilation) => void) | undefined
+  const compiler = {
+    name: options.name,
+    options: { mode: options.mode, target: options.target },
+    webpack: {
+      Compilation: { PROCESS_ASSETS_STAGE_ADDITIONAL: -2000, PROCESS_ASSETS_STAGE_SUMMARIZE: 1000 },
+      sources: { RawSource },
+    },
+    hooks: {
+      thisCompilation: {
+        tap: (_: string, fn: (c: typeof compilation) => void) => (onCompilation = fn),
+      },
+    },
+  }
+  const run = () => {
+    onCompilation?.(compilation)
+    for (const [, fn] of stages.sort((a, b) => a[0] - b[0])) fn(assets)
+    return assets
+  }
+  return { compiler: compiler as unknown as CompilerLike, run }
+}
+
+describe('webpack plugin', () => {
+  it('injects into html and emits files in development', () => {
+    const { compiler, run } = fakeCompiler({ mode: 'development', publicPath: '/app/' })
+    new NoahWebpackPlugin({ open: true }).apply(compiler)
+    const assets = run()
+    expect(String(assets['index.html']!.source())).toContain(
+      '<head><script src="/app/__noah/noah.js" data-noah-injected data-open="true">',
+    )
+    expect(Object.keys(assets)).toContain('__noah/noah.js')
+  })
+
+  it('does nothing in production by default', () => {
+    const { compiler, run } = fakeCompiler({ mode: 'production' })
+    new NoahWebpackPlugin().apply(compiler)
+    const assets = run()
+    expect(String(assets['index.html']!.source())).not.toContain('noah')
+    expect(Object.keys(assets)).toEqual(['index.html', 'main.js'])
+  })
+
+  it('skips server compilations', () => {
+    for (const options of [{ target: 'node' }, { name: 'server' }]) {
+      const { compiler, run } = fakeCompiler({ mode: 'development', ...options })
+      new NoahWebpackPlugin().apply(compiler)
+      expect(String(run()['index.html']!.source())).not.toContain('noah')
+    }
+  })
+})

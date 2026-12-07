@@ -39,7 +39,8 @@ const state = host[KEY] ?? (host[KEY] = boot())
  * The script-tag bundle calls it automatically when it loads unless the script tag has
  * `data-auto="false"`. Other attributes it reads: `data-open="true"` opens the window right
  * away, `data-plugins="react,tanstack-query"` loads bundled integrations, and
- * `data-hooks="false"` skips the early framework hooks. The nonce of the script tag is used
+ * `data-hooks="false"` skips the early framework hooks, and `data-theme` (`light`, `dark` or
+ * `system`) sets the initial theme. The nonce of the script tag is used
  * for everything noah injects.
  *
  * Console output, errors and requests are captured from the moment the bundle runs, even
@@ -96,7 +97,11 @@ export function get(): NoahInstance | undefined {
 if (state.instance) {
   state.instance.show()
 } else if (dataset.auto !== 'false') {
-  const instance = init({ defaultOpen: dataset.open === 'true' ? true : undefined })
+  const theme = dataset.theme
+  const instance = init({
+    defaultOpen: dataset.open === 'true' ? true : undefined,
+    theme: theme === 'light' || theme === 'dark' || theme === 'system' ? theme : undefined,
+  })
   dataset.plugins?.split(',').forEach((id) => {
     instance.load(id.trim()).catch(() => undefined)
   })

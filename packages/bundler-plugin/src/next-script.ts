@@ -1,0 +1,61 @@
+import { createElement } from 'react'
+import type { ReactElement, ScriptHTMLAttributes } from 'react'
+
+const REACT_NAMES: Record<string, string> = { crossorigin: 'crossOrigin' }
+
+/** Props for {@link NoahScript}. Any script attribute you pass overrides the generated one. */
+export type NoahScriptProps = ScriptHTMLAttributes<HTMLScriptElement>
+
+/**
+ * Renders noah's `<script>` tag in a Next.js app wrapped with `withNoah` from
+ * `@noah/bundler-plugin/next`. Renders nothing while noah is disabled, which by default is
+ * every command except `next dev`.
+ *
+ * Put it first inside `<head>` of the root layout (App Router) or of `pages/_document`
+ * (Pages Router). It is a plain blocking script on purpose: it has to run before Next.js
+ * loads React so the React integration and the console and network capture see everything.
+ * It is safe in Server Components and does not cause hydration mismatches.
+ *
+ * @param props - Extra or overriding script attributes, such as `nonce` from your CSP
+ * middleware.
+ * @returns The script element, or `null` when noah is disabled.
+ *
+ * @example
+ * ```tsx
+ * // pages/_document.tsx
+ * import { Head, Html, Main, NextScript } from 'next/document'
+ * import { NoahScript } from '@noah/bundler-plugin/next/script'
+ *
+ * export default function Document() {
+ *   return (
+ *     <Html>
+ *       <Head>
+ *         <NoahScript />
+ *       </Head>
+ *       <body>
+ *         <Main />
+ *         <NextScript />
+ *       </body>
+ *     </Html>
+ *   )
+ * }
+ * ```
+ */
+export function NoahScript(props: NoahScriptProps = {}): ReactElement | null {
+  const raw = process.env.NOAH_SCRIPT
+  if (!raw) return null
+
+  let attributes: Record<string, string>
+  try {
+    attributes = JSON.parse(raw) as Record<string, string>
+  } catch {
+    return null
+  }
+
+  const mapped = Object.fromEntries(
+    Object.entries(attributes).map(([name, value]) => [REACT_NAMES[name] ?? name, value]),
+  )
+  return createElement('script', { ...mapped, ...props })
+}
+
+export default NoahScript

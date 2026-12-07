@@ -1,0 +1,56 @@
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
+import type { ResolvedOptions } from './options'
+
+export interface DevtoolsFile {
+  name: string
+  path: string
+}
+
+const require = createRequire(import.meta.url)
+
+let cachedDir: string | undefined
+
+export function devtoolsDir(): string {
+  if (!cachedDir) cachedDir = dirname(require.resolve('@noah/devtools/package.json'))
+  return cachedDir
+}
+
+export function devtoolsVersion(): string {
+  const pkg = JSON.parse(readFileSync(join(devtoolsDir(), 'package.json'), 'utf8'))
+  return pkg.version as string
+}
+
+export function devtoolsFiles(): DevtoolsFile[] {
+  const dist = join(devtoolsDir(), 'dist')
+  const bundle = join(dist, 'noah.js')
+  if (!existsSync(bundle)) {
+    throw new Error(`[noah] ${bundle} is missing. Is @noah/devtools installed and built?`)
+  }
+
+  const files = ['noah.js', 'noah.js.map'].filter((name) => existsSync(join(dist, name)))
+  const plugins = join(dist, 'plugins')
+  if (existsSync(plugins)) {
+    for (const name of readdirSync(plugins)) {
+      if (name.endsWith('.js') || name.endsWith('.js.map')) files.push(`plugins/${name}`)
+    }
+  }
+  return files.map((name) => ({ name, path: join(dist, name) }))
+}
+
+export function contentType(name: string): string {
+  return name.endsWith('.map') ? 'application/json' : 'text/javascript; charset=utf-8'
+}
+
+export function scriptUrl(options: ResolvedOptions, base: string): string {
+  if (options.source === 'cdn') {
+    return `https://cdn.jsdelivr.net/npm/@noah/devtools@${devtoolsVersion()}/dist/noah.js`
+  }
+  if (options.source !== 'local') return options.source
+  return `${base.endsWith('/') ? base : `${base}/`}${options.path}noah.js`
+}
+
+export function servesLocalFiles(options: ResolvedOptions): boolean {
+  return options.source === 'local'
+}
