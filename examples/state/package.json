@@ -1,0 +1,21 @@
+{
+  "name": "@noah-examples/state",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@noah/devtools": "workspace:*",
+    "@reduxjs/toolkit": "2.15.0",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

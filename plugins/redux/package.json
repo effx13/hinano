@@ -21,22 +21,28 @@
   "scripts": {
     "build:js": "vite build && vite build --mode bundle",
     "build:types": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test": "vitest run"
   },
   "dependencies": {
-    "@noah/plugin-kit": "workspace:*"
+    "@noah/hooks": "workspace:*",
+    "@noah/plugin-kit": "workspace:*",
+    "@noah/ui": "workspace:*",
+    "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@noah/protocol": "workspace:*",
     "@noah/vite-config": "workspace:*",
+    "happy-dom": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vite-plugin-solid": "catalog:",
+    "vitest": "catalog:"
   },
   "noah": {
     "plugin": {
       "id": "redux",
       "name": "Redux",
-      "description": "Redux actions, state and time travel (also Zustand, Jotai, MobX via the extension API)",
+      "description": "Redux actions, state, diffs and time travel (also Zustand and other Redux DevTools extension users)",
       "bundle": "dist/redux.js",
       "hook": "redux"
     }

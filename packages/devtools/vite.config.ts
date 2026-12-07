@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { cpSync, mkdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { bundle, library, readPackage } from '@noah/vite-config'
+import { bundle, library, readPackage, sharedRuntimeProvider } from '@noah/vite-config'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vite'
 
@@ -49,22 +49,13 @@ const sri = (file: string) =>
 
 export default defineConfig(({ mode }) => {
   if (mode === 'ui') {
-    const config = bundle({
+    return bundle({
       entry: 'src/ui.ts',
       fileName: 'noah-ui',
-      plugins: [copyLazyPlugins],
+      plugins: [copyLazyPlugins, sharedRuntimeProvider()],
       define: { __NOAH_BUILTIN_PLUGINS__: manifests },
+      shared,
     })
-    return {
-      ...config,
-      build: {
-        ...config.build,
-        rolldownOptions: {
-          external: Object.keys(shared),
-          output: { globals: shared },
-        },
-      },
-    }
   }
 
   if (mode === 'bundle') {

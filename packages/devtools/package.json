@@ -40,10 +40,12 @@
     "@noah/plugin-resources": "workspace:*",
     "@noah/plugin-settings": "workspace:*",
     "@noah/plugin-sources": "workspace:*",
-    "@noah/protocol": "workspace:*"
+    "@noah/protocol": "workspace:*",
+    "solid-js": "catalog:"
   },
   "devDependencies": {
     "@noah/plugin-react": "workspace:*",
+    "@noah/plugin-redux": "workspace:*",
     "@noah/plugin-tanstack-query": "workspace:*",
     "@noah/plugin-tanstack-router": "workspace:*",
     "@noah/vite-config": "workspace:*",

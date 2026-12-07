@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>noah · Redux and Zustand</title>
+    <script src="/noah.js" data-plugins="redux"></script>
+  </head>
+  <body>
+    <main>
+      <h1>State example</h1>
+      <section>
+        <h2>Redux Toolkit</h2>
+        <p>Count: <output id="count">0</output></p>
+        <button id="inc" type="button">Increment</button>
+        <button id="add" type="button">Add todo</button>
+        <ul id="todos"></ul>
+      </section>
+      <section>
+        <h2>Zustand</h2>
+        <p>Bears: <output id="bears">0</output></p>
+        <button id="bear" type="button">Add bear</button>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
