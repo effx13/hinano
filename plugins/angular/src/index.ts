@@ -1,11 +1,29 @@
-import { definePlugin } from '@noah/plugin-kit'
+import { inspectorPlugin } from '@noah/inspector'
+import { angularAdapter } from './adapter'
 
-export const angularPlugin = definePlugin({
+/**
+ * Angular panel: the component tree with inputs, properties and signals, editable in place
+ * (change detection runs after each edit), plus outputs and the directives on each host
+ * element. Tap the pick button and then the page to jump to a component.
+ *
+ * @remarks
+ * It uses the debugging API Angular adds to `window.ng` in development mode, so it works
+ * with any Angular 12+ app served by `ng serve` and needs no setup or load order. Production
+ * builds remove that API and show an empty panel.
+ *
+ * @example
+ * import { init } from '@noah/devtools'
+ * import { angularPlugin } from '@noah/plugin-angular'
+ *
+ * init({ plugins: [angularPlugin] })
+ */
+export const angularPlugin = inspectorPlugin({
   id: 'angular',
   name: 'Angular',
-  render(container) {
-    container.textContent = 'Angular devtools'
-  },
+  adapter: () => angularAdapter(),
 })
+
+export { angularAdapter, componentName, selectorOf } from './adapter'
+export type { AngularDebug } from './adapter'
 
 export default angularPlugin

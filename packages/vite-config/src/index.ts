@@ -69,6 +69,7 @@ export const sharedRuntime: Record<string, { global: string; names: string[] }> 
     global: '__NOAH_SHARED__.solid',
     names: [
       'For',
+      'Index',
       'Match',
       'Show',
       'Switch',

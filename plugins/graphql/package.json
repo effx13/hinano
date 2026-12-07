@@ -21,16 +21,27 @@
   "scripts": {
     "build:js": "vite build && vite build --mode bundle",
     "build:types": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test": "vitest run"
   },
   "dependencies": {
-    "@noah/plugin-kit": "workspace:*"
+    "@noah/plugin-kit": "workspace:*",
+    "@noah/plugin-network": "workspace:*",
+    "@noah/protocol": "workspace:*",
+    "@noah/ui": "workspace:*",
+    "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@noah/protocol": "workspace:*",
+    "@apollo/client": "4.3.8",
     "@noah/vite-config": "workspace:*",
+    "apollo3": "npm:@apollo/client@3.14.0",
+    "graphql": "16.11.0",
+    "happy-dom": "catalog:",
+    "rxjs": "7.8.2",
     "typescript": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vite-plugin-solid": "catalog:",
+    "vitest": "catalog:"
   },
   "noah": {
     "plugin": {

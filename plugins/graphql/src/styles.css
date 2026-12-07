@@ -1,0 +1,139 @@
+.gql,
+.gql-view,
+.gql-pane,
+.gql-detail {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.gql-views {
+  flex: 1;
+  min-height: 0;
+}
+
+.gql-pane[hidden] {
+  display: none;
+}
+
+.gql-list,
+.gql-body {
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.gql-detail .gql-body {
+  flex: 1;
+  height: auto;
+}
+
+.gql-body {
+  padding: 6px 8px 16px;
+}
+
+.gql-list {
+  list-style: none;
+}
+
+.gql-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--noah-bg-alt);
+  cursor: pointer;
+}
+
+.gql-row[aria-selected='true'] {
+  background: var(--noah-bg-hover);
+}
+
+.gql-type {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.gql-query {
+  background: #2f7cf6;
+}
+
+.gql-mutation {
+  background: #d9480f;
+}
+
+.gql-subscription {
+  background: #7048e8;
+}
+
+.gql-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--noah-font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gql-errors {
+  flex: none;
+  color: var(--noah-error-text);
+  font-size: 11px;
+}
+
+.gql-meta,
+.gql-version {
+  flex: none;
+  color: var(--noah-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.gql-version {
+  padding: 0 6px;
+}
+
+.gql-failed {
+  color: var(--noah-error-text);
+}
+
+.gql-note {
+  padding: 8px;
+  color: var(--noah-muted);
+}
+
+.gql-url {
+  padding: 6px 0;
+  color: var(--noah-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.gql-heading {
+  margin: 10px 0 4px;
+  color: var(--noah-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.gql-cache {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-family: var(--noah-font-mono);
+}

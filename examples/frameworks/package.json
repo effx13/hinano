@@ -1,0 +1,28 @@
+{
+  "name": "@noah-examples/frameworks",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "@apollo/client": "4.3.8",
+    "@noah/devtools": "workspace:*",
+    "@noah/solid": "workspace:*",
+    "graphql": "16.11.0",
+    "pinia": "4.1.0",
+    "preact": "11.3.0",
+    "rxjs": "7.8.2",
+    "solid-js": "catalog:",
+    "svelte": "5.58.1",
+    "vue": "3.5.46"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.2",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

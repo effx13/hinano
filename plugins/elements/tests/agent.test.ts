@@ -131,6 +131,16 @@ describe('elements agent', () => {
     expect(lastSet.nodes[lastSet.nodes.length - 1]!.nodeId).toBe(nodeId)
   })
 
+  it('resolves nodes for a frontend that never asked for the document', async () => {
+    await session.send('DOM.enable', {})
+    const { result } = await session.send('Runtime.evaluate', {
+      expression: 'document.querySelector("#text")',
+    })
+    const { nodeId } = await session.send('DOM.requestNode', { objectId: result.objectId! })
+    expect(nodeId).toBeGreaterThan(0)
+    await expect(session.send('Overlay.highlightNode', { nodeId })).resolves.toEqual({})
+  })
+
   it('reports mutations only for nodes the frontend has seen', async () => {
     const root = await open()
     const list = find(root, byId('main'))!

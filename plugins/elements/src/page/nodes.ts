@@ -340,6 +340,11 @@ export function createNodeTracker(emit: Emit): NodeTracker {
     for (let current: Node | null = target; current; current = parentOf(current)) {
       chain.unshift(current)
     }
+    // A frontend that never asked for the tree, such as a component inspector, starts it here.
+    if (chain[0]?.nodeType === 9 && !known.size) {
+      observe(chain[0])
+      describe(chain[0], 0)
+    }
     if (chain[0]?.nodeType !== 9 || !isKnown(chain[0])) {
       throw new Error('Node is not part of the inspected document')
     }

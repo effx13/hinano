@@ -28,7 +28,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@noah/devtools": "workspace:*"
+    "@noah/devtools": "workspace:*",
+    "@noah/hooks": "workspace:*"
   },
   "devDependencies": {
     "@noah/vite-config": "workspace:*",

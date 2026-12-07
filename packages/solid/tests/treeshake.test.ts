@@ -6,7 +6,7 @@ import { build } from 'vite'
 const root = mkdtempSync(join(resolve(import.meta.dirname, '..'), '.treeshake-'))
 writeFileSync(
   join(root, 'main.js'),
-  "import { NoahDevtools } from '@noah/solid'\nwindow.app = NoahDevtools\n",
+  "import { NoahDevtools, attachSolid } from '@noah/solid'\nwindow.app = [NoahDevtools, attachSolid]\n",
 )
 
 afterAll(() => rmSync(root, { recursive: true, force: true }))
@@ -33,7 +33,7 @@ describe('tree shaking', () => {
   it('drops every noah module from production builds', async () => {
     const { files, code } = await bundle('production')
     expect(files).toHaveLength(1)
-    expect(code).not.toMatch(/@noah|import\(|mount\(/)
+    expect(code).not.toMatch(/@noah|import\(|mount\(|__NOAH_HOOKS__/)
   }, 60_000)
 
   it('loads noah lazily in development builds', async () => {

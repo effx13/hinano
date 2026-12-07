@@ -21,16 +21,22 @@
   "scripts": {
     "build:js": "vite build && vite build --mode bundle",
     "build:types": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@noah/hooks": "workspace:*",
+    "@noah/inspector": "workspace:*",
     "@noah/plugin-kit": "workspace:*"
   },
   "devDependencies": {
-    "@noah/protocol": "workspace:*",
     "@noah/vite-config": "workspace:*",
+    "@types/node": "catalog:",
+    "happy-dom": "catalog:",
+    "svelte": "5.58.1",
     "typescript": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vitest": "catalog:"
   },
   "noah": {
     "plugin": {
