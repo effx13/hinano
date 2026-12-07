@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { createMemoryTransportPair, createSession, isRequest, ProtocolError } from '../src'
+import {
+  createMemoryTransportPair,
+  createSession,
+  domainOf,
+  isRequest,
+  ProtocolError,
+} from '../src'
 
 describe('createSession', () => {
   it('resolves responses and dispatches events', async () => {
@@ -24,5 +30,12 @@ describe('createSession', () => {
     })
     const session = createSession(client)
     await expect(session.send('Runtime.enable', {})).rejects.toBeInstanceOf(ProtocolError)
+  })
+})
+
+describe('domainOf', () => {
+  it('returns the text before the first dot, or the whole name', () => {
+    expect(domainOf('Network.requestWillBeSent')).toBe('Network')
+    expect(domainOf('Page')).toBe('Page')
   })
 })

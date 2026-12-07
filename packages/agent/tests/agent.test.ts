@@ -117,3 +117,38 @@ describe('domains', () => {
     await expect(session.send('Page.reload', {})).rejects.toThrow("'Page.reload' wasn't found")
   })
 })
+
+describe('domain lifecycle', () => {
+  it('deduplicates domains by key across factory copies', () => {
+    let installs = 0
+    const make = () =>
+      defineDomain(() => {
+        installs += 1
+        return { names: ['Keyed'], handlers: {} }
+      }, 'keyed')
+    const agent = createAgent({ domains: [] })
+    const release = agent.use(make())
+    expect(agent.use(make())).toBe(release)
+    expect(installs).toBe(1)
+    agent.dispose()
+  })
+
+  it('disables domains a connection enabled when it disconnects', async () => {
+    const disabled: string[] = []
+    const domain = defineDomain(() => ({
+      names: ['Tracked'],
+      handlers: {},
+      onDisable: (name) => disabled.push(name),
+    }))
+    const agent = createAgent({ domains: [domain] })
+    const [client, server] = createMemoryTransportPair()
+    const disconnect = agent.connect(server)
+    const session = createSession(client)
+    await session.send('Tracked.enable' as never, {} as never)
+
+    disconnect()
+    disconnect()
+    expect(disabled).toEqual(['Tracked'])
+    agent.dispose()
+  })
+})

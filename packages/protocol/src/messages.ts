@@ -181,11 +181,8 @@ export function isEvent(message: Message): message is EventMessage {
  * Domain part of a method or event name.
  *
  * @param method - A dotted name such as `'DOM.getDocument'`.
- * @returns The text before the first dot, such as `'DOM'`.
- *
- * @remarks
- * The name must contain a dot; for a name without one the result is the name minus its
- * last character.
+ * @returns The text before the first dot, such as `'DOM'`, or the whole name when it has
+ * no dot.
  *
  * @example
  * ```ts
@@ -193,5 +190,6 @@ export function isEvent(message: Message): message is EventMessage {
  * ```
  */
 export function domainOf(method: string): string {
-  return method.slice(0, method.indexOf('.'))
+  const dot = method.indexOf('.')
+  return dot < 0 ? method : method.slice(0, dot)
 }

@@ -59,7 +59,7 @@ export interface Agent {
    * - otherwise runs the handler and replies with its result (`{}` when it returns nothing),
    *   or with `ServerError` and the error's message when it throws or rejects.
    *
-   * Disconnecting does not call `onDisable` for the domains this connection had enabled.
+   * Disconnecting calls `onDisable` for every domain this connection still had enabled.
    *
    * @example
    * ```ts
@@ -254,7 +254,9 @@ export function createAgent(options: AgentOptions = {}): Agent {
       })
       return () => {
         unlisten()
-        connections.delete(connection)
+        if (!connections.delete(connection)) return
+        connection.enabled.forEach((name) => owners.get(name)?.onDisable?.(name))
+        connection.enabled.clear()
       }
     },
     dispose() {
