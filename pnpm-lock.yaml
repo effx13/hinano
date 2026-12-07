@@ -385,6 +385,9 @@ importers:
       '@noah/core':
         specifier: workspace:*
         version: link:../core
+      '@noah/hooks':
+        specifier: workspace:*
+        version: link:../hooks
       '@noah/plugin-console':
         specifier: workspace:*
         version: link:../../plugins/console
@@ -409,6 +412,9 @@ importers:
       '@noah/plugin-sources':
         specifier: workspace:*
         version: link:../../plugins/sources
+      '@noah/protocol':
+        specifier: workspace:*
+        version: link:../protocol
     devDependencies:
       '@noah/plugin-react':
         specifier: workspace:*

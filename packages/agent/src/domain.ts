@@ -106,7 +106,15 @@ export interface Domain {
 }
 
 /** Builds a {@link Domain} for an agent. Called once per agent that installs it. */
-export type DomainFactory = (context: DomainContext) => Domain
+export interface DomainFactory {
+  (context: DomainContext): Domain
+  /**
+   * Stable identity used by `agent.use()` to skip a domain that is already installed. Set it
+   * with the second argument of {@link defineDomain} when the same domain can reach the page
+   * from two bundles, such as the script-tag boot bundle and its lazily loaded UI.
+   */
+  readonly key?: string
+}
 
 /**
  * Declares a page-side protocol domain.
@@ -116,7 +124,9 @@ export type DomainFactory = (context: DomainContext) => Domain
  * with `createAgent({ domains })`, `agent.use()`, or a plugin's `agent` field.
  *
  * @param factory - Builds the domain from the agent's {@link DomainContext}.
- * @returns The same factory. Keep the reference stable: `agent.use()` deduplicates by it.
+ * @param key - Optional stable identity. `agent.use()` deduplicates by it when set, and by the
+ * factory reference otherwise.
+ * @returns The same factory, with `key` attached when given.
  *
  * @example
  * ```ts
@@ -165,6 +175,7 @@ export type DomainFactory = (context: DomainContext) => Domain
  * await session.send('Todo.add', { text: 'Ship JSDoc' })
  * ```
  */
-export function defineDomain(factory: DomainFactory): DomainFactory {
+export function defineDomain(factory: DomainFactory, key?: string): DomainFactory {
+  if (key) Object.defineProperty(factory, 'key', { value: key })
   return factory
 }

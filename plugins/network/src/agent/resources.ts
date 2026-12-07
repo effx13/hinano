@@ -85,8 +85,8 @@ export function entryTiming(entry: PerformanceResourceTiming): NetworkTiming | u
 export interface ResourceOptions {
   // Original fetch, so loading a body on demand is not captured as a new request.
   fetch?: typeof fetch
-  // URLs under this prefix, such as noah's own plugin files, are skipped.
-  ignorePrefix?: string
+  // URLs starting with any of these, such as noah's own UI and plugin files, are skipped.
+  ignorePrefixes?: string[]
   installedAt: number
 }
 
@@ -140,7 +140,7 @@ export function observeResources(
 
   const add = (entry: PerformanceResourceTiming, initiatorType: string) => {
     const url = entry.name
-    if (options.ignorePrefix && url.startsWith(options.ignorePrefix)) return
+    if (options.ignorePrefixes?.some((prefix) => url.startsWith(prefix))) return
     if (!/^https?:/.test(url)) return
 
     const { type, mime } = classify(url, initiatorType)

@@ -95,7 +95,7 @@ export interface Agent {
    * Calling it more than once does nothing.
    *
    * @remarks
-   * Idempotent per factory: using a factory that is already installed returns the existing
+   * Idempotent per factory (or per `factory.key` when set): using one that is already installed returns the existing
    * release function without calling the factory again. A handler for a method that another
    * domain already handles replaces it, and releasing either domain removes the method.
    *
@@ -180,10 +180,11 @@ export function createAgent(options: AgentOptions = {}): Agent {
 
   const context: DomainContext = { target, store, emit, call }
   const domains: Domain[] = []
-  const used = new Map<DomainFactory, () => void>()
+  const used = new Map<DomainFactory | string, () => void>()
 
   const use = (factory: DomainFactory): (() => void) => {
-    const existing = used.get(factory)
+    const id = factory.key ?? factory
+    const existing = used.get(id)
     if (existing) return existing
     const domain = factory(context)
     domains.push(domain)
@@ -192,8 +193,8 @@ export function createAgent(options: AgentOptions = {}): Agent {
     for (const [method, handler] of methods) handlers.set(method, handler as AnyHandler)
     const cleanup = domain.install?.()
     const release = () => {
-      if (!used.has(factory)) return
-      used.delete(factory)
+      if (!used.has(id)) return
+      used.delete(id)
       cleanup?.()
       domain.dispose?.()
       domains.splice(domains.indexOf(domain), 1)
@@ -203,7 +204,7 @@ export function createAgent(options: AgentOptions = {}): Agent {
         domain.names.forEach((name) => connection.enabled.delete(name)),
       )
     }
-    used.set(factory, release)
+    used.set(id, release)
     return release
   }
 

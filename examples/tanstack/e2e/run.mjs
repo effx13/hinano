@@ -31,7 +31,7 @@ async function open(page) {
   await evaluate(PAGE_HELPERS)
   // A probe plugin exposes the plugin context so the test can flip the theme.
   await evaluate(
-    `Noah.get().add({ id: 'probe', name: 'probe', setup(ctx) { window.__ctx = ctx } })`,
+    `Noah.init().then((noah) => noah.add({ id: 'probe', name: 'probe', setup(ctx) { window.__ctx = ctx } }))`,
   )
 }
 

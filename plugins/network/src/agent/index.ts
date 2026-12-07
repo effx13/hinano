@@ -8,10 +8,11 @@ import { patchEventSource, patchWebSocket } from './sockets'
 
 type Win = typeof globalThis
 
-function pluginPrefix(target: Win): string | undefined {
+function noahFiles(target: Win): string[] | undefined {
   const script = target.document?.currentScript as HTMLScriptElement | null | undefined
   if (script?.tagName !== 'SCRIPT' || !script.src) return undefined
-  return script.src.replace(/[^/]*$/, 'plugins/')
+  const base = script.src.replace(/[^/]*$/, '')
+  return [`${base}plugins/`, `${base}noah-ui.js`]
 }
 
 function readCookies(target: Win): Cookie[] {
@@ -101,7 +102,7 @@ export const networkDomain = defineDomain(({ target, emit }) => {
         patchEventSource(target, recorder),
         observeResources(target, recorder, {
           fetch: originalFetch,
-          ignorePrefix: pluginPrefix(target),
+          ignorePrefixes: noahFiles(target),
           installedAt,
         }),
         watchNavigation(target, (url) => emit('Network.navigated', { url, timestamp: now() })),
@@ -163,4 +164,4 @@ export const networkDomain = defineDomain(({ target, emit }) => {
       },
     },
   }
-})
+}, 'network')

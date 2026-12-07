@@ -19,10 +19,11 @@
     },
     "./bundle": "./dist/noah.js",
     "./plugins/*": "./dist/plugins/*",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./ui": "./dist/noah-ui.js"
   },
   "scripts": {
-    "build:js": "vite build && vite build --mode bundle && node scripts/size.mjs",
+    "build:js": "vite build && vite build --mode ui && vite build --mode bundle && node scripts/size.mjs",
     "build:types": "tsc -p tsconfig.build.json",
     "typecheck": "tsc",
     "size": "node scripts/size.mjs"
@@ -30,6 +31,7 @@
   "dependencies": {
     "@noah/agent": "workspace:*",
     "@noah/core": "workspace:*",
+    "@noah/hooks": "workspace:*",
     "@noah/plugin-console": "workspace:*",
     "@noah/plugin-elements": "workspace:*",
     "@noah/plugin-info": "workspace:*",
@@ -37,7 +39,8 @@
     "@noah/plugin-network": "workspace:*",
     "@noah/plugin-resources": "workspace:*",
     "@noah/plugin-settings": "workspace:*",
-    "@noah/plugin-sources": "workspace:*"
+    "@noah/plugin-sources": "workspace:*",
+    "@noah/protocol": "workspace:*"
   },
   "devDependencies": {
     "@noah/plugin-react": "workspace:*",

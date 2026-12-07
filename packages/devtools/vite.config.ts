@@ -29,24 +29,55 @@ const copyLazyPlugins: Plugin = {
   },
 }
 
+const manifests = lazyPlugins.map(({ id, name, description, hook, integrity }) => ({
+  id,
+  name,
+  description,
+  hook,
+  integrity,
+}))
+
+// Modules noah.js already contains; noah-ui.js reads them from the global noah.js sets.
+const shared: Record<string, string> = {
+  '@noah/agent': '__NOAH_SHARED__.agent',
+  '@noah/protocol': '__NOAH_SHARED__.protocol',
+  '@noah/plugin-network/agent': '__NOAH_SHARED__.network',
+}
+
+const sri = (file: string) =>
+  `sha384-${createHash('sha384').update(readFileSync(file)).digest('base64')}`
+
 export default defineConfig(({ mode }) => {
+  if (mode === 'ui') {
+    const config = bundle({
+      entry: 'src/ui.ts',
+      fileName: 'noah-ui',
+      plugins: [copyLazyPlugins],
+      define: { __NOAH_BUILTIN_PLUGINS__: manifests },
+    })
+    return {
+      ...config,
+      build: {
+        ...config.build,
+        rolldownOptions: {
+          external: Object.keys(shared),
+          output: { globals: shared },
+        },
+      },
+    }
+  }
+
   if (mode === 'bundle') {
     return bundle({
       entry: 'src/global.ts',
       name: 'Noah',
       fileName: 'noah',
-      plugins: [copyLazyPlugins],
-      define: {
-        __NOAH_BUILTIN_PLUGINS__: lazyPlugins.map(({ id, name, description, hook, integrity }) => ({
-          id,
-          name,
-          description,
-          hook,
-          integrity,
-        })),
-      },
+      define: { __NOAH_UI_INTEGRITY__: sri('dist/noah-ui.js') },
     })
   }
 
-  return library({ entry: 'src/index.ts', define: { __NOAH_BUILTIN_PLUGINS__: [] } })
+  return library({
+    entry: 'src/index.ts',
+    define: { __NOAH_BUILTIN_PLUGINS__: [], __NOAH_UI_INTEGRITY__: '' },
+  })
 })

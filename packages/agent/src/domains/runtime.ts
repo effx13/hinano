@@ -265,4 +265,4 @@ export const runtimeDomain = defineDomain(({ target, store, emit }) => {
       },
     },
   }
-})
+}, 'runtime')

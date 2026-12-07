@@ -33,7 +33,9 @@ describe('vite plugin', () => {
     expect(html).toMatch(
       /<head><script src="\/__noah\/noah\.js" data-noah-injected data-plugins="react"><\/script><title>/,
     )
-    expect(readdirSync(join(outDir, '__noah'))).toContain('noah.js')
+    expect(readdirSync(join(outDir, '__noah'))).toEqual(
+      expect.arrayContaining(['noah.js', 'noah-ui.js']),
+    )
     expect(readdirSync(join(outDir, '__noah', 'plugins')).length).toBeGreaterThan(0)
   })
 

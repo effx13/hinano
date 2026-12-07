@@ -29,7 +29,9 @@ export function devtoolsFiles(): DevtoolsFile[] {
     throw new Error(`[noah] ${bundle} is missing. Is @noah/devtools installed and built?`)
   }
 
-  const files = ['noah.js', 'noah.js.map'].filter((name) => existsSync(join(dist, name)))
+  const files = ['noah.js', 'noah.js.map', 'noah-ui.js', 'noah-ui.js.map'].filter((name) =>
+    existsSync(join(dist, name)),
+  )
   const plugins = join(dist, 'plugins')
   if (existsSync(plugins)) {
     for (const name of readdirSync(plugins)) {

@@ -149,7 +149,7 @@ check(
     setTimeout(() => done(false), 3000)
   })`),
 )
-await ev(`Noah.get().load('redux').then(() => true, () => false)`)
+await ev(`Noah.get().load('tanstack-query').then(() => true, () => false)`)
 await sleep(300)
 check(
   'XMLHttpRequest prototype is intact',
@@ -203,9 +203,10 @@ const urls = await ev(
   `[...${root}.querySelectorAll('.network .request-name')].map((el) => el.title)`,
 )
 check(
-  'noah plugin files are not listed',
-  (await ev(`performance.getEntriesByName(location.origin + '/plugins/redux.js').length > 0`)) &&
-    !urls.some((url) => url.includes('/plugins/redux.js')),
+  'noah UI and plugin files are not listed',
+  (await ev(
+    `['/plugins/tanstack-query.js', '/noah-ui.js'].every((path) => performance.getEntriesByName(location.origin + path).length > 0)`,
+  )) && !urls.some((url) => url.includes('/plugins/') || url.includes('/noah-ui.js')),
 )
 check(
   'failed rows are marked',
