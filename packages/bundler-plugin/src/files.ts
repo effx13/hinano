@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import type { ResolvedOptions } from './options'
@@ -55,4 +56,22 @@ export function scriptUrl(options: ResolvedOptions, base: string): string {
 
 export function servesLocalFiles(options: ResolvedOptions): boolean {
   return options.source === 'local'
+}
+
+type Next = (error?: unknown) => void
+
+interface Middlewares {
+  use(handler: (request: IncomingMessage, response: ServerResponse, next: Next) => void): unknown
+}
+
+export function serveDevtoolsFiles(middlewares: Middlewares, prefix: string): void {
+  middlewares.use((request, response, next) => {
+    const pathname = (request.url ?? '').split('?')[0]!
+    if (!pathname.startsWith(prefix)) return next()
+    const file = devtoolsFiles().find((entry) => `${prefix}${entry.name}` === pathname)
+    if (!file) return next()
+    response.setHeader('content-type', contentType(file.name))
+    response.setHeader('cache-control', 'no-cache')
+    response.end(readFileSync(file.path))
+  })
 }

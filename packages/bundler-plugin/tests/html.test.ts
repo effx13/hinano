@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MARKER, injectIntoHtml, scriptAttributes, scriptTag } from '../src/html'
+import { MARKER, canInject, injectIntoHtml, scriptAttributes, scriptTag } from '../src/html'
 import { resolveOptions } from '../src/options'
 
 const tag = scriptTag(scriptAttributes(resolveOptions(), '/__noah/noah.js'))
@@ -40,5 +40,15 @@ describe('html injection', () => {
     expect(rendered).toContain('data-hooks="false"')
     expect(rendered).toContain('nonce="n&quot;1"')
     expect(rendered).toContain('crossorigin="anonymous"')
+  })
+
+  it('waits for the tag after <head> before injecting into a stream', () => {
+    expect(canInject('<!doctype html><html lang="en">')).toBe(false)
+    expect(canInject('<html><head')).toBe(false)
+    expect(canInject('<html><head>\n  ')).toBe(false)
+    expect(canInject('<html><head>\n  <script src="/x.js" data-noah-injected')).toBe(false)
+    expect(canInject('<html><head><script src="/x.js" data-noah-injected>')).toBe(true)
+    expect(canInject('<html><head></head>')).toBe(true)
+    expect(canInject('<html><body>')).toBe(true)
   })
 })

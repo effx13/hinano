@@ -33,5 +33,5 @@
     "builtin": true,
     "browser": true
   },
-  "ignorePatterns": ["**/dist/**"]
+  "ignorePatterns": ["**/dist/**", "**/.next/**", "**/.nuxt/**", "**/.output/**", "**/.astro/**"]
 }

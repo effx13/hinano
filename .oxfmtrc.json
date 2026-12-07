@@ -4,5 +4,13 @@
   "semi": false,
   "singleQuote": true,
   "trailingComma": "all",
-  "ignorePatterns": ["pnpm-lock.yaml", "CHANGELOG.md", ".changeset/*.md"]
+  "ignorePatterns": [
+    "pnpm-lock.yaml",
+    "CHANGELOG.md",
+    ".changeset/*.md",
+    "**/.next/**",
+    "**/.nuxt/**",
+    "**/.output/**",
+    "**/.astro/**"
+  ]
 }

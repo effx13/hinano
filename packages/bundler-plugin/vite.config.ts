@@ -20,6 +20,7 @@ const entries = [
   'next-script',
   'nuxt',
   'astro',
+  'astro-middleware',
 ]
 
 export default defineConfig({

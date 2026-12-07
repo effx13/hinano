@@ -25,6 +25,7 @@ export function scriptTag(attributes: Record<string, string>): string {
 
 const HEAD = /<head(?:\s[^>]*)?>/i
 const HTML = /<html(?:\s[^>]*)?>/i
+const BODY = /<body[\s>]/i
 
 /**
  * Puts the tag first in `<head>` so it runs before every other script. Pages without a
@@ -38,6 +39,26 @@ export function injectIntoHtml(html: string, tag: string): string {
   return `${html.slice(0, end)}${tag}${html.slice(end)}`
 }
 
+/**
+ * Whether a streamed HTML prefix is long enough to inject into: it has the `<head>` tag and
+ * the complete tag after it, which is where an already injected script would be, or it has
+ * reached `<body>` without a `<head>`.
+ */
 export function canInject(html: string): boolean {
-  return HEAD.test(html) || HTML.test(html)
+  const head = HEAD.exec(html)
+  if (head) return html.includes('>', head.index + head[0].length)
+  return BODY.test(html)
+}
+
+/**
+ * Whether the HTML is a whole document rather than a fragment, such as an htmx or Astro
+ * partial response, which must not get a script tag.
+ */
+export function isDocument(html: string): boolean {
+  return HEAD.test(html) || HTML.test(html) || /^\s*<!doctype html/i.test(html)
+}
+
+/** {@link injectIntoHtml} for whole documents only; fragments are returned unchanged. */
+export function injectIntoDocument(html: string, tag: string): string {
+  return isDocument(html) ? injectIntoHtml(html, tag) : html
 }

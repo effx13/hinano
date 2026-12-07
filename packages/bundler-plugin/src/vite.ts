@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Plugin, ViteDevServer } from 'vite'
-import { contentType, devtoolsFiles, scriptUrl, servesLocalFiles } from './files'
-import { canInject, injectIntoHtml, scriptAttributes, scriptTag } from './html'
+import { devtoolsFiles, scriptUrl, serveDevtoolsFiles, servesLocalFiles } from './files'
+import { canInject, injectIntoDocument, injectIntoHtml, scriptAttributes, scriptTag } from './html'
 import { isEnabled, resolveOptions } from './options'
 import type { NoahBundlerOptions, ResolvedOptions } from './options'
 
@@ -10,24 +10,27 @@ export type { NoahBundlerOptions } from './options'
 
 type Next = (error?: unknown) => void
 
-function serveFiles(server: ViteDevServer, prefix: string) {
-  server.middlewares.use((request: IncomingMessage, response: ServerResponse, next: Next) => {
-    const pathname = (request.url ?? '').split('?')[0]!
-    if (!pathname.startsWith(prefix)) return next()
-    const file = devtoolsFiles().find((entry) => `${prefix}${entry.name}` === pathname)
-    if (!file) return next()
-    response.setHeader('content-type', contentType(file.name))
-    response.setHeader('cache-control', 'no-cache')
-    response.end(readFileSync(file.path))
-  })
-}
-
 const toText = (chunk: unknown, encoding?: unknown) =>
   typeof chunk === 'string'
     ? chunk
     : Buffer.from(chunk as Uint8Array).toString(
         typeof encoding === 'string' ? (encoding as BufferEncoding) : 'utf8',
       )
+
+type HeaderValue = string | number | readonly string[]
+
+function headerEntries(headers: unknown): Array<[string, HeaderValue]> {
+  if (!headers || typeof headers !== 'object') return []
+  if (!Array.isArray(headers)) return Object.entries(headers as Record<string, HeaderValue>)
+  if (headers.every((entry) => Array.isArray(entry))) {
+    return (headers as Array<[string, HeaderValue]>).map(([name, value]) => [name, value])
+  }
+  const entries: Array<[string, HeaderValue]> = []
+  for (let index = 0; index + 1 < headers.length; index += 2) {
+    entries.push([String(headers[index]), headers[index + 1] as HeaderValue])
+  }
+  return entries
+}
 
 // SSR frameworks on Vite (SvelteKit, Nuxt, Remix, Qwik, Astro) render HTML in their own
 // middleware, which transformIndexHtml never sees, so patch the response stream instead.
@@ -54,15 +57,10 @@ function rewriteHtmlResponses(server: ViteDevServer, tag: string) {
 
     response.writeHead = ((status: number, ...rest: unknown[]) => {
       const reason = typeof rest[0] === 'string' ? rest[0] : undefined
-      const headers = (reason === undefined ? rest[0] : rest[1]) as
-        | Record<string, string | number | string[]>
-        | unknown[]
-        | undefined
-      if (Array.isArray(headers)) return writeHead(status, ...rest)
-      response.statusCode = status
-      if (reason !== undefined) response.statusMessage = reason
-      for (const [name, value] of Object.entries(headers ?? {})) response.setHeader(name, value)
-      return response
+      const headers = reason === undefined ? rest[0] : rest[1]
+      for (const [name, value] of headerEntries(headers)) response.setHeader(name, value)
+      decide()
+      return reason === undefined ? writeHead(status) : writeHead(status, reason)
     }) as ServerResponse['writeHead']
 
     response.write = ((chunk: unknown, encoding?: unknown, callback?: unknown) => {
@@ -72,7 +70,7 @@ function rewriteHtmlResponses(server: ViteDevServer, tag: string) {
       const finish = typeof encoding === 'function' ? encoding : callback
       if (canInject(buffer) || buffer.length > 65_536) {
         done = true
-        const out = injectIntoHtml(buffer, tag)
+        const out = injectIntoDocument(buffer, tag)
         buffer = ''
         return write(out, finish)
       }
@@ -86,17 +84,14 @@ function rewriteHtmlResponses(server: ViteDevServer, tag: string) {
       done = true
       if (chunk !== undefined && typeof chunk !== 'function') buffer += toText(chunk, encoding)
       const finished = [chunk, encoding, callback].find((value) => typeof value === 'function')
-      return end(injectIntoHtml(buffer, tag), finished)
+      return end(injectIntoDocument(buffer, tag), finished)
     }) as ServerResponse['end']
 
     next()
   })
 }
 
-export function createVitePlugin(
-  options: ResolvedOptions,
-  bundler: 'vite' | 'astro' = 'vite',
-): Plugin {
+function createVitePlugin(options: ResolvedOptions): Plugin {
   let active = false
   let command: 'serve' | 'build' = 'serve'
   let base = '/'
@@ -108,13 +103,14 @@ export function createVitePlugin(
     configResolved(config) {
       command = config.command
       base = config.base || '/'
-      active = isEnabled(options, { bundler, command, mode: config.mode })
+      active = isEnabled(options, { bundler: 'vite', command, mode: config.mode })
       tag = scriptTag(scriptAttributes(options, scriptUrl(options, base)))
     },
 
     configureServer(server) {
       if (!active) return
-      if (servesLocalFiles(options)) serveFiles(server, `${base}${options.path}`)
+      if (servesLocalFiles(options))
+        serveDevtoolsFiles(server.middlewares, `${base}${options.path}`)
       rewriteHtmlResponses(server, tag)
     },
 

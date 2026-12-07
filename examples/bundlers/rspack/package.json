@@ -1,0 +1,16 @@
+{
+  "name": "@noah-examples/bundler-rspack",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "rspack dev --mode development",
+    "build:app": "rspack build --mode production"
+  },
+  "devDependencies": {
+    "@noah/bundler-plugin": "workspace:*",
+    "@rspack/cli": "2.3.3",
+    "@rspack/core": "2.3.3",
+    "@rspack/dev-server": "2.2.2"
+  }
+}

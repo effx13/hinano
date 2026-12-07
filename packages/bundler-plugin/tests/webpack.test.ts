@@ -16,6 +16,7 @@ function fakeCompiler(
     'index.html': new RawSource('<html><head></head><body></body></html>'),
     'main.js': new RawSource('app'),
   }
+  const infos: Record<string, Record<string, unknown> | undefined> = {}
   const stages: Array<[number, (assets: Record<string, RawSource>) => void]> = []
   const compilation = {
     outputOptions: { publicPath: options.publicPath ?? 'auto' },
@@ -25,7 +26,10 @@ function fakeCompiler(
           stages.push([opts.stage, fn]),
       },
     },
-    emitAsset: (name: string, source: RawSource) => (assets[name] = source),
+    emitAsset: (name: string, source: RawSource, info?: Record<string, unknown>) => {
+      assets[name] = source
+      infos[name] = info
+    },
     updateAsset: (name: string, source: RawSource) => (assets[name] = source),
     getAsset: (name: string) => assets[name],
   }
@@ -48,18 +52,19 @@ function fakeCompiler(
     for (const [, fn] of stages.sort((a, b) => a[0] - b[0])) fn(assets)
     return assets
   }
-  return { compiler: compiler as unknown as CompilerLike, run }
+  return { compiler: compiler as unknown as CompilerLike, run, infos }
 }
 
 describe('webpack plugin', () => {
   it('injects into html and emits files in development', () => {
-    const { compiler, run } = fakeCompiler({ mode: 'development', publicPath: '/app/' })
+    const { compiler, run, infos } = fakeCompiler({ mode: 'development', publicPath: '/app/' })
     new NoahWebpackPlugin({ open: true }).apply(compiler)
     const assets = run()
     expect(String(assets['index.html']!.source())).toContain(
       '<head><script src="/app/__noah/noah.js" data-noah-injected data-open="true">',
     )
     expect(Object.keys(assets)).toContain('__noah/noah.js')
+    expect(infos['__noah/noah-ui.js']).toMatchObject({ minimized: true })
   })
 
   it('does nothing in production by default', () => {

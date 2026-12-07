@@ -16,6 +16,11 @@ export type NoahScriptProps = ScriptHTMLAttributes<HTMLScriptElement>
  * loads React so the React integration and the console and network capture see everything.
  * It is safe in Server Components and does not cause hydration mismatches.
  *
+ * In the App Router, React hoists the `async` chunk scripts of Next.js above every other
+ * `<head>` element, so noah's tag is the first blocking script rather than the first script.
+ * The browser fetches noah's file in parallel with those chunks, and since it is small and
+ * served from the same origin it runs before React DOM loads in practice.
+ *
  * @param props - Extra or overriding script attributes, such as `nonce` from your CSP
  * middleware.
  * @returns The script element, or `null` when noah is disabled.

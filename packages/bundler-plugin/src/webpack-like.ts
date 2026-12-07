@@ -19,7 +19,7 @@ interface Compilation {
       ): void
     }
   }
-  emitAsset(file: string, source: Source): void
+  emitAsset(file: string, source: Source, info?: Record<string, unknown>): void
   updateAsset(file: string, source: Source): void
   getAsset(file: string): unknown
 }
@@ -40,6 +40,8 @@ export interface CompilerLike {
 
 const NAME = 'NoahPlugin'
 const SERVER_COMPILERS = new Set(['server', 'edge-server'])
+
+const PREBUILT = { minimized: true, development: true }
 
 function targetsBrowser(compiler: CompilerLike): boolean {
   if (compiler.name && SERVER_COMPILERS.has(compiler.name)) return false
@@ -96,7 +98,7 @@ export class NoahWebpackLikePlugin {
             for (const file of devtoolsFiles()) {
               const name = `${options.path}${file.name}`
               if (!compilation.getAsset(name)) {
-                compilation.emitAsset(name, new RawSource(readFileSync(file.path)))
+                compilation.emitAsset(name, new RawSource(readFileSync(file.path)), PREBUILT)
               }
             }
           },

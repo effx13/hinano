@@ -30,6 +30,12 @@ export interface NoahNextOptions extends NoahBundlerOptions {
 
 const MARKER_FILE = '.noah'
 
+/**
+ * Phases that decide what the app serves. `next start`, `next export` and the test phase
+ * reuse the output of `next build`, so they must leave the copied files alone.
+ */
+const SYNC_PHASES = new Set(['phase-development-server', 'phase-production-build'])
+
 function syncPublicFiles(dir: string, enabled: boolean) {
   const owned = existsSync(join(dir, MARKER_FILE))
   if (!enabled) {
@@ -96,7 +102,7 @@ export function withNoah(
     const mode = command === 'serve' ? 'development' : 'production'
     const enabled = isEnabled(resolved, { bundler: 'next', command, mode })
 
-    if (servesLocalFiles(resolved)) {
+    if (servesLocalFiles(resolved) && SYNC_PHASES.has(phase)) {
       const publicDir = options.publicDir ?? join(process.cwd(), 'public')
       syncPublicFiles(join(publicDir, resolved.path), enabled)
     }

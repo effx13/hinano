@@ -1,0 +1,14 @@
+{
+  "name": "@noah-examples/bundler-vite",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5320 --strictPort",
+    "build:app": "vite build"
+  },
+  "devDependencies": {
+    "@noah/bundler-plugin": "workspace:*",
+    "vite": "catalog:"
+  }
+}

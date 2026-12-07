@@ -1,0 +1,21 @@
+{
+  "name": "@noah-examples/bundler-next",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 5325",
+    "dev:webpack": "next dev --webpack --port 5325",
+    "build:app": "next build",
+    "build:webpack": "next build --webpack",
+    "start": "next start --port 5325"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@noah/bundler-plugin": "workspace:*"
+  }
+}
