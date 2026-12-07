@@ -7,7 +7,6 @@
     "dist"
   ],
   "type": "module",
-  "sideEffects": false,
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -19,8 +18,9 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "vite build && vite build --mode bundle && tsc -p tsconfig.build.json",
-    "typecheck": "tsc"
+    "build": "vite build --mode frame && vite build && vite build --mode bundle && tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run"
   },
   "dependencies": {
     "@noah/plugin-kit": "workspace:*"
@@ -28,8 +28,21 @@
   "devDependencies": {
     "@noah/protocol": "workspace:*",
     "@noah/vite-config": "workspace:*",
+    "@tanstack/query-core": "5.107.1",
+    "@tanstack/query-devtools": "5.107.1",
+    "happy-dom": "catalog:",
+    "solid-js": "1.9.19",
     "typescript": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "@tanstack/query-core": "^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/query-core": {
+      "optional": true
+    }
   },
   "noah": {
     "plugin": {

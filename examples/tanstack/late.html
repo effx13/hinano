@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>noah · TanStack (starts late)</title>
+    <script src="/noah.js"></script>
+    <link rel="stylesheet" href="./app.css" />
+  </head>
+  <body>
+    <main id="app">
+      <h1>TanStack example (starts late)</h1>
+      <p>The app creates its QueryClient and router only when you start it.</p>
+      <button id="start" type="button">Start app</button>
+      <nav id="nav"></nav>
+      <section>
+        <h2>Route</h2>
+        <p id="route">not started</p>
+      </section>
+      <section>
+        <h2>Queries</h2>
+        <ul id="queries"></ul>
+        <ul id="todos"></ul>
+        <button id="add-todo" type="button">Add todo (mutation)</button>
+      </section>
+    </main>
+    <script type="module" src="./late.ts"></script>
+  </body>
+</html>

@@ -40,6 +40,8 @@
   },
   "devDependencies": {
     "@noah/plugin-react": "workspace:*",
+    "@noah/plugin-tanstack-query": "workspace:*",
+    "@noah/plugin-tanstack-router": "workspace:*",
     "@noah/vite-config": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:",
