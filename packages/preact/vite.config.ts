@@ -1,0 +1,6 @@
+import { defineConfig } from 'vite'
+import { library } from '@noah/vite-config'
+
+export default defineConfig(
+  library({ entry: { index: 'src/index.ts', production: 'src/production.ts' } }),
+)

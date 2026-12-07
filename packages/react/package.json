@@ -1,0 +1,55 @@
+{
+  "name": "@noah/react",
+  "version": "0.0.0",
+  "description": "Drop-in <NoahDevtools /> for React apps, removed from production builds",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/hook.js"
+  ],
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./production": {
+      "types": "./dist/production.d.ts",
+      "import": "./dist/production.js"
+    },
+    "./hook": {
+      "types": "./dist/hook.d.ts",
+      "import": "./dist/hook.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build:js": "vite build",
+    "build:types": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noah/devtools": "workspace:*",
+    "@noah/hooks": "workspace:*",
+    "@noah/plugin-react": "workspace:*"
+  },
+  "devDependencies": {
+    "@noah/vite-config": "workspace:*",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.3.0",
+    "happy-dom": "catalog:",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  }
+}
