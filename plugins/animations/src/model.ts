@@ -1,0 +1,193 @@
+/**
+ * What kind of animation an `Animation` object is: a CSS `@keyframes` animation, a CSS
+ * transition, or one made with the Web Animations API (`element.animate()` or
+ * `new Animation()`).
+ */
+export type AnimationKind = 'css-animation' | 'css-transition' | 'web'
+
+/** A snapshot of one animation's identity, timing and state, as shown in a row. */
+export interface AnimationInfo {
+  kind: AnimationKind
+  /** `animationName`, `transitionProperty`, or the Web Animation's `id` (may be empty). */
+  name: string
+  /** The animated element, when the effect has one. */
+  target?: Element
+  /** Pseudo-element such as `::before`, when the effect animates one. */
+  pseudo?: string
+  /** Length of one iteration in milliseconds. */
+  duration: number
+  delay: number
+  endDelay: number
+  /** Iteration count, `Infinity` for `infinite`. */
+  iterations: number
+  easing: string
+  direction: string
+  fill: string
+  playState: string
+  playbackRate: number
+  /**
+   * Position on the scrub range in milliseconds: the current time, folded into the first
+   * iteration for infinite animations. `0` while the animation has no current time.
+   */
+  time: number
+  /** End of the scrub range in milliseconds: delay plus active duration, or one iteration. */
+  end: number
+  /** `time / end`, between `0` and `1`. */
+  progress: number
+}
+
+const ms = (value: unknown): number | undefined => (typeof value === 'number' ? value : undefined)
+
+const clamp = (value: number) => Math.min(1, Math.max(0, value))
+
+/**
+ * Reads the kind, name, target and timing of an animation without changing it.
+ *
+ * @param animation - Any animation, such as one from `document.getAnimations()`.
+ * @returns A plain snapshot. Read it again to follow a running animation.
+ *
+ * @example
+ * document.getAnimations().map(describe).filter((info) => info.kind === 'css-transition')
+ */
+export function describe(animation: Animation): AnimationInfo {
+  const effect = animation.effect as KeyframeEffect | null
+  const timing: ComputedEffectTiming = effect?.getComputedTiming() ?? {}
+  const css = animation as Partial<CSSAnimation & CSSTransition>
+  const duration = ms(timing.duration) ?? 0
+  const delay = timing.delay ?? 0
+  const iterations = timing.iterations ?? 1
+  const active = ms(timing.activeDuration) ?? duration * iterations
+  const finite = Number.isFinite(active)
+  const end = delay + (finite ? active : duration)
+  const current = ms(animation.currentTime)
+  let time = current ?? 0
+  if (!finite && time > delay && duration > 0) time = delay + ((time - delay) % duration)
+  const kind: AnimationKind =
+    typeof css.animationName === 'string'
+      ? 'css-animation'
+      : typeof css.transitionProperty === 'string'
+        ? 'css-transition'
+        : 'web'
+  return {
+    kind,
+    name: css.animationName ?? css.transitionProperty ?? animation.id,
+    target: effect?.target ?? undefined,
+    pseudo: effect?.pseudoElement ?? undefined,
+    duration,
+    delay,
+    endDelay: timing.endDelay ?? 0,
+    iterations,
+    easing: timing.easing ?? 'linear',
+    direction: timing.direction ?? 'normal',
+    fill: timing.fill ?? 'auto',
+    playState: animation.playState,
+    playbackRate: animation.playbackRate,
+    time,
+    end,
+    progress: end > 0 ? clamp(time / end) : animation.playState === 'finished' ? 1 : 0,
+  }
+}
+
+/**
+ * A short CSS selector for an element, for labels: the tag name with its id, or with up to
+ * two class names, and the pseudo-element if given. It does not have to be unique.
+ *
+ * @param element - The element to name.
+ * @param pseudo - A pseudo-element such as `::after`.
+ * @returns Text such as `div#hero`, `button.primary.large` or `li.item::before`.
+ */
+export function selectorOf(element: Element, pseudo?: string | null): string {
+  let text = element.localName
+  if (element.id) text += `#${element.id}`
+  else
+    for (const name of Array.from(element.classList).slice(0, 2)) {
+      text += `.${name}`
+    }
+  return pseudo ? text + pseudo : text
+}
+
+/**
+ * Whether a node is inside `root`, looking through the shadow roots it is nested in. Used to
+ * leave hinano's own UI out of the list.
+ *
+ * @param node - The node to check.
+ * @param root - A shadow root or document.
+ */
+export function isInside(node: Node, root: Node): boolean {
+  for (let current: Node | undefined = node; current;) {
+    const top: Node = current.getRootNode()
+    if (top === root) return true
+    current = (top as ShadowRoot).host
+  }
+  return false
+}
+
+/**
+ * Formats a time in milliseconds for display.
+ *
+ * @returns `∞` for infinity, `250ms` below a second, `1.5s` from a second up.
+ */
+export function formatMs(value: number): string {
+  if (!Number.isFinite(value)) return '∞'
+  if (Math.abs(value) < 1000) return `${Math.round(value)}ms`
+  return `${Number((value / 1000).toFixed(2))}s`
+}
+
+/** Animations that started together, as listed under one heading. */
+export interface AnimationGroup<T> {
+  /** Start time of the group's first member, in the units `startOf` returns. */
+  start: number
+  items: T[]
+}
+
+/**
+ * Groups items whose start times are within `tolerance` of the previous item's, like the
+ * groups in Chrome's Animations panel.
+ *
+ * @param items - Items in any order.
+ * @param startOf - Reads an item's start time. Keep it stable, such as the time the item was
+ * first seen, so pausing or changing the playback rate does not regroup.
+ * @param tolerance - Largest gap within a group, in the units of `startOf`. Defaults to `50`.
+ * @param previous - The last result. Groups whose start and items are unchanged are reused
+ * from it, so a keyed list keeps their elements.
+ * @returns Newest group first; items keep their order within a group.
+ */
+export function groupByStart<T>(
+  items: readonly T[],
+  startOf: (item: T) => number,
+  tolerance = 50,
+  previous: readonly AnimationGroup<T>[] = [],
+): AnimationGroup<T>[] {
+  const sorted = items
+    .map((item, index) => ({ item, index, start: startOf(item) }))
+    .sort((a, b) => a.start - b.start || a.index - b.index)
+  const groups: AnimationGroup<T>[] = []
+  let last: number | undefined
+  for (const { item, start } of sorted) {
+    if (last === undefined || start - last > tolerance) groups.push({ start, items: [] })
+    groups[groups.length - 1]!.items.push(item)
+    last = start
+  }
+  return groups.reverse().map((group) => {
+    const same = previous.find(
+      (old) =>
+        old.start === group.start &&
+        old.items.length === group.items.length &&
+        old.items.every((item, index) => item === group.items[index]),
+    )
+    return same ?? group
+  })
+}
+
+/**
+ * Adds items not seen before to the end of `known`, keeping at most `limit` (the newest).
+ *
+ * @returns `known` itself when nothing was added, otherwise a new array.
+ */
+export function merge<T>(known: readonly T[], current: readonly T[], limit = 200): readonly T[] {
+  const seen = new Set(known)
+  const added = current.filter((item) => !seen.has(item))
+  if (!added.length) return known
+  const next = known.concat(added)
+  return next.length > limit ? next.slice(next.length - limit) : next
+}

@@ -21,6 +21,11 @@ const PAGES = [
     tabs: ['Console', 'Elements', 'Network', 'Resources', 'Sources', 'Info', 'Settings'],
   },
   {
+    url: process.env.BASIC ?? 'http://localhost:5300/',
+    tabs: ['Performance', 'Sensors', 'Rendering', 'Animations', 'Issues'],
+    load: true,
+  },
+  {
     url: `${process.env.FRAMEWORKS ?? 'http://localhost:5310'}/vue.html`,
     tabs: ['Vue'],
     optional: true,
@@ -94,7 +99,13 @@ try {
     await evaluate(PAGE_HELPERS)
     await evaluate(axeSource)
     const plugin = page.tabs[0].toLowerCase()
-    if (page.optional) await waitFor(`Hinano.get() && Hinano.get().plugins.isLoaded('${plugin}')`)
+    if (page.load) {
+      await waitFor(`Hinano.get()`)
+      const ids = JSON.stringify(page.tabs.map((tab) => tab.toLowerCase()))
+      await evaluate(`Promise.all(${ids}.map((id) => Hinano.get().plugins.load(id)))`)
+    }
+    if (page.optional || page.load)
+      await waitFor(`Hinano.get() && Hinano.get().plugins.isLoaded('${plugin}')`)
     await waitFor(`Hinano.get() && __hinano().querySelector('.launcher, .tab')`)
     const launcher = await evaluate(`__inHinano('.launcher')`)
     if (launcher && !(await evaluate(`__hinano().querySelector('.panel')`))) await tap(launcher)

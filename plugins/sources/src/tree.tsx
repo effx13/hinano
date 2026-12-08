@@ -2,6 +2,7 @@ import { formatBytes } from '@hinano/plugin-kit'
 import type { FrameResource } from '@hinano/protocol'
 import { EmptyState } from '@hinano/ui/layout'
 import { createMemo, createSignal, For, Show } from 'solid-js'
+import type { JSX } from 'solid-js'
 
 export interface ResourceGroup {
   origin: string
@@ -76,6 +77,7 @@ export function ResourceTree(props: {
   groups: ResourceGroup[]
   selected?: string
   onSelect: (resource: FrameResource) => void
+  children?: JSX.Element
 }) {
   const [collapsed, setCollapsed] = createSignal(new Set<string>())
 
@@ -142,6 +144,7 @@ export function ResourceTree(props: {
           )}
         </For>
       </Show>
+      {props.children}
     </div>
   )
 }

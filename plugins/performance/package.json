@@ -1,0 +1,61 @@
+{
+  "name": "@hinano/plugin-performance",
+  "version": "1.0.0",
+  "description": "Performance panel for hinano",
+  "keywords": [
+    "debug",
+    "devtools",
+    "hinano",
+    "mobile"
+  ],
+  "homepage": "https://effx.github.io/hinano/",
+  "bugs": "https://github.com/eFFx/hinano/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eFFx/hinano.git",
+    "directory": "plugins/performance"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./bundle": "./dist/performance.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build:js": "vite build && vite build --mode bundle",
+    "build:types": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hinano/plugin-kit": "workspace:*",
+    "@hinano/ui": "workspace:*",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@hinano/vite-config": "workspace:*",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-solid": "catalog:",
+    "vitest": "catalog:"
+  },
+  "hinano": {
+    "plugin": {
+      "id": "performance",
+      "name": "Performance",
+      "description": "Performance monitor: FPS, JS heap, DOM nodes, long tasks, and Web Vitals",
+      "bundle": "dist/performance.js"
+    }
+  }
+}

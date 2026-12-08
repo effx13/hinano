@@ -1,0 +1,61 @@
+{
+  "name": "@hinano/plugin-rendering",
+  "version": "1.0.0",
+  "description": "Rendering panel for hinano",
+  "keywords": [
+    "debug",
+    "devtools",
+    "hinano",
+    "mobile"
+  ],
+  "homepage": "https://effx.github.io/hinano/",
+  "bugs": "https://github.com/eFFx/hinano/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eFFx/hinano.git",
+    "directory": "plugins/rendering"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./bundle": "./dist/rendering.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build:js": "vite build && vite build --mode bundle",
+    "build:types": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hinano/agent": "workspace:*",
+    "@hinano/plugin-kit": "workspace:*",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@hinano/vite-config": "workspace:*",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-solid": "catalog:",
+    "vitest": "catalog:"
+  },
+  "hinano": {
+    "plugin": {
+      "id": "rendering",
+      "name": "Rendering",
+      "description": "Show touches, layout shift regions, and emulate color scheme and reduced motion",
+      "bundle": "dist/rendering.js"
+    }
+  }
+}

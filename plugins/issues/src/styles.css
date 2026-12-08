@@ -1,0 +1,95 @@
+.issues {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.issues-count {
+  flex: 1;
+  padding: 0 6px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.issues-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.issues-group h2 {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--hinano-border);
+  background: var(--hinano-bg-alt);
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.issues-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.issue {
+  border-bottom: 1px solid var(--hinano-bg-alt);
+}
+
+.issue summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 2px 8px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.issue summary::-webkit-details-marker {
+  display: none;
+}
+
+.issue summary::before {
+  content: '▸';
+  flex: none;
+  color: var(--hinano-muted);
+}
+
+.issue details[open] > summary::before {
+  content: '▾';
+}
+
+.issue-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--hinano-font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.issue .badge {
+  flex: none;
+  margin: 0;
+}
+
+.issue .kv {
+  padding: 4px 8px 8px 22px;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.issue summary:hover {
+  background: var(--hinano-bg-hover);
+}
+
+@media (pointer: coarse) {
+  .issue summary {
+    min-height: 44px;
+  }
+}

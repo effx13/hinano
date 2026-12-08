@@ -1,0 +1,114 @@
+.sensors {
+  height: 100%;
+  padding: 8px 12px 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sensors-section {
+  margin-bottom: 20px;
+}
+
+.sensors-section h2 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--hinano-muted);
+}
+
+.sensors-field,
+.sensors-check,
+.sensors-row,
+.sensors-axis {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+
+.sensors-field > span {
+  flex: none;
+  min-width: 64px;
+}
+
+.sensors-input {
+  min-width: 0;
+  height: 32px;
+  padding: 0 6px;
+  border: 1px solid var(--hinano-border);
+  border-radius: 4px;
+  background: var(--hinano-bg);
+  color: var(--hinano-text);
+  font-size: 16px;
+}
+
+.sensors-field .sensors-input {
+  flex: 1;
+}
+
+.sensors-check input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--hinano-accent);
+}
+
+.sensors-coords {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.sensors-coord {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--hinano-muted);
+}
+
+.sensors-axis-label {
+  flex: none;
+  width: 72px;
+}
+
+.sensors-range {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  accent-color: var(--hinano-accent);
+}
+
+.sensors-degrees {
+  flex: none;
+  width: 76px;
+}
+
+.sensors-button {
+  flex: none;
+  height: 36px;
+}
+
+.sensors-note {
+  margin: 6px 0;
+  color: var(--hinano-muted);
+  overflow-wrap: anywhere;
+}
+
+.sensors-row .sensors-note {
+  margin: 0;
+}
+
+.sensors .kv {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.sensors :focus-visible {
+  outline: 2px solid var(--hinano-accent);
+  outline-offset: 1px;
+}

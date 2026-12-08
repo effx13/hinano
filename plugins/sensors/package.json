@@ -1,0 +1,62 @@
+{
+  "name": "@hinano/plugin-sensors",
+  "version": "1.0.0",
+  "description": "Sensors panel for hinano",
+  "keywords": [
+    "debug",
+    "devtools",
+    "hinano",
+    "mobile"
+  ],
+  "homepage": "https://effx.github.io/hinano/",
+  "bugs": "https://github.com/eFFx/hinano/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eFFx/hinano.git",
+    "directory": "plugins/sensors"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./bundle": "./dist/sensors.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build:js": "vite build && vite build --mode bundle",
+    "build:types": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hinano/agent": "workspace:*",
+    "@hinano/plugin-kit": "workspace:*",
+    "@hinano/ui": "workspace:*",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@hinano/vite-config": "workspace:*",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-solid": "catalog:",
+    "vitest": "catalog:"
+  },
+  "hinano": {
+    "plugin": {
+      "id": "sensors",
+      "name": "Sensors",
+      "description": "Override geolocation and device orientation, and fire motion events",
+      "bundle": "dist/sensors.js"
+    }
+  }
+}

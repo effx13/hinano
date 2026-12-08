@@ -9,7 +9,7 @@ const budgets = [
   ['dist/plugins/elements.panel.js', 12],
   ['dist/plugins/network.panel.js', 9],
   ['dist/plugins/resources.panel.js', 10],
-  ['dist/plugins/sources.panel.js', 9],
+  ['dist/plugins/sources.panel.js', 11],
   ['dist/plugins/info.panel.js', 4],
 ]
 

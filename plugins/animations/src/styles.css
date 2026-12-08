@@ -1,0 +1,196 @@
+.anim {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.anim > .split {
+  flex: 1;
+  min-height: 0;
+}
+
+.anim-count {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 6px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.anim-list,
+.anim-detail-pane {
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.anim-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 8px;
+  border-bottom: 1px solid var(--hinano-border);
+  background: var(--hinano-bg-alt);
+}
+
+.anim-group-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.anim-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.anim-row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--hinano-bg-alt);
+}
+
+.anim-gone {
+  opacity: 0.55;
+}
+
+.anim-main,
+.anim-target {
+  min-height: 24px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.anim-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 8px;
+}
+
+.anim-main[aria-pressed='true'] {
+  background: var(--hinano-bg-hover);
+  box-shadow: inset 3px 0 0 var(--hinano-accent);
+}
+
+.anim-line,
+.anim-meta {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.anim-kind {
+  margin-right: 6px;
+  font-size: 11px;
+}
+
+.anim-css-animation {
+  color: var(--hinano-keyword);
+}
+
+.anim-css-transition {
+  color: var(--hinano-number);
+}
+
+.anim-web {
+  color: var(--hinano-string);
+}
+
+.anim-name {
+  font-family: var(--hinano-font-mono);
+}
+
+.anim-meta {
+  color: var(--hinano-muted);
+  font-size: 11px;
+}
+
+.anim-bar {
+  display: block;
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--hinano-bg-alt);
+}
+
+.anim-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--hinano-accent);
+  transform-origin: left;
+}
+
+.anim-target {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  padding: 0 8px;
+  color: var(--hinano-name);
+  font-family: var(--hinano-font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.anim-target:hover,
+.anim-main:hover {
+  background: var(--hinano-bg-hover);
+}
+
+.anim-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 8px 16px;
+}
+
+.anim-title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--hinano-font-mono);
+  font-size: 13px;
+}
+
+.anim-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.anim-scrub {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--hinano-muted);
+}
+
+.anim-scrub input {
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--hinano-accent);
+}
+
+@media (pointer: coarse) {
+  .anim-main,
+  .anim-target {
+    min-height: 44px;
+  }
+
+  .anim-scrub input {
+    height: 36px;
+  }
+}

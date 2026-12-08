@@ -8,6 +8,8 @@ import { FilterInput, Toolbar, ToolbarButton, ToolbarSelect } from '@hinano/ui/t
 import { createMemo, createSignal, onCleanup, onMount, Show } from 'solid-js'
 import { render } from 'solid-js/web'
 import { FileView } from './file-view'
+import { SnippetEditor, SnippetTree } from './snippet-view'
+import { createSnippetStore } from './snippets'
 import css from './styles.css?inline'
 import { groupResources, ResourceTree } from './tree'
 
@@ -33,6 +35,19 @@ function SourcesPanel(props: { context: PluginContext }) {
   const [type, setType] = createSignal<string>('all')
   const [narrow, setNarrow] = createSignal(true)
   const [error, setError] = createSignal('')
+  const store = createSnippetStore()
+  const [snippets, setSnippets] = createSignal(store.list())
+  const [snippetId, setSnippetId] = createSignal<string>()
+
+  const select = (resource?: FrameResource) => {
+    setSnippetId()
+    setSelected(resource)
+  }
+  const openSnippet = (id?: string) => {
+    setSelected()
+    setSnippetId(id)
+    setSnippets(store.list())
+  }
 
   const load = async () => {
     try {
@@ -71,6 +86,11 @@ function SourcesPanel(props: { context: PluginContext }) {
     return groupResources(visible, location.origin)
   })
 
+  const shownSnippets = createMemo(() => {
+    const text = filter().toLowerCase()
+    return snippets().filter((snippet) => snippet.name.toLowerCase().includes(text))
+  })
+
   const tree = () => (
     <div class="src-list">
       <Toolbar>
@@ -84,14 +104,46 @@ function SourcesPanel(props: { context: PluginContext }) {
         <div class="src-notice">{error()}</div>
       </Show>
       <div class="src-list-body">
-        <ResourceTree groups={groups()} selected={selected()?.id} onSelect={setSelected} />
+        <ResourceTree groups={groups()} selected={selected()?.id} onSelect={select}>
+          <Show when={type() === 'all' || type() === 'Script'}>
+            <SnippetTree
+              snippets={shownSnippets()}
+              selected={snippetId()}
+              onSelect={openSnippet}
+              onCreate={() => openSnippet(store.create().id)}
+            />
+          </Show>
+        </ResourceTree>
       </div>
     </div>
   )
 
   const file = (back?: () => void) => (
-    <Show when={selected()} keyed>
-      {(resource) => <FileView session={session} resource={resource} onBack={back} />}
+    <Show
+      when={snippetId()}
+      keyed
+      fallback={
+        <Show when={selected()} keyed>
+          {(resource) => <FileView session={session} resource={resource} onBack={back} />}
+        </Show>
+      }
+    >
+      {(id) => (
+        <SnippetEditor
+          session={session}
+          snippet={snippets().find((snippet) => snippet.id === id)!}
+          onSave={(code) => store.save(id, code)}
+          onRename={(name) => {
+            store.rename(id, name)
+            setSnippets(store.list())
+          }}
+          onDelete={() => {
+            store.remove(id)
+            openSnippet()
+          }}
+          onBack={back}
+        />
+      )}
     </Show>
   )
 
@@ -100,11 +152,16 @@ function SourcesPanel(props: { context: PluginContext }) {
       <Show
         when={narrow()}
         fallback={
-          <SplitView direction="row" initial={0.68} first={tree()} second={selected() && file()} />
+          <SplitView
+            direction="row"
+            initial={0.68}
+            first={tree()}
+            second={(selected() || snippetId()) && file()}
+          />
         }
       >
-        <Show when={selected()} fallback={tree()}>
-          {file(() => setSelected(undefined))}
+        <Show when={selected() || snippetId()} fallback={tree()}>
+          {file(select)}
         </Show>
       </Show>
     </div>

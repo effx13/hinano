@@ -10,6 +10,9 @@ const loadPanel = lazy(() => import('./lazy'))
  * pretty-printing for JavaScript, CSS and JSON, image preview, and copy. Inline `<script>` and
  * `<style>` blocks and the HTML document are listed too.
  *
+ * Snippets, saved in `localStorage` under `hinano:snippets`, run in the page, log to the Console
+ * and can be benchmarked.
+ *
  * It is one of the default panels, so `init()` already adds it. Call the factory yourself only
  * when starting with `init({ defaults: false })` or composing hinano with `createHinano`.
  *
