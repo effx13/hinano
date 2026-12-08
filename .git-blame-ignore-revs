@@ -1,0 +1,5 @@
+# Bulk changes that git blame should skip.
+# Use: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Rename noah to hinano across every package, file and identifier
+bf3309353dcd4170f9e7eeb46980e230dd4776be
