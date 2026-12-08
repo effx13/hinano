@@ -8,3 +8,7 @@ coverage
 .claude/
 .turbo
 .treeshake-*
+docs/.vitepress/cache
+docs/.vitepress/dist
+packages/*/LICENSE
+plugins/*/LICENSE

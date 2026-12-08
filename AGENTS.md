@@ -1,0 +1,82 @@
+# AGENTS.md
+
+Guidance for AI coding agents working in this repository.
+
+hinano is an open-source, mobile-first in-page devtools that behaves like Chrome DevTools (an eruda successor). It is published to npm under the `@hinano/*` scope. It runs inside other people's pages, on phones, often injected at runtime, so size, isolation and touch usability are product requirements, not nice-to-haves.
+
+## Layout
+
+pnpm workspace (`pnpm-workspace.yaml`), Turborepo for tasks, Node 24 (`.nvmrc`), pnpm 12.
+
+- `packages/`
+  - `devtools`: `@hinano/devtools`, the published bundle. `src/global.ts` builds `hinano.js` (script tag, `Hinano` global), `src/ui.ts` builds `hinano-ui.js`, `src/index.ts` is the npm entry (`init`, `get`, `destroy`, `mount`), `src/preset.ts` lists the default panels. `vite.config.ts` splits panels, copies lazy plugins and computes SRI hashes. `scripts/size.mjs` holds the size budgets.
+  - `core`: plugin host, kernel and the devtools shell (shadow-root mount, launcher, panels).
+  - `agent`: in-page CDP-style agent (console capture, evaluation, remote objects, domains).
+  - `protocol`: protocol types and transports shared by agent and frontend.
+  - `hooks`: tiny early hooks (React, Vue, Preact, Solid, Svelte, Redux, three.js) installed before frameworks load.
+  - `plugin-kit`: public plugin API (`definePlugin`, `registerPlugin`, `contract.ts`, `lazy`/`mountLazy`, DOM/timing/data helpers).
+  - `ui`: shared Solid components and theme. `inspector`: component tree shared by framework plugins.
+  - `bundler-plugin`: Vite, webpack, Rspack, Rsbuild, Rollup, Next.js, Nuxt and Astro integrations.
+  - `react`, `vue`, `svelte`, `solid`, `preact`: drop-in `<HinanoDevtools />` components.
+  - `vite-config`: private shared Vite config (`library`, `bundle`, `sharedRuntimeProvider`).
+- `plugins/`: one package per panel, `@hinano/plugin-<id>`. Built-in panels (console, elements, network, resources, sources, info, settings) are dependencies of `@hinano/devtools`; optional ones (react, vue, preact, solid, svelte, angular, redux, tanstack-query, tanstack-router, graphql, three, performance, sensors, rendering, animations, issues) are devDependencies and ship as lazy bundles. `plugins/hello` is the private example plugin.
+- `examples/`: Vite demo apps used for manual testing and end-to-end suites (`examples/*/e2e`). `examples/bundlers/*` are real fixtures for each bundler integration.
+- `docs/`: VitePress site (`@hinano/docs`), English at the root and Korean under `docs/ko/`. Keep both languages in sync.
+
+## Commands
+
+```sh
+pnpm install
+pnpm build          # turbo build of packages/* and plugins/*
+pnpm test           # vitest unit tests (happy-dom) in packages and plugins
+pnpm lint           # oxlint
+pnpm format         # oxfmt (format:check in CI)
+pnpm typecheck      # tsc in every package
+pnpm check          # format:check + lint + build + typecheck + test; run before finishing
+pnpm dev [example…] # build, watch, and serve every example (or only the named ones) from one process
+pnpm --filter @hinano/docs dev   # docs site
+pnpm --filter @hinano/docs build # must pass with no dead links
+```
+
+Work on a single package with `pnpm --filter @hinano/<name> <script>`, for example `pnpm --filter @hinano/plugin-network test`.
+
+### End-to-end suites
+
+E2E suites live in `examples/*/e2e/*.mjs`. They drive headless Chrome over CDP (`examples/tanstack/e2e/cdp.mjs`) at a phone viewport with real touch input. They are not part of `pnpm test`:
+
+1. Start the dev server for the example: `pnpm dev basic` (or `pnpm dev isolation`, `pnpm dev network`, …). `pnpm dev` prints each example's URL.
+2. In another shell, run the suite: `node examples/basic/e2e/a11y.mjs`, `node examples/isolation/e2e/run.mjs`, and so on. Each file's header comment says which servers it needs and its flags (`ORIGIN`, `SHOTS` env vars).
+
+`node examples/bundlers/e2e.mjs [fixture…] [--dev-only] [--build-only]` runs real dev servers and builds for every bundler fixture; set `CHROME` to the Chrome binary if it isn't at the Windows default path.
+
+Run the suites that cover what you changed: `a11y.mjs` for any UI change, `isolation` for anything that touches the page, the panel's own suite for panel changes.
+
+## Architecture
+
+- **Two-stage loading.** `hinano.js` (budget 16 kB gzip) runs first: it installs the agent (`Runtime` + `Network` domains) and the early hooks so nothing from page startup is missed. On `init()` it loads `hinano-ui.js` from the same directory with an SRI hash and the script's nonce.
+- **Shared runtime.** `hinano.js` puts the modules it already contains on `globalThis.__HINANO_SHARED__` (agent, protocol, network agent, hooks). `hinano-ui.js` and lazy plugins import those from the global instead of bundling copies (`shared` in `packages/devtools/vite.config.ts`, `sharedRuntimeProvider` in `vite-config`). Never duplicate a shared module into a lazy bundle.
+- **Lazy built-in panels.** A built-in plugin keeps its tab shell in `src/index.tsx` and its panel in `src/lazy.tsx`, loaded with `import("./lazy.js")`. The devtools build rewrites that import to `__HINANO_SHARED__.loadPanel(id)` and emits `dist/plugins/<id>.panel.js` with an SRI hash.
+- **Optional plugins.** A package with `"hinano": { "plugin": { id, name, description, bundle, hook? } }` in `package.json`, listed as a devDependency of `@hinano/devtools`, is copied to `dist/plugins/<id>.js`, hashed, and listed in Settings › Integrations. Its `src/register.ts` calls `registerPlugin`. It loads only when picked, autoloaded, or named in `data-plugins` / the bundler `plugins` option.
+- **Isolation.** The UI mounts in an open shadow root on a `<hinano-devtools>` element appended to `<html>`. Styles go in with `injectStyle(root, css, nonce)`; the host is styled through the CSSOM (strict CSP). Pointer, touch, wheel and focus events are stopped at the host. Public global: `Hinano` only; internal state lives under `__HINANO_*__` keys.
+- **Plugin contract.** `packages/plugin-kit/src/contract.ts` is the public API (`HinanoPlugin`, `PluginContext`, `API_VERSION`). Changes there are API changes: keep them backward compatible or bump `API_VERSION` deliberately.
+
+## Code rules
+
+- **No comments**, except a rare one-line `//` explaining something non-obvious (why, not what). Prefer clear names.
+- **JSDoc**: no type information in JSDoc (TypeScript has it), but detailed JSDoc on every exported API: what it does, `@param`, `@returns`, `@remarks` for caveats, and an `@example`. The docs site is written from this JSDoc; keep them accurate together.
+- **Bundle size matters.** Check `pnpm --filter @hinano/devtools size` after changes; the build fails past the budgets in `packages/devtools/scripts/size.mjs`. Don't raise a budget to make a change fit without a good reason. Keep everything tree-shakeable (`"sideEffects": false`, no top-level side effects in library entries) and keep heavy code in lazy chunks.
+- **Mobile first and accessible.** Touch targets at least 24px, text inputs at least 16px (no iOS zoom), accessible names on icon buttons and controls, AA contrast in light and dark themes. `examples/basic/e2e/a11y.mjs` (axe-core, WCAG 2.2 A/AA) must stay clean.
+- **Never pollute the host page.** No new globals, no prototype changes, no styles or events leaking out, no reliance on page CSS. Restore anything you patch in cleanups. `examples/isolation/e2e/run.mjs` must pass.
+- **Strict CSP.** Pass `context.ui.nonce` to anything that injects scripts or styles; don't use inline `style` attributes on page-level elements.
+- Formatting is oxfmt (no semicolons, single quotes, trailing commas, width 100); lint is oxlint. Don't hand-format against them.
+
+## Releases
+
+Releases use Changesets. Any change to a published package needs a changeset: run `pnpm changeset`, pick the packages and bump type, and write a user-facing summary. Private packages (`@hinano/vite-config`, `@hinano/plugin-hello`, examples, docs) don't need one. Don't run `changeset version` or publish yourself.
+
+## Before you finish
+
+1. `pnpm check` passes.
+2. Size budgets pass (`pnpm build` runs them).
+3. Relevant e2e suites pass, at minimum `a11y` and `isolation` for UI or page-facing changes.
+4. Public API changes have JSDoc, docs updates in both `docs/` and `docs/ko/`, and a changeset.

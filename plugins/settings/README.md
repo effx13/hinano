@@ -4,4 +4,4 @@ The Settings panel for hinano: theme, launcher position, bundled integrations wi
 
 Other plugins can add their own sections through the `settings.section` extension point.
 
-This package is still under active development and might have breaking changes in the future.
+Part of [hinano](https://github.com/eFFx/hinano), in-page devtools for mobile browsers. See the [documentation](https://effx.github.io/hinano/) for how to use it.

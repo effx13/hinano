@@ -1,8 +1,21 @@
 {
   "name": "@hinano/vue",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Drop-in <HinanoDevtools /> component and app plugin for Vue 3, removed from production builds",
+  "keywords": [
+    "debug",
+    "devtools",
+    "hinano",
+    "mobile"
+  ],
+  "homepage": "https://effx.github.io/hinano/",
+  "bugs": "https://github.com/eFFx/hinano/issues",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eFFx/hinano.git",
+    "directory": "packages/vue"
+  },
   "files": [
     "dist"
   ],

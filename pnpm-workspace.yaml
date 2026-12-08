@@ -3,6 +3,7 @@ packages:
   - plugins/*
   - examples/*
   - examples/bundlers/*
+  - docs
 
 linkWorkspacePackages: true
 preferWorkspacePackages: true

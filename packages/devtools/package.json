@@ -1,8 +1,25 @@
 {
   "name": "@hinano/devtools",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Mobile-first in-page devtools: the default hinano bundle with core panels and lazy framework integrations",
+  "keywords": [
+    "bookmarklet",
+    "console",
+    "debug",
+    "devtools",
+    "eruda",
+    "hinano",
+    "ios",
+    "mobile"
+  ],
+  "homepage": "https://effx.github.io/hinano/",
+  "bugs": "https://github.com/eFFx/hinano/issues",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eFFx/hinano.git",
+    "directory": "packages/devtools"
+  },
   "files": [
     "dist"
   ],
@@ -47,10 +64,15 @@
   },
   "devDependencies": {
     "@hinano/plugin-angular": "workspace:*",
+    "@hinano/plugin-animations": "workspace:*",
     "@hinano/plugin-graphql": "workspace:*",
+    "@hinano/plugin-issues": "workspace:*",
+    "@hinano/plugin-performance": "workspace:*",
     "@hinano/plugin-preact": "workspace:*",
     "@hinano/plugin-react": "workspace:*",
     "@hinano/plugin-redux": "workspace:*",
+    "@hinano/plugin-rendering": "workspace:*",
+    "@hinano/plugin-sensors": "workspace:*",
     "@hinano/plugin-solid": "workspace:*",
     "@hinano/plugin-svelte": "workspace:*",
     "@hinano/plugin-tanstack-query": "workspace:*",

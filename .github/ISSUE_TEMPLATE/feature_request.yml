@@ -1,0 +1,15 @@
+name: Feature request
+description: A panel, option or Chrome DevTools feature you would like to see
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you would like
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The problem it solves, ideally with a real debugging story.

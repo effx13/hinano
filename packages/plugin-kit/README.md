@@ -4,4 +4,4 @@ Everything needed to write a hinano plugin: the plugin contract and context type
 
 It has no UI framework dependency, so plugins can be written with anything.
 
-This package is still under active development and might have breaking changes in the future.
+Part of [hinano](https://github.com/eFFx/hinano), in-page devtools for mobile browsers. See the [documentation](https://effx.github.io/hinano/) for how to use it.

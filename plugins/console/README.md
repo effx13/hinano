@@ -4,4 +4,4 @@ The Console panel for hinano. It shows logs, warnings and uncaught errors from p
 
 An error count badge appears on its tab even before the panel is opened.
 
-This package is still under active development and might have breaking changes in the future.
+Part of [hinano](https://github.com/eFFx/hinano), in-page devtools for mobile browsers. See the [documentation](https://effx.github.io/hinano/) for how to use it.

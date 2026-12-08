@@ -1,8 +1,21 @@
 {
   "name": "@hinano/plugin-solid",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Solid devtools for hinano",
+  "keywords": [
+    "debug",
+    "devtools",
+    "hinano",
+    "mobile"
+  ],
+  "homepage": "https://effx.github.io/hinano/",
+  "bugs": "https://github.com/eFFx/hinano/issues",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eFFx/hinano.git",
+    "directory": "plugins/solid"
+  },
   "files": [
     "dist"
   ],

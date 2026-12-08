@@ -1,8 +1,21 @@
 {
   "name": "@hinano/bundler-plugin",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Adds hinano devtools to apps built with Vite, webpack, Rspack, Rsbuild, Rollup, Next.js, Nuxt and Astro",
+  "keywords": [
+    "debug",
+    "devtools",
+    "hinano",
+    "mobile"
+  ],
+  "homepage": "https://effx.github.io/hinano/",
+  "bugs": "https://github.com/eFFx/hinano/issues",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eFFx/hinano.git",
+    "directory": "packages/bundler-plugin"
+  },
   "files": [
     "dist"
   ],

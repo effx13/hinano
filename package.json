@@ -14,7 +14,7 @@
     "check": "pnpm format:check && pnpm lint && turbo run build typecheck test",
     "changeset": "changeset",
     "changeset:version": "changeset version && pnpm install --no-frozen-lockfile && pnpm format",
-    "changeset:publish": "changeset publish"
+    "changeset:publish": "node scripts/prepublish.mjs && changeset publish"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^1.0.1",
