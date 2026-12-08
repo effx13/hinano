@@ -1,5 +1,5 @@
-import type { SvelteHookHandle, SvelteLegacyComponent } from '@noah/hooks'
-import type { InspectorAdapter, InspectorSection } from '@noah/inspector'
+import type { SvelteHookHandle, SvelteLegacyComponent } from '@hinano/hooks'
+import type { InspectorAdapter, InspectorSection } from '@hinano/inspector'
 
 const MAX_SCAN = 20_000
 

@@ -1,38 +1,38 @@
 import type { JSX } from 'solid-js'
 import { attach } from './attach'
-import { NoahDevtools as Devtools } from './devtools'
-import type { NoahDevtoolsProps } from './devtools'
+import { HinanoDevtools as Devtools } from './devtools'
+import type { HinanoDevtoolsProps } from './devtools'
 
-export type { NoahDevtoolsProps } from './devtools'
+export type { HinanoDevtoolsProps } from './devtools'
 
 /**
- * Adds noah to a Solid app. Render it once, anywhere; it renders nothing in the tree and
+ * Adds hinano to a Solid app. Render it once, anywhere; it renders nothing in the tree and
  * the devtools attach their own element to `document.body`.
  *
  * Outside development (`process.env.NODE_ENV !== 'development'`) this is an empty component
- * and the bundler drops every noah module from the build. Import from
- * `@noah/solid/production` to ship noah on purpose.
+ * and the bundler drops every hinano module from the build. Import from
+ * `@hinano/solid/production` to ship hinano on purpose.
  *
  * @example
  * ```tsx
  * import { render } from 'solid-js/web'
- * import { NoahDevtools } from '@noah/solid'
+ * import { HinanoDevtools } from '@hinano/solid'
  *
  * render(() => (
  *   <>
  *     <App />
- *     <NoahDevtools defaultOpen />
+ *     <HinanoDevtools defaultOpen />
  *   </>
  * ), document.getElementById('root')!)
  * ```
  */
-export const NoahDevtools: (props: NoahDevtoolsProps) => JSX.Element =
+export const HinanoDevtools: (props: HinanoDevtoolsProps) => JSX.Element =
   process.env.NODE_ENV !== 'development' ? () => null : Devtools
 
 /**
- * Connects Solid's development build to noah's Solid panel without rendering
- * `<NoahDevtools />`, for apps that load noah with the script tag or the bundler plugin.
- * `<NoahDevtools />` does this by itself.
+ * Connects Solid's development build to hinano's Solid panel without rendering
+ * `<HinanoDevtools />`, for apps that load hinano with the script tag or the bundler plugin.
+ * `<HinanoDevtools />` does this by itself.
  *
  * Call it at the top of your entry, before `render`, so every root is seen. Called from a
  * component instead, it also finds the roots that already exist above it.
@@ -44,7 +44,7 @@ export const NoahDevtools: (props: NoahDevtoolsProps) => JSX.Element =
  *
  * @example
  * ```ts
- * import { attachSolid } from '@noah/solid'
+ * import { attachSolid } from '@hinano/solid'
  * import { render } from 'solid-js/web'
  *
  * attachSolid()

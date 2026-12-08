@@ -1,1 +1,1 @@
-export { default as NoahDevtools } from './NoahDevtools.svelte'
+export { default as HinanoDevtools } from './HinanoDevtools.svelte'

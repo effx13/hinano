@@ -131,8 +131,8 @@ interface Pending {
  *
  * @example
  * ```ts
- * import { createAgent } from '@noah/agent'
- * import { createMemoryTransportPair, createSession } from '@noah/protocol'
+ * import { createAgent } from '@hinano/agent'
+ * import { createMemoryTransportPair, createSession } from '@hinano/protocol'
  *
  * const [clientEnd, agentEnd] = createMemoryTransportPair()
  * createAgent().connect(agentEnd)

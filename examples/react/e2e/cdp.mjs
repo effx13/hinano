@@ -9,7 +9,7 @@ export async function launch({
   chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   port = 9404,
 } = {}) {
-  const profile = mkdtempSync(join(tmpdir(), 'noah-react-e2e-'))
+  const profile = mkdtempSync(join(tmpdir(), 'hinano-react-e2e-'))
   const proc = spawn(chrome, [
     '--headless=new',
     `--remote-debugging-port=${port}`,

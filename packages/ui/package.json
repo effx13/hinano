@@ -1,7 +1,7 @@
 {
-  "name": "@noah/ui",
+  "name": "@hinano/ui",
   "version": "0.0.0",
-  "description": "Solid components and theme shared by noah panels",
+  "description": "Solid components and theme shared by hinano panels",
   "license": "MIT",
   "files": [
     "dist"
@@ -22,12 +22,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noah/plugin-kit": "workspace:*",
-    "@noah/protocol": "workspace:*",
+    "@hinano/plugin-kit": "workspace:*",
+    "@hinano/protocol": "workspace:*",
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "happy-dom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",

@@ -7,7 +7,7 @@
 .three-count {
   flex: none;
   padding: 0 6px;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
   font-size: 11px;
   white-space: nowrap;
 }
@@ -51,7 +51,7 @@
 }
 
 .three-row[aria-selected='true'] {
-  background: var(--noah-bg-hover);
+  background: var(--hinano-bg-hover);
 }
 
 .three-twisty {
@@ -64,7 +64,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .three-twisty svg {
@@ -74,7 +74,7 @@
 
 .three-name {
   overflow: hidden;
-  font-family: var(--noah-font-mono);
+  font-family: var(--hinano-font-mono);
   text-overflow: ellipsis;
 }
 
@@ -84,13 +84,13 @@
 }
 
 .three-type {
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
   font-size: 11px;
 }
 
 .three-note {
   padding: 8px 0;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .three-vector {
@@ -102,18 +102,18 @@
 }
 
 .three-vector-label {
-  color: var(--noah-name);
+  color: var(--hinano-name);
 }
 
 .three-number {
   min-width: 0;
   height: 26px;
   padding: 0 4px;
-  border: 1px solid var(--noah-border);
+  border: 1px solid var(--hinano-border);
   border-radius: 4px;
-  background: var(--noah-bg);
+  background: var(--hinano-bg);
   color: inherit;
-  font-family: var(--noah-font-mono);
+  font-family: var(--hinano-font-mono);
   font-size: 12px;
 }
 

@@ -1,7 +1,7 @@
 {
-  "name": "@noah/react",
+  "name": "@hinano/react",
   "version": "0.0.0",
-  "description": "Drop-in <NoahDevtools /> for React apps, removed from production builds",
+  "description": "Drop-in <HinanoDevtools /> for React apps, removed from production builds",
   "license": "MIT",
   "files": [
     "dist"
@@ -34,12 +34,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noah/devtools": "workspace:*",
-    "@noah/hooks": "workspace:*",
-    "@noah/plugin-react": "workspace:*"
+    "@hinano/devtools": "workspace:*",
+    "@hinano/hooks": "workspace:*",
+    "@hinano/plugin-react": "workspace:*"
   },
   "devDependencies": {
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.3.0",
     "happy-dom": "catalog:",

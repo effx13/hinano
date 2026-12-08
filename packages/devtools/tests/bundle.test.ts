@@ -23,21 +23,21 @@ interface SourceMap {
 const mapNameOf = (code: string) => /\/\/# sourceMappingURL=(\S+)\s*$/.exec(code)?.[1]
 
 const scripts = () => [
-  ...readdirSync(dist).filter((name) => /^noah.*\.js$/.test(name)),
+  ...readdirSync(dist).filter((name) => /^hinano.*\.js$/.test(name)),
   ...readdirSync(resolve(dist, 'plugins'))
     .filter((name) => name.endsWith('.js'))
     .map((name) => `plugins/${name}`),
 ]
 
 beforeAll(() => {
-  for (const file of ['noah.js', 'noah-ui.js', 'plugins']) {
+  for (const file of ['hinano.js', 'hinano-ui.js', 'plugins']) {
     if (!existsSync(resolve(dist, file))) {
-      throw new Error(`${resolve(dist, file)} is missing; build @noah/devtools before testing it`)
+      throw new Error(`${resolve(dist, file)} is missing; build @hinano/devtools before testing it`)
     }
   }
 })
 
-describe('noah.js', () => {
+describe('hinano.js', () => {
   let window: Window | undefined
 
   afterEach(async () => {
@@ -45,7 +45,7 @@ describe('noah.js', () => {
     window = undefined
   })
 
-  it('defines window.Noah when Object.prototype has an enumerable extra', () => {
+  it('defines window.Hinano when Object.prototype has an enumerable extra', () => {
     window = new Window({
       url: 'https://example.com/',
       settings: {
@@ -56,15 +56,15 @@ describe('noah.js', () => {
     })
     const realm = window as unknown as {
       Object: ObjectConstructor
-      Noah?: Record<string, unknown>
+      Hinano?: Record<string, unknown>
       eval(code: string): unknown
     }
     ;(realm.Object.prototype as Record<string, unknown>).polluted = 'x'
     expect(realm.eval('(() => { for (const key in {}) return key })()')).toBe('polluted')
 
-    expect(() => realm.eval(`${read('noah.js')}\n`)).not.toThrow()
+    expect(() => realm.eval(`${read('hinano.js')}\n`)).not.toThrow()
     delete (realm.Object.prototype as Record<string, unknown>).polluted
-    expect(Object.keys(realm.Noah ?? {}).sort()).toEqual([
+    expect(Object.keys(realm.Hinano ?? {}).sort()).toEqual([
       'definePlugin',
       'destroy',
       'get',
@@ -72,16 +72,16 @@ describe('noah.js', () => {
       'registerPlugin',
       'version',
     ])
-    expect(typeof realm.Noah!.init).toBe('function')
-    expect(typeof realm.Noah!.get).toBe('function')
-    expect(realm.Noah!.version).toMatch(/^\d+\.\d+\.\d+/)
+    expect(typeof realm.Hinano!.init).toBe('function')
+    expect(typeof realm.Hinano!.get).toBe('function')
+    expect(realm.Hinano!.version).toMatch(/^\d+\.\d+\.\d+/)
   })
 })
 
-describe('noah-ui.js', () => {
+describe('hinano-ui.js', () => {
   it.each(PANELS)('loads the %s panel from a file whose hash it pins', (id) => {
-    const ui = read('noah-ui.js')
-    expect(ui).toContain(`__NOAH_SHARED__.loadPanel(\`${id}\`)`)
+    const ui = read('hinano-ui.js')
+    expect(ui).toContain(`__HINANO_SHARED__.loadPanel(\`${id}\`)`)
     const panel = `plugins/${id}.panel.js`
     expect(existsSync(resolve(dist, panel))).toBe(true)
     expect(ui).toContain(sri(panel))
@@ -100,8 +100,8 @@ const mapOf = (name: string) => {
 }
 
 describe('source maps', () => {
-  it('hide noah from stack traces in noah.js and noah-ui.js', () => {
-    const unignored = ['noah.js', 'noah-ui.js']
+  it('hide hinano from stack traces in hinano.js and hinano-ui.js', () => {
+    const unignored = ['hinano.js', 'hinano-ui.js']
       .map((name) => resolve(dist, mapOf(name)))
       .filter((path) => ignoredCount(path) <= 0)
     expect(unignored).toEqual([])

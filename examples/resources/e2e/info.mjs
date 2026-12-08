@@ -13,7 +13,7 @@ export async function testInfo(page) {
   check('info shows viewport', values.Viewport === '390 × 844', values.Viewport)
   check('info shows DPR', values['Device pixel ratio'] === '2', values['Device pixel ratio'])
   check('info shows touch points', values['Touch points'] === '5', values['Touch points'])
-  check('info shows noah version', /\d/.test(values.Version ?? ''), values.Version)
+  check('info shows hinano version', /\d/.test(values.Version ?? ''), values.Version)
   check(
     'info shows timing phases',
     (await evaluate(`${root}.querySelectorAll('.info-phase').length`)) > 2,
@@ -28,7 +28,7 @@ export async function testInfo(page) {
   await evaluate(`window.__beforeReload = true`)
   await tap('.info-reload')
   const reloaded = await waitFor(
-    `!window.__beforeReload && !!document.querySelector('noah-devtools')`,
+    `!window.__beforeReload && !!document.querySelector('hinano-devtools')`,
     8000,
   )
   check('reload page action reloads', !!reloaded)

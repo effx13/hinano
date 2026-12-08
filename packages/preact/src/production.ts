@@ -1,2 +1,2 @@
-export { NoahDevtools } from './devtools'
-export type { NoahDevtoolsProps } from './devtools'
+export { HinanoDevtools } from './devtools'
+export type { HinanoDevtoolsProps } from './devtools'

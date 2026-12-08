@@ -1,8 +1,8 @@
-import type { WebSocketFrame } from '@noah/protocol'
+import type { WebSocketFrame } from '@hinano/protocol'
 import { absoluteUrl, scriptInitiator } from './http'
 import { now, truncatePayload } from './recorder'
 import type { Recorder, RequestRecord } from './recorder'
-import { disguise } from '@noah/agent'
+import { disguise } from '@hinano/agent'
 
 type Win = typeof globalThis
 

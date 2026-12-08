@@ -1,10 +1,10 @@
-import type { ReduxEntry, ReduxHookHandle, ReduxStore } from '@noah/hooks'
-import type { PluginContext } from '@noah/plugin-kit'
-import { PauseIcon, RecordIcon, TrashIcon } from '@noah/ui/icons'
-import { JsonTree } from '@noah/ui/json-tree'
-import { EmptyState, Tabs } from '@noah/ui/layout'
-import { SplitView } from '@noah/ui/split-view'
-import { Toolbar, ToolbarButton, ToolbarDivider } from '@noah/ui/toolbar'
+import type { ReduxEntry, ReduxHookHandle, ReduxStore } from '@hinano/hooks'
+import type { PluginContext } from '@hinano/plugin-kit'
+import { PauseIcon, RecordIcon, TrashIcon } from '@hinano/ui/icons'
+import { JsonTree } from '@hinano/ui/json-tree'
+import { EmptyState, Tabs } from '@hinano/ui/layout'
+import { SplitView } from '@hinano/ui/split-view'
+import { Toolbar, ToolbarButton, ToolbarDivider } from '@hinano/ui/toolbar'
 import {
   createEffect,
   createMemo,
@@ -230,7 +230,7 @@ export function ReduxPanel(props: { context: PluginContext }) {
         fallback={
           <EmptyState
             title="The Redux hook is not installed"
-            description="noah has to load before the store is created. Put the noah script first in <head>, or use the bundler plugin, and keep data-hooks enabled. A browser with the Redux DevTools extension uses the extension instead."
+            description="hinano has to load before the store is created. Put the hinano script first in <head>, or use the bundler plugin, and keep data-hooks enabled. A browser with the Redux DevTools extension uses the extension instead."
           />
         }
       >

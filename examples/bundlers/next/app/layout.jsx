@@ -1,12 +1,12 @@
-import { NoahScript } from '@noah/bundler-plugin/next/script'
+import { HinanoScript } from '@hinano/bundler-plugin/next/script'
 
-export const metadata = { title: 'noah + Next.js' }
+export const metadata = { title: 'hinano + Next.js' }
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
-        <NoahScript />
+        <HinanoScript />
       </head>
       <body>{children}</body>
     </html>

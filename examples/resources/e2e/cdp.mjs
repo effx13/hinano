@@ -8,7 +8,7 @@ export const ORIGIN = 'http://localhost:5303'
 const DEBUG_PORT = 9403
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const here = dirname(fileURLToPath(import.meta.url))
-export const SHOTS = process.env.SHOTS ?? join(tmpdir(), 'noah-resources-e2e')
+export const SHOTS = process.env.SHOTS ?? join(tmpdir(), 'hinano-resources-e2e')
 
 export const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 
@@ -39,7 +39,7 @@ export async function launch() {
     cwd: resolve(here, '..'),
     stdio: 'ignore',
   })
-  const profile = mkdtempSync(join(tmpdir(), 'noah-resources-e2e-'))
+  const profile = mkdtempSync(join(tmpdir(), 'hinano-resources-e2e-'))
   const chrome = spawn(CHROME, [
     '--headless=new',
     `--remote-debugging-port=${DEBUG_PORT}`,
@@ -53,7 +53,7 @@ export async function launch() {
   }
 
   try {
-    await waitForHttp(`${ORIGIN}/noah.js`)
+    await waitForHttp(`${ORIGIN}/hinano.js`)
     const targets = await (await waitForHttp(`http://127.0.0.1:${DEBUG_PORT}/json`)).json()
     const page = targets.find((target) => target.type === 'page')
     const ws = new WebSocket(page.webSocketDebuggerUrl)
@@ -99,7 +99,7 @@ function helpers(ws) {
     return response.result?.result.value
   }
 
-  const root = `document.querySelector('noah-devtools').shadowRoot`
+  const root = `document.querySelector('hinano-devtools').shadowRoot`
 
   const waitFor = async (expression, timeout = 5000) => {
     const end = Date.now() + timeout
@@ -197,11 +197,11 @@ function helpers(ws) {
     await send('Runtime.enable')
     await send('Page.enable')
     await send('Page.navigate', { url: `${ORIGIN}${path}` })
-    await waitFor(`!!document.querySelector('noah-devtools')`, 10_000)
+    await waitFor(`!!document.querySelector('hinano-devtools')`, 10_000)
   }
 
   const showPanel = async (name) => {
-    await evaluate(`Noah.get().show()`)
+    await evaluate(`Hinano.get().show()`)
     await sleep(200)
     await tap('.tab', name)
     await sleep(300)

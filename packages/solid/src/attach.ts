@@ -1,5 +1,5 @@
-import { installHooks } from '@noah/hooks'
-import type { SolidDev, SolidHookHandle, SolidOwner } from '@noah/hooks'
+import { installHooks } from '@hinano/hooks'
+import type { SolidDev, SolidHookHandle, SolidOwner } from '@hinano/hooks'
 import { DEV, getOwner } from 'solid-js'
 
 export function attach(owner: unknown = getOwner()): void {

@@ -1,7 +1,7 @@
 {
-  "name": "@noah/plugin-vue",
+  "name": "@hinano/plugin-vue",
   "version": "0.0.0",
-  "description": "Vue devtools for noah",
+  "description": "Vue devtools for hinano",
   "license": "MIT",
   "files": [
     "dist"
@@ -25,19 +25,19 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noah/hooks": "workspace:*",
-    "@noah/inspector": "workspace:*",
-    "@noah/plugin-kit": "workspace:*"
+    "@hinano/hooks": "workspace:*",
+    "@hinano/inspector": "workspace:*",
+    "@hinano/plugin-kit": "workspace:*"
   },
   "devDependencies": {
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "happy-dom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:",
     "vue": "3.5.46"
   },
-  "noah": {
+  "hinano": {
     "plugin": {
       "id": "vue",
       "name": "Vue",

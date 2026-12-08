@@ -1,6 +1,6 @@
 function openDemoDb() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('noah-demo', 2)
+    const request = indexedDB.open('hinano-demo', 2)
     request.onupgradeneeded = () => {
       const db = request.result
       if (!db.objectStoreNames.contains('users')) {

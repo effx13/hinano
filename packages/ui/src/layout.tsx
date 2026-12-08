@@ -13,7 +13,7 @@ import { For, Show } from 'solid-js'
  * @returns A block element that fills the space it is given.
  *
  * @example
- * import { EmptyState } from '@noah/ui/layout'
+ * import { EmptyState } from '@hinano/ui/layout'
  *
  * <EmptyState
  *   title="No requests yet"
@@ -65,8 +65,8 @@ export interface TabItem {
  * Tabs get larger padding on touch screens (`pointer: coarse`).
  *
  * @example
- * import { Tabs } from '@noah/ui/layout'
- * import type { TabItem } from '@noah/ui/layout'
+ * import { Tabs } from '@hinano/ui/layout'
+ * import type { TabItem } from '@hinano/ui/layout'
  *
  * const tabs: TabItem[] = [
  *   { id: 'headers', label: 'Headers' },
@@ -130,7 +130,7 @@ export function Tabs(props: {
  * @returns A `<details>` element.
  *
  * @example
- * import { KeyValueList, Section } from '@noah/ui/layout'
+ * import { KeyValueList, Section } from '@hinano/ui/layout'
  *
  * <Section title="Response Headers">
  *   <KeyValueList items={Object.entries(response.headers)} />
@@ -156,7 +156,7 @@ export function Section(props: { title: string; open?: boolean; children: JSX.El
  * @returns A description list element.
  *
  * @example
- * import { KeyValueList } from '@noah/ui/layout'
+ * import { KeyValueList } from '@hinano/ui/layout'
  *
  * <KeyValueList
  *   items={[
@@ -197,10 +197,10 @@ export function KeyValueList(props: {
  *
  * @remarks
  * For large files, syntax highlighting or search hits, use `CodeViewer` from
- * `@noah/ui/code-highlight`, which only renders the visible lines.
+ * `@hinano/ui/code-highlight`, which only renders the visible lines.
  *
  * @example
- * import { CodeView } from '@noah/ui/layout'
+ * import { CodeView } from '@hinano/ui/layout'
  *
  * <CodeView code={responseText} maxLines={5000} wrap />
  */

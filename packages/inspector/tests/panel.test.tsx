@@ -1,4 +1,4 @@
-import type { PluginContext } from '@noah/plugin-kit'
+import type { PluginContext } from '@hinano/plugin-kit'
 import { render } from 'solid-js/web'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { InspectorAdapter, InspectorSection } from '../src/adapter'

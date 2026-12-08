@@ -1,7 +1,7 @@
 {
-  "name": "@noah/plugin-hello",
+  "name": "@hinano/plugin-hello",
   "version": "0.0.0",
-  "description": "Example lazy-loaded noah plugin",
+  "description": "Example lazy-loaded hinano plugin",
   "license": "MIT",
   "files": [
     "dist"
@@ -24,15 +24,15 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@noah/plugin-kit": "workspace:*"
+    "@hinano/plugin-kit": "workspace:*"
   },
   "devDependencies": {
-    "@noah/protocol": "workspace:*",
-    "@noah/vite-config": "workspace:*",
+    "@hinano/protocol": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "typescript": "catalog:",
     "vite": "catalog:"
   },
-  "noah": {
+  "hinano": {
     "plugin": {
       "id": "hello",
       "bundle": "dist/hello.js"

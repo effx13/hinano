@@ -47,12 +47,12 @@
   gap: 8px;
   min-height: 30px;
   padding: 0 8px;
-  border-bottom: 1px solid var(--noah-bg-alt);
+  border-bottom: 1px solid var(--hinano-bg-alt);
   cursor: pointer;
 }
 
 .gql-row[aria-selected='true'] {
-  background: var(--noah-bg-hover);
+  background: var(--hinano-bg-hover);
 }
 
 .gql-type {
@@ -84,21 +84,21 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-family: var(--noah-font-mono);
+  font-family: var(--hinano-font-mono);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .gql-errors {
   flex: none;
-  color: var(--noah-error-text);
+  color: var(--hinano-error-text);
   font-size: 11px;
 }
 
 .gql-meta,
 .gql-version {
   flex: none;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
   font-size: 11px;
   white-space: nowrap;
 }
@@ -108,24 +108,24 @@
 }
 
 .gql-failed {
-  color: var(--noah-error-text);
+  color: var(--hinano-error-text);
 }
 
 .gql-note {
   padding: 8px;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .gql-url {
   padding: 6px 0;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
   font-size: 11px;
   overflow-wrap: anywhere;
 }
 
 .gql-heading {
   margin: 10px 0 4px;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
@@ -135,5 +135,5 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  font-family: var(--noah-font-mono);
+  font-family: var(--hinano-font-mono);
 }

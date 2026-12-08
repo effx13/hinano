@@ -1,14 +1,14 @@
-import type { InitOptions } from '@noah/devtools'
+import type { InitOptions } from '@hinano/devtools'
 import { useEffect } from 'preact/hooks'
 
-/** Props for {@link NoahDevtools}. Read once, when the first instance mounts. */
-export type NoahDevtoolsProps = Omit<InitOptions, 'agent'>
+/** Props for {@link HinanoDevtools}. Read once, when the first instance mounts. */
+export type HinanoDevtoolsProps = Omit<InitOptions, 'agent'>
 
-export function NoahDevtools(props: NoahDevtoolsProps): null {
+export function HinanoDevtools(props: HinanoDevtoolsProps): null {
   useEffect(() => {
     let release: (() => void) | undefined
     let cancelled = false
-    void import('@noah/devtools').then((devtools) => {
+    void import('@hinano/devtools').then((devtools) => {
       if (!cancelled) release = devtools.mount(props)
     })
     return () => {

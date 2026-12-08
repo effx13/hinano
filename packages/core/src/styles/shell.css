@@ -24,7 +24,7 @@
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: var(--noah-accent);
+  background: var(--hinano-accent);
   color: #fff;
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.3);
   touch-action: none;
@@ -46,9 +46,9 @@
   bottom: 0;
   display: flex;
   flex-direction: column;
-  background: var(--noah-bg);
-  border-top: 1px solid var(--noah-border);
-  box-shadow: var(--noah-shadow);
+  background: var(--hinano-bg);
+  border-top: 1px solid var(--hinano-border);
+  box-shadow: var(--hinano-shadow);
   padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   overscroll-behavior: contain;
 }
@@ -69,8 +69,8 @@
   align-items: stretch;
   flex: none;
   height: 36px;
-  background: var(--noah-bg-alt);
-  border-bottom: 1px solid var(--noah-border);
+  background: var(--hinano-bg-alt);
+  border-bottom: 1px solid var(--hinano-border);
 }
 
 .tabs {
@@ -92,18 +92,18 @@
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
   cursor: pointer;
   white-space: nowrap;
 }
 
 .tab[aria-selected='true'] {
-  color: var(--noah-text);
-  border-bottom-color: var(--noah-accent);
+  color: var(--hinano-text);
+  border-bottom-color: var(--hinano-accent);
 }
 
 .tab:hover {
-  background: var(--noah-bg-hover);
+  background: var(--hinano-bg-hover);
 }
 
 .views {
@@ -145,7 +145,7 @@
   margin-left: 6px;
   padding: 0 5px;
   border-radius: 8px;
-  background: var(--noah-error-text);
+  background: var(--hinano-error-text);
   color: #fff;
   font-size: 10px;
   line-height: 16px;

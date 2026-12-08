@@ -5,7 +5,7 @@ import type {
   RemoteObject,
   Session,
   StackTrace,
-} from '@noah/protocol'
+} from '@hinano/protocol'
 import { createSignal } from 'solid-js'
 import { plainText } from './format'
 

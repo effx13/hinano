@@ -34,8 +34,8 @@ export interface SolidHookHandle extends HookHandle {
   /** The attached `DEV` object, for writing signals. */
   readonly dev: SolidDev | undefined
   /**
-   * Connects a development build of Solid. `@noah/solid` calls this for you, from
-   * `<NoahDevtools />` or `attachSolid()`.
+   * Connects a development build of Solid. `@hinano/solid` calls this for you, from
+   * `<HinanoDevtools />` or `attachSolid()`.
    *
    * @param dev - `DEV` from `solid-js`. Production builds have none, and nothing happens.
    * @param owner - Any owner in the app, such as `getOwner()` in a component, so roots

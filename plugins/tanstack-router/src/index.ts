@@ -1,5 +1,5 @@
-import { definePlugin } from '@noah/plugin-kit'
-import type { NoahPlugin } from '@noah/plugin-kit'
+import { definePlugin } from '@hinano/plugin-kit'
+import type { HinanoPlugin } from '@hinano/plugin-kit'
 import type { AnyRouter } from '@tanstack/router-core'
 import { renderEmbed } from './embed'
 import { collectGlobal, createTargets } from './targets'
@@ -53,21 +53,21 @@ function isRouter(value: unknown): value is AnyRouter {
  * isolated frame. Until a router exists, the tab explains how to provide one.
  *
  * In the script-tag build it ships as a lazy bundled integration with id `tanstack-router`:
- * load it with `Noah.init().load('tanstack-router')`, `data-plugins="tanstack-router"`, or the
+ * load it with `Hinano.init().load('tanstack-router')`, `data-plugins="tanstack-router"`, or the
  * Integrations list in Settings. That copy is created without options and relies on the global.
  *
  * @remarks
  * Requires `@tanstack/router-core` v1 (any v1 adapter brings it). On pages with a Content
- * Security Policy the devtools frame needs the nonce from the noah script tag; otherwise the tab
- * reports that the page blocked its script. The plugin id is fixed, so add it only once per noah
+ * Security Policy the devtools frame needs the nonce from the hinano script tag; otherwise the tab
+ * reports that the page blocked its script. The plugin id is fixed, so add it only once per hinano
  * instance and pass every router through one `router` record.
  *
  * @param options - Routers to inspect. Defaults to `{}`.
  * @returns A new plugin instance with id `tanstack-router`.
  *
  * @example
- * import { init } from '@noah/devtools'
- * import { tanstackRouterPlugin } from '@noah/plugin-tanstack-router'
+ * import { init } from '@hinano/devtools'
+ * import { tanstackRouterPlugin } from '@hinano/plugin-tanstack-router'
  * import { createRouter } from '@tanstack/react-router'
  * import { routeTree } from './routeTree.gen'
  *
@@ -78,7 +78,7 @@ function isRouter(value: unknown): value is AnyRouter {
  * @see {@link TanstackRouterPluginOptions}
  * @see {@link https://tanstack.com/router/latest/docs/framework/react/devtools | TanStack Router Devtools}
  */
-export function tanstackRouterPlugin(options: TanstackRouterPluginOptions = {}): NoahPlugin {
+export function tanstackRouterPlugin(options: TanstackRouterPluginOptions = {}): HinanoPlugin {
   let targets: Targets<AnyRouter> | undefined
 
   return definePlugin({
@@ -110,7 +110,7 @@ export function tanstackRouterPlugin(options: TanstackRouterPluginOptions = {}):
               code: 'const router = createRouter({ routeTree })',
             },
             {
-              text: 'Or pass it to the plugin when you install noah from npm:',
+              text: 'Or pass it to the plugin when you install hinano from npm:',
               code: 'init({ plugins: [tanstackRouterPlugin({ router })] })',
             },
           ],

@@ -5,7 +5,7 @@ import type { Cleanup } from './contract'
  * load is forgotten, so the next call tries again.
  *
  * Use it with {@link mountLazy} to keep a panel's code out of the first download: the plugin
- * object, its agent and its commands stay small and load with noah, and the panel arrives the
+ * object, its agent and its commands stay small and load with hinano, and the panel arrives the
  * first time its tab opens.
  *
  * @param load - Usually `() => import('./lazy')`.

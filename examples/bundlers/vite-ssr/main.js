@@ -1,2 +1,2 @@
-console.log('noah-fixture vite-ssr ready')
-fetch(location.href).then((response) => console.log('noah-fixture fetch', response.status))
+console.log('hinano-fixture vite-ssr ready')
+fetch(location.href).then((response) => console.log('hinano-fixture fetch', response.status))

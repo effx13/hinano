@@ -17,7 +17,7 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`)
 }
 
-const ROOT = `document.querySelector('noah-devtools').shadowRoot`
+const ROOT = `document.querySelector('hinano-devtools').shadowRoot`
 const FRAME = `${ROOT}.querySelector('iframe[title="React DevTools"]')`
 const FDOC = `${FRAME}.contentDocument`
 
@@ -71,7 +71,7 @@ process.on('unhandledRejection', async (error) => {
   console.log('ERROR', error.message)
   console.log(
     'notice:',
-    await b.evaluate(`${ROOT}.querySelector('.noah-react-notice')?.textContent`),
+    await b.evaluate(`${ROOT}.querySelector('.hinano-react-notice')?.textContent`),
   )
   console.log('frame:', await b.evaluate(`${FDOC}?.body.innerText.slice(0, 300)`))
   console.log(b.logs.join('\n'))
@@ -81,15 +81,15 @@ process.on('unhandledRejection', async (error) => {
 })
 
 await b.send('Page.navigate', { url: origin })
-await b.waitUntil(`!!document.getElementById('increment') && !!window.Noah?.get()`)
+await b.waitUntil(`!!document.getElementById('increment') && !!window.Hinano?.get()`)
 
 check(
   'stub hook detected React before the plugin loaded',
-  (await b.evaluate(`Noah.get().plugins.detectedHooks().includes('react')`)) === true,
+  (await b.evaluate(`Hinano.get().plugins.detectedHooks().includes('react')`)) === true,
 )
 check(
-  'page hook is noah stub',
-  await b.evaluate(`window.__REACT_DEVTOOLS_GLOBAL_HOOK__ === __NOAH_HOOKS__.react.stub`),
+  'page hook is hinano stub',
+  await b.evaluate(`window.__REACT_DEVTOOLS_GLOBAL_HOOK__ === __HINANO_HOOKS__.react.stub`),
 )
 
 const launcher = await center(`${ROOT}.querySelector('.launcher')`)
@@ -108,7 +108,7 @@ check(
 await b.screenshot(`${out}/${tag}-1-integrations.png`)
 
 await tapAt(await center(`${integration}.querySelector('button')`), 'load react')
-await b.waitUntil(`Noah.get().plugins.isLoaded('react')`)
+await b.waitUntil(`Hinano.get().plugins.isLoaded('react')`)
 await tapAt(
   await center(
     `[...${ROOT}.querySelectorAll('.tab')].find((t) => t.textContent.trim() === 'React')`,
@@ -127,7 +127,7 @@ check(
 check(
   'real hook replaced the stub, stub forwards',
   await b.evaluate(
-    `window.__REACT_DEVTOOLS_GLOBAL_HOOK__ !== __NOAH_HOOKS__.react.stub && __NOAH_HOOKS__.react.stub.target === window.__REACT_DEVTOOLS_GLOBAL_HOOK__`,
+    `window.__REACT_DEVTOOLS_GLOBAL_HOOK__ !== __HINANO_HOOKS__.react.stub && __HINANO_HOOKS__.react.stub.target === window.__REACT_DEVTOOLS_GLOBAL_HOOK__`,
   ),
 )
 await b.screenshot(`${out}/${tag}-2-tree.png`)
@@ -207,7 +207,7 @@ await tapAt(
 await sleep(300)
 const themeAfter = await b.evaluate(BACKGROUND)
 check(
-  'DevTools follows the noah theme',
+  'DevTools follows the hinano theme',
   themeBefore !== themeAfter &&
     (await b.evaluate(`${FDOC}.documentElement.dataset.theme`)) ===
       (await b.evaluate('window.__nextTheme')),
@@ -215,17 +215,17 @@ check(
 )
 await b.screenshot(`${out}/${tag}-6-theme.png`)
 
-await b.evaluate(`Noah.get().remove('react')`)
+await b.evaluate(`Hinano.get().remove('react')`)
 await sleep(200)
 check(
   'removing the plugin stops forwarding and removes the frame',
   await b.evaluate(
-    `__NOAH_HOOKS__.react.stub.target === null && !window.__REACT_DEVTOOLS_GLOBAL_HOOK__.reactDevtoolsAgent && !${FRAME}`,
+    `__HINANO_HOOKS__.react.stub.target === null && !window.__REACT_DEVTOOLS_GLOBAL_HOOK__.reactDevtoolsAgent && !${FRAME}`,
   ),
 )
 await tapAt(increment, 'increment while detached')
 
-await b.evaluate(`Noah.get().load('react').then(() => Noah.get().show('react'))`)
+await b.evaluate(`Hinano.get().load('react').then(() => Hinano.get().show('react'))`)
 await b.waitUntil(
   `[...(${FDOC}?.querySelectorAll('label') ?? [])].some((l) => l.textContent.trim() === 'Components')`,
   15_000,

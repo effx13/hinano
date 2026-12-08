@@ -1,4 +1,4 @@
-import { bundle, library } from '@noah/vite-config'
+import { bundle, library } from '@hinano/vite-config'
 import solid from 'vite-plugin-solid'
 import { defineConfig } from 'vitest/config'
 

@@ -1,5 +1,5 @@
-import type { DomainFactory } from '@noah/agent'
-import type { Session } from '@noah/protocol'
+import type { DomainFactory } from '@hinano/agent'
+import type { Session } from '@hinano/protocol'
 
 /**
  * Version of the plugin contract this package describes.
@@ -9,7 +9,7 @@ import type { Session } from '@noah/protocol'
  * warning) any plugin built against a newer contract than it understands. Plugins built
  * against an older or equal version are accepted.
  *
- * @see {@link NoahPlugin.apiVersion}
+ * @see {@link HinanoPlugin.apiVersion}
  */
 export const API_VERSION = 1
 
@@ -30,7 +30,7 @@ export type ThemeSetting = Theme | 'system'
 
 /**
  * A function that undoes something: removes listeners, unmounts UI, restores patched
- * globals. Return one from {@link NoahPlugin.setup} or {@link NoahPlugin.render} and the
+ * globals. Return one from {@link HinanoPlugin.setup} or {@link HinanoPlugin.render} and the
  * host calls it when the plugin is removed or the devtools are destroyed.
  */
 export type Cleanup = () => void
@@ -50,8 +50,8 @@ export type Unsubscribe = () => void
  * names with your plugin id to avoid collisions.
  *
  * @example
- * declare module '@noah/plugin-kit' {
- *   interface NoahEvents {
+ * declare module '@hinano/plugin-kit' {
+ *   interface HinanoEvents {
  *     'my-plugin.selected': { id: string }
  *   }
  * }
@@ -60,7 +60,7 @@ export type Unsubscribe = () => void
  *
  * @see {@link EventBus}
  */
-export interface NoahEvents {
+export interface HinanoEvents {
   /** The devtools window was opened, by the user or through {@link UiApi.show}. */
   'core.open': Record<string, never>
   /** The devtools window was closed, by the user or through {@link UiApi.hide}. */
@@ -83,18 +83,18 @@ export interface NoahEvents {
  *
  * Commands are named actions a plugin exposes so others can trigger them without importing
  * it, such as `elements.revealObject` or `console.evaluate`. Plugins add commands with
- * declaration merging, the same way as {@link NoahEvents}.
+ * declaration merging, the same way as {@link HinanoEvents}.
  *
  * @example
- * declare module '@noah/plugin-kit' {
- *   interface NoahCommands {
+ * declare module '@hinano/plugin-kit' {
+ *   interface HinanoCommands {
  *     'my-plugin.focusRow': (id: string) => void
  *   }
  * }
  *
  * @see {@link CommandRegistry}
  */
-export interface NoahCommands {
+export interface HinanoCommands {
   /**
    * Opens the devtools window. When a plugin id with a panel is given, that panel becomes
    * the selected tab; unknown ids and headless plugins only open the window.
@@ -108,8 +108,8 @@ export interface NoahCommands {
  * Map of service ids to service types for the {@link ServiceRegistry}.
  *
  * A service is a long-lived object one plugin publishes for others, such as the `network`
- * service from `@noah/plugin-network`. Plugins add entries with declaration merging, the
- * same way as {@link NoahEvents}. Consumers get the types by importing the providing
+ * service from `@hinano/plugin-network`. Plugins add entries with declaration merging, the
+ * same way as {@link HinanoEvents}. Consumers get the types by importing the providing
  * package, even with `import type {} from '...'`.
  *
  * @example
@@ -117,15 +117,15 @@ export interface NoahCommands {
  *   now(): number
  * }
  *
- * declare module '@noah/plugin-kit' {
- *   interface NoahServices {
+ * declare module '@hinano/plugin-kit' {
+ *   interface HinanoServices {
  *     clock: ClockService
  *   }
  * }
  *
  * @see {@link ServiceRegistry}
  */
-export interface NoahServices {}
+export interface HinanoServices {}
 
 /**
  * A single value the Settings panel renders as a form control for a
@@ -163,7 +163,7 @@ export interface SettingsField {
  *   fields: [{ key: 'verbose', label: 'Verbose logging', type: 'boolean' }],
  * })
  *
- * @see {@link NoahExtensionPoints}
+ * @see {@link HinanoExtensionPoints}
  */
 export interface SettingsSection {
   /**
@@ -197,16 +197,16 @@ export interface SettingsSection {
  *
  * An extension point is a list one plugin renders and others add items to, like the
  * sections of the Settings panel. Plugins declare new points with declaration merging, the
- * same way as {@link NoahEvents}.
+ * same way as {@link HinanoEvents}.
  *
  * @example
- * declare module '@noah/plugin-kit' {
- *   interface NoahExtensionPoints {
+ * declare module '@hinano/plugin-kit' {
+ *   interface HinanoExtensionPoints {
  *     'my-plugin.action': { label: string; run(): void }
  *   }
  * }
  */
-export interface NoahExtensionPoints {
+export interface HinanoExtensionPoints {
   /** Sections rendered by the Settings panel. */
   'settings.section': SettingsSection
 }
@@ -221,21 +221,21 @@ type Key<T> = Extract<keyof T, string>
  * the others; its error is rethrown asynchronously so it still shows up in the console.
  * There is no replay: listeners only see events emitted after they subscribed.
  *
- * @see {@link NoahEvents} for the built-in events and how to add your own.
+ * @see {@link HinanoEvents} for the built-in events and how to add your own.
  */
 export interface EventBus {
   /**
    * Sends an event to every current listener of `type`.
    *
-   * @param type - Event name declared in {@link NoahEvents}.
+   * @param type - Event name declared in {@link HinanoEvents}.
    * @param payload - Data passed to each listener.
    */
-  emit<K extends Key<NoahEvents>>(type: K, payload: NoahEvents[K]): void
+  emit<K extends Key<HinanoEvents>>(type: K, payload: HinanoEvents[K]): void
 
   /**
    * Listens for an event until the returned function is called.
    *
-   * @param type - Event name declared in {@link NoahEvents}.
+   * @param type - Event name declared in {@link HinanoEvents}.
    * @param listener - Called with the payload each time the event is emitted.
    * @returns A function that removes the listener.
    *
@@ -244,7 +244,10 @@ export interface EventBus {
    *   return context.events.on('core.themeChanged', ({ theme }) => applyTheme(theme))
    * }
    */
-  on<K extends Key<NoahEvents>>(type: K, listener: (payload: NoahEvents[K]) => void): Unsubscribe
+  on<K extends Key<HinanoEvents>>(
+    type: K,
+    listener: (payload: HinanoEvents[K]) => void,
+  ): Unsubscribe
 }
 
 /**
@@ -253,14 +256,14 @@ export interface EventBus {
  *
  * Each id has at most one handler; registering again replaces the previous handler.
  *
- * @see {@link NoahCommands} for the built-in commands and how to add your own.
+ * @see {@link HinanoCommands} for the built-in commands and how to add your own.
  */
 export interface CommandRegistry {
   /**
    * Makes a handler available under `id` and resumes any {@link CommandRegistry.execute}
    * calls that were waiting for it.
    *
-   * @param id - Command id declared in {@link NoahCommands}. Prefix it with your plugin id.
+   * @param id - Command id declared in {@link HinanoCommands}. Prefix it with your plugin id.
    * @param handler - Function run on each `execute`. It may return a promise.
    * @returns A function that unregisters the handler, but only if it is still the current
    * handler for `id`, so it never removes a newer registration.
@@ -273,22 +276,22 @@ export interface CommandRegistry {
    *   })
    * }
    */
-  register<K extends Key<NoahCommands>>(id: K, handler: NoahCommands[K]): Unsubscribe
+  register<K extends Key<HinanoCommands>>(id: K, handler: HinanoCommands[K]): Unsubscribe
 
   /**
    * Whether a handler is registered for `id` right now. Use it to show or hide UI that
    * depends on an optional plugin, since {@link CommandRegistry.execute} would wait forever
    * for one that is never loaded.
    *
-   * @param id - Command id declared in {@link NoahCommands}.
+   * @param id - Command id declared in {@link HinanoCommands}.
    */
-  has(id: Key<NoahCommands>): boolean
+  has(id: Key<HinanoCommands>): boolean
 
   /**
    * Runs a command and resolves with its result. If no plugin has registered `id` yet, waits
    * until one does, so it is safe to call before the providing plugin is loaded.
    *
-   * @param id - Command id declared in {@link NoahCommands}.
+   * @param id - Command id declared in {@link HinanoCommands}.
    * @param args - Arguments passed to the handler.
    * @returns The handler's return value, awaited. Rejects if the handler throws or rejects.
    *
@@ -301,10 +304,10 @@ export interface CommandRegistry {
    *   await context.commands.execute('elements.revealObject', objectId)
    * }
    */
-  execute<K extends Key<NoahCommands>>(
+  execute<K extends Key<HinanoCommands>>(
     id: K,
-    ...args: Parameters<NoahCommands[K]>
-  ): Promise<Awaited<ReturnType<NoahCommands[K]>>>
+    ...args: Parameters<HinanoCommands[K]>
+  ): Promise<Awaited<ReturnType<HinanoCommands[K]>>>
 }
 
 /**
@@ -313,13 +316,13 @@ export interface CommandRegistry {
  *
  * Each id holds at most one service; providing again replaces the previous one.
  *
- * @see {@link NoahServices} for how to declare a service type.
+ * @see {@link HinanoServices} for how to declare a service type.
  */
 export interface ServiceRegistry {
   /**
    * Publishes a service under `id` and resolves pending {@link ServiceRegistry.wait} calls.
    *
-   * @param id - Service id declared in {@link NoahServices}.
+   * @param id - Service id declared in {@link HinanoServices}.
    * @param service - The object to share. Consumers receive this exact reference.
    * @returns A function that withdraws the service, but only if it is still the one stored
    * under `id`. Return it from `setup` so the service disappears with the plugin.
@@ -329,21 +332,21 @@ export interface ServiceRegistry {
    *   return context.services.provide('clock', { now: () => Date.now() })
    * }
    */
-  provide<K extends Key<NoahServices>>(id: K, service: NoahServices[K]): Unsubscribe
+  provide<K extends Key<HinanoServices>>(id: K, service: HinanoServices[K]): Unsubscribe
 
   /**
    * Returns the service currently stored under `id`, or `undefined` when no plugin has
    * provided it (yet, or anymore).
    *
-   * @param id - Service id declared in {@link NoahServices}.
+   * @param id - Service id declared in {@link HinanoServices}.
    */
-  get<K extends Key<NoahServices>>(id: K): NoahServices[K] | undefined
+  get<K extends Key<HinanoServices>>(id: K): HinanoServices[K] | undefined
 
   /**
    * Resolves with the service as soon as some plugin provides it, immediately if it is
    * already there. Use it when your plugin may be set up before the provider.
    *
-   * @param id - Service id declared in {@link NoahServices}.
+   * @param id - Service id declared in {@link HinanoServices}.
    *
    * @remarks
    * The promise never settles if the service is never provided. Later replacements are not
@@ -358,11 +361,11 @@ export interface ServiceRegistry {
    *   return () => off?.()
    * }
    */
-  wait<K extends Key<NoahServices>>(id: K): Promise<NoahServices[K]>
+  wait<K extends Key<HinanoServices>>(id: K): Promise<HinanoServices[K]>
 }
 
 /**
- * Collects contributions for the extension points declared in {@link NoahExtensionPoints}.
+ * Collects contributions for the extension points declared in {@link HinanoExtensionPoints}.
  * Available as `context.extensions`.
  *
  * The plugin that owns a point renders whatever is contributed to it, and stays in sync by
@@ -372,30 +375,30 @@ export interface ExtensionRegistry {
   /**
    * Adds an item to an extension point and notifies its subscribers.
    *
-   * @param point - Extension point id declared in {@link NoahExtensionPoints}.
+   * @param point - Extension point id declared in {@link HinanoExtensionPoints}.
    * @param contribution - The item to add. Removal is by identity.
    * @returns A function that removes this contribution again. Return it from `setup` so the
    * item disappears with the plugin.
    */
-  contribute<K extends Key<NoahExtensionPoints>>(
+  contribute<K extends Key<HinanoExtensionPoints>>(
     point: K,
-    contribution: NoahExtensionPoints[K],
+    contribution: HinanoExtensionPoints[K],
   ): Unsubscribe
 
   /**
    * Returns a snapshot of the current contributions to `point`, in insertion order. The array
    * is a copy, so mutating it has no effect.
    *
-   * @param point - Extension point id declared in {@link NoahExtensionPoints}.
+   * @param point - Extension point id declared in {@link HinanoExtensionPoints}.
    */
-  list<K extends Key<NoahExtensionPoints>>(point: K): Array<NoahExtensionPoints[K]>
+  list<K extends Key<HinanoExtensionPoints>>(point: K): Array<HinanoExtensionPoints[K]>
 
   /**
    * Calls `listener` with the full list of contributions each time one is added or removed.
    * It is not called with the current list on subscribe, so pair it with
    * {@link ExtensionRegistry.list} for the initial render.
    *
-   * @param point - Extension point id declared in {@link NoahExtensionPoints}.
+   * @param point - Extension point id declared in {@link HinanoExtensionPoints}.
    * @param listener - Receives a fresh copy of the contributions.
    * @returns A function that stops the notifications.
    *
@@ -404,15 +407,15 @@ export interface ExtensionRegistry {
    * draw(context.extensions.list('my-plugin.action'))
    * return context.extensions.subscribe('my-plugin.action', draw)
    */
-  subscribe<K extends Key<NoahExtensionPoints>>(
+  subscribe<K extends Key<HinanoExtensionPoints>>(
     point: K,
-    listener: (contributions: Array<NoahExtensionPoints[K]>) => void,
+    listener: (contributions: Array<HinanoExtensionPoints[K]>) => void,
   ): Unsubscribe
 }
 
 /**
  * JSON values kept in `localStorage` under the plugin's own namespace
- * (`noah:plugin:<id>:<key>`). Available as `context.storage`.
+ * (`hinano:plugin:<id>:<key>`). Available as `context.storage`.
  *
  * Every method swallows storage errors, so it is safe in private browsing, in sandboxed
  * iframes and when storage is full or blocked; reads then return the fallback and writes
@@ -474,15 +477,15 @@ export interface PluginManifest {
 
 /** A plugin currently added to the devtools, as reported by {@link PluginsApi.list}. */
 export interface PluginInfo {
-  /** The plugin's {@link NoahPlugin.id}. */
+  /** The plugin's {@link HinanoPlugin.id}. */
   id: string
-  /** The plugin's {@link NoahPlugin.name}. */
+  /** The plugin's {@link HinanoPlugin.name}. */
   name: string
   /** Whether the plugin has a `render` function and therefore a tab. */
   hasPanel: boolean
   /** Ships with the bundle as a lazy integration listed in {@link PluginsApi.manifests}. */
   builtin: boolean
-  /** Added when noah started, such as the default panels. */
+  /** Added when hinano started, such as the default panels. */
   preset: boolean
 }
 
@@ -496,14 +499,14 @@ export interface PluginsApi {
 
   /**
    * Returns the lazy integrations bundled with this build, whether or not they are loaded.
-   * Empty when noah is used from npm, since there are no separately served plugin files.
+   * Empty when hinano is used from npm, since there are no separately served plugin files.
    */
   manifests(): readonly PluginManifest[]
 
   /**
    * Whether a plugin with this id is currently added.
    *
-   * @param id - The plugin's {@link NoahPlugin.id}.
+   * @param id - The plugin's {@link HinanoPlugin.id}.
    */
   isLoaded(id: string): boolean
 
@@ -523,7 +526,7 @@ export interface PluginsApi {
    *
    * @remarks
    * Pages with a strict Content Security Policy must allow the plugin's origin in
-   * `script-src`. Classic scripts get the nonce of the noah script tag automatically.
+   * `script-src`. Classic scripts get the nonce of the hinano script tag automatically.
    *
    * @example
    * await context.plugins.load('react')
@@ -535,7 +538,7 @@ export interface PluginsApi {
    * Removes a plugin: runs its cleanups, removes its tab and uninstalls its page-side
    * domains. Does nothing for unknown ids.
    *
-   * @param id - The plugin's {@link NoahPlugin.id}.
+   * @param id - The plugin's {@link HinanoPlugin.id}.
    */
   remove(id: string): void
 
@@ -576,12 +579,12 @@ export interface UiApi {
    * @remarks
    * Throws while the devtools are not mounted yet. The UI mounts once `document.body`
    * exists, so it is always available in `render`, but `setup` can run before that when
-   * noah starts from a script in `<head>`.
+   * hinano starts from a script in `<head>`.
    */
   readonly root: ShadowRoot
 
   /**
-   * CSP nonce taken from the noah script tag or passed as the `nonce` option, if the page
+   * CSP nonce taken from the hinano script tag or passed as the `nonce` option, if the page
    * uses one. Pass it to {@link injectStyle} and to any `<script>` or `<style>` you create.
    */
   readonly nonce: string | undefined
@@ -661,20 +664,20 @@ export interface UiApi {
 }
 
 /**
- * Everything the host hands to a plugin. Passed to {@link NoahPlugin.setup} and
- * {@link NoahPlugin.render}; both receive the same object for the lifetime of the plugin.
+ * Everything the host hands to a plugin. Passed to {@link HinanoPlugin.setup} and
+ * {@link HinanoPlugin.render}; both receive the same object for the lifetime of the plugin.
  */
 export interface PluginContext {
-  /** The plugin's own {@link NoahPlugin.id}. */
+  /** The plugin's own {@link HinanoPlugin.id}. */
   readonly id: string
-  /** Version of the running noah build, such as `0.3.1`. */
+  /** Version of the running hinano build, such as `0.3.1`. */
   readonly version: string
   /** The host's {@link API_VERSION}, which may be newer than the one the plugin was built with. */
   readonly apiVersion: number
   /**
    * Protocol session connected to the page agent. Use it to call page-side domains, both the
    * built-in ones such as `Runtime` and the ones your plugin installs through
-   * {@link NoahPlugin.agent}.
+   * {@link HinanoPlugin.agent}.
    *
    * @see {@link callInPage} and {@link evaluateValue} for quick page access.
    */
@@ -695,7 +698,7 @@ export interface PluginContext {
   readonly ui: UiApi
 
   /**
-   * Returns the early framework hook with the given id, if noah installed it before the
+   * Returns the early framework hook with the given id, if hinano installed it before the
    * framework loaded. Same as {@link getHook}.
    *
    * @param id - Hook id, such as `react`.
@@ -704,13 +707,13 @@ export interface PluginContext {
 }
 
 /**
- * A noah plugin. Every part is optional except `id` and `name`, so a plugin can be
+ * A hinano plugin. Every part is optional except `id` and `name`, so a plugin can be
  * page-side only, headless, or a full panel.
  *
  * Lifecycle:
- * 1. When the plugin is added, its {@link NoahPlugin.agent} domains are installed into the
- *    page agent, then {@link NoahPlugin.setup} runs once.
- * 2. The first time its tab is shown, {@link NoahPlugin.render} runs once. The panel then
+ * 1. When the plugin is added, its {@link HinanoPlugin.agent} domains are installed into the
+ *    page agent, then {@link HinanoPlugin.setup} runs once.
+ * 2. The first time its tab is shown, {@link HinanoPlugin.render} runs once. The panel then
  *    stays mounted while hidden, so it keeps its state across tab switches.
  * 3. When the plugin is removed, replaced by another plugin with the same id, or the
  *    devtools are destroyed, the render cleanup runs, then the setup cleanup, then the agent
@@ -718,7 +721,7 @@ export interface PluginContext {
  *
  * @see {@link definePlugin}
  */
-export interface NoahPlugin {
+export interface HinanoPlugin {
   /**
    * Unique id, used for storage namespacing, tab selection and command prefixes. Adding a
    * plugin with an id that is already loaded removes the old one first.
@@ -746,7 +749,7 @@ export interface NoahPlugin {
    * patching APIs or keeping references to page objects.
    *
    * @remarks
-   * Domains of plugins passed to `init` are installed as soon as noah starts, so they can
+   * Domains of plugins passed to `init` are installed as soon as hinano starts, so they can
    * capture activity from page startup. Domains of plugins added later only see what
    * happens after that.
    */
@@ -786,7 +789,7 @@ export interface NoahPlugin {
  * @returns The plugin with `apiVersion` set to {@link API_VERSION} unless it already had one.
  *
  * @example
- * import { definePlugin, h, injectStyle } from '@noah/plugin-kit'
+ * import { definePlugin, h, injectStyle } from '@hinano/plugin-kit'
  *
  * export const clockPlugin = () =>
  *   definePlugin({
@@ -804,8 +807,8 @@ export interface NoahPlugin {
  *     },
  *   })
  *
- * @see {@link NoahPlugin} for the lifecycle.
+ * @see {@link HinanoPlugin} for the lifecycle.
  */
-export function definePlugin(plugin: NoahPlugin): NoahPlugin {
+export function definePlugin(plugin: HinanoPlugin): HinanoPlugin {
   return { apiVersion: API_VERSION, ...plugin }
 }

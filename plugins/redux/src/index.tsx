@@ -1,4 +1,4 @@
-import { definePlugin, injectStyle } from '@noah/plugin-kit'
+import { definePlugin, injectStyle } from '@hinano/plugin-kit'
 import { render } from 'solid-js/web'
 import { ReduxPanel } from './panel'
 import css from './styles.css?inline'
@@ -13,22 +13,22 @@ import css from './styles.css?inline'
  * Zustand's `devtools` middleware, and others built on `connect()`.
  *
  * @remarks
- * The stand-in is the `redux` early hook, so noah has to run before the store is created:
+ * The stand-in is the `redux` early hook, so hinano has to run before the store is created:
  * the script tag first in `<head>`, the bundler plugin, or `installHooks()` from
- * `@noah/hooks` at the top of the entry. When the real extension is installed, the hook
+ * `@hinano/hooks` at the top of the entry. When the real extension is installed, the hook
  * steps aside and the extension gets the stores instead.
  *
  * Time travel replaces the store's state without recording a new action. `connect()`
  * users such as Zustand receive the state as JSON, as with the extension.
  *
  * @example
- * import { init } from '@noah/devtools'
- * import { reduxPlugin } from '@noah/plugin-redux'
+ * import { init } from '@hinano/devtools'
+ * import { reduxPlugin } from '@hinano/plugin-redux'
  *
  * init({ plugins: [reduxPlugin] })
  *
  * @example
- * <script src="https://cdn.jsdelivr.net/npm/@noah/devtools/dist/noah.js" data-plugins="redux"></script>
+ * <script src="https://cdn.jsdelivr.net/npm/@hinano/devtools/dist/hinano.js" data-plugins="redux"></script>
  */
 export const reduxPlugin = definePlugin({
   id: 'redux',

@@ -1,10 +1,10 @@
-import type { ReactFiberRoot, ReactHookTarget, ReactStubHook } from '@noah/hooks'
-import { waitFor } from '@noah/plugin-kit'
+import type { ReactFiberRoot, ReactHookTarget, ReactStubHook } from '@hinano/hooks'
+import { waitFor } from '@hinano/plugin-kit'
 import { activate, createBridge, initialize } from 'react-devtools-inline/backend'
 import type { Wall } from './wall'
 
 const KEY = '__REACT_DEVTOOLS_GLOBAL_HOOK__'
-const OWNED = '__noahOwned'
+const OWNED = '__hinanoOwned'
 const CONSOLE_METHODS = ['error', 'warn', 'trace', 'info', 'log', 'debug'] as const
 
 interface Agent {
@@ -24,11 +24,11 @@ export interface DevtoolsHook extends ReactHookTarget {
 
 /**
  * How the page's React hook looks before attaching:
- * - `stub`: noah's stub, upgraded to the real hook on attach.
- * - `owned`: the real hook noah installed earlier in this page.
+ * - `stub`: hinano's stub, upgraded to the real hook on attach.
+ * - `owned`: the real hook hinano installed earlier in this page.
  * - `foreign`: another hook (usually the browser extension) with no DevTools connected.
  * - `busy`: another hook that already has a DevTools backend connected.
- * - `none`: no hook at all, so React on this page (if any) loaded before noah.
+ * - `none`: no hook at all, so React on this page (if any) loaded before hinano.
  */
 export type HookState = 'stub' | 'owned' | 'foreign' | 'busy' | 'none'
 
@@ -65,7 +65,7 @@ function installRealHook(win: Host, state: HookState): DevtoolsHook {
 }
 
 // The real hook keeps its own copy of mounted roots; React stopped telling it about
-// commits while noah was detached, so take the stub's view as the truth.
+// commits while hinano was detached, so take the stub's view as the truth.
 function syncRoots(hook: DevtoolsHook, stub: ReactStubHook): void {
   stub.ids.forEach((realId, stubId) => {
     const real = hook.getFiberRoots(realId)
@@ -79,7 +79,7 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 /**
  * Connects the React DevTools backend in `win` to a frontend over `wall`. The frontend
- * must already be initialized. When the page rendered against noah's stub, the stub is
+ * must already be initialized. When the page rendered against hinano's stub, the stub is
  * swapped for the real hook and its renderers and roots are replayed into it.
  */
 export async function attachBackend(

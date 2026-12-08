@@ -1,23 +1,23 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { createNoah } from '../src'
-import type { NoahInstance } from '../src'
+import { createHinano } from '../src'
+import type { HinanoInstance } from '../src'
 
-let noah: NoahInstance | undefined
+let hinano: HinanoInstance | undefined
 
 afterEach(() => {
-  noah?.destroy()
-  noah = undefined
+  hinano?.destroy()
+  hinano = undefined
   document.body.replaceChildren()
   localStorage.clear()
 })
 
-const hosts = () => document.querySelectorAll('noah-devtools')
+const hosts = () => document.querySelectorAll('hinano-devtools')
 
 describe('mount', () => {
   it('appends the host to the root element, not the body', () => {
-    noah = createNoah('test', { hooks: false })
+    hinano = createHinano('test', { hooks: false })
 
-    const host = document.querySelector('noah-devtools') as HTMLElement
+    const host = document.querySelector('hinano-devtools') as HTMLElement
     expect(host).not.toBeNull()
     expect(host.parentElement).toBe(document.documentElement)
     expect(document.body.contains(host)).toBe(false)
@@ -26,15 +26,15 @@ describe('mount', () => {
 
   it('appends the host to the given container', () => {
     const container = document.body.appendChild(document.createElement('section'))
-    noah = createNoah('test', { hooks: false, container })
+    hinano = createHinano('test', { hooks: false, container })
 
     expect(hosts()).toHaveLength(1)
-    expect(container.querySelector('noah-devtools')?.parentElement).toBe(container)
+    expect(container.querySelector('hinano-devtools')?.parentElement).toBe(container)
   })
 
   it('pins the host style with important declarations', () => {
-    noah = createNoah('test', { hooks: false })
-    const host = document.querySelector('noah-devtools') as HTMLElement
+    hinano = createHinano('test', { hooks: false })
+    const host = document.querySelector('hinano-devtools') as HTMLElement
 
     expect(host.style.cssText).toContain('direction: ltr !important')
     expect(host.style.getPropertyValue('direction')).toBe('ltr')
@@ -44,11 +44,11 @@ describe('mount', () => {
   })
 
   it('removes the host on destroy', () => {
-    noah = createNoah('test', { hooks: false })
+    hinano = createHinano('test', { hooks: false })
     expect(hosts()).toHaveLength(1)
 
-    noah.destroy()
-    noah = undefined
+    hinano.destroy()
+    hinano = undefined
     expect(hosts()).toHaveLength(0)
   })
 })

@@ -1,4 +1,4 @@
-import { flattenTree } from '@noah/inspector'
+import { flattenTree } from '@hinano/inspector'
 import { describe, expect, it, vi } from 'vitest'
 import { angularAdapter } from '../src/adapter'
 import type { AngularDebug } from '../src/adapter'

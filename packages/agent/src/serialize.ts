@@ -4,7 +4,7 @@ import type {
   PropertyPreview,
   RemoteObject,
   RemoteObjectSubtype,
-} from '@noah/protocol'
+} from '@hinano/protocol'
 import type { ObjectStore } from './object-store'
 
 const MAX_DESCRIPTION = 1000

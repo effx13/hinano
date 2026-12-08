@@ -1,8 +1,8 @@
-import { formatBytes } from '@noah/plugin-kit'
-import type { ResultOf, ServiceWorkerRegistrationInfo, Session } from '@noah/protocol'
-import { RefreshIcon } from '@noah/ui/icons'
-import { EmptyState } from '@noah/ui/layout'
-import { ToolbarButton } from '@noah/ui/toolbar'
+import { formatBytes } from '@hinano/plugin-kit'
+import type { ResultOf, ServiceWorkerRegistrationInfo, Session } from '@hinano/protocol'
+import { RefreshIcon } from '@hinano/ui/icons'
+import { EmptyState } from '@hinano/ui/layout'
+import { ToolbarButton } from '@hinano/ui/toolbar'
 import { createSignal, For, Show } from 'solid-js'
 import { ConfirmButton, Crumbs, errorMessage, Notice } from './common'
 

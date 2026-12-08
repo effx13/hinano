@@ -1,4 +1,4 @@
-import type { CallFrame, StackTrace } from '@noah/protocol'
+import type { CallFrame, StackTrace } from '@hinano/protocol'
 
 const V8_FRAME = /^\s*at (?:(.+?) \()?(.+?):(\d+):(\d+)\)?$/
 const GECKO_FRAME = /^(.*?)@(.+?):(\d+):(\d+)$/

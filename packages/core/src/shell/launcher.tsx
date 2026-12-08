@@ -1,4 +1,4 @@
-import { TerminalIcon } from '@noah/ui/icons'
+import { TerminalIcon } from '@hinano/ui/icons'
 import { createDrag } from '../utils/drag'
 import { useKernel } from './context'
 

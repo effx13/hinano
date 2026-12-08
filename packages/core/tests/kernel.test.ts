@@ -1,21 +1,21 @@
-import { defineDomain } from '@noah/agent'
-import { definePlugin } from '@noah/plugin-kit'
-import type { PluginContext } from '@noah/plugin-kit'
+import { defineDomain } from '@hinano/agent'
+import { definePlugin } from '@hinano/plugin-kit'
+import type { PluginContext } from '@hinano/plugin-kit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createNoah } from '../src'
-import type { NoahInstance } from '../src'
+import { createHinano } from '../src'
+import type { HinanoInstance } from '../src'
 
-declare module '@noah/plugin-kit' {
-  interface NoahCommands {
+declare module '@hinano/plugin-kit' {
+  interface HinanoCommands {
     'test.double': (value: number) => number
   }
 }
 
-let noah: NoahInstance | undefined
+let hinano: HinanoInstance | undefined
 
 afterEach(() => {
-  noah?.destroy()
-  noah = undefined
+  hinano?.destroy()
+  hinano = undefined
   localStorage.clear()
 })
 
@@ -27,22 +27,24 @@ describe('kernel', () => {
       handlers: { 'Page.reload': () => ({}) },
     }))
 
-    noah = createNoah('test', {
+    hinano = createHinano('test', {
       hooks: false,
       plugins: [definePlugin({ id: 'a', name: 'A', agent: domain, setup: () => cleanup })],
     })
 
-    await expect(noah.session.send('Page.reload', {})).resolves.toEqual({})
+    await expect(hinano.session.send('Page.reload', {})).resolves.toEqual({})
 
-    noah.remove('a')
+    hinano.remove('a')
     expect(cleanup).toHaveBeenCalledOnce()
-    await expect(noah.session.send('Page.reload', {})).rejects.toThrow("'Page.reload' wasn't found")
+    await expect(hinano.session.send('Page.reload', {})).rejects.toThrow(
+      "'Page.reload' wasn't found",
+    )
   })
 
   it('lets plugins talk through commands and extension points', async () => {
     let context!: PluginContext
 
-    noah = createNoah('test', {
+    hinano = createHinano('test', {
       hooks: false,
       plugins: [
         definePlugin({
@@ -57,7 +59,7 @@ describe('kernel', () => {
 
     const result = context.commands.execute('test.double', 21)
 
-    noah.add(
+    hinano.add(
       definePlugin({
         id: 'provider',
         name: 'Provider',
@@ -76,17 +78,17 @@ describe('kernel', () => {
 
   it('refuses plugins built for a newer contract', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-    noah = createNoah('test', { hooks: false })
+    hinano = createHinano('test', { hooks: false })
 
-    noah.add({ id: 'future', name: 'Future', apiVersion: 99 })
+    hinano.add({ id: 'future', name: 'Future', apiVersion: 99 })
 
-    expect(noah.plugins.isLoaded('future')).toBe(false)
+    expect(hinano.plugins.isLoaded('future')).toBe(false)
     warn.mockRestore()
   })
 
   it('only autoloads bundled plugin ids', () => {
     localStorage.setItem(
-      'noah:settings',
+      'hinano:settings',
       JSON.stringify({ autoload: ['https://evil.example/x.js', 'known'] }),
     )
     const appended: string[] = []
@@ -95,7 +97,7 @@ describe('kernel', () => {
       return node
     })
 
-    noah = createNoah('test', {
+    hinano = createHinano('test', {
       hooks: false,
       manifests: [{ id: 'known', name: 'Known', integrity: 'sha384-abc' }],
       pluginBaseUrl: 'https://cdn.example/plugins/',
@@ -106,7 +108,7 @@ describe('kernel', () => {
   })
 
   it('shows badges and panels in order', () => {
-    noah = createNoah('test', {
+    hinano = createHinano('test', {
       hooks: false,
       plugins: [
         definePlugin({ id: 'b', name: 'B', order: 2, render: () => undefined }),
@@ -115,7 +117,7 @@ describe('kernel', () => {
       ],
     })
 
-    expect(noah.plugins.list().map((plugin) => [plugin.id, plugin.hasPanel])).toEqual([
+    expect(hinano.plugins.list().map((plugin) => [plugin.id, plugin.hasPanel])).toEqual([
       ['b', true],
       ['a', true],
       ['headless', false],

@@ -1,7 +1,7 @@
-import type { RemoteObject } from '@noah/protocol'
+import type { RemoteObject } from '@hinano/protocol'
 import { describe, expect, it } from 'vitest'
 import { parseCompletionQuery } from '../src/completion'
-import { functionSignature } from '@noah/ui/format'
+import { functionSignature } from '@hinano/ui/format'
 import { formatArgs, sanitizeStyle } from '../src/format'
 
 const str = (value: string): RemoteObject => ({ type: 'string', value })

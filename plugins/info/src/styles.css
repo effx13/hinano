@@ -5,7 +5,7 @@
 }
 
 .info-status {
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
   white-space: nowrap;
 }
 
@@ -24,7 +24,7 @@
 }
 
 .info-group {
-  border-bottom: 1px solid var(--noah-bg-alt);
+  border-bottom: 1px solid var(--hinano-bg-alt);
 }
 
 .info-title {
@@ -34,7 +34,7 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .info-list {
@@ -50,12 +50,12 @@
 }
 
 .info-row dt {
-  color: var(--noah-name);
+  color: var(--hinano-name);
 }
 
 .info-row dd {
   margin: 0;
-  font-family: var(--noah-font-mono);
+  font-family: var(--hinano-font-mono);
   overflow-wrap: anywhere;
   user-select: text;
   -webkit-user-select: text;
@@ -74,14 +74,14 @@
 }
 
 .info-phase-name {
-  color: var(--noah-name);
+  color: var(--hinano-name);
 }
 
 .info-phase-track {
   position: relative;
   height: 8px;
   border-radius: 4px;
-  background: var(--noah-bg-alt);
+  background: var(--hinano-bg-alt);
 }
 
 .info-phase-bar {
@@ -89,11 +89,11 @@
   top: 0;
   bottom: 0;
   border-radius: 4px;
-  background: var(--noah-accent);
+  background: var(--hinano-accent);
 }
 
 .info-phase-time {
-  font-family: var(--noah-font-mono);
+  font-family: var(--hinano-font-mono);
   text-align: right;
 }
 

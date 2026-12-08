@@ -18,7 +18,7 @@ const generated: Record<string, string> = {
 }
 
 const serveGenerated: Plugin = {
-  name: 'noah-example:generated',
+  name: 'hinano-example:generated',
   configureServer(server) {
     server.middlewares.use((request, response, next) => {
       if (request.url === '/generated/missing.js') {

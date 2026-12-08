@@ -1,5 +1,5 @@
-import { defineDomain } from '@noah/agent'
-import type { FrameResource, ResourceType } from '@noah/protocol'
+import { defineDomain } from '@hinano/agent'
+import type { FrameResource, ResourceType } from '@hinano/protocol'
 
 /**
  * Largest content `Page.getResourceContent` returns, in characters (one million). Longer files

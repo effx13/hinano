@@ -1,13 +1,13 @@
-import { definePlugin, lazy, mountLazy } from '@noah/plugin-kit'
-import type { NoahPlugin } from '@noah/plugin-kit'
-import type { RemoteObjectId, Session } from '@noah/protocol'
+import { definePlugin, lazy, mountLazy } from '@hinano/plugin-kit'
+import type { HinanoPlugin } from '@hinano/plugin-kit'
+import type { RemoteObjectId, Session } from '@hinano/protocol'
 import { elementsDomain } from './agent'
 import type { DomModel } from './model'
 
 const loadPanel = lazy(() => import('./lazy'))
 
-declare module '@noah/plugin-kit' {
-  interface NoahCommands {
+declare module '@hinano/plugin-kit' {
+  interface HinanoCommands {
     /**
      * Opens the Elements panel, expands the tree down to the DOM node behind a remote object,
      * and selects it. The Console uses it to make logged nodes clickable.
@@ -34,25 +34,25 @@ declare module '@noah/plugin-kit' {
  * styles, the box model, and an on-page element picker with highlight overlay.
  *
  * It is one of the default panels, so `init()` already adds it. Call the factory yourself only
- * when starting with `init({ defaults: false })` or composing noah with `createNoah`.
+ * when starting with `init({ defaults: false })` or composing hinano with `createHinano`.
  *
  * Besides the tab, the plugin installs {@link elementsDomain} in the page agent and registers
  * the `elements.revealObject` command. The DOM tree is loaded the first time the tab is shown or
  * the command runs, and follows page mutations after that.
  *
  * @remarks
- * noah's own UI (`<noah-devtools>` and the highlight overlay) is hidden from the tree. Matched
+ * hinano's own UI (`<hinano-devtools>` and the highlight overlay) is hidden from the tree. Matched
  * rules from cross-origin stylesheets without CORS headers cannot be read, so they are missing
  * from the Styles view; computed styles are always complete.
  *
- * @returns A new plugin instance with id `elements`. Create one per noah instance.
+ * @returns A new plugin instance with id `elements`. Create one per hinano instance.
  *
  * @example
- * import { init, elementsPlugin } from '@noah/devtools'
+ * import { init, elementsPlugin } from '@hinano/devtools'
  *
  * init({ defaults: false, plugins: [elementsPlugin()] })
  */
-export function elementsPlugin(): NoahPlugin {
+export function elementsPlugin(): HinanoPlugin {
   let model: DomModel | undefined
 
   const ensureModel = async (session: Session) => {

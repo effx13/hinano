@@ -1,7 +1,7 @@
 {
-  "name": "@noah/preact",
+  "name": "@hinano/preact",
   "version": "0.0.0",
-  "description": "Drop-in <NoahDevtools /> for Preact apps, removed from production builds",
+  "description": "Drop-in <HinanoDevtools /> for Preact apps, removed from production builds",
   "license": "MIT",
   "files": [
     "dist"
@@ -28,10 +28,10 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@noah/devtools": "workspace:*"
+    "@hinano/devtools": "workspace:*"
   },
   "devDependencies": {
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "preact": "^10.28.0",
     "typescript": "catalog:",
     "vite": "catalog:",

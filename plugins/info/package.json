@@ -1,7 +1,7 @@
 {
-  "name": "@noah/plugin-info",
+  "name": "@hinano/plugin-info",
   "version": "0.0.0",
-  "description": "Info panel for noah",
+  "description": "Info panel for hinano",
   "license": "MIT",
   "files": [
     "dist"
@@ -24,14 +24,14 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@noah/agent": "workspace:*",
-    "@noah/plugin-kit": "workspace:*",
-    "@noah/protocol": "workspace:*",
-    "@noah/ui": "workspace:*",
+    "@hinano/agent": "workspace:*",
+    "@hinano/plugin-kit": "workspace:*",
+    "@hinano/protocol": "workspace:*",
+    "@hinano/ui": "workspace:*",
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "happy-dom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",

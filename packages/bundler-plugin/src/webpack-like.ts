@@ -3,7 +3,7 @@ import { posix } from 'node:path'
 import { devtoolsFiles, scriptUrl, servesLocalFiles } from './files'
 import { injectIntoHtml, scriptAttributes, scriptTag } from './html'
 import { isEnabled, resolveOptions } from './options'
-import type { NoahBundlerOptions, ResolvedOptions } from './options'
+import type { HinanoBundlerOptions, ResolvedOptions } from './options'
 
 interface Source {
   source(): string | Buffer
@@ -38,7 +38,7 @@ export interface CompilerLike {
   }
 }
 
-const NAME = 'NoahPlugin'
+const NAME = 'HinanoPlugin'
 const SERVER_COMPILERS = new Set(['server', 'edge-server'])
 
 const PREBUILT = { minimized: true, development: true }
@@ -65,11 +65,11 @@ function baseFor(compilation: Compilation, htmlFile: string): string {
  * The plugin class behind the webpack and Rspack integrations. Both bundlers share the
  * compiler API it relies on.
  */
-export class NoahWebpackLikePlugin {
+export class HinanoWebpackLikePlugin {
   readonly #options: ResolvedOptions
   readonly #bundler: 'webpack' | 'rspack'
 
-  constructor(options: NoahBundlerOptions | undefined, bundler: 'webpack' | 'rspack') {
+  constructor(options: HinanoBundlerOptions | undefined, bundler: 'webpack' | 'rspack') {
     this.#options = resolveOptions(options)
     this.#bundler = bundler
   }

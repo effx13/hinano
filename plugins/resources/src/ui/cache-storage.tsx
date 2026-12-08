@@ -1,8 +1,8 @@
-import { formatBytes } from '@noah/plugin-kit'
-import type { CacheEntry, Session } from '@noah/protocol'
-import { ChevronRightIcon, RefreshIcon, TrashIcon } from '@noah/ui/icons'
-import { EmptyState } from '@noah/ui/layout'
-import { ToolbarButton } from '@noah/ui/toolbar'
+import { formatBytes } from '@hinano/plugin-kit'
+import type { CacheEntry, Session } from '@hinano/protocol'
+import { ChevronRightIcon, RefreshIcon, TrashIcon } from '@hinano/ui/icons'
+import { EmptyState } from '@hinano/ui/layout'
+import { ToolbarButton } from '@hinano/ui/toolbar'
 import { createEffect, createSignal, For, on, Show } from 'solid-js'
 import { ConfirmButton, Crumbs, errorMessage, Notice, Pager } from './common'
 

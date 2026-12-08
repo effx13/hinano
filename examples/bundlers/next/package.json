@@ -1,5 +1,5 @@
 {
-  "name": "@noah-examples/bundler-next",
+  "name": "@hinano-examples/bundler-next",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,6 +16,6 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@noah/bundler-plugin": "workspace:*"
+    "@hinano/bundler-plugin": "workspace:*"
   }
 }

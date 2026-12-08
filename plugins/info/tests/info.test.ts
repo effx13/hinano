@@ -1,6 +1,6 @@
-import { createAgent } from '@noah/agent'
-import type { Agent } from '@noah/agent'
-import { createMemoryTransportPair, createSession } from '@noah/protocol'
+import { createAgent } from '@hinano/agent'
+import type { Agent } from '@hinano/agent'
+import { createMemoryTransportPair, createSession } from '@hinano/protocol'
 import { afterEach, describe, expect, it } from 'vitest'
 import { infoDomain, navigationPhases } from '../src/agent'
 import { infoGroups, infoText } from '../src/rows'
@@ -61,7 +61,7 @@ describe('info agent', () => {
     ])
   })
 
-  it('formats copyable text with the noah version', async () => {
+  it('formats copyable text with the hinano version', async () => {
     const { info } = await setup().send('Page.getInfo', {})
     const text = infoText(infoGroups(info, '1.2.3'))
 

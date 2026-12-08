@@ -1,6 +1,6 @@
-import { defineDomain } from '@noah/agent'
-import { patchMethod } from '@noah/plugin-kit'
-import type { StorageId, StorageItem } from '@noah/protocol'
+import { defineDomain } from '@hinano/agent'
+import { patchMethod } from '@hinano/plugin-kit'
+import type { StorageId, StorageItem } from '@hinano/protocol'
 
 function safely(report: () => void) {
   try {

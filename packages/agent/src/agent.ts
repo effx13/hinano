@@ -1,4 +1,4 @@
-import { domainOf, ErrorCode, isRequest } from '@noah/protocol'
+import { domainOf, ErrorCode, isRequest } from '@hinano/protocol'
 import type {
   EventName,
   Message,
@@ -7,7 +7,7 @@ import type {
   ProtocolEvents,
   ResultOf,
   Transport,
-} from '@noah/protocol'
+} from '@hinano/protocol'
 import type { AgentEvent, Domain, DomainContext, DomainFactory } from './domain'
 import { runtimeDomain } from './domains/runtime'
 import { ObjectStore } from './object-store'
@@ -143,8 +143,8 @@ function errorMessage(error: unknown): string {
  *
  * @example
  * ```ts
- * import { createAgent, defaultDomains } from '@noah/agent'
- * import { createMemoryTransportPair, createSession } from '@noah/protocol'
+ * import { createAgent, defaultDomains } from '@hinano/agent'
+ * import { createMemoryTransportPair, createSession } from '@hinano/protocol'
  *
  * const agent = createAgent({ domains: [...defaultDomains, todoDomain] })
  * const [clientEnd, agentEnd] = createMemoryTransportPair()

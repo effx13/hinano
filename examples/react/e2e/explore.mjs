@@ -8,13 +8,16 @@ const b = await launch()
 
 await b.send('Page.navigate', { url: origin })
 await b.waitUntil(`!!document.getElementById('increment')`)
-console.log('detected', await b.evaluate(`Noah.get().plugins.detectedHooks()`))
-console.log('load', await b.evaluate(`Noah.get().load('react').then(() => 'ok', (e) => String(e))`))
-await b.evaluate(`Noah.get().show('react')`)
+console.log('detected', await b.evaluate(`Hinano.get().plugins.detectedHooks()`))
+console.log(
+  'load',
+  await b.evaluate(`Hinano.get().load('react').then(() => 'ok', (e) => String(e))`),
+)
+await b.evaluate(`Hinano.get().show('react')`)
 await sleep(3000)
 await b.screenshot(`${out}/explore.png`)
 
-const FRAME = `document.querySelector('noah-devtools').shadowRoot.querySelector('iframe[title="React DevTools"]')`
+const FRAME = `document.querySelector('hinano-devtools').shadowRoot.querySelector('iframe[title="React DevTools"]')`
 console.log(
   await b.evaluate(`(() => {
     const frame = ${FRAME}

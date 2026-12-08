@@ -1,4 +1,4 @@
-import { bundle, library } from '@noah/vite-config'
+import { bundle, library } from '@hinano/vite-config'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig(({ mode }) =>
@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) =>
         resolve: { conditions: ['browser', 'development', 'import', 'default'] },
         test: {
           environment: 'happy-dom',
-          server: { deps: { inline: [/solid-js/, /@noah/, /packages[\\/](inspector|ui)/] } },
+          server: { deps: { inline: [/solid-js/, /@hinano/, /packages[\\/](inspector|ui)/] } },
         },
       },
 )

@@ -1,5 +1,5 @@
-import { createMemoryTransportPair, createSession } from '@noah/protocol'
-import type { ConsoleAPICalledEvent } from '@noah/protocol'
+import { createMemoryTransportPair, createSession } from '@hinano/protocol'
+import type { ConsoleAPICalledEvent } from '@hinano/protocol'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createAgent, defineDomain } from '../src'
 import type { Agent } from '../src'

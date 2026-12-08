@@ -1,6 +1,6 @@
 /**
  * What an installed early hook leaves in the hook registry. Integrations read it with
- * `getHook(id)` from `@noah/plugin-kit`; hook-specific handles add more fields, such as
+ * `getHook(id)` from `@hinano/plugin-kit`; hook-specific handles add more fields, such as
  * {@link ReactHookHandle.stub}.
  */
 export interface HookHandle {

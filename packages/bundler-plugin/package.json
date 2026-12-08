@@ -1,7 +1,7 @@
 {
-  "name": "@noah/bundler-plugin",
+  "name": "@hinano/bundler-plugin",
   "version": "0.0.0",
-  "description": "Adds noah devtools to apps built with Vite, webpack, Rspack, Rsbuild, Rollup, Next.js, Nuxt and Astro",
+  "description": "Adds hinano devtools to apps built with Vite, webpack, Rspack, Rsbuild, Rollup, Next.js, Nuxt and Astro",
   "license": "MIT",
   "files": [
     "dist"
@@ -76,10 +76,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noah/devtools": "workspace:*"
+    "@hinano/devtools": "workspace:*"
   },
   "devDependencies": {
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "^19.2.7",
     "typescript": "catalog:",

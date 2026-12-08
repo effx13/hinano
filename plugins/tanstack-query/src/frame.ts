@@ -1,4 +1,4 @@
-import { frameGlobals, injectStyle } from '@noah/plugin-kit'
+import { frameGlobals, injectStyle } from '@hinano/plugin-kit'
 import { TanstackQueryDevtoolsPanel } from '@tanstack/query-devtools'
 import type { QueryFrameGlobals } from './types'
 import mobileCss from './frame.css?inline'
@@ -17,7 +17,7 @@ const panel = new TanstackQueryDevtoolsPanel({
 })
 
 const root = document.createElement('div')
-root.className = 'noah-tsqd-root'
+root.className = 'hinano-tsqd-root'
 document.body.appendChild(root)
 panel.mount(root)
 

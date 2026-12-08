@@ -24,7 +24,7 @@ function readBody(request: IncomingMessage): Promise<string> {
 const routes: Record<string, Handler> = {
   '/api/json': (_request, response) => {
     response.setHeader('content-type', 'application/json')
-    response.setHeader('x-demo', 'noah')
+    response.setHeader('x-demo', 'hinano')
     response.end(
       JSON.stringify({
         users: [
@@ -128,7 +128,7 @@ function echoSocket(request: IncomingMessage, socket: Duplex) {
 }
 
 const demoServer: Plugin = {
-  name: 'noah:network-demo',
+  name: 'hinano:network-demo',
   configureServer(server) {
     server.middlewares.use((request, response, next) => {
       const url = new URL(request.url ?? '/', 'http://localhost')

@@ -1,4 +1,4 @@
-import type { DomainFactory } from '@noah/agent'
+import type { DomainFactory } from '@hinano/agent'
 import { cacheStorageDomain } from './agent/cache-storage'
 import { domStorageDomain } from './agent/dom-storage'
 import { indexedDbDomain } from './agent/indexed-db'

@@ -1,8 +1,8 @@
-import { definePlugin } from '@noah/plugin-kit'
+import { definePlugin } from '@hinano/plugin-kit'
 
 const style = `
-.hello { padding: 12px; display: grid; gap: 8px; font: 12px/1.5 var(--noah-font-mono, monospace); }
-.hello dt { color: var(--noah-muted, #888); }
+.hello { padding: 12px; display: grid; gap: 8px; font: 12px/1.5 var(--hinano-font-mono, monospace); }
+.hello dt { color: var(--hinano-muted, #888); }
 .hello dd { margin: 0 0 4px; word-break: break-all; }
 .hello button { justify-self: start; }
 `
@@ -24,7 +24,7 @@ export const helloPlugin = definePlugin({
     const css = document.createElement('style')
     css.textContent = style
     const list = document.createElement('dl')
-    row(list, 'noah', version)
+    row(list, 'hinano', version)
     row(list, 'location', location.href)
     row(list, 'viewport', `${innerWidth}×${innerHeight} @${devicePixelRatio}x`)
     row(list, 'userAgent', navigator.userAgent)

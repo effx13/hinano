@@ -1,7 +1,7 @@
-﻿import { createAgent } from '@noah/agent'
-import type { Agent } from '@noah/agent'
-import { createMemoryTransportPair, createSession } from '@noah/protocol'
-import type { EventName, ProtocolEvents, Session } from '@noah/protocol'
+﻿import { createAgent } from '@hinano/agent'
+import type { Agent } from '@hinano/agent'
+import { createMemoryTransportPair, createSession } from '@hinano/protocol'
+import type { EventName, ProtocolEvents, Session } from '@hinano/protocol'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { networkDomain } from '../src/agent'
 

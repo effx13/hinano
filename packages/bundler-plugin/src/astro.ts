@@ -5,9 +5,9 @@ import type { Plugin } from 'vite'
 import { devtoolsFiles, scriptUrl, serveDevtoolsFiles, servesLocalFiles } from './files'
 import { scriptAttributes, scriptTag } from './html'
 import { isEnabled, resolveOptions } from './options'
-import type { NoahBundlerOptions } from './options'
+import type { HinanoBundlerOptions } from './options'
 
-export type { NoahBundlerOptions } from './options'
+export type { HinanoBundlerOptions } from './options'
 
 interface AstroSetup {
   command: 'dev' | 'build' | 'preview' | 'sync'
@@ -25,20 +25,20 @@ export interface AstroIntegrationLike {
   }
 }
 
-const MIDDLEWARE = 'virtual:noah/astro-middleware'
+const MIDDLEWARE = 'virtual:hinano/astro-middleware'
 const RESOLVED_MIDDLEWARE = `\0${MIDDLEWARE}`
 
 function astroVitePlugin(tag: string, prefix: string | undefined): Plugin {
   return {
-    name: 'noah:astro',
+    name: 'hinano:astro',
     resolveId(id) {
       return id === MIDDLEWARE ? RESOLVED_MIDDLEWARE : undefined
     },
     load(id) {
       if (id !== RESOLVED_MIDDLEWARE) return undefined
       return [
-        `import { createNoahMiddleware } from '@noah/bundler-plugin/astro-middleware'`,
-        `export const onRequest = createNoahMiddleware(${JSON.stringify(tag)})`,
+        `import { createHinanoMiddleware } from '@hinano/bundler-plugin/astro-middleware'`,
+        `export const onRequest = createHinanoMiddleware(${JSON.stringify(tag)})`,
       ].join('\n')
     },
     configureServer(server) {
@@ -48,15 +48,15 @@ function astroVitePlugin(tag: string, prefix: string | undefined): Plugin {
 }
 
 /**
- * Astro integration that adds noah to every page: static and prerendered pages, pages
+ * Astro integration that adds hinano to every page: static and prerendered pages, pages
  * rendered on demand, and islands from any framework.
  *
- * A middleware puts noah's `<script>` first in `<head>` of every HTML response, so noah
+ * A middleware puts hinano's `<script>` first in `<head>` of every HTML response, so hinano
  * loads before any island hydrates. With `source: 'local'` the files are served by Astro's
- * dev server, and `astro build` copies them into the client output when noah is enabled.
+ * dev server, and `astro build` copies them into the client output when hinano is enabled.
  * With the default `enabled: 'dev'` nothing is added to `astro build`.
  *
- * @param options - When and how noah is added. See {@link NoahBundlerOptions}.
+ * @param options - When and how hinano is added. See {@link HinanoBundlerOptions}.
  * @returns An Astro integration.
  *
  * @example
@@ -64,19 +64,19 @@ function astroVitePlugin(tag: string, prefix: string | undefined): Plugin {
  * // astro.config.mjs
  * import { defineConfig } from 'astro/config'
  * import react from '@astrojs/react'
- * import noah from '@noah/bundler-plugin/astro'
+ * import hinano from '@hinano/bundler-plugin/astro'
  *
  * export default defineConfig({
- *   integrations: [react(), noah({ plugins: ['react'] })],
+ *   integrations: [react(), hinano({ plugins: ['react'] })],
  * })
  * ```
  */
-export default function noah(options?: NoahBundlerOptions): AstroIntegrationLike {
+export default function hinano(options?: HinanoBundlerOptions): AstroIntegrationLike {
   const resolved = resolveOptions(options)
   let copyFiles = false
 
   return {
-    name: '@noah/bundler-plugin',
+    name: '@hinano/bundler-plugin',
     hooks: {
       'astro:config:setup': ({ command, config, updateConfig, addMiddleware }) => {
         const serving = command === 'dev'
@@ -114,4 +114,4 @@ export default function noah(options?: NoahBundlerOptions): AstroIntegrationLike
   }
 }
 
-export { noah }
+export { hinano }

@@ -1,5 +1,5 @@
 {
-  "name": "@noah-examples/bundler-rsbuild",
+  "name": "@hinano-examples/bundler-rsbuild",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,7 @@
     "build:app": "rsbuild build"
   },
   "devDependencies": {
-    "@noah/bundler-plugin": "workspace:*",
+    "@hinano/bundler-plugin": "workspace:*",
     "@rsbuild/core": "2.3.3"
   }
 }

@@ -1,4 +1,4 @@
-import { ChevronLeftIcon, ChevronRightIcon } from '@noah/ui/icons'
+import { ChevronLeftIcon, ChevronRightIcon } from '@hinano/ui/icons'
 import type { JSX } from 'solid-js'
 import { createSignal, onCleanup, Show } from 'solid-js'
 

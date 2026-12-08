@@ -1,5 +1,5 @@
 import { createEffect, createMemo, For, Match, onCleanup, Show, Switch } from 'solid-js'
-import type { NodeId } from '@noah/protocol'
+import type { NodeId } from '@hinano/protocol'
 import type { DomModel, ModelNode } from './model'
 
 const MAX_VALUE = 120

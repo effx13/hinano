@@ -1,5 +1,5 @@
 {
-  "name": "@noah-examples/bundler-vite-ssr",
+  "name": "@hinano-examples/bundler-vite-ssr",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,7 @@
     "dev": "node server.js"
   },
   "devDependencies": {
-    "@noah/bundler-plugin": "workspace:*",
+    "@hinano/bundler-plugin": "workspace:*",
     "vite": "catalog:"
   }
 }

@@ -2,7 +2,7 @@ import type { HookDefinition, HookHandle } from './types'
 
 const EXTENSION = '__REDUX_DEVTOOLS_EXTENSION__'
 const COMPOSE = '__REDUX_DEVTOOLS_EXTENSION_COMPOSE__'
-const JUMP = '@@noah/JUMP'
+const JUMP = '@@hinano/JUMP'
 
 /** One recorded step of a store: the action and the state right after it. */
 export interface ReduxEntry {

@@ -1,7 +1,7 @@
 {
-  "name": "@noah/inspector",
+  "name": "@hinano/inspector",
   "version": "0.0.0",
-  "description": "Component tree and inspector panel shared by noah's framework plugins",
+  "description": "Component tree and inspector panel shared by hinano's framework plugins",
   "license": "MIT",
   "files": [
     "dist"
@@ -24,13 +24,13 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noah/plugin-kit": "workspace:*",
-    "@noah/protocol": "workspace:*",
-    "@noah/ui": "workspace:*",
+    "@hinano/plugin-kit": "workspace:*",
+    "@hinano/protocol": "workspace:*",
+    "@hinano/ui": "workspace:*",
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "happy-dom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",

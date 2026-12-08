@@ -1,14 +1,14 @@
-import { definePlugin, injectStyle } from '@noah/plugin-kit'
-import type { NoahPlugin, PluginContext } from '@noah/plugin-kit'
-import type { RemoteObject } from '@noah/protocol'
+import { definePlugin, injectStyle } from '@hinano/plugin-kit'
+import type { HinanoPlugin, PluginContext } from '@hinano/plugin-kit'
+import type { RemoteObject } from '@hinano/protocol'
 import { render } from 'solid-js/web'
 import { ConsoleTab } from './console-tab'
 import { createConsoleStore } from './store'
 import type { ConsoleStore } from './store'
 import css from './styles.css?inline'
 
-declare module '@noah/plugin-kit' {
-  interface NoahCommands {
+declare module '@hinano/plugin-kit' {
+  interface HinanoCommands {
     /**
      * Runs code in the page as if the user typed it at the console prompt. The code and its
      * result (or thrown error) are added to the console log. It runs in REPL mode, so top-level
@@ -51,7 +51,7 @@ function nodeRevealer(context: PluginContext) {
  * page.
  *
  * It is one of the default panels, so `init()` already adds it. Call the factory yourself only
- * when starting with `init({ defaults: false })` or composing noah with `createNoah`.
+ * when starting with `init({ defaults: false })` or composing hinano with `createHinano`.
  *
  * Besides the tab, the plugin:
  * - starts collecting messages in `setup`, so the log is complete when the tab is first opened;
@@ -62,18 +62,18 @@ function nodeRevealer(context: PluginContext) {
  *   registered by the time the Console tab first renders.
  *
  * @remarks
- * Messages are captured by the page agent's runtime domain, which noah always installs, so
+ * Messages are captured by the page agent's runtime domain, which hinano always installs, so
  * logs from before the panel opened are kept. The log keeps the last 1000 entries. Prompt
- * history (last 100 entries) is saved in `localStorage` under `noah:history`.
+ * history (last 100 entries) is saved in `localStorage` under `hinano:history`.
  *
- * @returns A new plugin instance with id `console`. Create one per noah instance.
+ * @returns A new plugin instance with id `console`. Create one per hinano instance.
  *
  * @example
- * import { init, consolePlugin } from '@noah/devtools'
+ * import { init, consolePlugin } from '@hinano/devtools'
  *
  * init({ defaults: false, plugins: [consolePlugin()] })
  */
-export function consolePlugin(): NoahPlugin {
+export function consolePlugin(): HinanoPlugin {
   let store: ConsoleStore | undefined
 
   return definePlugin({

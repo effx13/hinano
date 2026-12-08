@@ -1,5 +1,5 @@
-import { definePlugin, lazy, mountLazy } from '@noah/plugin-kit'
-import type { NoahPlugin } from '@noah/plugin-kit'
+import { definePlugin, lazy, mountLazy } from '@hinano/plugin-kit'
+import type { HinanoPlugin } from '@hinano/plugin-kit'
 import { infoDomain } from './agent'
 
 const loadPanel = lazy(() => import('./lazy'))
@@ -11,21 +11,21 @@ const loadPanel = lazy(() => import('./lazy'))
  * "Reload page" reloads the inspected page.
  *
  * It is one of the default panels, so `init()` already adds it. Call the factory yourself only
- * when starting with `init({ defaults: false })` or composing noah with `createNoah`.
+ * when starting with `init({ defaults: false })` or composing hinano with `createHinano`.
  *
  * The plugin installs {@link infoDomain} in the page agent and has no `setup` work: the data is
  * read when the tab is first shown and again each time it becomes visible.
  *
- * @returns A new plugin instance with id `info`. Create one per noah instance.
+ * @returns A new plugin instance with id `info`. Create one per hinano instance.
  *
  * @example
- * import { init, infoPlugin } from '@noah/devtools'
+ * import { init, infoPlugin } from '@hinano/devtools'
  *
  * init({ defaults: false, plugins: [infoPlugin()] })
  *
  * @see {@link collectPageInfo} for the fields that are shown.
  */
-export function infoPlugin(): NoahPlugin {
+export function infoPlugin(): HinanoPlugin {
   return definePlugin({
     id: 'info',
     name: 'Info',

@@ -1,4 +1,4 @@
-import { registerPlugin } from '@noah/plugin-kit'
+import { registerPlugin } from '@hinano/plugin-kit'
 import { preactPlugin } from './index'
 
 registerPlugin(preactPlugin)

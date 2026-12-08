@@ -1,4 +1,4 @@
-import { frameGlobals, injectStyle } from '@noah/plugin-kit'
+import { frameGlobals, injectStyle } from '@hinano/plugin-kit'
 import type { AnyRouter } from '@tanstack/router-core'
 import { TanStackRouterDevtoolsPanelCore } from '@tanstack/router-devtools-core'
 import { followRouter } from './follow'
@@ -18,7 +18,7 @@ const panel = new TanStackRouterDevtoolsPanelCore({
 })
 
 const root = document.createElement('div')
-root.className = 'noah-tsr-root'
+root.className = 'hinano-tsr-root'
 document.body.appendChild(root)
 panel.mount(root)
 

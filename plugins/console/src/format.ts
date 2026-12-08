@@ -1,4 +1,4 @@
-import type { RemoteObject } from '@noah/protocol'
+import type { RemoteObject } from '@hinano/protocol'
 
 export type Part =
   | { kind: 'text'; text: string; style?: string }

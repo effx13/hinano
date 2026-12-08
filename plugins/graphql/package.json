@@ -1,7 +1,7 @@
 {
-  "name": "@noah/plugin-graphql",
+  "name": "@hinano/plugin-graphql",
   "version": "0.0.0",
-  "description": "GraphQL devtools for noah",
+  "description": "GraphQL devtools for hinano",
   "license": "MIT",
   "files": [
     "dist"
@@ -25,15 +25,15 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noah/plugin-kit": "workspace:*",
-    "@noah/plugin-network": "workspace:*",
-    "@noah/protocol": "workspace:*",
-    "@noah/ui": "workspace:*",
+    "@hinano/plugin-kit": "workspace:*",
+    "@hinano/plugin-network": "workspace:*",
+    "@hinano/protocol": "workspace:*",
+    "@hinano/ui": "workspace:*",
     "solid-js": "catalog:"
   },
   "devDependencies": {
     "@apollo/client": "4.3.8",
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "apollo3": "npm:@apollo/client@3.14.0",
     "graphql": "16.11.0",
     "happy-dom": "catalog:",
@@ -43,7 +43,7 @@
     "vite-plugin-solid": "catalog:",
     "vitest": "catalog:"
   },
-  "noah": {
+  "hinano": {
     "plugin": {
       "id": "graphql",
       "name": "GraphQL",

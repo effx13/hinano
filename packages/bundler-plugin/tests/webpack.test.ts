@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { NoahWebpackPlugin } from '../src/webpack'
+import { HinanoWebpackPlugin } from '../src/webpack'
 import type { CompilerLike } from '../src/webpack-like'
 
 class RawSource {
@@ -58,28 +58,28 @@ function fakeCompiler(
 describe('webpack plugin', () => {
   it('injects into html and emits files in development', () => {
     const { compiler, run, infos } = fakeCompiler({ mode: 'development', publicPath: '/app/' })
-    new NoahWebpackPlugin({ open: true }).apply(compiler)
+    new HinanoWebpackPlugin({ open: true }).apply(compiler)
     const assets = run()
     expect(String(assets['index.html']!.source())).toContain(
-      '<head><script src="/app/__noah/noah.js" data-noah-injected data-open="true">',
+      '<head><script src="/app/__hinano/hinano.js" data-hinano-injected data-open="true">',
     )
-    expect(Object.keys(assets)).toContain('__noah/noah.js')
-    expect(infos['__noah/noah-ui.js']).toMatchObject({ minimized: true })
+    expect(Object.keys(assets)).toContain('__hinano/hinano.js')
+    expect(infos['__hinano/hinano-ui.js']).toMatchObject({ minimized: true })
   })
 
   it('does nothing in production by default', () => {
     const { compiler, run } = fakeCompiler({ mode: 'production' })
-    new NoahWebpackPlugin().apply(compiler)
+    new HinanoWebpackPlugin().apply(compiler)
     const assets = run()
-    expect(String(assets['index.html']!.source())).not.toContain('noah')
+    expect(String(assets['index.html']!.source())).not.toContain('hinano')
     expect(Object.keys(assets)).toEqual(['index.html', 'main.js'])
   })
 
   it('skips server compilations', () => {
     for (const options of [{ target: 'node' }, { name: 'server' }]) {
       const { compiler, run } = fakeCompiler({ mode: 'development', ...options })
-      new NoahWebpackPlugin().apply(compiler)
-      expect(String(run()['index.html']!.source())).not.toContain('noah')
+      new HinanoWebpackPlugin().apply(compiler)
+      expect(String(run()['index.html']!.source())).not.toContain('hinano')
     }
   })
 })

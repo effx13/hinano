@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url)
 let cachedDir: string | undefined
 
 export function devtoolsDir(): string {
-  if (!cachedDir) cachedDir = dirname(require.resolve('@noah/devtools/package.json'))
+  if (!cachedDir) cachedDir = dirname(require.resolve('@hinano/devtools/package.json'))
   return cachedDir
 }
 
@@ -25,12 +25,12 @@ export function devtoolsVersion(): string {
 
 export function devtoolsFiles(): DevtoolsFile[] {
   const dist = join(devtoolsDir(), 'dist')
-  const bundle = join(dist, 'noah.js')
+  const bundle = join(dist, 'hinano.js')
   if (!existsSync(bundle)) {
-    throw new Error(`[noah] ${bundle} is missing. Is @noah/devtools installed and built?`)
+    throw new Error(`[hinano] ${bundle} is missing. Is @hinano/devtools installed and built?`)
   }
 
-  const files = ['noah.js', 'noah.js.map', 'noah-ui.js', 'noah-ui.js.map'].filter((name) =>
+  const files = ['hinano.js', 'hinano.js.map', 'hinano-ui.js', 'hinano-ui.js.map'].filter((name) =>
     existsSync(join(dist, name)),
   )
   const plugins = join(dist, 'plugins')
@@ -48,10 +48,10 @@ export function contentType(name: string): string {
 
 export function scriptUrl(options: ResolvedOptions, base: string): string {
   if (options.source === 'cdn') {
-    return `https://cdn.jsdelivr.net/npm/@noah/devtools@${devtoolsVersion()}/dist/noah.js`
+    return `https://cdn.jsdelivr.net/npm/@hinano/devtools@${devtoolsVersion()}/dist/hinano.js`
   }
   if (options.source !== 'local') return options.source
-  return `${base.endsWith('/') ? base : `${base}/`}${options.path}noah.js`
+  return `${base.endsWith('/') ? base : `${base}/`}${options.path}hinano.js`
 }
 
 export function servesLocalFiles(options: ResolvedOptions): boolean {

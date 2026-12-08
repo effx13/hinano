@@ -13,7 +13,7 @@ export interface SvelteLegacyComponent {
 /** Handle of the `svelte` early hook, from `context.hook('svelte')`. */
 export interface SvelteHookHandle extends HookHandle {
   /**
-   * Svelte 3 and 4 components created since noah loaded, from the
+   * Svelte 3 and 4 components created since hinano loaded, from the
    * `SvelteRegisterComponent` events their development builds send. Destroyed ones are
    * dropped as they are found. Svelte 5 needs no hook: its development build tags DOM
    * elements with their component.

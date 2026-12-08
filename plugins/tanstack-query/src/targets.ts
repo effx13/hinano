@@ -1,5 +1,5 @@
-import { createState, onGlobalAssigned } from '@noah/plugin-kit'
-import type { State } from '@noah/plugin-kit'
+import { createState, onGlobalAssigned } from '@hinano/plugin-kit'
+import type { State } from '@hinano/plugin-kit'
 
 export interface Target<T> {
   id: number

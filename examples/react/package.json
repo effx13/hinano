@@ -1,5 +1,5 @@
 {
-  "name": "@noah-examples/react",
+  "name": "@hinano-examples/react",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -14,7 +14,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@noah/devtools": "workspace:*",
+    "@hinano/devtools": "workspace:*",
     "vite": "catalog:"
   }
 }

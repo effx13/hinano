@@ -1,5 +1,5 @@
 {
-  "name": "@noah-examples/basic",
+  "name": "@hinano-examples/basic",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,8 +9,8 @@
     "preview": "vite preview --host"
   },
   "dependencies": {
-    "@noah/devtools": "workspace:*",
-    "@noah/plugin-hello": "workspace:*"
+    "@hinano/devtools": "workspace:*",
+    "@hinano/plugin-hello": "workspace:*"
   },
   "devDependencies": {
     "axe-core": "4.10.3",

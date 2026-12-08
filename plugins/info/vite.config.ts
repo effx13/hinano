@@ -1,4 +1,4 @@
-import { library, panelBundle } from '@noah/vite-config'
+import { library, panelBundle } from '@hinano/vite-config'
 import solid from 'vite-plugin-solid'
 import { defineConfig } from 'vitest/config'
 

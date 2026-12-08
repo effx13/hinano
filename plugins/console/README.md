@@ -1,6 +1,6 @@
-# @noah/plugin-console
+# @hinano/plugin-console
 
-The Console panel for noah. It shows logs, warnings and uncaught errors from page start, renders objects as expandable trees, and runs code in the page with history and autocomplete.
+The Console panel for hinano. It shows logs, warnings and uncaught errors from page start, renders objects as expandable trees, and runs code in the page with history and autocomplete.
 
 An error count badge appears on its tab even before the panel is opened.
 

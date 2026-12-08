@@ -1,7 +1,7 @@
 {
-  "name": "@noah/vue",
+  "name": "@hinano/vue",
   "version": "0.0.0",
-  "description": "Drop-in <NoahDevtools /> component and app plugin for Vue 3, removed from production builds",
+  "description": "Drop-in <HinanoDevtools /> component and app plugin for Vue 3, removed from production builds",
   "license": "MIT",
   "files": [
     "dist"
@@ -28,10 +28,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noah/devtools": "workspace:*"
+    "@hinano/devtools": "workspace:*"
   },
   "devDependencies": {
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "happy-dom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",

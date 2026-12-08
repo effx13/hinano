@@ -1,5 +1,5 @@
-import type { PluginContext, SettingsSection, ThemeSetting } from '@noah/plugin-kit'
-import { isSafeUrl } from '@noah/plugin-kit'
+import type { PluginContext, SettingsSection, ThemeSetting } from '@hinano/plugin-kit'
+import { isSafeUrl } from '@hinano/plugin-kit'
 import { createSignal, For, onCleanup, Show } from 'solid-js'
 import { SectionView } from './section-view'
 
@@ -178,7 +178,7 @@ export function SettingsTab(props: { context: PluginContext }) {
         </For>
       </section>
 
-      <p class="muted">noah v{props.context.version}</p>
+      <p class="muted">hinano v{props.context.version}</p>
     </div>
   )
 }

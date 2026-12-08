@@ -3,7 +3,7 @@
  * and `length`, and `toString()` returns the original's source, such as
  * `function fetch() { [native code] }`.
  *
- * noah wraps `console`, `fetch`, `XMLHttpRequest`, `WebSocket` and `history` methods to
+ * hinano wraps `console`, `fetch`, `XMLHttpRequest`, `WebSocket` and `history` methods to
  * capture what the page does. Some libraries look at those functions before using them, for
  * example error trackers that only trust a native `fetch`, so the wrappers should not stand
  * out.

@@ -1,7 +1,7 @@
 {
-  "name": "@noah/agent",
+  "name": "@hinano/agent",
   "version": "0.0.0",
-  "description": "In-page CDP-style agent for noah: console capture, evaluation and remote objects",
+  "description": "In-page CDP-style agent for hinano: console capture, evaluation and remote objects",
   "license": "MIT",
   "files": [
     "dist"
@@ -24,10 +24,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noah/protocol": "workspace:*"
+    "@hinano/protocol": "workspace:*"
   },
   "devDependencies": {
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "happy-dom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",

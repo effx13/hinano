@@ -1,5 +1,5 @@
 {
-  "name": "@noah-examples/frameworks",
+  "name": "@hinano-examples/frameworks",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,8 +10,8 @@
   },
   "dependencies": {
     "@apollo/client": "4.3.8",
-    "@noah/devtools": "workspace:*",
-    "@noah/solid": "workspace:*",
+    "@hinano/devtools": "workspace:*",
+    "@hinano/solid": "workspace:*",
     "graphql": "16.11.0",
     "pinia": "4.1.0",
     "preact": "11.3.0",

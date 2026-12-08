@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { launch, PAGE_HELPERS, sleep } from '../../tanstack/e2e/cdp.mjs'
 
 const origin = process.env.ORIGIN ?? 'http://localhost:5309'
-const shots = process.env.SHOTS ?? join(tmpdir(), 'noah-three-e2e')
+const shots = process.env.SHOTS ?? join(tmpdir(), 'hinano-three-e2e')
 mkdirSync(shots, { recursive: true })
 
 let failures = 0
@@ -20,35 +20,38 @@ const browser = await launch({ port: Number(process.env.PORT ?? 9409), shots })
 const { evaluate, tap, waitFor, screenshot } = browser
 
 const names = () =>
-  evaluate(`[...__noah().querySelectorAll('.three-row .three-name')].map((e) => e.textContent)`)
-const cube = `__NOAH_HOOKS__.three.scenes[0].getObjectByName('cube')`
+  evaluate(`[...__hinano().querySelectorAll('.three-row .three-name')].map((e) => e.textContent)`)
+const cube = `__HINANO_HOOKS__.three.scenes[0].getObjectByName('cube')`
 const field = (label) =>
-  `(__noah().querySelector('[aria-label="${label}"]') || [...__noah().querySelectorAll('.three-toggle')].find((e) => e.textContent.trim() === '${label}').querySelector('input'))`
+  `(__hinano().querySelector('[aria-label="${label}"]') || [...__hinano().querySelectorAll('.three-toggle')].find((e) => e.textContent.trim() === '${label}').querySelector('input'))`
 
 try {
   await browser.goto(`${origin}/`)
   await evaluate(PAGE_HELPERS)
-  await waitFor(`Noah.get() && Noah.get().plugins.isLoaded('three')`)
+  await waitFor(`Hinano.get() && Hinano.get().plugins.isLoaded('three')`)
 
   check(
     'the hook saw the scene',
-    (await evaluate(`__NOAH_HOOKS__.three.scenes.map((s) => s.name).join()`)) === 'Garden',
+    (await evaluate(`__HINANO_HOOKS__.three.scenes.map((s) => s.name).join()`)) === 'Garden',
   )
   check(
     'the hook saw the renderer',
-    (await evaluate(`__NOAH_HOOKS__.three.renderers.length`)) === 1,
+    (await evaluate(`__HINANO_HOOKS__.three.renderers.length`)) === 1,
   )
-  check('the hook knows the revision', (await evaluate(`__NOAH_HOOKS__.three.revision`)) === '186')
+  check(
+    'the hook knows the revision',
+    (await evaluate(`__HINANO_HOOKS__.three.revision`)) === '186',
+  )
 
-  await tap(await waitFor(`__inNoah('.launcher')`))
-  let tab = await waitFor(`__inNoah('.tab', 'Three.js')`)
+  await tap(await waitFor(`__inHinano('.launcher')`))
+  let tab = await waitFor(`__inHinano('.tab', 'Three.js')`)
   for (let i = 0; i < 6 && (tab[0] < 8 || tab[0] > 330); i++) {
-    const bar = await evaluate(`__inNoah('.tab')`)
+    const bar = await evaluate(`__inHinano('.tab')`)
     await browser.swipe([300, bar[1]], [tab[0] > 330 ? -200 : 200, 0])
-    tab = await evaluate(`__inNoah('.tab', 'Three.js')`)
+    tab = await evaluate(`__inHinano('.tab', 'Three.js')`)
   }
   await tap(tab)
-  await waitFor(`__inNoah('.three-row')`)
+  await waitFor(`__inHinano('.three-row')`)
   check(
     'shows the top of the scene graph',
     (await names()).join() === 'Garden,AmbientLight,sun,planets',
@@ -56,11 +59,11 @@ try {
   )
 
   const planets = await evaluate(
-    `[...__noah().querySelectorAll('.three-row')].findIndex((e) => e.textContent.includes('planets'))`,
+    `[...__hinano().querySelectorAll('.three-row')].findIndex((e) => e.textContent.includes('planets'))`,
   )
   await tap(
     await evaluate(
-      `__center(__noah().querySelectorAll('.three-row')[${planets}].querySelector('.three-twisty'))`,
+      `__center(__hinano().querySelectorAll('.three-row')[${planets}].querySelector('.three-twisty'))`,
     ),
   )
   await sleep(100)
@@ -70,9 +73,9 @@ try {
     (await names()).join(),
   )
 
-  await tap(await evaluate(`__inNoah('.three-name', 'cube')`))
+  await tap(await evaluate(`__inHinano('.three-name', 'cube')`))
   await sleep(100)
-  const details = await evaluate(`__noah().querySelector('.three-body').textContent`)
+  const details = await evaluate(`__hinano().querySelector('.three-body').textContent`)
   check(
     'shows the selected mesh',
     details.includes('Mesh') && details.includes('BoxGeometry') && details.includes('Triangles12'),
@@ -84,7 +87,7 @@ try {
   check('hides an object', (await evaluate(`${cube}.visible`)) === false)
   check(
     'marks hidden objects in the tree',
-    await evaluate(`!!__noah().querySelector('.three-hidden')`),
+    await evaluate(`!!__hinano().querySelector('.three-hidden')`),
   )
 
   await evaluate(`(() => {
@@ -99,9 +102,9 @@ try {
   await evaluate(`${field('Wireframe')}.click()`)
   check('toggles wireframe', (await evaluate(`${cube}.material.wireframe`)) === true)
 
-  await tap(await waitFor(`__inNoah('.subtab', 'Renderer')`))
+  await tap(await waitFor(`__inHinano('.subtab', 'Renderer')`))
   await sleep(1200)
-  const info = await evaluate(`__noah().querySelector('.three-body').textContent`)
+  const info = await evaluate(`__hinano().querySelector('.three-body').textContent`)
   check(
     'shows renderer stats',
     /Draw calls[1-9]/.test(info) && info.includes('WebGL'),

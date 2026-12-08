@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
-import { createAgent } from '@noah/agent'
-import type { Agent } from '@noah/agent'
-import { createMemoryTransportPair, createSession } from '@noah/protocol'
+import { createAgent } from '@hinano/agent'
+import type { Agent } from '@hinano/agent'
+import { createMemoryTransportPair, createSession } from '@hinano/protocol'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { indexedDbDomain } from '../src/agent'
 

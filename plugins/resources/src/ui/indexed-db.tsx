@@ -1,9 +1,9 @@
-import { INDEXED_DB_OBJECT_GROUP } from '@noah/protocol'
-import type { DatabaseWithObjectStores, DataEntry, Session } from '@noah/protocol'
-import { ChevronRightIcon, RefreshIcon, TrashIcon } from '@noah/ui/icons'
-import { EmptyState } from '@noah/ui/layout'
-import { ObjectTree, Value } from '@noah/ui/remote-object'
-import { ToolbarButton, ToolbarSelect } from '@noah/ui/toolbar'
+import { INDEXED_DB_OBJECT_GROUP } from '@hinano/protocol'
+import type { DatabaseWithObjectStores, DataEntry, Session } from '@hinano/protocol'
+import { ChevronRightIcon, RefreshIcon, TrashIcon } from '@hinano/ui/icons'
+import { EmptyState } from '@hinano/ui/layout'
+import { ObjectTree, Value } from '@hinano/ui/remote-object'
+import { ToolbarButton, ToolbarSelect } from '@hinano/ui/toolbar'
 import {
   batch,
   createEffect,

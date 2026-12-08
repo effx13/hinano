@@ -1,6 +1,6 @@
 import './prepare'
-import type { Theme } from '@noah/plugin-kit'
-import { frameGlobals, injectStyle } from '@noah/plugin-kit'
+import type { Theme } from '@hinano/plugin-kit'
+import { frameGlobals, injectStyle } from '@hinano/plugin-kit'
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBridge, createStore, initialize } from 'react-devtools-inline/frontend'

@@ -4,9 +4,9 @@ import type { Plugin, ViteDevServer } from 'vite'
 import { devtoolsFiles, scriptUrl, serveDevtoolsFiles, servesLocalFiles } from './files'
 import { canInject, injectIntoDocument, injectIntoHtml, scriptAttributes, scriptTag } from './html'
 import { isEnabled, resolveOptions } from './options'
-import type { NoahBundlerOptions, ResolvedOptions } from './options'
+import type { HinanoBundlerOptions, ResolvedOptions } from './options'
 
-export type { NoahBundlerOptions } from './options'
+export type { HinanoBundlerOptions } from './options'
 
 type Next = (error?: unknown) => void
 
@@ -98,7 +98,7 @@ function createVitePlugin(options: ResolvedOptions): Plugin {
   let tag = ''
 
   return {
-    name: 'noah',
+    name: 'hinano',
 
     configResolved(config) {
       command = config.command
@@ -135,38 +135,38 @@ function createVitePlugin(options: ResolvedOptions): Plugin {
 }
 
 /**
- * Adds noah to a Vite app. Works with plain Vite apps and with frameworks built on Vite
+ * Adds hinano to a Vite app. Works with plain Vite apps and with frameworks built on Vite
  * that render HTML themselves during development, such as SvelteKit, Remix, React Router,
  * Qwik and SolidStart.
  *
- * During `vite dev` the plugin serves the noah files from the dev server and adds a
+ * During `vite dev` the plugin serves the hinano files from the dev server and adds a
  * `<script>` to the start of `<head>` of every HTML page, including pages rendered on the
- * server. During `vite build` it is a no-op unless {@link NoahBundlerOptions.enabled} says
+ * server. During `vite build` it is a no-op unless {@link HinanoBundlerOptions.enabled} says
  * otherwise; when enabled, it emits the files into the build output and adds the script to
  * `index.html` and the other HTML entries.
  *
  * Server-rendered frameworks only get the script in production builds if their HTML goes
  * through Vite (`index.html`). For the rest, add the script yourself with
- * {@link noahScriptTag} from `@noah/bundler-plugin`, or use the Nuxt module or Astro
+ * {@link hinanoScriptTag} from `@hinano/bundler-plugin`, or use the Nuxt module or Astro
  * integration.
  *
- * @param options - When and how noah is added. See {@link NoahBundlerOptions}.
+ * @param options - When and how hinano is added. See {@link HinanoBundlerOptions}.
  * @returns A Vite plugin. Order in `plugins` does not matter.
  *
  * @example
  * ```ts
  * // vite.config.ts
  * import react from '@vitejs/plugin-react'
- * import noah from '@noah/bundler-plugin/vite'
+ * import hinano from '@hinano/bundler-plugin/vite'
  * import { defineConfig } from 'vite'
  *
  * export default defineConfig({
- *   plugins: [react(), noah({ plugins: ['react'] })],
+ *   plugins: [react(), hinano({ plugins: ['react'] })],
  * })
  * ```
  */
-export default function noah(options?: NoahBundlerOptions): Plugin {
+export default function hinano(options?: HinanoBundlerOptions): Plugin {
   return createVitePlugin(resolveOptions(options))
 }
 
-export { noah }
+export { hinano }

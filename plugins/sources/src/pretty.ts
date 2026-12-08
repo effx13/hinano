@@ -1,4 +1,4 @@
-import type { CodeLanguage } from '@noah/ui/code-highlight'
+import type { CodeLanguage } from '@hinano/ui/code-highlight'
 
 const REGEX_BEFORE = new Set([
   '',

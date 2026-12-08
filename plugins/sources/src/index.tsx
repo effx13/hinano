@@ -1,5 +1,5 @@
-import { definePlugin, lazy, mountLazy } from '@noah/plugin-kit'
-import type { NoahPlugin } from '@noah/plugin-kit'
+import { definePlugin, lazy, mountLazy } from '@hinano/plugin-kit'
+import type { HinanoPlugin } from '@hinano/plugin-kit'
 import { sourcesDomain } from './agent'
 
 const loadPanel = lazy(() => import('./lazy'))
@@ -11,7 +11,7 @@ const loadPanel = lazy(() => import('./lazy'))
  * `<style>` blocks and the HTML document are listed too.
  *
  * It is one of the default panels, so `init()` already adds it. Call the factory yourself only
- * when starting with `init({ defaults: false })` or composing noah with `createNoah`.
+ * when starting with `init({ defaults: false })` or composing hinano with `createHinano`.
  *
  * The plugin installs {@link sourcesDomain} in the page agent and has no `setup` work: the file
  * list is read when the tab is first shown and again each time it becomes visible. Below 600 px
@@ -22,14 +22,14 @@ const loadPanel = lazy(() => import('./lazy'))
  * headers cannot be shown, and responses that changed since the page loaded show the new
  * version. Contents are cut at {@link MAX_CONTENT} characters.
  *
- * @returns A new plugin instance with id `sources`. Create one per noah instance.
+ * @returns A new plugin instance with id `sources`. Create one per hinano instance.
  *
  * @example
- * import { init, sourcesPlugin } from '@noah/devtools'
+ * import { init, sourcesPlugin } from '@hinano/devtools'
  *
  * init({ defaults: false, plugins: [sourcesPlugin()] })
  */
-export function sourcesPlugin(): NoahPlugin {
+export function sourcesPlugin(): HinanoPlugin {
   return definePlugin({
     id: 'sources',
     name: 'Sources',

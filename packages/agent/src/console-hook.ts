@@ -1,4 +1,4 @@
-import type { ConsoleAPIType } from '@noah/protocol'
+import type { ConsoleAPIType } from '@hinano/protocol'
 import { disguise } from './disguise'
 
 export type ConsoleMethod = keyof typeof METHODS

@@ -1,6 +1,6 @@
-import { init } from '@noah/devtools'
-import { helloPlugin } from '@noah/plugin-hello'
+import { init } from '@hinano/devtools'
+import { helloPlugin } from '@hinano/plugin-hello'
 
-const noah = init({ defaultOpen: true, plugins: [helloPlugin] })
+const hinano = init({ defaultOpen: true, plugins: [helloPlugin] })
 
-console.log('noah %s initialised from ESM', noah.version)
+console.log('hinano %s initialised from ESM', hinano.version)

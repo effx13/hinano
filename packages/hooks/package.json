@@ -1,7 +1,7 @@
 {
-  "name": "@noah/hooks",
+  "name": "@hinano/hooks",
   "version": "0.0.0",
-  "description": "Tiny early hooks that let noah attach framework devtools after the page has loaded",
+  "description": "Tiny early hooks that let hinano attach framework devtools after the page has loaded",
   "license": "MIT",
   "files": [
     "dist"
@@ -30,10 +30,10 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@noah/plugin-kit": "workspace:*"
+    "@hinano/plugin-kit": "workspace:*"
   },
   "devDependencies": {
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "@reduxjs/toolkit": "2.15.0",
     "@types/three": "0.186.0",
     "happy-dom": "catalog:",

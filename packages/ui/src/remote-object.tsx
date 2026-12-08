@@ -4,7 +4,7 @@ import type {
   PropertyPreview,
   RemoteObject,
   Session,
-} from '@noah/protocol'
+} from '@hinano/protocol'
 import { createContext, createSignal, For, Match, Show, Switch, useContext } from 'solid-js'
 import { functionSignature } from './format'
 
@@ -15,11 +15,11 @@ import { functionSignature } from './format'
  *
  * @remarks
  * Required: an `ObjectTree`, or a `Value` showing an object or function,
- * throws `noah: missing SessionContext` when it renders without a provider.
+ * throws `hinano: missing SessionContext` when it renders without a provider.
  * Primitive values and {@link ValueSummary} work without one.
  *
  * @example
- * import { SessionContext, Value } from '@noah/ui/remote-object'
+ * import { SessionContext, Value } from '@hinano/ui/remote-object'
  *
  * function ResultsPanel(props: { session: Session; results: RemoteObject[] }) {
  *   return (
@@ -44,7 +44,7 @@ export const SessionContext = createContext<Session>()
  * when the Elements plugin is not installed, and no button is shown.
  *
  * @example
- * import { NodeLinkContext } from '@noah/ui/remote-object'
+ * import { NodeLinkContext } from '@hinano/ui/remote-object'
  *
  * const reveal = (value: RemoteObject) =>
  *   context.commands.execute('elements.revealObject', value.objectId)
@@ -80,7 +80,7 @@ function NodeSummary(props: { value: RemoteObject }) {
 
 function useSession(): Session {
   const session = useContext(SessionContext)
-  if (!session) throw new Error('noah: missing SessionContext')
+  if (!session) throw new Error('hinano: missing SessionContext')
   return session
 }
 
@@ -211,7 +211,7 @@ export function ValueSummary(props: { value: RemoteObject }) {
  * throw without one.
  *
  * @example
- * import { SessionContext, Value } from '@noah/ui/remote-object'
+ * import { SessionContext, Value } from '@hinano/ui/remote-object'
  *
  * const { result } = await session.send('Runtime.evaluate', {
  *   expression: 'window.location',
@@ -274,10 +274,10 @@ export function Value(props: { value: RemoteObject; quoted?: boolean }) {
  * Needs a {@link SessionContext} provider and throws without one. The loaded
  * properties are a snapshot: they do not update when the page object changes,
  * so render a new tree to refresh. For data that is already local, use
- * `JsonTree` from `@noah/ui/json-tree`.
+ * `JsonTree` from `@hinano/ui/json-tree`.
  *
  * @example
- * import { ObjectTree, SessionContext } from '@noah/ui/remote-object'
+ * import { ObjectTree, SessionContext } from '@hinano/ui/remote-object'
  *
  * <SessionContext.Provider value={context.session}>
  *   <ObjectTree name="value" value={record.value} />

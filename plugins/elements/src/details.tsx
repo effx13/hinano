@@ -1,5 +1,5 @@
-import type { BoxModel, CSSProperty, CSSRuleMatch, NodeId, Session } from '@noah/protocol'
-import { EmptyState, Tabs } from '@noah/ui/layout'
+import type { BoxModel, CSSProperty, CSSRuleMatch, NodeId, Session } from '@hinano/protocol'
+import { EmptyState, Tabs } from '@hinano/ui/layout'
 import { createEffect, createMemo, createSignal, For, Match, on, Show, Switch } from 'solid-js'
 import type { JSX } from 'solid-js'
 import type { DomModel } from './model'

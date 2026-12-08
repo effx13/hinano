@@ -1,7 +1,7 @@
 {
-  "name": "@noah/core",
+  "name": "@hinano/core",
   "version": "0.0.0",
-  "description": "Plugin host for noah: registry, services and the mobile-first devtools shell",
+  "description": "Plugin host for hinano: registry, services and the mobile-first devtools shell",
   "license": "MIT",
   "files": [
     "dist"
@@ -24,15 +24,15 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noah/agent": "workspace:*",
-    "@noah/hooks": "workspace:*",
-    "@noah/plugin-kit": "workspace:*",
-    "@noah/protocol": "workspace:*",
-    "@noah/ui": "workspace:*",
+    "@hinano/agent": "workspace:*",
+    "@hinano/hooks": "workspace:*",
+    "@hinano/plugin-kit": "workspace:*",
+    "@hinano/protocol": "workspace:*",
+    "@hinano/ui": "workspace:*",
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "happy-dom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",

@@ -37,7 +37,7 @@ const postsRoute = new BaseRoute({
       queryFn: async () => {
         await delay(300)
         return [
-          { id: '1', title: 'Hello noah' },
+          { id: '1', title: 'Hello hinano' },
           { id: '2', title: 'Devtools on phones' },
         ]
       },

@@ -1,6 +1,6 @@
-import { noah } from '@noah/bundler-plugin/vite'
+import { hinano } from '@hinano/bundler-plugin/vite'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  plugins: [noah()],
+  plugins: [hinano()],
 })

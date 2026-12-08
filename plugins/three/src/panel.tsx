@@ -1,9 +1,9 @@
-import type { ThreeHookHandle } from '@noah/hooks'
-import type { PluginContext } from '@noah/plugin-kit'
-import { ChevronDownIcon, ChevronRightIcon } from '@noah/ui/icons'
-import { EmptyState, KeyValueList, Section, Tabs } from '@noah/ui/layout'
-import { SplitView } from '@noah/ui/split-view'
-import { Toolbar, ToolbarDivider } from '@noah/ui/toolbar'
+import type { ThreeHookHandle } from '@hinano/hooks'
+import type { PluginContext } from '@hinano/plugin-kit'
+import { ChevronDownIcon, ChevronRightIcon } from '@hinano/ui/icons'
+import { EmptyState, KeyValueList, Section, Tabs } from '@hinano/ui/layout'
+import { SplitView } from '@hinano/ui/split-view'
+import { Toolbar, ToolbarDivider } from '@hinano/ui/toolbar'
 import { createMemo, createSignal, For, Match, onCleanup, Show, Switch } from 'solid-js'
 import type { Material, Object3D, Renderer, Vector } from './scene'
 import { countObjects, flatten, geometryStats, RAD_TO_DEG, round } from './scene'
@@ -300,7 +300,7 @@ export function ThreePanel(props: { context: PluginContext }) {
         fallback={
           <EmptyState
             title="The three.js hook is not installed"
-            description="noah has to load before three.js. Put the noah script first in <head>, or use the bundler plugin, and keep data-hooks enabled."
+            description="hinano has to load before three.js. Put the hinano script first in <head>, or use the bundler plugin, and keep data-hooks enabled."
           />
         }
       >

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { MARKER, canInject, injectIntoHtml, scriptAttributes, scriptTag } from '../src/html'
 import { resolveOptions } from '../src/options'
 
-const tag = scriptTag(scriptAttributes(resolveOptions(), '/__noah/noah.js'))
+const tag = scriptTag(scriptAttributes(resolveOptions(), '/__hinano/hinano.js'))
 
 describe('html injection', () => {
   it('puts the tag first in head', () => {
@@ -31,7 +31,7 @@ describe('html injection', () => {
         hooks: false,
         nonce: 'n"1',
       }),
-      'https://cdn.example/noah.js',
+      'https://cdn.example/hinano.js',
     )
     const rendered = scriptTag(attributes)
     expect(rendered).toContain('data-plugins="react,tanstack-query"')
@@ -46,8 +46,8 @@ describe('html injection', () => {
     expect(canInject('<!doctype html><html lang="en">')).toBe(false)
     expect(canInject('<html><head')).toBe(false)
     expect(canInject('<html><head>\n  ')).toBe(false)
-    expect(canInject('<html><head>\n  <script src="/x.js" data-noah-injected')).toBe(false)
-    expect(canInject('<html><head><script src="/x.js" data-noah-injected>')).toBe(true)
+    expect(canInject('<html><head>\n  <script src="/x.js" data-hinano-injected')).toBe(false)
+    expect(canInject('<html><head><script src="/x.js" data-hinano-injected>')).toBe(true)
     expect(canInject('<html><head></head>')).toBe(true)
     expect(canInject('<html><body>')).toBe(true)
   })

@@ -208,10 +208,10 @@ importers:
 
   examples/basic:
     dependencies:
-      '@noah/devtools':
+      '@hinano/devtools':
         specifier: workspace:*
         version: link:../../packages/devtools
-      '@noah/plugin-hello':
+      '@hinano/plugin-hello':
         specifier: workspace:*
         version: link:../../plugins/hello
     devDependencies:
@@ -228,7 +228,7 @@ importers:
         specifier: 7.4.13
         version: 7.4.13(@types/node@26.6.6)(db0@0.3.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
     devDependencies:
-      '@noah/bundler-plugin':
+      '@hinano/bundler-plugin':
         specifier: workspace:*
         version: link:../../../packages/bundler-plugin
 
@@ -244,7 +244,7 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@noah/bundler-plugin':
+      '@hinano/bundler-plugin':
         specifier: workspace:*
         version: link:../../../packages/bundler-plugin
 
@@ -257,13 +257,13 @@ importers:
         specifier: 3.5.47
         version: 3.5.47(typescript@7.0.2)
     devDependencies:
-      '@noah/bundler-plugin':
+      '@hinano/bundler-plugin':
         specifier: workspace:*
         version: link:../../../packages/bundler-plugin
 
   examples/bundlers/rsbuild:
     devDependencies:
-      '@noah/bundler-plugin':
+      '@hinano/bundler-plugin':
         specifier: workspace:*
         version: link:../../../packages/bundler-plugin
       '@rsbuild/core':
@@ -272,7 +272,7 @@ importers:
 
   examples/bundlers/rspack:
     devDependencies:
-      '@noah/bundler-plugin':
+      '@hinano/bundler-plugin':
         specifier: workspace:*
         version: link:../../../packages/bundler-plugin
       '@rspack/cli':
@@ -287,7 +287,7 @@ importers:
 
   examples/bundlers/vite:
     devDependencies:
-      '@noah/bundler-plugin':
+      '@hinano/bundler-plugin':
         specifier: workspace:*
         version: link:../../../packages/bundler-plugin
       vite:
@@ -296,7 +296,7 @@ importers:
 
   examples/bundlers/vite-ssr:
     devDependencies:
-      '@noah/bundler-plugin':
+      '@hinano/bundler-plugin':
         specifier: workspace:*
         version: link:../../../packages/bundler-plugin
       vite:
@@ -305,7 +305,7 @@ importers:
 
   examples/bundlers/webpack:
     devDependencies:
-      '@noah/bundler-plugin':
+      '@hinano/bundler-plugin':
         specifier: workspace:*
         version: link:../../../packages/bundler-plugin
       html-webpack-plugin:
@@ -323,7 +323,7 @@ importers:
 
   examples/elements:
     dependencies:
-      '@noah/devtools':
+      '@hinano/devtools':
         specifier: workspace:*
         version: link:../../packages/devtools
     devDependencies:
@@ -336,10 +336,10 @@ importers:
       '@apollo/client':
         specifier: 4.3.8
         version: 4.3.8(graphql@16.11.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rxjs@7.8.2)
-      '@noah/devtools':
+      '@hinano/devtools':
         specifier: workspace:*
         version: link:../../packages/devtools
-      '@noah/solid':
+      '@hinano/solid':
         specifier: workspace:*
         version: link:../../packages/solid
       graphql:
@@ -376,7 +376,7 @@ importers:
 
   examples/isolation:
     dependencies:
-      '@noah/devtools':
+      '@hinano/devtools':
         specifier: workspace:*
         version: link:../../packages/devtools
     devDependencies:
@@ -386,7 +386,7 @@ importers:
 
   examples/network:
     dependencies:
-      '@noah/devtools':
+      '@hinano/devtools':
         specifier: workspace:*
         version: link:../../packages/devtools
     devDependencies:
@@ -403,7 +403,7 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@noah/devtools':
+      '@hinano/devtools':
         specifier: workspace:*
         version: link:../../packages/devtools
       vite:
@@ -412,7 +412,7 @@ importers:
 
   examples/resources:
     dependencies:
-      '@noah/devtools':
+      '@hinano/devtools':
         specifier: workspace:*
         version: link:../../packages/devtools
     devDependencies:
@@ -422,7 +422,7 @@ importers:
 
   examples/state:
     dependencies:
-      '@noah/devtools':
+      '@hinano/devtools':
         specifier: workspace:*
         version: link:../../packages/devtools
       '@reduxjs/toolkit':
@@ -441,7 +441,7 @@ importers:
 
   examples/tanstack:
     dependencies:
-      '@noah/devtools':
+      '@hinano/devtools':
         specifier: workspace:*
         version: link:../../packages/devtools
       '@tanstack/history':
@@ -463,7 +463,7 @@ importers:
 
   examples/three:
     dependencies:
-      '@noah/devtools':
+      '@hinano/devtools':
         specifier: workspace:*
         version: link:../../packages/devtools
       three:
@@ -482,11 +482,11 @@ importers:
 
   packages/agent:
     dependencies:
-      '@noah/protocol':
+      '@hinano/protocol':
         specifier: workspace:*
         version: link:../protocol
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../vite-config
       happy-dom:
@@ -504,14 +504,14 @@ importers:
 
   packages/bundler-plugin:
     dependencies:
-      '@noah/devtools':
+      '@hinano/devtools':
         specifier: workspace:*
         version: link:../devtools
       react:
         specifier: '>=18'
         version: 19.3.1
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../vite-config
       '@types/node':
@@ -532,26 +532,26 @@ importers:
 
   packages/core:
     dependencies:
-      '@noah/agent':
+      '@hinano/agent':
         specifier: workspace:*
         version: link:../agent
-      '@noah/hooks':
+      '@hinano/hooks':
         specifier: workspace:*
         version: link:../hooks
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../plugin-kit
-      '@noah/protocol':
+      '@hinano/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@noah/ui':
+      '@hinano/ui':
         specifier: workspace:*
         version: link:../ui
       solid-js:
         specifier: 'catalog:'
         version: 1.9.19
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../vite-config
       happy-dom:
@@ -572,83 +572,98 @@ importers:
 
   packages/devtools:
     dependencies:
-      '@noah/agent':
+      '@hinano/agent':
         specifier: workspace:*
         version: link:../agent
-      '@noah/core':
+      '@hinano/core':
         specifier: workspace:*
         version: link:../core
-      '@noah/hooks':
+      '@hinano/hooks':
         specifier: workspace:*
         version: link:../hooks
-      '@noah/plugin-console':
+      '@hinano/plugin-console':
         specifier: workspace:*
         version: link:../../plugins/console
-      '@noah/plugin-elements':
+      '@hinano/plugin-elements':
         specifier: workspace:*
         version: link:../../plugins/elements
-      '@noah/plugin-info':
+      '@hinano/plugin-info':
         specifier: workspace:*
         version: link:../../plugins/info
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../plugin-kit
-      '@noah/plugin-network':
+      '@hinano/plugin-network':
         specifier: workspace:*
         version: link:../../plugins/network
-      '@noah/plugin-resources':
+      '@hinano/plugin-resources':
         specifier: workspace:*
         version: link:../../plugins/resources
-      '@noah/plugin-settings':
+      '@hinano/plugin-settings':
         specifier: workspace:*
         version: link:../../plugins/settings
-      '@noah/plugin-sources':
+      '@hinano/plugin-sources':
         specifier: workspace:*
         version: link:../../plugins/sources
-      '@noah/protocol':
+      '@hinano/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@noah/ui':
+      '@hinano/ui':
         specifier: workspace:*
         version: link:../ui
       solid-js:
         specifier: 'catalog:'
         version: 1.9.19
     devDependencies:
-      '@noah/plugin-angular':
+      '@hinano/plugin-angular':
         specifier: workspace:*
         version: link:../../plugins/angular
-      '@noah/plugin-graphql':
+      '@hinano/plugin-animations':
+        specifier: workspace:*
+        version: link:../../plugins/animations
+      '@hinano/plugin-graphql':
         specifier: workspace:*
         version: link:../../plugins/graphql
-      '@noah/plugin-preact':
+      '@hinano/plugin-issues':
+        specifier: workspace:*
+        version: link:../../plugins/issues
+      '@hinano/plugin-performance':
+        specifier: workspace:*
+        version: link:../../plugins/performance
+      '@hinano/plugin-preact':
         specifier: workspace:*
         version: link:../../plugins/preact
-      '@noah/plugin-react':
+      '@hinano/plugin-react':
         specifier: workspace:*
         version: link:../../plugins/react
-      '@noah/plugin-redux':
+      '@hinano/plugin-redux':
         specifier: workspace:*
         version: link:../../plugins/redux
-      '@noah/plugin-solid':
+      '@hinano/plugin-rendering':
+        specifier: workspace:*
+        version: link:../../plugins/rendering
+      '@hinano/plugin-sensors':
+        specifier: workspace:*
+        version: link:../../plugins/sensors
+      '@hinano/plugin-solid':
         specifier: workspace:*
         version: link:../../plugins/solid
-      '@noah/plugin-svelte':
+      '@hinano/plugin-svelte':
         specifier: workspace:*
         version: link:../../plugins/svelte
-      '@noah/plugin-tanstack-query':
+      '@hinano/plugin-tanstack-query':
         specifier: workspace:*
         version: link:../../plugins/tanstack-query
-      '@noah/plugin-tanstack-router':
+      '@hinano/plugin-tanstack-router':
         specifier: workspace:*
         version: link:../../plugins/tanstack-router
-      '@noah/plugin-three':
+      '@hinano/plugin-three':
         specifier: workspace:*
         version: link:../../plugins/three
-      '@noah/plugin-vue':
+      '@hinano/plugin-vue':
         specifier: workspace:*
         version: link:../../plugins/vue
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../vite-config
       '@types/node':
@@ -669,11 +684,11 @@ importers:
 
   packages/hooks:
     dependencies:
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../plugin-kit
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../vite-config
       '@reduxjs/toolkit':
@@ -706,20 +721,20 @@ importers:
 
   packages/inspector:
     dependencies:
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../plugin-kit
-      '@noah/protocol':
+      '@hinano/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@noah/ui':
+      '@hinano/ui':
         specifier: workspace:*
         version: link:../ui
       solid-js:
         specifier: 'catalog:'
         version: 1.9.19
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../vite-config
       happy-dom:
@@ -740,14 +755,14 @@ importers:
 
   packages/plugin-kit:
     dependencies:
-      '@noah/agent':
+      '@hinano/agent':
         specifier: workspace:*
         version: link:../agent
-      '@noah/protocol':
+      '@hinano/protocol':
         specifier: workspace:*
         version: link:../protocol
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../vite-config
       happy-dom:
@@ -765,11 +780,11 @@ importers:
 
   packages/preact:
     dependencies:
-      '@noah/devtools':
+      '@hinano/devtools':
         specifier: workspace:*
         version: link:../devtools
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../vite-config
       preact:
@@ -787,7 +802,7 @@ importers:
 
   packages/protocol:
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../vite-config
       typescript:
@@ -802,17 +817,17 @@ importers:
 
   packages/react:
     dependencies:
-      '@noah/devtools':
+      '@hinano/devtools':
         specifier: workspace:*
         version: link:../devtools
-      '@noah/hooks':
+      '@hinano/hooks':
         specifier: workspace:*
         version: link:../hooks
-      '@noah/plugin-react':
+      '@hinano/plugin-react':
         specifier: workspace:*
         version: link:../../plugins/react
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../vite-config
       '@types/react':
@@ -842,14 +857,14 @@ importers:
 
   packages/solid:
     dependencies:
-      '@noah/devtools':
+      '@hinano/devtools':
         specifier: workspace:*
         version: link:../devtools
-      '@noah/hooks':
+      '@hinano/hooks':
         specifier: workspace:*
         version: link:../hooks
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../vite-config
       solid-js:
@@ -867,7 +882,7 @@ importers:
 
   packages/svelte:
     dependencies:
-      '@noah/devtools':
+      '@hinano/devtools':
         specifier: workspace:*
         version: link:../devtools
       esm-env:
@@ -879,17 +894,17 @@ importers:
 
   packages/ui:
     dependencies:
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../plugin-kit
-      '@noah/protocol':
+      '@hinano/protocol':
         specifier: workspace:*
         version: link:../protocol
       solid-js:
         specifier: 'catalog:'
         version: 1.9.19
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../vite-config
       happy-dom:
@@ -922,11 +937,11 @@ importers:
 
   packages/vue:
     dependencies:
-      '@noah/devtools':
+      '@hinano/devtools':
         specifier: workspace:*
         version: link:../devtools
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../vite-config
       happy-dom:
@@ -947,14 +962,14 @@ importers:
 
   plugins/angular:
     dependencies:
-      '@noah/inspector':
+      '@hinano/inspector':
         specifier: workspace:*
         version: link:../../packages/inspector
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
       happy-dom:
@@ -970,22 +985,59 @@ importers:
         specifier: 'catalog:'
         version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
-  plugins/console:
+  plugins/animations:
     dependencies:
-      '@noah/plugin-kit':
+      '@hinano/agent':
+        specifier: workspace:*
+        version: link:../../packages/agent
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
-      '@noah/protocol':
+      '@hinano/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
-      '@noah/ui':
+      '@hinano/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       solid-js:
         specifier: 'catalog:'
         version: 1.9.19
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.16(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
+  plugins/console:
+    dependencies:
+      '@hinano/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@hinano/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@hinano/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
       happy-dom:
@@ -1006,23 +1058,23 @@ importers:
 
   plugins/elements:
     dependencies:
-      '@noah/agent':
+      '@hinano/agent':
         specifier: workspace:*
         version: link:../../packages/agent
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
-      '@noah/protocol':
+      '@hinano/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
-      '@noah/ui':
+      '@hinano/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       solid-js:
         specifier: 'catalog:'
         version: 1.9.19
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
       happy-dom:
@@ -1043,16 +1095,16 @@ importers:
 
   plugins/graphql:
     dependencies:
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
-      '@noah/plugin-network':
+      '@hinano/plugin-network':
         specifier: workspace:*
         version: link:../network
-      '@noah/protocol':
+      '@hinano/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
-      '@noah/ui':
+      '@hinano/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       solid-js:
@@ -1062,7 +1114,7 @@ importers:
       '@apollo/client':
         specifier: 4.3.8
         version: 4.3.8(graphql@16.11.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rxjs@7.8.2)
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
       apollo3:
@@ -1092,14 +1144,14 @@ importers:
 
   plugins/hello:
     dependencies:
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
     devDependencies:
-      '@noah/protocol':
+      '@hinano/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
       typescript:
@@ -1111,23 +1163,60 @@ importers:
 
   plugins/info:
     dependencies:
-      '@noah/agent':
+      '@hinano/agent':
         specifier: workspace:*
         version: link:../../packages/agent
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
-      '@noah/protocol':
+      '@hinano/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
-      '@noah/ui':
+      '@hinano/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       solid-js:
         specifier: 'catalog:'
         version: 1.9.19
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.16(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
+  plugins/issues:
+    dependencies:
+      '@hinano/agent':
+        specifier: workspace:*
+        version: link:../../packages/agent
+      '@hinano/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@hinano/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@hinano/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
       happy-dom:
@@ -1148,23 +1237,60 @@ importers:
 
   plugins/network:
     dependencies:
-      '@noah/agent':
+      '@hinano/agent':
         specifier: workspace:*
         version: link:../../packages/agent
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
-      '@noah/protocol':
+      '@hinano/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
-      '@noah/ui':
+      '@hinano/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       solid-js:
         specifier: 'catalog:'
         version: 1.9.19
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.16(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
+  plugins/performance:
+    dependencies:
+      '@hinano/agent':
+        specifier: workspace:*
+        version: link:../../packages/agent
+      '@hinano/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@hinano/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@hinano/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
       happy-dom:
@@ -1185,17 +1311,17 @@ importers:
 
   plugins/preact:
     dependencies:
-      '@noah/hooks':
+      '@hinano/hooks':
         specifier: workspace:*
         version: link:../../packages/hooks
-      '@noah/inspector':
+      '@hinano/inspector':
         specifier: workspace:*
         version: link:../../packages/inspector
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
       happy-dom:
@@ -1216,17 +1342,17 @@ importers:
 
   plugins/react:
     dependencies:
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
     devDependencies:
-      '@noah/hooks':
+      '@hinano/hooks':
         specifier: workspace:*
         version: link:../../packages/hooks
-      '@noah/protocol':
+      '@hinano/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
       happy-dom:
@@ -1256,20 +1382,57 @@ importers:
 
   plugins/redux:
     dependencies:
-      '@noah/hooks':
+      '@hinano/hooks':
         specifier: workspace:*
         version: link:../../packages/hooks
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
-      '@noah/ui':
+      '@hinano/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       solid-js:
         specifier: 'catalog:'
         version: 1.9.19
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.16(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
+  plugins/rendering:
+    dependencies:
+      '@hinano/agent':
+        specifier: workspace:*
+        version: link:../../packages/agent
+      '@hinano/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@hinano/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@hinano/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
       happy-dom:
@@ -1290,23 +1453,23 @@ importers:
 
   plugins/resources:
     dependencies:
-      '@noah/agent':
+      '@hinano/agent':
         specifier: workspace:*
         version: link:../../packages/agent
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
-      '@noah/protocol':
+      '@hinano/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
-      '@noah/ui':
+      '@hinano/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       solid-js:
         specifier: 'catalog:'
         version: 1.9.19
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
       fake-indexeddb:
@@ -1328,22 +1491,59 @@ importers:
         specifier: 'catalog:'
         version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
-  plugins/settings:
+  plugins/sensors:
     dependencies:
-      '@noah/plugin-kit':
+      '@hinano/agent':
+        specifier: workspace:*
+        version: link:../../packages/agent
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
-      '@noah/protocol':
+      '@hinano/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
-      '@noah/ui':
+      '@hinano/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       solid-js:
         specifier: 'catalog:'
         version: 1.9.19
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.16(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
+  plugins/settings:
+    dependencies:
+      '@hinano/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@hinano/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@hinano/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
       happy-dom:
@@ -1364,17 +1564,17 @@ importers:
 
   plugins/solid:
     dependencies:
-      '@noah/hooks':
+      '@hinano/hooks':
         specifier: workspace:*
         version: link:../../packages/hooks
-      '@noah/inspector':
+      '@hinano/inspector':
         specifier: workspace:*
         version: link:../../packages/inspector
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
       happy-dom:
@@ -1395,23 +1595,23 @@ importers:
 
   plugins/sources:
     dependencies:
-      '@noah/agent':
+      '@hinano/agent':
         specifier: workspace:*
         version: link:../../packages/agent
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
-      '@noah/protocol':
+      '@hinano/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
-      '@noah/ui':
+      '@hinano/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       solid-js:
         specifier: 'catalog:'
         version: 1.9.19
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
       happy-dom:
@@ -1432,17 +1632,17 @@ importers:
 
   plugins/svelte:
     dependencies:
-      '@noah/hooks':
+      '@hinano/hooks':
         specifier: workspace:*
         version: link:../../packages/hooks
-      '@noah/inspector':
+      '@hinano/inspector':
         specifier: workspace:*
         version: link:../../packages/inspector
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
       '@types/node':
@@ -1466,14 +1666,14 @@ importers:
 
   plugins/tanstack-query:
     dependencies:
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
     devDependencies:
-      '@noah/protocol':
+      '@hinano/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
       '@tanstack/query-core':
@@ -1500,14 +1700,14 @@ importers:
 
   plugins/tanstack-router:
     dependencies:
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
     devDependencies:
-      '@noah/protocol':
+      '@hinano/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
       '@tanstack/router-core':
@@ -1531,20 +1731,20 @@ importers:
 
   plugins/three:
     dependencies:
-      '@noah/hooks':
+      '@hinano/hooks':
         specifier: workspace:*
         version: link:../../packages/hooks
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
-      '@noah/ui':
+      '@hinano/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       solid-js:
         specifier: 'catalog:'
         version: 1.9.19
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
       '@types/three':
@@ -1571,17 +1771,17 @@ importers:
 
   plugins/vue:
     dependencies:
-      '@noah/hooks':
+      '@hinano/hooks':
         specifier: workspace:*
         version: link:../../packages/hooks
-      '@noah/inspector':
+      '@hinano/inspector':
         specifier: workspace:*
         version: link:../../packages/inspector
-      '@noah/plugin-kit':
+      '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
     devDependencies:
-      '@noah/vite-config':
+      '@hinano/vite-config':
         specifier: workspace:*
         version: link:../../packages/vite-config
       happy-dom:

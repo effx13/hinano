@@ -1,6 +1,6 @@
 import { builtinModules } from 'node:module'
 import { defineConfig } from 'vite'
-import { readPackage } from '@noah/vite-config'
+import { readPackage } from '@hinano/vite-config'
 
 const pkg = readPackage()
 const external = [
@@ -24,7 +24,7 @@ const entries = [
 ]
 
 export default defineConfig({
-  define: { __NOAH_VERSION__: JSON.stringify(pkg.version) },
+  define: { __HINANO_VERSION__: JSON.stringify(pkg.version) },
   build: {
     target: 'node18',
     outDir: 'dist',

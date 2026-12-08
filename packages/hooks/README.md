@@ -1,6 +1,6 @@
-# @noah/hooks
+# @hinano/hooks
 
-Tiny hooks that noah installs before your framework loads, so framework devtools can attach later without a page reload.
+Tiny hooks that hinano installs before your framework loads, so framework devtools can attach later without a page reload.
 
 Each hook stays inert and lightweight until its integration is opened, and never replaces a hook installed by a browser extension.
 

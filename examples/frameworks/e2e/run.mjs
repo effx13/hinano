@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { launch, PAGE_HELPERS, sleep } from '../../tanstack/e2e/cdp.mjs'
 
 const origin = process.env.ORIGIN ?? 'http://localhost:5310'
-const shots = process.env.SHOTS ?? join(tmpdir(), 'noah-frameworks-e2e')
+const shots = process.env.SHOTS ?? join(tmpdir(), 'hinano-frameworks-e2e')
 mkdirSync(shots, { recursive: true })
 
 let failures = 0
@@ -21,15 +21,15 @@ const { evaluate, tap, waitFor, screenshot } = browser
 
 const rows = () =>
   evaluate(
-    `[...__noah().querySelectorAll('.inspector-row')].filter((e) => e.offsetParent).map((e) => e.querySelector('.inspector-name').textContent)`,
+    `[...__hinano().querySelectorAll('.inspector-row')].filter((e) => e.offsetParent).map((e) => e.querySelector('.inspector-name').textContent)`,
   )
 const selectedRow = () =>
   evaluate(
-    `__noah().querySelector('.inspector-row[aria-selected="true"] .inspector-name')?.textContent`,
+    `__hinano().querySelector('.inspector-row[aria-selected="true"] .inspector-name')?.textContent`,
   )
 const detail = () =>
   evaluate(`(() => {
-    const root = __noah().querySelector('.inspector-detail')
+    const root = __hinano().querySelector('.inspector-detail')
     if (!root) return ''
     const inputs = [...root.querySelectorAll('input')].map((input) => input.value)
     return [root.textContent, ...inputs].join(' ')
@@ -39,15 +39,15 @@ const text = (selector) => evaluate(`document.querySelector('${selector}')?.text
 async function open(page, tabLabel) {
   await browser.goto(`${origin}/${page}.html`)
   await evaluate(PAGE_HELPERS)
-  await waitFor(`Noah.get() && Noah.get().plugins.isLoaded('${page}')`)
-  await waitFor(`__noah().querySelector('.launcher, .tab')`)
-  const launcher = await evaluate(`__inNoah('.launcher')`)
+  await waitFor(`Hinano.get() && Hinano.get().plugins.isLoaded('${page}')`)
+  await waitFor(`__hinano().querySelector('.launcher, .tab')`)
+  const launcher = await evaluate(`__inHinano('.launcher')`)
   if (launcher) await tap(launcher)
-  let tab = await waitFor(`__inNoah('.tab', '${tabLabel}')`)
+  let tab = await waitFor(`__inHinano('.tab', '${tabLabel}')`)
   for (let i = 0; i < 8 && (tab[0] < 8 || tab[0] > 330); i++) {
-    const bar = await evaluate(`__inNoah('.tab')`)
+    const bar = await evaluate(`__inHinano('.tab')`)
     await browser.swipe([300, bar[1]], [tab[0] > 330 ? -200 : 200, 0])
-    tab = await evaluate(`__inNoah('.tab', '${tabLabel}')`)
+    tab = await evaluate(`__inHinano('.tab', '${tabLabel}')`)
   }
   await tap(tab)
   await sleep(300)
@@ -55,7 +55,7 @@ async function open(page, tabLabel) {
 
 async function selectRow(name, index = 0) {
   const point = await waitFor(
-    `__center([...__noah().querySelectorAll('.inspector-row')].filter((e) => e.querySelector('.inspector-name').textContent === '${name}')[${index}])`,
+    `__center([...__hinano().querySelectorAll('.inspector-row')].filter((e) => e.querySelector('.inspector-name').textContent === '${name}')[${index}])`,
   )
   await tap(point)
   await sleep(150)
@@ -63,7 +63,7 @@ async function selectRow(name, index = 0) {
 
 async function edit(key, value) {
   await evaluate(`(() => {
-    const entry = [...__noah().querySelectorAll('.inspector-entry')].find((e) => e.querySelector('dt')?.textContent === ${JSON.stringify(key)})
+    const entry = [...__hinano().querySelectorAll('.inspector-entry')].find((e) => e.querySelector('dt')?.textContent === ${JSON.stringify(key)})
     const input = entry.querySelector('input')
     input.focus()
     input.value = ${JSON.stringify(String(value))}
@@ -74,18 +74,18 @@ async function edit(key, value) {
 }
 
 async function pick(selector) {
-  await tap(await waitFor(`__inNoah('[aria-label="Pick a component on the page"]')`))
+  await tap(await waitFor(`__inHinano('[aria-label="Pick a component on the page"]')`))
   await sleep(150)
   await tap(await evaluate(`__center(document.querySelector('${selector}'))`))
   await sleep(400)
-  const status = await evaluate(`__noah().querySelector('.inspector-status')?.textContent`)
+  const status = await evaluate(`__hinano().querySelector('.inspector-status')?.textContent`)
   if (status) console.log(`  pick status: ${status}`)
 }
 
 const suites = {
   async vue() {
     await open('vue', 'Vue')
-    await waitFor(`__inNoah('.inspector-row')`)
+    await waitFor(`__inHinano('.inspector-row')`)
     check(
       'vue: tree',
       (await rows()).join() === 'App,TodoList,TodoItem,TodoItem',
@@ -94,7 +94,7 @@ const suites = {
     await selectRow('App')
     check(
       'vue: pinia store on the app',
-      (await detail()).includes('Pinia · cart') && (await detail()).includes('NOAH'),
+      (await detail()).includes('Pinia · cart') && (await detail()).includes('HINANO'),
     )
     await selectRow('TodoList')
     const details = await detail()
@@ -109,7 +109,7 @@ const suites = {
 
   async preact() {
     await open('preact', 'Preact')
-    await waitFor(`__inNoah('.inspector-row')`)
+    await waitFor(`__inHinano('.inspector-row')`)
     check('preact: tree', (await rows()).join() === 'App,Counter', (await rows()).join())
     await pick('#counter')
     check('preact: picks a component', (await selectedRow()) === 'Counter', await selectedRow())
@@ -128,7 +128,7 @@ const suites = {
 
   async solid() {
     await open('solid', 'Solid')
-    await waitFor(`__inNoah('.inspector-row')`)
+    await waitFor(`__inHinano('.inspector-row')`)
     check('solid: tree', (await rows()).join() === 'Root,App,Counter', (await rows()).join())
     await selectRow('Counter')
     check(
@@ -148,7 +148,7 @@ const suites = {
 
   async svelte() {
     await open('svelte', 'Svelte')
-    await waitFor(`__inNoah('.inspector-row')`)
+    await waitFor(`__inHinano('.inspector-row')`)
     check('svelte: tree', (await rows()).join() === 'App,Counter', (await rows()).join())
     await pick('#counter')
     check('svelte: picks a component', (await selectedRow()) === 'Counter', await selectedRow())
@@ -166,49 +166,49 @@ const suites = {
     await evaluate(
       `document.getElementById('add').click(); document.getElementById('broken').click()`,
     )
-    await waitFor(`__noah().querySelectorAll('.gql-row').length >= 3`)
+    await waitFor(`__hinano().querySelectorAll('.gql-row').length >= 3`)
     const names = await evaluate(
-      `[...__noah().querySelectorAll('.gql-name')].map((e) => e.textContent)`,
+      `[...__hinano().querySelectorAll('.gql-name')].map((e) => e.textContent)`,
     )
     check(
       'graphql: operations',
       ['Books', 'AddBook', 'Broken'].every((name) => names.includes(name)),
       names.join(),
     )
-    await waitFor(`__inNoah('.gql-errors')`)
+    await waitFor(`__inHinano('.gql-errors')`)
     check(
       'graphql: errors in a 200 response',
-      (await evaluate(`__noah().querySelector('.gql-errors').textContent`)) === '1 error',
+      (await evaluate(`__hinano().querySelector('.gql-errors').textContent`)) === '1 error',
     )
 
-    await tap(await evaluate(`__inNoah('.gql-name', 'AddBook')`))
+    await tap(await evaluate(`__inHinano('.gql-name', 'AddBook')`))
     await sleep(150)
     check(
       'graphql: mutation document',
-      (await evaluate(`__noah().querySelector('.gql-body').textContent`)).includes(
+      (await evaluate(`__hinano().querySelector('.gql-body').textContent`)).includes(
         'addBook(title: $title)',
       ),
     )
-    await tap(await waitFor(`__inNoah('.subtab', 'Variables')`))
+    await tap(await waitFor(`__inHinano('.subtab', 'Variables')`))
     check(
       'graphql: variables',
-      (await evaluate(`__noah().querySelector('.gql-body').textContent`)).includes('Ubik'),
+      (await evaluate(`__hinano().querySelector('.gql-body').textContent`)).includes('Ubik'),
     )
     await screenshot('graphql')
 
-    await tap(await waitFor(`__inNoah('.subtab', 'Apollo')`))
+    await tap(await waitFor(`__inHinano('.subtab', 'Apollo')`))
     await sleep(300)
     check(
       'graphql: apollo watched queries',
       (await evaluate(
-        `__noah().querySelector('.gql-pane:not([hidden]) .gql-name')?.textContent`,
+        `__hinano().querySelector('.gql-pane:not([hidden]) .gql-name')?.textContent`,
       )) === 'Books',
     )
-    await tap(await waitFor(`__inNoah('.subtab', 'Cache')`))
+    await tap(await waitFor(`__inHinano('.subtab', 'Cache')`))
     await sleep(200)
     check(
       'graphql: apollo cache',
-      (await evaluate(`__noah().querySelector('.gql-cache').textContent`)).includes('Book:1'),
+      (await evaluate(`__hinano().querySelector('.gql-cache').textContent`)).includes('Book:1'),
     )
     await screenshot('apollo')
   },

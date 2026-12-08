@@ -91,7 +91,7 @@ export interface DataGridProps<T> {
   rowClass?: (row: T) => string | undefined
   /**
    * Content shown below the header when `rows` is empty, typically an
-   * `EmptyState` from `@noah/ui/layout`.
+   * `EmptyState` from `@hinano/ui/layout`.
    */
   empty?: JSX.Element
 }
@@ -121,13 +121,13 @@ function compare(a: string | number | undefined, b: string | number | undefined)
  * @remarks
  * Selection is fully controlled through `selected` and `onSelect`. Rows get
  * larger padding on touch screens (`pointer: coarse`) so they are easy to tap.
- * The grid relies on `uiStyles` from `@noah/ui/styles`, which the noah shell
+ * The grid relies on `uiStyles` from `@hinano/ui/styles`, which the hinano shell
  * already injects into the devtools shadow root.
  *
  * @example
- * import { DataGrid } from '@noah/ui/data-grid'
- * import type { DataGridColumn } from '@noah/ui/data-grid'
- * import { EmptyState } from '@noah/ui/layout'
+ * import { DataGrid } from '@hinano/ui/data-grid'
+ * import type { DataGridColumn } from '@hinano/ui/data-grid'
+ * import { EmptyState } from '@hinano/ui/layout'
  *
  * const columns: DataGridColumn<Entry>[] = [
  *   { id: 'key', title: 'Key', value: (entry) => entry.key },
@@ -148,7 +148,7 @@ function compare(a: string | number | undefined, b: string | number | undefined)
  *   )
  * }
  *
- * @see `SplitView` from `@noah/ui/split-view` to show the selected row's
+ * @see `SplitView` from `@hinano/ui/split-view` to show the selected row's
  * details next to the grid.
  */
 export function DataGrid<T>(props: DataGridProps<T>) {

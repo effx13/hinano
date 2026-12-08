@@ -1,5 +1,5 @@
-import { createFrame, h, injectStyle } from '@noah/plugin-kit'
-import type { Cleanup, FrameGlobals, PluginContext, PluginFrame } from '@noah/plugin-kit'
+import { createFrame, h, injectStyle } from '@hinano/plugin-kit'
+import type { Cleanup, FrameGlobals, PluginContext, PluginFrame } from '@hinano/plugin-kit'
 import css from './embed.css?inline'
 import type { Targets } from './targets'
 
@@ -30,16 +30,16 @@ export function renderEmbed<T>(container: HTMLElement, options: EmbedOptions<T>)
     attrs: { 'aria-label': options.pickerLabel },
     on: { change: () => targets.select(Number(select.value)) },
   })
-  const bar = h('label', { className: 'noah-embed-bar' }, options.pickerLabel, select)
-  const body = h('div', { className: 'noah-embed-body' })
+  const bar = h('label', { className: 'hinano-embed-bar' }, options.pickerLabel, select)
+  const body = h('div', { className: 'hinano-embed-body' })
   const heading = h('h2', null, options.empty.title)
   const hints = h(
     'div',
     null,
     options.empty.steps.map((step) => [h('p', null, step.text), h('pre', null, step.code)]),
   )
-  const empty = h('div', { className: 'noah-embed-empty' }, heading, hints)
-  const root = h('div', { className: 'noah-embed' }, bar, body, empty)
+  const empty = h('div', { className: 'hinano-embed-empty' }, heading, hints)
+  const root = h('div', { className: 'hinano-embed' }, bar, body, empty)
   container.appendChild(root)
 
   let frame: PluginFrame | undefined
@@ -81,7 +81,7 @@ export function renderEmbed<T>(container: HTMLElement, options: EmbedOptions<T>)
     // An inline script blocked by the page's CSP never sets `dispose`.
     if (!disposed && frame && !frame.globals.dispose) {
       fail(
-        'The page blocked its script. On pages with a Content Security Policy, load noah with a nonce.',
+        'The page blocked its script. On pages with a Content Security Policy, load hinano with a nonce.',
       )
     }
   }

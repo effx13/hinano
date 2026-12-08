@@ -1,4 +1,4 @@
-import { CloseIcon } from '@noah/ui/icons'
+import { CloseIcon } from '@hinano/ui/icons'
 import { For, Show } from 'solid-js'
 import { createDrag } from '../utils/drag'
 import { useKernel } from './context'

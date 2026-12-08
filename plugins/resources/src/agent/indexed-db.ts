@@ -1,6 +1,6 @@
-import { defineDomain, serialize } from '@noah/agent'
-import { INDEXED_DB_OBJECT_GROUP } from '@noah/protocol'
-import type { DataEntry, DatabaseWithObjectStores, RemoteObject } from '@noah/protocol'
+import { defineDomain, serialize } from '@hinano/agent'
+import { INDEXED_DB_OBJECT_GROUP } from '@hinano/protocol'
+import type { DataEntry, DatabaseWithObjectStores, RemoteObject } from '@hinano/protocol'
 
 function done<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {

@@ -63,14 +63,14 @@ function Leaf(props: { value: unknown }) {
  *
  * @remarks
  * The value must already live in the devtools: use `ObjectTree` or `Value` from
- * `@noah/ui/remote-object` for objects that live in the inspected page.
+ * `@hinano/ui/remote-object` for objects that live in the inspected page.
  * Entries are read with `Object.entries`, so `Map`, `Set`, `Date` and class
  * instances without own enumerable properties appear as `{}`. Circular data is
  * fine as long as the user does not expand it forever, since nothing is
  * rendered before a node opens.
  *
  * @example
- * import { JsonTree } from '@noah/ui/json-tree'
+ * import { JsonTree } from '@hinano/ui/json-tree'
  *
  * <JsonTree value={JSON.parse(responseBody)} expandDepth={2} />
  *

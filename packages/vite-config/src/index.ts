@@ -11,7 +11,7 @@ export interface PackageJson {
   dependencies?: Record<string, string>
   devDependencies?: Record<string, string>
   peerDependencies?: Record<string, string>
-  noah?: {
+  hinano?: {
     plugin?: { id: string; name: string; bundle: string; description?: string; hook?: string }
   }
 }
@@ -31,7 +31,7 @@ interface CommonOptions {
 }
 
 function defines(pkg: PackageJson, extra: Record<string, unknown> = {}) {
-  const entries = Object.entries({ __NOAH_VERSION__: pkg.version, ...extra })
+  const entries = Object.entries({ __HINANO_VERSION__: pkg.version, ...extra })
   return Object.fromEntries(entries.map(([key, value]) => [key, JSON.stringify(value)]))
 }
 
@@ -60,14 +60,14 @@ export function library(
 }
 
 /**
- * What `noah-ui.js` exposes on `window.__NOAH_SHARED__` for lazy plugin and panel bundles:
+ * What `hinano-ui.js` exposes on `window.__HINANO_SHARED__` for lazy plugin and panel bundles:
  * each module's global and the names it carries. Solid keeps only the listed names, so the
  * devtools window pays for what plugins use rather than all of it. Modules without `names`
- * are shared whole. `@noah/protocol`, `@noah/agent` and `@noah/hooks` come from `noah.js`.
+ * are shared whole. `@hinano/protocol`, `@hinano/agent` and `@hinano/hooks` come from `hinano.js`.
  */
 export const sharedRuntime: Record<string, { global: string; names?: string[] }> = {
   'solid-js': {
-    global: '__NOAH_SHARED__.solid',
+    global: '__HINANO_SHARED__.solid',
     names: [
       'For',
       'Index',
@@ -91,7 +91,7 @@ export const sharedRuntime: Record<string, { global: string; names?: string[] }>
     ],
   },
   'solid-js/web': {
-    global: '__NOAH_SHARED__.solidWeb',
+    global: '__HINANO_SHARED__.solidWeb',
     names: [
       'addEventListener',
       'className',
@@ -110,11 +110,11 @@ export const sharedRuntime: Record<string, { global: string; names?: string[] }>
     ],
   },
   'solid-js/store': {
-    global: '__NOAH_SHARED__.solidStore',
+    global: '__HINANO_SHARED__.solidStore',
     names: ['createStore', 'produce', 'reconcile', 'unwrap'],
   },
-  '@noah/plugin-kit': {
-    global: '__NOAH_SHARED__.pluginKit',
+  '@hinano/plugin-kit': {
+    global: '__HINANO_SHARED__.pluginKit',
     names: [
       'copyText',
       'createDisposables',
@@ -138,27 +138,27 @@ export const sharedRuntime: Record<string, { global: string; names?: string[] }>
       'waitFor',
     ],
   },
-  '@noah/protocol': { global: '__NOAH_SHARED__.protocol' },
-  '@noah/agent': { global: '__NOAH_SHARED__.agent' },
-  '@noah/hooks': { global: '__NOAH_SHARED__.hooks' },
-  '@noah/ui/icons': { global: '__NOAH_SHARED__.uiIcons' },
-  '@noah/ui/layout': { global: '__NOAH_SHARED__.uiLayout' },
-  '@noah/ui/toolbar': { global: '__NOAH_SHARED__.uiToolbar' },
-  '@noah/ui/split-view': { global: '__NOAH_SHARED__.uiSplitView' },
-  '@noah/ui/json-tree': { global: '__NOAH_SHARED__.uiJsonTree' },
-  '@noah/ui/remote-object': { global: '__NOAH_SHARED__.uiRemoteObject' },
+  '@hinano/protocol': { global: '__HINANO_SHARED__.protocol' },
+  '@hinano/agent': { global: '__HINANO_SHARED__.agent' },
+  '@hinano/hooks': { global: '__HINANO_SHARED__.hooks' },
+  '@hinano/ui/icons': { global: '__HINANO_SHARED__.uiIcons' },
+  '@hinano/ui/layout': { global: '__HINANO_SHARED__.uiLayout' },
+  '@hinano/ui/toolbar': { global: '__HINANO_SHARED__.uiToolbar' },
+  '@hinano/ui/split-view': { global: '__HINANO_SHARED__.uiSplitView' },
+  '@hinano/ui/json-tree': { global: '__HINANO_SHARED__.uiJsonTree' },
+  '@hinano/ui/remote-object': { global: '__HINANO_SHARED__.uiRemoteObject' },
 }
 
-const SHARED_MODULE = 'virtual:noah-shared'
+const SHARED_MODULE = 'virtual:hinano-shared'
 const RESOLVED = `\0${SHARED_MODULE}`
 
 /**
- * Provides `virtual:noah-shared`, whose default export is the object `noah-ui.js` assigns
- * to `window.__NOAH_SHARED__`, built from {@link sharedRuntime}.
+ * Provides `virtual:hinano-shared`, whose default export is the object `hinano-ui.js` assigns
+ * to `window.__HINANO_SHARED__`, built from {@link sharedRuntime}.
  */
 export function sharedRuntimeProvider(): PluginOption {
   return {
-    name: 'noah:shared-runtime',
+    name: 'hinano:shared-runtime',
     resolveId: (id) => (id === SHARED_MODULE ? RESOLVED : undefined),
     load(id) {
       if (id !== RESOLVED) return undefined
@@ -179,13 +179,13 @@ export function sharedRuntimeProvider(): PluginOption {
   }
 }
 
-// A plugin bundle that imports a name noah-ui.js does not share would get `undefined`.
+// A plugin bundle that imports a name hinano-ui.js does not share would get `undefined`.
 function sharedImportCheck(): PluginOption {
   const curated = Object.keys(sharedRuntime).filter((name) => sharedRuntime[name]!.names)
   const escaped = curated.map((name) => name.replace(/[/.]/g, '\\$&')).join('|')
   const pattern = new RegExp(`import\\s*\\{([^}]*)\\}\\s*from\\s*["'](${escaped})["']`, 'g')
   return {
-    name: 'noah:shared-imports',
+    name: 'hinano:shared-imports',
     enforce: 'post',
     transform(code, id) {
       for (const [, list = '', module = ''] of code.matchAll(pattern)) {
@@ -197,7 +197,7 @@ function sharedImportCheck(): PluginOption {
             .split(/\s+as\s+/)[0]
           if (name && !part.trim().startsWith('type ') && !allowed.includes(name)) {
             this.error(
-              `${id} imports ${name} from ${module}, which noah-ui.js does not share. Add it to sharedRuntime in @noah/vite-config.`,
+              `${id} imports ${name} from ${module}, which hinano-ui.js does not share. Add it to sharedRuntime in @hinano/vite-config.`,
             )
           }
         }
@@ -212,11 +212,11 @@ const EXPORT_ALL_LOOP = /for \(var name in all\)(\s*\{)?\s*__defProp\(/
 // to `Object.prototype` and then fails on them. Script-tag bundles run on any page.
 function ownExportsOnly(): PluginOption {
   return {
-    name: 'noah:own-exports-only',
+    name: 'hinano:own-exports-only',
     renderChunk(code) {
       if (!code.includes('var __exportAll')) return null
       if (!EXPORT_ALL_LOOP.test(code)) {
-        this.error('Rolldown changed __exportAll; update ownExportsOnly in @noah/vite-config.')
+        this.error('Rolldown changed __exportAll; update ownExportsOnly in @hinano/vite-config.')
       }
       return {
         code: code.replace(
@@ -264,7 +264,7 @@ export function bundle(
       license: { fileName: `${options.fileName}.licenses.md` },
       lib: {
         entry: options.entry,
-        name: options.name ?? '__noah_bundle__',
+        name: options.name ?? '__hinano_bundle__',
         formats: ['iife'],
         fileName: () => `${options.fileName}.js`,
       },
@@ -279,7 +279,7 @@ export function bundle(
 
 /**
  * Builds a plugin's lazily loaded panel (`src/lazy.tsx`) as `dist/lazy.bundle.js`, an IIFE
- * that sets `window.__NOAH_PANELS__[id]` and reads its runtime from `noah-ui.js`. The
+ * that sets `window.__HINANO_PANELS__[id]` and reads its runtime from `hinano-ui.js`. The
  * devtools build copies it next to the lazy plugins and points the plugin's
  * `import('./lazy')` at it.
  */
@@ -287,7 +287,7 @@ export function panelBundle(options: CommonOptions & { id: string; entry?: strin
   return bundle({
     ...options,
     entry: options.entry ?? 'src/lazy.tsx',
-    name: `__NOAH_PANELS__.${options.id}`,
+    name: `__HINANO_PANELS__.${options.id}`,
     fileName: 'lazy.bundle',
     shared: true,
   })
@@ -363,7 +363,7 @@ export function frameLicenses(options: {
   vendored?: string[]
 }): PluginOption {
   return {
-    name: 'noah:frame-licenses',
+    name: 'hinano:frame-licenses',
     apply: 'build',
     closeBundle() {
       const frameFile = join(options.frameDir, 'frame.licenses.md')

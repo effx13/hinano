@@ -1,4 +1,4 @@
-import type { BoxModel } from '@noah/protocol'
+import type { BoxModel } from '@hinano/protocol'
 import { isIgnored } from './nodes'
 
 interface Rect {
@@ -147,14 +147,14 @@ function describe(node: Node): string {
 }
 
 function fromDevtools(event: Event): boolean {
-  return event.composedPath().some((target) => (target as Element).localName === 'noah-devtools')
+  return event.composedPath().some((target) => (target as Element).localName === 'hinano-devtools')
 }
 
 /** The deepest page element at a viewport point, entering open shadow roots and same-origin frames. */
 export function elementAt(doc: Document, x: number, y: number): Element | undefined {
   let element = doc
     .elementsFromPoint(x, y)
-    .find((candidate) => !isIgnored(candidate) && !candidate.closest('noah-devtools'))
+    .find((candidate) => !isIgnored(candidate) && !candidate.closest('hinano-devtools'))
 
   while (element) {
     const shadow = element.shadowRoot
@@ -254,7 +254,7 @@ export function createOverlay(win: Window & typeof globalThis, options: OverlayO
   let swallowUntil = 0
 
   const create = () => {
-    host = doc.createElement('noah-overlay')
+    host = doc.createElement('hinano-overlay')
     host.style.cssText = HOST_STYLE
     const shadow = host.attachShadow({ mode: 'open' })
 

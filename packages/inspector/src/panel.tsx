@@ -1,16 +1,16 @@
-import type { PluginContext } from '@noah/plugin-kit'
-import type { NodeId } from '@noah/protocol'
-import { ChevronDownIcon, ChevronRightIcon, InspectIcon } from '@noah/ui/icons'
-import { JsonTree } from '@noah/ui/json-tree'
-import { EmptyState, Section } from '@noah/ui/layout'
-import { SplitView } from '@noah/ui/split-view'
-import { Toolbar, ToolbarButton, ToolbarDivider } from '@noah/ui/toolbar'
+import type { PluginContext } from '@hinano/plugin-kit'
+import type { NodeId } from '@hinano/protocol'
+import { ChevronDownIcon, ChevronRightIcon, InspectIcon } from '@hinano/ui/icons'
+import { JsonTree } from '@hinano/ui/json-tree'
+import { EmptyState, Section } from '@hinano/ui/layout'
+import { SplitView } from '@hinano/ui/split-view'
+import { Toolbar, ToolbarButton, ToolbarDivider } from '@hinano/ui/toolbar'
 import { createMemo, createSignal, For, Index, onCleanup, Show } from 'solid-js'
 import type { InspectorAdapter, InspectorSection } from './adapter'
 import { findByElement, flattenTree, identityOf, isEditable, parseLike, pathTo, safe } from './tree'
 
 const POLL_MS = 1000
-const SLOT = '__noah_inspector_value__'
+const SLOT = '__hinano_inspector_value__'
 const REVEAL = 'elements.revealObject'
 
 type Host = Record<string, unknown>
@@ -169,7 +169,7 @@ export function ComponentInspector<N extends object>(props: {
     try {
       const { result } = await session.send('Runtime.evaluate', {
         expression: SLOT,
-        objectGroup: 'noah-inspector',
+        objectGroup: 'hinano-inspector',
       })
       return result.objectId
     } finally {
@@ -240,7 +240,7 @@ export function ComponentInspector<N extends object>(props: {
       try {
         const { object } = await session.send('DOM.resolveNode', {
           nodeId,
-          objectGroup: 'noah-inspector',
+          objectGroup: 'hinano-inspector',
         })
         if (!object.objectId) return
         await session.send('Runtime.callFunctionOn', {

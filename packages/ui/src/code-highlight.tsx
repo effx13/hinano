@@ -368,8 +368,8 @@ const MAX_LINE = 4000
  * never wrap.
  *
  * @example
- * import { injectStyle } from '@noah/plugin-kit'
- * import { CodeViewer, codeLanguage, codeViewerStyles } from '@noah/ui/code-highlight'
+ * import { injectStyle } from '@hinano/plugin-kit'
+ * import { CodeViewer, codeLanguage, codeViewerStyles } from '@hinano/ui/code-highlight'
  *
  * render(container, context) {
  *   const removeStyle = injectStyle(context.ui.root, codeViewerStyles + css, context.ui.nonce)
@@ -392,7 +392,7 @@ const MAX_LINE = 4000
  *   current={current()}
  * />
  *
- * @see `CodeView` from `@noah/ui/layout` for a lighter, unhighlighted view of
+ * @see `CodeView` from `@hinano/ui/layout` for a lighter, unhighlighted view of
  * short text.
  */
 export function CodeViewer(props: CodeViewerProps) {
@@ -527,7 +527,7 @@ export function CodeViewer(props: CodeViewerProps) {
 
 /**
  * CSS for {@link CodeViewer} and the `hl-*` classes returned by
- * {@link segments}. Colors come from the `--noah-*` theme tokens, so it follows
+ * {@link segments}. Colors come from the `--hinano-*` theme tokens, so it follows
  * the light and dark themes.
  *
  * @remarks
@@ -538,17 +538,17 @@ export function CodeViewer(props: CodeViewerProps) {
  * const removeStyle = injectStyle(context.ui.root, codeViewerStyles + css, context.ui.nonce)
  */
 export const codeViewerStyles = `
-.hl-scroll{position:relative;height:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;font-family:var(--noah-font-mono);font-size:12px}
+.hl-scroll{position:relative;height:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;font-family:var(--hinano-font-mono);font-size:12px}
 .hl-inner{position:relative;min-width:100%}
 .hl-probe{position:absolute;visibility:hidden;white-space:pre}
 .hl-line{position:absolute;left:0;right:0;display:flex;height:${LINE_HEIGHT}px;line-height:${LINE_HEIGHT}px;white-space:pre}
-.hl-gutter{position:sticky;left:0;z-index:1;flex:none;padding-left:4px;padding-right:1ch;text-align:right;color:var(--noah-muted);background:var(--noah-bg);border-right:1px solid var(--noah-bg-alt);margin-right:1ch;user-select:none;-webkit-user-select:none}
-.hl-comment{color:var(--noah-null);font-style:italic}
-.hl-string{color:var(--noah-string)}
-.hl-num{color:var(--noah-number)}
-.hl-keyword,.hl-tag{color:var(--noah-keyword)}
-.hl-attr,.hl-prop{color:var(--noah-name)}
+.hl-gutter{position:sticky;left:0;z-index:1;flex:none;padding-left:4px;padding-right:1ch;text-align:right;color:var(--hinano-muted);background:var(--hinano-bg);border-right:1px solid var(--hinano-bg-alt);margin-right:1ch;user-select:none;-webkit-user-select:none}
+.hl-comment{color:var(--hinano-null);font-style:italic}
+.hl-string{color:var(--hinano-string)}
+.hl-num{color:var(--hinano-number)}
+.hl-keyword,.hl-tag{color:var(--hinano-keyword)}
+.hl-attr,.hl-prop{color:var(--hinano-name)}
 .hl-match{background:rgb(255 213 0 / 0.35);border-radius:2px}
 .hl-current{background:rgb(255 150 0 / 0.75);outline:1px solid rgb(255 150 0)}
-.hl-cut{color:var(--noah-muted);font-style:italic}
+.hl-cut{color:var(--hinano-muted);font-style:italic}
 `

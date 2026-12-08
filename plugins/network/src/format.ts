@@ -1,4 +1,4 @@
-import type { ResourceType } from '@noah/protocol'
+import type { ResourceType } from '@hinano/protocol'
 import type { NetworkEntry } from './store'
 
 export type Category =

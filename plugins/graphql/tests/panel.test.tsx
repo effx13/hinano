@@ -1,5 +1,5 @@
-import type { PluginContext } from '@noah/plugin-kit'
-import type { NetworkEntry, NetworkService } from '@noah/plugin-network'
+import type { PluginContext } from '@hinano/plugin-kit'
+import type { NetworkEntry, NetworkService } from '@hinano/plugin-network'
 import { render } from 'solid-js/web'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GraphQLPanel } from '../src/panel'

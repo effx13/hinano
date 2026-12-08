@@ -165,7 +165,7 @@ describe('browser', () => {
   it('namespaces storage', () => {
     const storage = createStorage('test')
     storage.set('key', { a: 1 })
-    expect(localStorage.getItem('noah:test:key')).toBe('{"a":1}')
+    expect(localStorage.getItem('hinano:test:key')).toBe('{"a":1}')
     expect(storage.get('key', null)).toEqual({ a: 1 })
     expect(storage.get('missing', 5)).toBe(5)
   })

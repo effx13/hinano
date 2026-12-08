@@ -9,7 +9,7 @@
   onMount(() => {
     let release
     let cancelled = false
-    import('@noah/devtools').then((devtools) => {
+    import('@hinano/devtools').then((devtools) => {
       if (!cancelled) release = devtools.mount({ defaultOpen, theme, plugins, nonce })
     })
     return () => {

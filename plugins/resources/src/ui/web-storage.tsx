@@ -1,4 +1,4 @@
-import type { Session, StorageId } from '@noah/protocol'
+import type { Session, StorageId } from '@hinano/protocol'
 import type { Accessor } from 'solid-js'
 import { createSignal, onCleanup } from 'solid-js'
 import { Notice } from './common'

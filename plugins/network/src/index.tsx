@@ -1,6 +1,6 @@
-import { definePlugin, lazy, mountLazy } from '@noah/plugin-kit'
-import type { NoahPlugin, Unsubscribe } from '@noah/plugin-kit'
-import type { RequestId } from '@noah/protocol'
+import { definePlugin, lazy, mountLazy } from '@hinano/plugin-kit'
+import type { HinanoPlugin, Unsubscribe } from '@hinano/plugin-kit'
+import type { RequestId } from '@hinano/protocol'
 import { createSignal } from 'solid-js'
 import { render } from 'solid-js/web'
 import { networkDomain } from './agent'
@@ -28,8 +28,8 @@ export type { NetworkEntry, NetworkMessage, ResponseBody } from './store'
  * `init({ defaults: false })`), in which case `wait` never resolves.
  *
  * @example
- * import { definePlugin } from '@noah/plugin-kit'
- * import type {} from '@noah/plugin-network'
+ * import { definePlugin } from '@hinano/plugin-kit'
+ * import type {} from '@hinano/plugin-network'
  *
  * export const slowRequests = definePlugin({
  *   id: 'slow-requests',
@@ -87,8 +87,8 @@ export interface NetworkService {
   getRequestPostData(requestId: RequestId): Promise<string>
 }
 
-declare module '@noah/plugin-kit' {
-  interface NoahServices {
+declare module '@hinano/plugin-kit' {
+  interface HinanoServices {
     /**
      * Captured requests from the Network panel, provided by {@link networkPlugin}.
      *
@@ -106,7 +106,7 @@ const PRESERVE_LOG = 'preserveLog'
  * `fetch`.
  *
  * It is one of the default panels, so `init()` already adds it. Call the factory yourself
- * only when starting with `init({ defaults: false })` or composing noah with `createNoah`.
+ * only when starting with `init({ defaults: false })` or composing hinano with `createHinano`.
  *
  * Besides the tab, the plugin:
  * - installs {@link networkDomain} in the page agent, which captures requests even while the
@@ -114,19 +114,19 @@ const PRESERVE_LOG = 'preserveLog'
  * - provides the {@link NetworkService} as the `network` service during `setup`;
  * - shows the number of failed requests (network errors and HTTP 4xx/5xx) as the tab badge;
  * - adds a "Preserve log" switch to the Settings panel, saved in the plugin storage under
- *   `preserveLog` (`localStorage` key `noah:plugin:network:preserveLog`). It is off by default,
+ *   `preserveLog` (`localStorage` key `hinano:plugin:network:preserveLog`). It is off by default,
  *   so the list clears when the page navigates or calls `history.pushState`.
  *
- * @returns A new plugin instance with id `network`. Create one per noah instance.
+ * @returns A new plugin instance with id `network`. Create one per hinano instance.
  *
  * @example
- * import { init, consolePlugin, networkPlugin } from '@noah/devtools'
+ * import { init, consolePlugin, networkPlugin } from '@hinano/devtools'
  *
  * init({ defaults: false, plugins: [consolePlugin(), networkPlugin()] })
  *
  * @see {@link NetworkService} to read the captured requests from another plugin.
  */
-export function networkPlugin(): NoahPlugin {
+export function networkPlugin(): HinanoPlugin {
   let store: NetworkStore | undefined
 
   return definePlugin({

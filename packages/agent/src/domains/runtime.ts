@@ -1,4 +1,4 @@
-import type { CallArgument, ExceptionDetails, RemoteObject, RemoteObjectId } from '@noah/protocol'
+import type { CallArgument, ExceptionDetails, RemoteObject, RemoteObjectId } from '@hinano/protocol'
 import { hookConsole } from '../console-hook'
 import { defineDomain } from '../domain'
 import type { AgentEvent } from '../domain'

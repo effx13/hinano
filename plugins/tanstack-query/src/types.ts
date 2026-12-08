@@ -1,4 +1,4 @@
-import type { FrameGlobals } from '@noah/plugin-kit'
+import type { FrameGlobals } from '@hinano/plugin-kit'
 import type { QueryClient, onlineManager } from '@tanstack/query-core'
 
 export type OnlineManager = typeof onlineManager

@@ -1,7 +1,7 @@
 {
-  "name": "@noah/solid",
+  "name": "@hinano/solid",
   "version": "0.0.0",
-  "description": "Drop-in <NoahDevtools /> for Solid apps, removed from production builds",
+  "description": "Drop-in <HinanoDevtools /> for Solid apps, removed from production builds",
   "license": "MIT",
   "files": [
     "dist"
@@ -28,11 +28,11 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@noah/devtools": "workspace:*",
-    "@noah/hooks": "workspace:*"
+    "@hinano/devtools": "workspace:*",
+    "@hinano/hooks": "workspace:*"
   },
   "devDependencies": {
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "solid-js": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",

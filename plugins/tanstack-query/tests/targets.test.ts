@@ -30,7 +30,7 @@ describe('targets', () => {
 
   it('collects values assigned to a global in order', () => {
     const targets = createTargets<object>()
-    const name = `__noahTargetTest${Date.now()}`
+    const name = `__hinanoTargetTest${Date.now()}`
     const off = collectGlobal(targets, name)
     const host = globalThis as unknown as Record<string, unknown>
 

@@ -16,7 +16,7 @@ export function Devtools() {
   }
 
   return (
-    <div class="noah" data-theme={kernel.theme()}>
+    <div class="hinano" data-theme={kernel.theme()}>
       <div class="stage" style={stageStyle()}>
         <Show when={!kernel.settings.open}>
           <Launcher />

@@ -1,6 +1,6 @@
-// Checks that noah and a hostile page leave each other alone: page CSS that targets every
+// Checks that hinano and a hostile page leave each other alone: page CSS that targets every
 // element, an RTL document, prototype pollution and a body swap must not break the UI, and
-// noah must not leak styles, events or unexpected globals into the page.
+// hinano must not leak styles, events or unexpected globals into the page.
 // Usage: start `pnpm dev isolation`, then `node examples/isolation/e2e/run.mjs`.
 import { mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { launch, PAGE_HELPERS, sleep } from '../../tanstack/e2e/cdp.mjs'
 
 const origin = process.env.ORIGIN ?? 'http://localhost:5311'
-const shots = process.env.SHOTS ?? join(tmpdir(), 'noah-isolation-e2e')
+const shots = process.env.SHOTS ?? join(tmpdir(), 'hinano-isolation-e2e')
 mkdirSync(shots, { recursive: true })
 
 let failures = 0
@@ -18,13 +18,13 @@ const check = (name, ok, detail = '') => {
 }
 
 const EXPECTED_GLOBALS = new Set([
-  'Noah',
-  '__NOAH__',
-  '__NOAH_SHARED__',
-  '__NOAH_UI__',
-  '__NOAH_PANELS__',
-  '__NOAH_HOOKS__',
-  '__NOAH_PLUGINS__',
+  'Hinano',
+  '__HINANO__',
+  '__HINANO_SHARED__',
+  '__HINANO_UI__',
+  '__HINANO_PANELS__',
+  '__HINANO_HOOKS__',
+  '__HINANO_PLUGINS__',
   '__REACT_DEVTOOLS_GLOBAL_HOOK__',
   '__VUE_DEVTOOLS_GLOBAL_HOOK__',
   '__PREACT_DEVTOOLS__',
@@ -36,11 +36,11 @@ const PAGE_GLOBALS = new Set([
   '__before',
   '__pageEvents',
   '__probe',
-  '__noah',
+  '__hinano',
   '__frame',
   '__center',
   '__inFrame',
-  '__inNoah',
+  '__inHinano',
 ])
 
 const browser = await launch({ port: Number(process.env.PORT ?? 9411), shots })
@@ -49,32 +49,32 @@ const { evaluate, tap, waitFor, screenshot, type } = browser
 try {
   await browser.goto(`${origin}/`)
   await evaluate(PAGE_HELPERS)
-  await waitFor(`Noah.get() && __noah().querySelector('.launcher')`)
+  await waitFor(`Hinano.get() && __hinano().querySelector('.launcher')`)
 
-  const launcher = await evaluate(`__inNoah('.launcher')`)
+  const launcher = await evaluate(`__inHinano('.launcher')`)
   check(
     'launcher is visible and on top',
     await evaluate(
-      `(() => { const [x, y] = ${JSON.stringify(launcher)}; return document.elementFromPoint(x, y)?.localName === 'noah-devtools' })()`,
+      `(() => { const [x, y] = ${JSON.stringify(launcher)}; return document.elementFromPoint(x, y)?.localName === 'hinano-devtools' })()`,
     ),
   )
   check(
     'host sits outside the body',
     await evaluate(
-      `document.querySelector('noah-devtools').parentElement === document.documentElement`,
+      `document.querySelector('hinano-devtools').parentElement === document.documentElement`,
     ),
   )
   await tap(launcher)
-  await waitFor(`__noah().querySelector('.panel')?.getBoundingClientRect().height > 200`)
+  await waitFor(`__hinano().querySelector('.panel')?.getBoundingClientRect().height > 200`)
 
   const styles = await evaluate(`(() => {
-    const root = __noah().querySelector('.noah')
+    const root = __hinano().querySelector('.hinano')
     const style = getComputedStyle(root)
     return {
       font: style.fontFamily,
       color: style.color,
       direction: style.direction,
-      bg: style.getPropertyValue('--noah-bg').trim(),
+      bg: style.getPropertyValue('--hinano-bg').trim(),
       lineHeight: style.lineHeight,
       fontSize: style.fontSize,
     }
@@ -88,8 +88,8 @@ try {
   await evaluate(
     `Object.assign(window.__pageEvents, { keydown: 0, click: 0, focusin: 0, input: 0 })`,
   )
-  await tap(await waitFor(`__inNoah('.tab', 'Console')`))
-  await tap(await waitFor(`__inNoah('.prompt textarea')`))
+  await tap(await waitFor(`__inHinano('.tab', 'Console')`))
+  await tap(await waitFor(`__inHinano('.prompt textarea')`))
   await type('[1, 2, 3].length + ({}).polluted.length')
   await browser.send('Input.dispatchKeyEvent', {
     type: 'keyDown',
@@ -106,14 +106,14 @@ try {
   await sleep(400)
   const events = await evaluate(`({ ...window.__pageEvents })`)
   check(
-    'typing and tapping in noah does not reach page listeners',
+    'typing and tapping in hinano does not reach page listeners',
     Object.values(events).every((count) => count === 0),
     JSON.stringify(events),
   )
   check(
     'console works with a polluted Object and Array prototype',
     await evaluate(
-      `[...__noah().querySelectorAll('.console-message, .message')].some((e) => e.textContent.trim().endsWith('7'))`,
+      `[...__hinano().querySelectorAll('.console-message, .message')].some((e) => e.textContent.trim().endsWith('7'))`,
     ),
   )
 
@@ -137,7 +137,7 @@ try {
     `Object.getOwnPropertyNames(window).filter((name) => !window.__before.includes(name))`,
   )
   const unexpected = added.filter((name) => !EXPECTED_GLOBALS.has(name) && !PAGE_GLOBALS.has(name))
-  check('noah adds only its documented globals', unexpected.length === 0, unexpected.join(', '))
+  check('hinano adds only its documented globals', unexpected.length === 0, unexpected.join(', '))
 
   const page = await evaluate(`(() => {
     const style = getComputedStyle(document.getElementById('probe'))
@@ -158,20 +158,22 @@ try {
   check('page does not scroll sideways', page.width <= 390, String(page.width))
   await screenshot('console')
 
-  await tap(await waitFor(`__inNoah('.tab', 'Elements')`))
-  await waitFor(`__noah().querySelector('.el-row')`)
-  await tap(await waitFor(`__inNoah('[aria-label="Select an element in the page"]')`))
+  await tap(await waitFor(`__inHinano('.tab', 'Elements')`))
+  await waitFor(`__hinano().querySelector('.el-row')`)
+  await tap(await waitFor(`__inHinano('[aria-label="Select an element in the page"]')`))
   await sleep(200)
   await tap(await evaluate(`__center(document.querySelector('h1'))`))
   await sleep(400)
   check(
     'picking works through page CSS',
-    /^\s*<h1/.test(await evaluate(`__noah().querySelector('.el-row.selected')?.textContent ?? ''`)),
+    /^\s*<h1/.test(
+      await evaluate(`__hinano().querySelector('.el-row.selected')?.textContent ?? ''`),
+    ),
   )
   check(
     'element highlight overlay survives page CSS',
     await evaluate(`(() => {
-      const host = document.querySelector('noah-overlay')
+      const host = document.querySelector('hinano-overlay')
       if (!host) return false
       const style = getComputedStyle(host)
       const box = [...host.shadowRoot.children].find((e) => e.getBoundingClientRect().height > 0)
@@ -185,7 +187,7 @@ try {
   check(
     'devtools survive the page replacing its body',
     await evaluate(
-      `document.querySelector('noah-devtools')?.isConnected && __noah().querySelector('.panel').getBoundingClientRect().height > 200`,
+      `document.querySelector('hinano-devtools')?.isConnected && __hinano().querySelector('.panel').getBoundingClientRect().height > 200`,
     ),
   )
   check(

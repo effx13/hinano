@@ -1,7 +1,7 @@
-import { createAgent, runtimeDomain } from '@noah/agent'
-import type { Agent } from '@noah/agent'
-import { createMemoryTransportPair, createSession } from '@noah/protocol'
-import type { DOMNode, EventName, ProtocolEvents, Session } from '@noah/protocol'
+import { createAgent, runtimeDomain } from '@hinano/agent'
+import type { Agent } from '@hinano/agent'
+import { createMemoryTransportPair, createSession } from '@hinano/protocol'
+import type { DOMNode, EventName, ProtocolEvents, Session } from '@hinano/protocol'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { elementsDomain } from '../src/agent'
 import { MAX_CHILDREN } from '../src/page/nodes'
@@ -44,7 +44,7 @@ beforeEach(() => {
     <main id="main" class="app">
       <p id="text">hello</p>
       <ul id="list"><li class="item">a</li><li class="item">b</li></ul>
-      <noah-devtools></noah-devtools>
+      <hinano-devtools></hinano-devtools>
     </main>`
   agent = createAgent({ domains: [runtimeDomain, elementsDomain] })
   const [client, server] = createMemoryTransportPair()
@@ -87,7 +87,7 @@ describe('elements agent', () => {
     expect(find(again.root, byId('main'))!.nodeId).toBe(main.nodeId)
   })
 
-  it('hides noah hosts and whitespace text', async () => {
+  it('hides hinano hosts and whitespace text', async () => {
     const root = await open()
     const main = find(root, byId('main'))!
     await session.send('DOM.requestChildNodes', { nodeId: main.nodeId })

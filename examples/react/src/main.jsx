@@ -51,7 +51,7 @@ function DoneCount({ todos }) {
 function App() {
   const [theme, setTheme] = useState('light')
   const [todos, setTodos] = useState([
-    { id: 1, text: 'Load noah before React', done: true },
+    { id: 1, text: 'Load hinano before React', done: true },
     { id: 2, text: 'Open the React tab', done: false },
     { id: 3, text: 'Record a profile', done: false },
   ])

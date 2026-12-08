@@ -1,5 +1,5 @@
 {
-  "name": "@noah-examples/resources",
+  "name": "@hinano-examples/resources",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,7 @@
     "e2e": "node e2e/run.mjs"
   },
   "dependencies": {
-    "@noah/devtools": "workspace:*"
+    "@hinano/devtools": "workspace:*"
   },
   "devDependencies": {
     "vite": "catalog:"

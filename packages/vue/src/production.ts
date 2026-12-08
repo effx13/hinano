@@ -1,2 +1,2 @@
-export { NoahDevtools, NoahPlugin } from './devtools'
-export type { NoahVueOptions } from './devtools'
+export { HinanoDevtools, HinanoPlugin } from './devtools'
+export type { HinanoVueOptions } from './devtools'

@@ -1,5 +1,5 @@
-import type { VueHookHandle } from '@noah/hooks'
-import type { InspectorAdapter, InspectorSection } from '@noah/inspector'
+import type { VueHookHandle } from '@hinano/hooks'
+import type { InspectorAdapter, InspectorSection } from '@hinano/inspector'
 
 export interface VNode {
   type: unknown
@@ -214,7 +214,7 @@ export function vueAdapter(
     empty: {
       title: 'No Vue apps on this page',
       description:
-        'Vue 3 apps show up here once mounted. noah has to load before Vue for development details; production builds are found by scanning the page.',
+        'Vue 3 apps show up here once mounted. hinano has to load before Vue for development details; production builds are found by scanning the page.',
     },
   }
 }

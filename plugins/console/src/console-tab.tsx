@@ -1,9 +1,9 @@
-import type { RemoteObject, Session } from '@noah/protocol'
+import type { RemoteObject, Session } from '@hinano/protocol'
 import { createEffect, createMemo, createSignal, For, on } from 'solid-js'
-import { ClearIcon } from '@noah/ui/icons'
+import { ClearIcon } from '@hinano/ui/icons'
 import { ConsoleMessage } from './message'
 import { Prompt } from './prompt'
-import { NodeLinkContext, SessionContext } from '@noah/ui/remote-object'
+import { NodeLinkContext, SessionContext } from '@hinano/ui/remote-object'
 import { entryText } from './store'
 import type { ConsoleStore, Level } from './store'
 

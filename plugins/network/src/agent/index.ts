@@ -1,5 +1,5 @@
-import { defineDomain, disguise } from '@noah/agent'
-import type { Cookie } from '@noah/protocol'
+import { defineDomain, disguise } from '@hinano/agent'
+import type { Cookie } from '@hinano/protocol'
 import { decodeBody } from './body'
 import { patchBeacon, patchFetch, patchXhr } from './http'
 import { createRecorder, now } from './recorder'
@@ -8,11 +8,11 @@ import { patchEventSource, patchWebSocket } from './sockets'
 
 type Win = typeof globalThis
 
-function noahFiles(target: Win): string[] | undefined {
+function hinanoFiles(target: Win): string[] | undefined {
   const script = target.document?.currentScript as HTMLScriptElement | null | undefined
   if (script?.tagName !== 'SCRIPT' || !script.src) return undefined
   const base = script.src.replace(/[^/]*$/, '')
-  return [`${base}plugins/`, `${base}noah-ui.js`]
+  return [`${base}plugins/`, `${base}hinano-ui.js`]
 }
 
 function readCookies(target: Win): Cookie[] {
@@ -74,10 +74,10 @@ function watchNavigation(target: Win, onChange: (url: string) => void): () => vo
  *
  * @remarks
  * Headers, bodies and socket messages are captured only from the moment the domain is
- * installed, so start noah as early as possible (first in `<head>` for the script tag).
+ * installed, so start hinano as early as possible (first in `<head>` for the script tag).
  * Requests that happened earlier still appear from Resource Timing, but with less detail. The
  * agent keeps at most 500 requests, 500 messages per socket, 1 MB of text and 256 KB of binary
- * data per body. Lazily loaded noah plugin bundles are left out of the list. Uninstalling
+ * data per body. Lazily loaded hinano plugin bundles are left out of the list. Uninstalling
  * restores the original globals.
  */
 export const networkDomain = defineDomain(({ target, emit }) => {
@@ -103,7 +103,7 @@ export const networkDomain = defineDomain(({ target, emit }) => {
         patchEventSource(target, recorder),
         observeResources(target, recorder, {
           fetch: originalFetch,
-          ignorePrefixes: noahFiles(target),
+          ignorePrefixes: hinanoFiles(target),
           installedAt,
         }),
         watchNavigation(target, (url) => emit('Network.navigated', { url, timestamp: now() })),

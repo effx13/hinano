@@ -1,6 +1,6 @@
-# @noah/ui
+# @hinano/ui
 
-Solid components and theme tokens shared by noah panels: object viewer, toolbar, split view, data grid, JSON tree, tabs, code view and icons.
+Solid components and theme tokens shared by hinano panels: object viewer, toolbar, split view, data grid, JSON tree, tabs, code view and icons.
 
 Each component is its own entry, and `mountComponent` lets plain JavaScript plugins use them too.
 

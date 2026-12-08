@@ -1,7 +1,7 @@
 const probe = document.getElementById('probe')!
 const style = getComputedStyle(probe)
 
-// What the page looked like before noah rendered anything, for the e2e to compare against.
+// What the page looked like before hinano rendered anything, for the e2e to compare against.
 ;(window as unknown as Record<string, unknown>).__probe = {
   color: style.color,
   font: style.fontFamily,

@@ -37,7 +37,7 @@ document.querySelector('.actions')?.addEventListener('click', (event) => {
 })
 
 const bookmarklet = document.getElementById('bookmarklet') as HTMLAnchorElement
-const src = new URL('/noah.js', location.href).href
+const src = new URL('/hinano.js', location.href).href
 bookmarklet.href = `javascript:(function(){var s=document.createElement('script');s.src='${src}';document.body.appendChild(s)})()`
 
 console.info('demo ready')

@@ -1,4 +1,4 @@
-import type { EventName, MethodName, ParamsOf, ProtocolEvents, ResultOf } from '@noah/protocol'
+import type { EventName, MethodName, ParamsOf, ProtocolEvents, ResultOf } from '@hinano/protocol'
 import type { ObjectStore } from './object-store'
 
 /** A protocol event as a domain stores and replays it. */
@@ -130,10 +130,10 @@ export interface DomainFactory {
  *
  * @example
  * ```ts
- * import { defineDomain } from '@noah/agent'
- * import type { AgentEvent } from '@noah/agent'
+ * import { defineDomain } from '@hinano/agent'
+ * import type { AgentEvent } from '@hinano/agent'
  *
- * declare module '@noah/protocol' {
+ * declare module '@hinano/protocol' {
  *   interface ProtocolMethods {
  *     'Todo.enable': { params: Record<string, never>; result: Record<string, never> }
  *     'Todo.disable': { params: Record<string, never>; result: Record<string, never> }

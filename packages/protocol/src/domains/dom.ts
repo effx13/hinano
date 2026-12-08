@@ -14,7 +14,7 @@ export type NodeId = number
  * A DOM node as the Elements tree sees it, modelled on CDP's `DOM.Node`.
  *
  * @remarks
- * Whitespace-only text nodes and noah's own host elements are left out of the tree.
+ * Whitespace-only text nodes and hinano's own host elements are left out of the tree.
  */
 export interface DOMNode {
   nodeId: NodeId

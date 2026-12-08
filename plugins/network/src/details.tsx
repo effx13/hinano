@@ -1,9 +1,9 @@
-import { copyText, formatBytes, formatDuration, formatTime } from '@noah/plugin-kit'
-import { ChevronLeftIcon, CloseIcon } from '@noah/ui/icons'
-import { JsonTree } from '@noah/ui/json-tree'
-import { CodeView, EmptyState, KeyValueList, Section, Tabs } from '@noah/ui/layout'
-import type { TabItem } from '@noah/ui/layout'
-import { ToolbarButton } from '@noah/ui/toolbar'
+import { copyText, formatBytes, formatDuration, formatTime } from '@hinano/plugin-kit'
+import { ChevronLeftIcon, CloseIcon } from '@hinano/ui/icons'
+import { JsonTree } from '@hinano/ui/json-tree'
+import { CodeView, EmptyState, KeyValueList, Section, Tabs } from '@hinano/ui/layout'
+import type { TabItem } from '@hinano/ui/layout'
+import { ToolbarButton } from '@hinano/ui/toolbar'
 import type { JSX } from 'solid-js'
 import {
   createMemo,

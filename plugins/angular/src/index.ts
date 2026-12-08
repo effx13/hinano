@@ -1,4 +1,4 @@
-import { inspectorPlugin } from '@noah/inspector'
+import { inspectorPlugin } from '@hinano/inspector'
 import { angularAdapter } from './adapter'
 
 /**
@@ -12,8 +12,8 @@ import { angularAdapter } from './adapter'
  * builds remove that API and show an empty panel.
  *
  * @example
- * import { init } from '@noah/devtools'
- * import { angularPlugin } from '@noah/plugin-angular'
+ * import { init } from '@hinano/devtools'
+ * import { angularPlugin } from '@hinano/plugin-angular'
  *
  * init({ plugins: [angularPlugin] })
  */

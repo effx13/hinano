@@ -1,6 +1,6 @@
 import type { ResolvedOptions } from './options'
 
-export const MARKER = 'data-noah-injected'
+export const MARKER = 'data-hinano-injected'
 
 const escapeAttribute = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')

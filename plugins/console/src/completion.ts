@@ -1,4 +1,4 @@
-import type { Session } from '@noah/protocol'
+import type { Session } from '@hinano/protocol'
 
 export interface CompletionQuery {
   base: string

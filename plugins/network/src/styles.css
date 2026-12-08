@@ -6,7 +6,7 @@
 }
 
 .network .record.active {
-  color: var(--noah-error-text);
+  color: var(--hinano-error-text);
 }
 
 .chips {
@@ -15,7 +15,7 @@
   gap: 4px;
   padding: 4px;
   overflow-x: auto;
-  border-bottom: 1px solid var(--noah-border);
+  border-bottom: 1px solid var(--hinano-border);
   scrollbar-width: none;
 }
 
@@ -26,13 +26,13 @@
   border: 0;
   border-radius: 11px;
   background: none;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
   cursor: pointer;
 }
 
 .chip[aria-checked='true'] {
-  background: var(--noah-bg-hover);
-  color: var(--noah-text);
+  background: var(--hinano-bg-hover);
+  color: var(--hinano-text);
 }
 
 .network-body {
@@ -44,23 +44,23 @@
   flex: none;
   padding: 3px 8px;
   overflow: hidden;
-  border-top: 1px solid var(--noah-border);
-  color: var(--noah-muted);
+  border-top: 1px solid var(--hinano-border);
+  color: var(--hinano-muted);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .network .grid tbody tr.failed {
-  color: var(--noah-error-text);
+  color: var(--hinano-error-text);
 }
 
 .network .grid tbody tr.failed.selected {
-  background: var(--noah-error-bg);
-  color: var(--noah-error-text);
+  background: var(--hinano-error-bg);
+  color: var(--hinano-error-text);
 }
 
 .network .grid tbody tr.pending td {
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .request-method {
@@ -73,7 +73,7 @@
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  background: var(--noah-bg);
+  background: var(--hinano-bg);
 }
 
 .details-header {
@@ -82,7 +82,7 @@
   align-items: center;
   gap: 4px;
   height: 32px;
-  border-bottom: 1px solid var(--noah-border);
+  border-bottom: 1px solid var(--hinano-border);
 }
 
 .details-title {
@@ -97,7 +97,7 @@
 .notice {
   flex: none;
   padding: 0 8px;
-  color: var(--noah-accent);
+  color: var(--hinano-accent);
 }
 
 .actions {
@@ -106,7 +106,7 @@
   gap: 4px;
   padding: 4px;
   overflow-x: auto;
-  border-bottom: 1px solid var(--noah-border);
+  border-bottom: 1px solid var(--hinano-border);
   scrollbar-width: none;
 }
 
@@ -132,14 +132,14 @@
 }
 
 .status-error {
-  color: var(--noah-error-text);
+  color: var(--hinano-error-text);
 }
 
 .truncated {
   margin: 0;
   padding: 4px 8px;
-  background: var(--noah-warning-bg);
-  color: var(--noah-warning-text);
+  background: var(--hinano-warning-bg);
+  color: var(--hinano-warning-text);
 }
 
 .image-preview {
@@ -180,33 +180,33 @@
 
 .timing-bar {
   height: 8px;
-  background: var(--noah-bg-alt);
+  background: var(--hinano-bg-alt);
 }
 
 .timing-bar span {
   display: block;
   height: 100%;
-  background: var(--noah-accent);
+  background: var(--hinano-accent);
 }
 
 .timing-value {
   text-align: right;
-  font-family: var(--noah-font-mono);
+  font-family: var(--hinano-font-mono);
 }
 
 .messages {
-  font-family: var(--noah-font-mono);
+  font-family: var(--hinano-font-mono);
 }
 
 .frame {
   display: flex;
   gap: 6px;
   padding: 3px 8px;
-  border-bottom: 1px solid var(--noah-bg-alt);
+  border-bottom: 1px solid var(--hinano-bg-alt);
 }
 
 .frame-sent {
-  background: color-mix(in srgb, var(--noah-accent) 8%, transparent);
+  background: color-mix(in srgb, var(--hinano-accent) 8%, transparent);
 }
 
 .frame-dir {
@@ -216,12 +216,12 @@
 }
 
 .frame-sent .frame-dir {
-  color: var(--noah-accent);
+  color: var(--hinano-accent);
 }
 
 .frame-received .frame-dir,
 .frame-event .frame-dir {
-  color: var(--noah-string);
+  color: var(--hinano-string);
 }
 
 .frame-data {
@@ -232,22 +232,22 @@
 }
 
 .frame-name {
-  color: var(--noah-keyword);
+  color: var(--hinano-keyword);
 }
 
 .frame-time {
   flex: none;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .stack-frame {
   padding: 2px 0;
-  font-family: var(--noah-font-mono);
+  font-family: var(--hinano-font-mono);
   word-break: break-all;
 }
 
 .paused {
-  color: var(--noah-warning-text);
+  color: var(--hinano-warning-text);
 }
 
 @media (pointer: coarse) {

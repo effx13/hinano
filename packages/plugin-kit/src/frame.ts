@@ -2,10 +2,10 @@ import type { Theme } from './contract'
 import { injectStyle } from './style'
 
 /**
- * Global key (`window.__NOAH_FRAME__`) inside a plugin frame that holds the
+ * Global key (`window.__HINANO_FRAME__`) inside a plugin frame that holds the
  * {@link FrameGlobals}. Scripts in the frame should use {@link frameGlobals} instead.
  */
-export const FRAME_GLOBALS_KEY = '__NOAH_FRAME__'
+export const FRAME_GLOBALS_KEY = '__HINANO_FRAME__'
 
 /**
  * A script to run inside a plugin frame: either a URL, loaded with a `<script src>` and
@@ -41,7 +41,7 @@ export interface FrameOptions {
   /**
    * Accessible title of the iframe, announced by screen readers.
    *
-   * @default 'noah plugin'
+   * @default 'hinano plugin'
    */
   title?: string
   /**
@@ -50,7 +50,7 @@ export interface FrameOptions {
    */
   nonce?: string
   /**
-   * Values exposed to scripts in the frame as `window.__NOAH_FRAME__`. Objects are passed by
+   * Values exposed to scripts in the frame as `window.__HINANO_FRAME__`. Objects are passed by
    * reference, not copied, so page objects such as a store keep working across the frame
    * boundary.
    */
@@ -118,7 +118,7 @@ body { overflow: auto; font: 12px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe 
  *
  * Use it to embed an upstream devtools UI, such as the TanStack Query or React DevTools
  * panels: its global styles, portals, `document`-level event delegation and framework copy
- * stay inside the frame, away from both the page and noah. Page objects are handed over by
+ * stay inside the frame, away from both the page and hinano. Page objects are handed over by
  * reference through `globals`, so the embedded UI talks to the real app state.
  *
  * The frame gets a viewport meta tag and a minimal base style (no margins, full height,
@@ -153,7 +153,7 @@ body { overflow: auto; font: 12px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe 
  */
 export function createFrame(container: HTMLElement, options: FrameOptions = {}): PluginFrame {
   const iframe = container.ownerDocument.createElement('iframe')
-  iframe.title = options.title ?? 'noah plugin'
+  iframe.title = options.title ?? 'hinano plugin'
   iframe.style.cssText = 'display:block;width:100%;height:100%;border:0;background:transparent'
   container.appendChild(iframe)
 

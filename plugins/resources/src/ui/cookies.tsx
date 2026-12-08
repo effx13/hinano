@@ -1,4 +1,4 @@
-import type { Session, SetPageCookie } from '@noah/protocol'
+import type { Session, SetPageCookie } from '@hinano/protocol'
 import { createEffect, createSignal, For, on, onCleanup } from 'solid-js'
 import { errorMessage, Notice } from './common'
 import { EntriesView } from './entries'

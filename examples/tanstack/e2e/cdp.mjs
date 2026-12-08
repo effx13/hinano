@@ -8,7 +8,7 @@ const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export async function launch({ port = 9407, shots = '.' } = {}) {
-  const profile = mkdtempSync(join(tmpdir(), 'noah-e2e-'))
+  const profile = mkdtempSync(join(tmpdir(), 'hinano-e2e-'))
   const chrome = spawn(CHROME, [
     '--headless=new',
     `--remote-debugging-port=${port}`,
@@ -146,7 +146,7 @@ export async function launch({ port = 9407, shots = '.' } = {}) {
     async goto(url) {
       await send('Page.navigate', { url })
       await sleep(300)
-      await waitFor(`document.readyState === 'complete' && typeof Noah !== 'undefined'`, 30_000)
+      await waitFor(`document.readyState === 'complete' && typeof Hinano !== 'undefined'`, 30_000)
     },
     close() {
       ws.close()
@@ -155,12 +155,12 @@ export async function launch({ port = 9407, shots = '.' } = {}) {
   }
 }
 
-// Page-side helpers to find elements inside noah's shadow root and inside a plugin's frame,
+// Page-side helpers to find elements inside hinano's shadow root and inside a plugin's frame,
 // returning viewport coordinates for real touch input.
 export const PAGE_HELPERS = `
-window.__noah = () => document.querySelector('noah-devtools').shadowRoot
+window.__hinano = () => document.querySelector('hinano-devtools').shadowRoot
 window.__frame = () => {
-  const view = [...__noah().querySelectorAll('.view')].find((v) => !v.hidden)
+  const view = [...__hinano().querySelectorAll('.view')].find((v) => !v.hidden)
   return view && view.querySelector('iframe')
 }
 window.__center = (el, frame) => {
@@ -176,8 +176,8 @@ window.__inFrame = (selector, text) => {
   const el = text === undefined ? all[0] : all.find((e) => e.textContent.trim() === text) || all.find((e) => e.textContent.includes(text))
   return el ? __center(el, frame) : null
 }
-window.__inNoah = (selector, text) => {
-  const all = [...__noah().querySelectorAll(selector)]
+window.__inHinano = (selector, text) => {
+  const all = [...__hinano().querySelectorAll(selector)]
   const el = text === undefined ? all[0] : all.find((e) => e.textContent.trim() === text)
   return __center(el)
 }

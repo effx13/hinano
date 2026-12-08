@@ -1,7 +1,7 @@
 import { createPinia, defineStore } from 'pinia'
 import { computed, createApp, defineComponent, h, ref } from 'vue'
 
-const useCart = defineStore('cart', { state: () => ({ items: 2, coupon: 'NOAH' }) })
+const useCart = defineStore('cart', { state: () => ({ items: 2, coupon: 'HINANO' }) })
 
 const Todo = defineComponent({
   name: 'TodoItem',

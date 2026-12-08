@@ -1,7 +1,7 @@
 {
-  "name": "@noah/plugin-solid",
+  "name": "@hinano/plugin-solid",
   "version": "0.0.0",
-  "description": "Solid devtools for noah",
+  "description": "Solid devtools for hinano",
   "license": "MIT",
   "files": [
     "dist"
@@ -25,19 +25,19 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noah/hooks": "workspace:*",
-    "@noah/inspector": "workspace:*",
-    "@noah/plugin-kit": "workspace:*"
+    "@hinano/hooks": "workspace:*",
+    "@hinano/inspector": "workspace:*",
+    "@hinano/plugin-kit": "workspace:*"
   },
   "devDependencies": {
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "happy-dom": "catalog:",
     "solid-js": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
   },
-  "noah": {
+  "hinano": {
     "plugin": {
       "id": "solid",
       "name": "Solid",

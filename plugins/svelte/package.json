@@ -1,7 +1,7 @@
 {
-  "name": "@noah/plugin-svelte",
+  "name": "@hinano/plugin-svelte",
   "version": "0.0.0",
-  "description": "Svelte devtools for noah",
+  "description": "Svelte devtools for hinano",
   "license": "MIT",
   "files": [
     "dist"
@@ -25,12 +25,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noah/hooks": "workspace:*",
-    "@noah/inspector": "workspace:*",
-    "@noah/plugin-kit": "workspace:*"
+    "@hinano/hooks": "workspace:*",
+    "@hinano/inspector": "workspace:*",
+    "@hinano/plugin-kit": "workspace:*"
   },
   "devDependencies": {
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "@types/node": "catalog:",
     "happy-dom": "catalog:",
     "svelte": "5.58.1",
@@ -38,7 +38,7 @@
     "vite": "catalog:",
     "vitest": "catalog:"
   },
-  "noah": {
+  "hinano": {
     "plugin": {
       "id": "svelte",
       "name": "Svelte",

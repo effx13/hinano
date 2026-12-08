@@ -1,7 +1,7 @@
-import { createAgent } from '@noah/agent'
-import type { Agent } from '@noah/agent'
-import { createMemoryTransportPair, createSession } from '@noah/protocol'
-import type { ProtocolEvents } from '@noah/protocol'
+import { createAgent } from '@hinano/agent'
+import type { Agent } from '@hinano/agent'
+import { createMemoryTransportPair, createSession } from '@hinano/protocol'
+import type { ProtocolEvents } from '@hinano/protocol'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   cookieDomains,

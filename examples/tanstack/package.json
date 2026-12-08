@@ -1,5 +1,5 @@
 {
-  "name": "@noah-examples/tanstack",
+  "name": "@hinano-examples/tanstack",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@noah/devtools": "workspace:*",
+    "@hinano/devtools": "workspace:*",
     "@tanstack/history": "1.162.5",
     "@tanstack/query-core": "5.107.1",
     "@tanstack/router-core": "1.171.39"

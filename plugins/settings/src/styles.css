@@ -11,7 +11,7 @@
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .settings .row,
@@ -33,7 +33,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 8px 0;
-  border-bottom: 1px solid var(--noah-bg-alt);
+  border-bottom: 1px solid var(--hinano-bg-alt);
 }
 
 .integration-text {
@@ -51,5 +51,5 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }

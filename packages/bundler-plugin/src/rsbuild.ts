@@ -1,7 +1,7 @@
-import type { NoahBundlerOptions } from './options'
-import { NoahRspackPlugin } from './rspack'
+import type { HinanoBundlerOptions } from './options'
+import { HinanoRspackPlugin } from './rspack'
 
-export type { NoahBundlerOptions } from './options'
+export type { HinanoBundlerOptions } from './options'
 
 interface RspackConfigUtils {
   target?: string
@@ -17,14 +17,14 @@ export interface RsbuildPluginLike {
 }
 
 /**
- * Adds noah to an Rsbuild app. Also works for frameworks built on Rsbuild, such as Rspress
+ * Adds hinano to an Rsbuild app. Also works for frameworks built on Rsbuild, such as Rspress
  * and Modern.js.
  *
- * Only `web` environments get noah; `node` (SSR) and `web-worker` environments are left
+ * Only `web` environments get hinano; `node` (SSR) and `web-worker` environments are left
  * alone. With the default `enabled: 'dev'` it is active for `rsbuild dev` and does nothing
  * in `rsbuild build`.
  *
- * @param options - When and how noah is added. See {@link NoahBundlerOptions}.
+ * @param options - When and how hinano is added. See {@link HinanoBundlerOptions}.
  * @returns An Rsbuild plugin.
  *
  * @example
@@ -32,23 +32,23 @@ export interface RsbuildPluginLike {
  * // rsbuild.config.ts
  * import { defineConfig } from '@rsbuild/core'
  * import { pluginReact } from '@rsbuild/plugin-react'
- * import { pluginNoah } from '@noah/bundler-plugin/rsbuild'
+ * import { pluginHinano } from '@hinano/bundler-plugin/rsbuild'
  *
  * export default defineConfig({
- *   plugins: [pluginReact(), pluginNoah({ plugins: ['react'] })],
+ *   plugins: [pluginReact(), pluginHinano({ plugins: ['react'] })],
  * })
  * ```
  */
-export function pluginNoah(options?: NoahBundlerOptions): RsbuildPluginLike {
+export function pluginHinano(options?: HinanoBundlerOptions): RsbuildPluginLike {
   return {
-    name: 'noah',
+    name: 'hinano',
     setup(api) {
       api.modifyRspackConfig((_config, utils) => {
         if (utils.target && utils.target !== 'web') return
-        utils.appendPlugins(new NoahRspackPlugin(options))
+        utils.appendPlugins(new HinanoRspackPlugin(options))
       })
     },
   }
 }
 
-export default pluginNoah
+export default pluginHinano

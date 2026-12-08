@@ -11,7 +11,7 @@ const PORT = 9402
 const outDir = resolve(process.argv[2] ?? 'e2e/out')
 mkdirSync(outDir, { recursive: true })
 
-const profile = mkdtempSync(join(tmpdir(), 'noah-network-e2e-'))
+const profile = mkdtempSync(join(tmpdir(), 'hinano-network-e2e-'))
 const chrome = spawn(CHROME, [
   '--headless=new',
   `--remote-debugging-port=${PORT}`,
@@ -93,7 +93,7 @@ const shot = async (name) => {
   console.log(`     screenshot ${file}`)
 }
 
-const root = `document.querySelector('noah-devtools').shadowRoot`
+const root = `document.querySelector('hinano-devtools').shadowRoot`
 const byText = (selector, text) =>
   `[...${root}.querySelectorAll('${selector}')].find((el) => el.textContent.trim() === ${JSON.stringify(text)})`
 const row = (name) =>
@@ -149,7 +149,7 @@ check(
     setTimeout(() => done(false), 3000)
   })`),
 )
-await ev(`Noah.get().load('tanstack-query').then(() => true, () => false)`)
+await ev(`Hinano.get().load('tanstack-query').then(() => true, () => false)`)
 await sleep(300)
 check(
   'XMLHttpRequest prototype is intact',
@@ -203,10 +203,10 @@ const urls = await ev(
   `[...${root}.querySelectorAll('.network .request-name')].map((el) => el.title)`,
 )
 check(
-  'noah UI and plugin files are not listed',
+  'hinano UI and plugin files are not listed',
   (await ev(
-    `['/plugins/tanstack-query.js', '/noah-ui.js'].every((path) => performance.getEntriesByName(location.origin + path).length > 0)`,
-  )) && !urls.some((url) => url.includes('/plugins/') || url.includes('/noah-ui.js')),
+    `['/plugins/tanstack-query.js', '/hinano-ui.js'].every((path) => performance.getEntriesByName(location.origin + path).length > 0)`,
+  )) && !urls.some((url) => url.includes('/plugins/') || url.includes('/hinano-ui.js')),
 )
 check(
   'failed rows are marked',

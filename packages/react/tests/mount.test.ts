@@ -2,9 +2,9 @@ import { createElement, StrictMode } from 'react'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { describe, expect, it } from 'vitest'
-import { NoahDevtools } from '../src/production'
+import { HinanoDevtools } from '../src/production'
 
-const host = () => document.querySelector('noah-devtools')
+const host = () => document.querySelector('hinano-devtools')
 
 async function until(check: () => boolean) {
   for (let attempt = 0; attempt < 100 && !check(); attempt++) {
@@ -12,7 +12,7 @@ async function until(check: () => boolean) {
   }
 }
 
-describe('NoahDevtools', () => {
+describe('HinanoDevtools', () => {
   it('starts once under Strict Mode and stops after unmount', async () => {
     ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
     const container = document.createElement('div')
@@ -20,10 +20,10 @@ describe('NoahDevtools', () => {
     const root = createRoot(container)
 
     await act(async () => {
-      root.render(createElement(StrictMode, null, createElement(NoahDevtools, { react: false })))
+      root.render(createElement(StrictMode, null, createElement(HinanoDevtools, { react: false })))
     })
     await until(() => host() !== null)
-    expect(document.querySelectorAll('noah-devtools')).toHaveLength(1)
+    expect(document.querySelectorAll('hinano-devtools')).toHaveLength(1)
 
     await act(async () => root.unmount())
     await until(() => host() === null)

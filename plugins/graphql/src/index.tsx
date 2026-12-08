@@ -1,4 +1,4 @@
-import { definePlugin, injectStyle } from '@noah/plugin-kit'
+import { definePlugin, injectStyle } from '@hinano/plugin-kit'
 import { render } from 'solid-js/web'
 import { GraphQLPanel } from './panel'
 import css from './styles.css?inline'
@@ -17,8 +17,8 @@ import css from './styles.css?inline'
  * devtools in development (`connectToDevTools` in Apollo 3, `devtools.enabled` in 3.11+).
  *
  * @example
- * import { init } from '@noah/devtools'
- * import { graphqlPlugin } from '@noah/plugin-graphql'
+ * import { init } from '@hinano/devtools'
+ * import { graphqlPlugin } from '@hinano/plugin-graphql'
  *
  * init({ plugins: [graphqlPlugin] })
  */

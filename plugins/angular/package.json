@@ -1,7 +1,7 @@
 {
-  "name": "@noah/plugin-angular",
+  "name": "@hinano/plugin-angular",
   "version": "0.0.0",
-  "description": "Angular devtools for noah",
+  "description": "Angular devtools for hinano",
   "license": "MIT",
   "files": [
     "dist"
@@ -25,17 +25,17 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noah/inspector": "workspace:*",
-    "@noah/plugin-kit": "workspace:*"
+    "@hinano/inspector": "workspace:*",
+    "@hinano/plugin-kit": "workspace:*"
   },
   "devDependencies": {
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "happy-dom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
   },
-  "noah": {
+  "hinano": {
     "plugin": {
       "id": "angular",
       "name": "Angular",

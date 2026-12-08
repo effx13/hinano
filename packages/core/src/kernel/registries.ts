@@ -2,12 +2,12 @@ import type {
   CommandRegistry,
   EventBus,
   ExtensionRegistry,
-  NoahEvents,
-  NoahExtensionPoints,
-  NoahServices,
+  HinanoEvents,
+  HinanoExtensionPoints,
+  HinanoServices,
   ServiceRegistry,
-} from '@noah/plugin-kit'
-import { createEmitter } from '@noah/plugin-kit'
+} from '@hinano/plugin-kit'
+import { createEmitter } from '@hinano/plugin-kit'
 
 type AnyFn = (...args: unknown[]) => unknown
 
@@ -67,10 +67,10 @@ export function createServiceRegistry(): ServiceRegistry {
       }
     },
 
-    get: (id) => services.get(id) as NoahServices[typeof id] | undefined,
+    get: (id) => services.get(id) as HinanoServices[typeof id] | undefined,
 
     wait(id) {
-      if (services.has(id)) return Promise.resolve(services.get(id) as NoahServices[typeof id])
+      if (services.has(id)) return Promise.resolve(services.get(id) as HinanoServices[typeof id])
 
       return new Promise((resolve) => {
         const list = waiting.get(id) ?? []
@@ -104,7 +104,8 @@ export function createExtensionRegistry(): ExtensionRegistry {
       }
     },
 
-    list: (point) => (points.get(point) ?? []).slice() as Array<NoahExtensionPoints[typeof point]>,
+    list: (point) =>
+      (points.get(point) ?? []).slice() as Array<HinanoExtensionPoints[typeof point]>,
 
     subscribe(point, listener) {
       let set = listeners.get(point)
@@ -117,4 +118,4 @@ export function createExtensionRegistry(): ExtensionRegistry {
   }
 }
 
-export type { NoahEvents }
+export type { HinanoEvents }

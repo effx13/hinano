@@ -1,4 +1,4 @@
-import { registerPlugin } from '@noah/plugin-kit'
+import { registerPlugin } from '@hinano/plugin-kit'
 import { reduxPlugin } from './index'
 
 registerPlugin(reduxPlugin)

@@ -1,4 +1,4 @@
-import { library } from '@noah/vite-config'
+import { library } from '@hinano/vite-config'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({

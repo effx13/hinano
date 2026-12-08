@@ -1,59 +1,59 @@
-.noah-tsqd-root {
+.hinano-tsqd-root {
   height: 100%;
 }
 
 /* The upstream panel is laid out for desktop widths; fit its bars into a phone-wide panel. */
-.noah-tsqd-root .tsqd-main-panel {
+.hinano-tsqd-root .tsqd-main-panel {
   min-width: 0;
 }
 
 @media (max-width: 600px) {
-  .noah-tsqd-root .tsqd-text-logo-container {
+  .hinano-tsqd-root .tsqd-text-logo-container {
     display: none;
   }
 
-  .noah-tsqd-root .tsqd-header,
-  .noah-tsqd-root .tsqd-filters-actions-container {
+  .hinano-tsqd-root .tsqd-header,
+  .hinano-tsqd-root .tsqd-filters-actions-container {
     gap: 6px;
     padding: 6px 8px;
   }
 
-  .noah-tsqd-root .tsqd-header,
-  .noah-tsqd-root .tsqd-query-status-container,
-  .noah-tsqd-root .tsqd-query-details-actions-container {
+  .hinano-tsqd-root .tsqd-header,
+  .hinano-tsqd-root .tsqd-query-status-container,
+  .hinano-tsqd-root .tsqd-query-details-actions-container {
     flex-wrap: wrap;
     height: auto;
     row-gap: 6px;
   }
 
   /* Filter and sort on one row, then the sort order and actions. */
-  .noah-tsqd-root .tsqd-filters-actions-container {
+  .hinano-tsqd-root .tsqd-filters-actions-container {
     flex-wrap: wrap;
     min-width: 0;
   }
 
-  .noah-tsqd-root .tsqd-filters-container {
+  .hinano-tsqd-root .tsqd-filters-container {
     flex: 1 1 100%;
     min-width: 0;
   }
 
-  .noah-tsqd-root .tsqd-query-filter-textfield-container {
+  .hinano-tsqd-root .tsqd-query-filter-textfield-container {
     flex: 1 1 auto;
     min-width: 0;
   }
 
-  .noah-tsqd-root .tsqd-query-filter-textfield {
+  .hinano-tsqd-root .tsqd-query-filter-textfield {
     flex: 1;
     width: 100%;
     min-width: 0;
   }
 
-  .noah-tsqd-root .tsqd-actions-container {
+  .hinano-tsqd-root .tsqd-actions-container {
     margin-left: auto;
   }
 
   /* With a query open the details need the room more than the filters do. */
-  .noah-tsqd-root
+  .hinano-tsqd-root
     .tsqd-main-panel:has(.tsqd-query-details-container)
     .tsqd-filters-actions-container {
     display: none;
@@ -61,22 +61,22 @@
 }
 
 @media (pointer: coarse) {
-  .noah-tsqd-root .tsqd-query-row {
+  .hinano-tsqd-root .tsqd-query-row {
     min-height: 32px;
   }
 
-  .noah-tsqd-root .tsqd-query-filter-textfield,
-  .noah-tsqd-root select {
+  .hinano-tsqd-root .tsqd-query-filter-textfield,
+  .hinano-tsqd-root select {
     font-size: 16px;
   }
 
-  .noah-tsqd-root .tsqd-actions-btn {
+  .hinano-tsqd-root .tsqd-actions-btn {
     width: 32px;
   }
 
-  .noah-tsqd-root .tsqd-query-details-actions-btn,
-  .noah-tsqd-root .tsqd-actions-btn,
-  .noah-tsqd-root .tsqd-query-filter-sort-order-btn {
+  .hinano-tsqd-root .tsqd-query-details-actions-btn,
+  .hinano-tsqd-root .tsqd-actions-btn,
+  .hinano-tsqd-root .tsqd-query-filter-sort-order-btn {
     min-height: 36px;
   }
 }

@@ -1,5 +1,5 @@
 {
-  "name": "@noah-examples/bundler-astro",
+  "name": "@hinano-examples/bundler-astro",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,6 +11,6 @@
     "astro": "7.4.13"
   },
   "devDependencies": {
-    "@noah/bundler-plugin": "workspace:*"
+    "@hinano/bundler-plugin": "workspace:*"
   }
 }

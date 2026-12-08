@@ -1,7 +1,7 @@
 import type { PluginStorage } from './contract'
 
 /**
- * Creates JSON storage under the `noah:<namespace>:` prefix in `localStorage`. This is what
+ * Creates JSON storage under the `hinano:<namespace>:` prefix in `localStorage`. This is what
  * backs `context.storage`; use it directly for code that runs outside a plugin context.
  *
  * Never throws, even in private mode, sandboxed iframes, or when storage is full or blocked.
@@ -17,7 +17,7 @@ import type { PluginStorage } from './contract'
  * storage.set('filter', 'errors')
  */
 export function createStorage(namespace: string, backend?: Storage): PluginStorage {
-  const prefix = `noah:${namespace}:`
+  const prefix = `hinano:${namespace}:`
   const store = (): Storage | undefined => {
     try {
       return backend ?? globalThis.localStorage

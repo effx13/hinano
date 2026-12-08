@@ -1,10 +1,10 @@
 <script setup>
 onMounted(() => {
-  console.log('noah-fixture nuxt ready')
-  fetch(location.href).then((response) => console.log('noah-fixture fetch', response.status))
+  console.log('hinano-fixture nuxt ready')
+  fetch(location.href).then((response) => console.log('hinano-fixture fetch', response.status))
 })
 </script>
 
 <template>
-  <h1>noah + Nuxt</h1>
+  <h1>hinano + Nuxt</h1>
 </template>

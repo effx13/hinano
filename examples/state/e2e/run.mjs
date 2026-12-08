@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { launch, PAGE_HELPERS, sleep } from '../../tanstack/e2e/cdp.mjs'
 
 const origin = process.env.ORIGIN ?? 'http://localhost:5308'
-const shots = process.env.SHOTS ?? join(tmpdir(), 'noah-state-e2e')
+const shots = process.env.SHOTS ?? join(tmpdir(), 'hinano-state-e2e')
 mkdirSync(shots, { recursive: true })
 
 let failures = 0
@@ -21,7 +21,7 @@ const { evaluate, tap, waitFor, screenshot } = browser
 
 const text = (id) => evaluate(`document.getElementById('${id}').textContent`)
 const rows = () =>
-  evaluate(`[...__noah().querySelectorAll('.redux-type')].map((e) => e.textContent)`)
+  evaluate(`[...__hinano().querySelectorAll('.redux-type')].map((e) => e.textContent)`)
 const click = (id) => evaluate(`document.getElementById('${id}').click()`)
 
 try {
@@ -33,21 +33,21 @@ try {
   await click('add')
   await click('bear')
 
-  await waitFor(`Noah.get() && Noah.get().plugins.isLoaded('redux')`)
+  await waitFor(`Hinano.get() && Hinano.get().plugins.isLoaded('redux')`)
   check(
     'the redux hook saw both stores',
-    (await evaluate(`__NOAH_HOOKS__.redux.stores.map((s) => s.name).join()`)) === 'app,bears',
+    (await evaluate(`__HINANO_HOOKS__.redux.stores.map((s) => s.name).join()`)) === 'app,bears',
   )
 
-  await tap(await waitFor(`__inNoah('.launcher')`))
-  let tab = await waitFor(`__inNoah('.tab', 'Redux')`)
+  await tap(await waitFor(`__inHinano('.launcher')`))
+  let tab = await waitFor(`__inHinano('.tab', 'Redux')`)
   for (let i = 0; i < 6 && (tab[0] < 8 || tab[0] > 330); i++) {
-    const bar = await evaluate(`__inNoah('.tab')`)
+    const bar = await evaluate(`__inHinano('.tab')`)
     await browser.swipe([300, bar[1]], [tab[0] > 330 ? -200 : 200, 0])
-    tab = await evaluate(`__inNoah('.tab', 'Redux')`)
+    tab = await evaluate(`__inHinano('.tab', 'Redux')`)
   }
   await tap(tab)
-  await waitFor(`__inNoah('.redux-type')`)
+  await waitFor(`__inHinano('.redux-type')`)
   const actions = await rows()
   check(
     'lists the actions newest first',
@@ -56,18 +56,18 @@ try {
   )
   await screenshot('list')
 
-  await tap(await evaluate(`__center(__noah().querySelectorAll('.redux-row')[2])`))
-  await tap(await waitFor(`__inNoah('.redux-jump')`))
+  await tap(await evaluate(`__center(__hinano().querySelectorAll('.redux-row')[2])`))
+  await tap(await waitFor(`__inHinano('.redux-jump')`))
   await sleep(200)
   check('jumping restores the counter', (await text('count')) === '1', await text('count'))
   check('jumping restores the todos', (await text('todos')) === '', await text('todos'))
   check(
     'later actions are dimmed',
-    (await evaluate(`__noah().querySelectorAll('.redux-future').length`)) === 2,
+    (await evaluate(`__hinano().querySelectorAll('.redux-future').length`)) === 2,
   )
 
-  await tap(await waitFor(`__inNoah('.subtab', 'Diff')`))
-  const diff = await evaluate(`__noah().querySelector('.redux-diff')?.textContent ?? ''`)
+  await tap(await waitFor(`__inHinano('.subtab', 'Diff')`))
+  const diff = await evaluate(`__hinano().querySelector('.redux-diff')?.textContent ?? ''`)
   check(
     'shows what the action changed',
     diff.includes('counter.value') && diff.includes('01'),
@@ -75,24 +75,24 @@ try {
   )
   await screenshot('diff')
 
-  await tap(await waitFor(`__inNoah('.subtab', 'Dispatch')`))
+  await tap(await waitFor(`__inHinano('.subtab', 'Dispatch')`))
   await evaluate(`(() => {
-    const input = __noah().querySelector('.redux-input')
+    const input = __hinano().querySelector('.redux-input')
     input.value = '{ "type": "counter/increment" }'
     input.dispatchEvent(new Event('input'))
   })()`)
-  await tap(await waitFor(`__inNoah('.redux-dispatch .button', 'Dispatch')`))
+  await tap(await waitFor(`__inHinano('.redux-dispatch .button', 'Dispatch')`))
   await sleep(200)
   await screenshot('dispatch')
   check('dispatches typed actions', (await text('count')) === '2', await text('count'))
   check('the new action is recorded and live again', (await rows())[0] === 'counter/increment')
   check(
     'nothing is dimmed after a new action',
-    (await evaluate(`__noah().querySelectorAll('.redux-future').length`)) === 0,
+    (await evaluate(`__hinano().querySelectorAll('.redux-future').length`)) === 0,
   )
 
   await evaluate(`(() => {
-    const select = __noah().querySelector('.redux .select')
+    const select = __hinano().querySelector('.redux .select')
     select.value = '2'
     select.dispatchEvent(new Event('change'))
   })()`)
@@ -102,8 +102,8 @@ try {
     (await rows()).join() === 'bears/add,@@INIT',
     (await rows()).join(),
   )
-  await tap(await evaluate(`__center(__noah().querySelectorAll('.redux-row')[1])`))
-  await tap(await waitFor(`__inNoah('.redux-jump')`))
+  await tap(await evaluate(`__center(__hinano().querySelectorAll('.redux-row')[1])`))
+  await tap(await waitFor(`__inHinano('.redux-jump')`))
   await sleep(200)
   check('jumping works through connect()', (await text('bears')) === '0', await text('bears'))
   await screenshot('zustand')

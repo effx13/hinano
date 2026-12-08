@@ -1,4 +1,4 @@
-import type { Cleanup } from '@noah/plugin-kit'
+import type { Cleanup } from '@hinano/plugin-kit'
 import { createEffect, onCleanup } from 'solid-js'
 import type { PluginEntry } from '../kernel/kernel'
 

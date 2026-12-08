@@ -1,7 +1,7 @@
 {
-  "name": "@noah/protocol",
+  "name": "@hinano/protocol",
   "version": "0.0.0",
-  "description": "CDP-style protocol types and transports shared by the noah agent and frontend",
+  "description": "CDP-style protocol types and transports shared by the hinano agent and frontend",
   "license": "MIT",
   "files": [
     "dist"
@@ -24,7 +24,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

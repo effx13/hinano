@@ -1,4 +1,4 @@
-import type { CSSProperty, CSSRuleMatch } from '@noah/protocol'
+import type { CSSProperty, CSSRuleMatch } from '@hinano/protocol'
 
 const MAX_RULES = 500
 

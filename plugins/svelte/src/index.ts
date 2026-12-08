@@ -1,5 +1,5 @@
-import type { SvelteHookHandle } from '@noah/hooks'
-import { inspectorPlugin } from '@noah/inspector'
+import type { SvelteHookHandle } from '@hinano/hooks'
+import { inspectorPlugin } from '@hinano/inspector'
 import { svelteAdapter } from './adapter'
 
 /**
@@ -13,12 +13,12 @@ import { svelteAdapter } from './adapter'
  * Production builds keep no component information.
  *
  * Svelte 3 and 4 development builds announce components with `SvelteRegisterComponent`
- * events, which the `svelte` early hook collects when noah loads first; their state is
+ * events, which the `svelte` early hook collects when hinano loads first; their state is
  * listed and editable.
  *
  * @example
- * import { init } from '@noah/devtools'
- * import { sveltePlugin } from '@noah/plugin-svelte'
+ * import { init } from '@hinano/devtools'
+ * import { sveltePlugin } from '@hinano/plugin-svelte'
  *
  * init({ plugins: [sveltePlugin] })
  */

@@ -1,5 +1,5 @@
-import { formatBytes } from '@noah/plugin-kit'
-import type { PageInfo, TimingPhase } from '@noah/protocol'
+import { formatBytes } from '@hinano/plugin-kit'
+import type { PageInfo, TimingPhase } from '@hinano/protocol'
 
 export type Row = readonly [string, string]
 
@@ -101,7 +101,7 @@ export function infoGroups(info: PageInfo, version: string): Group[] {
       ]),
       phases: navigation?.phases,
     },
-    { title: 'noah', rows: [['Version', version]] },
+    { title: 'hinano', rows: [['Version', version]] },
   ]
 }
 

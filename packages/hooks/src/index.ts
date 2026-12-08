@@ -1,4 +1,4 @@
-import { HOOKS_KEY } from '@noah/plugin-kit'
+import { HOOKS_KEY } from '@hinano/plugin-kit'
 import { preactHook } from './preact'
 import { reactHook } from './react'
 import { reduxHook } from './redux'
@@ -18,7 +18,7 @@ export type { ReduxEntry, ReduxHookHandle, ReduxStore } from './redux'
 export type { ReactFiberRoot, ReactHookHandle, ReactHookTarget, ReactStubHook } from './react'
 
 /**
- * Every early hook noah knows about, in install order. Only hooks whose `install` returns a
+ * Every early hook hinano knows about, in install order. Only hooks whose `install` returns a
  * handle end up in the registry; at the moment that is `react`, the others are placeholders.
  */
 export const hookDefinitions: readonly HookDefinition[] = [
@@ -32,8 +32,8 @@ export const hookDefinitions: readonly HookDefinition[] = [
 ]
 
 /**
- * Installed hooks keyed by id, stored on `window.__NOAH_HOOKS__`. Read single entries with
- * `getHook(id)` from `@noah/plugin-kit`.
+ * Installed hooks keyed by id, stored on `window.__HINANO_HOOKS__`. Read single entries with
+ * `getHook(id)` from `@hinano/plugin-kit`.
  */
 export type HookRegistry = Record<string, HookHandle>
 
@@ -62,8 +62,8 @@ function registryOf(target: typeof globalThis): HookRegistry {
  * and roots until the React plugin takes over.
  *
  * Hooks only work when installed before the framework initializes, so run this first thing
- * on the page, or import `@noah/hooks/auto` as your very first import. `init` from
- * `@noah/devtools` calls it for you, which is enough when `init` runs before the framework
+ * on the page, or import `@hinano/hooks/auto` as your very first import. `init` from
+ * `@hinano/devtools` calls it for you, which is enough when `init` runs before the framework
  * is imported.
  *
  * Safe to call repeatedly: hooks already in the registry are kept, and a hook whose install
@@ -78,7 +78,7 @@ function registryOf(target: typeof globalThis): HookRegistry {
  * detection.
  *
  * @example
- * import { installHooks } from '@noah/hooks'
+ * import { installHooks } from '@hinano/hooks'
  *
  * installHooks({ include: ['react'] })
  * const { createRoot } = await import('react-dom/client')

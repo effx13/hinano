@@ -1,4 +1,4 @@
-import { defineDomain, serialize } from '@noah/agent'
+import { defineDomain, serialize } from '@hinano/agent'
 import { parseAttributes, setAttribute } from './page/attributes'
 import { computedStyle, matchedRules, parseDeclarations } from './page/css'
 import { createNodeTracker, isIgnored } from './page/nodes'
@@ -65,7 +65,7 @@ function searchNodes(doc: Document, query: string): Node[] {
   }
 
   const ordered = Array.from(results).filter(
-    (node) => !node.parentElement?.closest('noah-devtools'),
+    (node) => !node.parentElement?.closest('hinano-devtools'),
   )
   return ordered.sort(documentOrder).slice(0, MAX_SEARCH_RESULTS)
 }

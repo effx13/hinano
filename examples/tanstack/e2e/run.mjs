@@ -1,5 +1,5 @@
 // End-to-end check of the TanStack Query and Router plugins with real touch input.
-// Usage: start `pnpm --filter @noah-examples/tanstack dev`, then `node e2e/run.mjs`.
+// Usage: start `pnpm --filter @hinano-examples/tanstack dev`, then `node e2e/run.mjs`.
 // Env: ORIGIN (default http://localhost:5307), PORT (Chrome debugging, default 9407), SHOTS (dir).
 import { mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { launch, PAGE_HELPERS, sleep } from './cdp.mjs'
 
 const origin = process.env.ORIGIN ?? 'http://localhost:5307'
-const shots = process.env.SHOTS ?? join(tmpdir(), 'noah-tanstack-e2e')
+const shots = process.env.SHOTS ?? join(tmpdir(), 'hinano-tanstack-e2e')
 mkdirSync(shots, { recursive: true })
 
 let failures = 0
@@ -31,26 +31,26 @@ async function open(page) {
   await evaluate(PAGE_HELPERS)
   // A probe plugin exposes the plugin context so the test can flip the theme.
   await evaluate(
-    `Noah.init().then((noah) => noah.add({ id: 'probe', name: 'probe', setup(ctx) { window.__ctx = ctx } }))`,
+    `Hinano.init().then((hinano) => hinano.add({ id: 'probe', name: 'probe', setup(ctx) { window.__ctx = ctx } }))`,
   )
 }
 
 async function openTab(id, label) {
-  if (!(await evaluate(`Noah.get().plugins.isLoaded('${id}')`))) {
-    await evaluate(`Noah.get().load('${id}')`)
+  if (!(await evaluate(`Hinano.get().plugins.isLoaded('${id}')`))) {
+    await evaluate(`Hinano.get().load('${id}')`)
   }
-  if (await evaluate(`__noah().querySelector('.panel').hidden`)) {
-    await tap(await evaluate(`__inNoah('.launcher')`))
+  if (await evaluate(`__hinano().querySelector('.panel').hidden`)) {
+    await tap(await evaluate(`__inHinano('.launcher')`))
   }
   // The tab bar scrolls sideways on phones: swipe it until the tab is on screen.
-  let tab = await waitFor(`__inNoah('.tab', '${label}')`)
+  let tab = await waitFor(`__inHinano('.tab', '${label}')`)
   for (let i = 0; i < 6 && (tab[0] < 8 || tab[0] > 330); i++) {
-    const bar = await evaluate(`__inNoah('.tab')`)
+    const bar = await evaluate(`__inHinano('.tab')`)
     await browser.swipe([300, bar[1]], [tab[0] > 330 ? -200 : 200, 0])
-    tab = await evaluate(`__inNoah('.tab', '${label}')`)
+    tab = await evaluate(`__inHinano('.tab', '${label}')`)
   }
   await tap(tab)
-  await waitFor(`__frame() && __frame().contentWindow.__NOAH_FRAME__.dispose`)
+  await waitFor(`__frame() && __frame().contentWindow.__HINANO_FRAME__.dispose`)
   await sleep(600)
 }
 
@@ -176,7 +176,7 @@ try {
     `${offline} -> ${online}`,
   )
 
-  // Theme follows noah.
+  // Theme follows hinano.
   const darkBg = await evaluate(
     `getComputedStyle(__frame().contentDocument.querySelector('.tsqd-main-panel')).backgroundColor`,
   )
@@ -185,7 +185,7 @@ try {
   const lightBg = await evaluate(
     `getComputedStyle(__frame().contentDocument.querySelector('.tsqd-main-panel')).backgroundColor`,
   )
-  check('query: panel theme follows noah', darkBg !== lightBg, `${darkBg} -> ${lightBg}`)
+  check('query: panel theme follows hinano', darkBg !== lightBg, `${darkBg} -> ${lightBg}`)
   console.log('screenshot', await screenshot('query-4-theme'))
   await evaluate(`__ctx.ui.setThemeSetting('dark')`)
 
@@ -216,7 +216,7 @@ try {
   console.log('screenshot', await screenshot('router-2-matches'))
 
   // ---------- Teardown ----------
-  await evaluate(`Noah.get().remove('tanstack-query'); Noah.get().remove('tanstack-router')`)
+  await evaluate(`Hinano.get().remove('tanstack-query'); Hinano.get().remove('tanstack-router')`)
   await sleep(300)
   const after = await listenerBaseline()
   check(
@@ -230,20 +230,20 @@ try {
   check('teardown: page globals restored to plain properties', descriptors.every(Boolean))
   check(
     'teardown: frames removed',
-    (await evaluate(`__noah().querySelectorAll('iframe').length`)) === 0,
+    (await evaluate(`__hinano().querySelectorAll('iframe').length`)) === 0,
   )
 
   // ---------- Late start, empty state, several clients ----------
   await open('late.html')
   await openTab('tanstack-query', 'TanStack Query').catch(() => undefined)
   const empty = await evaluate(
-    `__noah().querySelector('.noah-embed-empty:not([hidden])')?.innerText ?? ''`,
+    `__hinano().querySelector('.hinano-embed-empty:not([hidden])')?.innerText ?? ''`,
   )
   check('empty: explains how to expose a QueryClient', empty.includes('__TANSTACK_QUERY_CLIENT__'))
   console.log('screenshot', await screenshot('late-1-empty'))
 
   await tap(await evaluate(`__center(document.getElementById('start'))`))
-  await waitFor(`__frame() && __frame().contentWindow.__NOAH_FRAME__.dispose`)
+  await waitFor(`__frame() && __frame().contentWindow.__HINANO_FRAME__.dispose`)
   await waitFor(`__frame().contentDocument.querySelectorAll('.tsqd-query-hash').length >= 3`)
   check('late: panel appears once the app assigns its client', true)
 
@@ -252,11 +252,11 @@ try {
   )
   await sleep(300)
   const options = await evaluate(
-    `[...__noah().querySelectorAll('.noah-embed-bar option')].map((o) => o.textContent)`,
+    `[...__hinano().querySelectorAll('.hinano-embed-bar option')].map((o) => o.textContent)`,
   )
   check('clients: picker lists both clients', options.length === 2, options.join(', '))
   await evaluate(
-    `(() => { const s = __noah().querySelector('.noah-embed-bar select'); s.value = s.options[1].value; s.dispatchEvent(new Event('change')) })()`,
+    `(() => { const s = __hinano().querySelector('.hinano-embed-bar select'); s.value = s.options[1].value; s.dispatchEvent(new Event('change')) })()`,
   )
   await sleep(600)
   const second = await frameRows()
@@ -293,7 +293,7 @@ try {
   )
   check(
     'csp: router panel goober sheet carries the nonce',
-    cspRouter.gooberRules > 20 && cspRouter.nonce === 'noah',
+    cspRouter.gooberRules > 20 && cspRouter.nonce === 'hinano',
     JSON.stringify(cspRouter),
   )
   console.log('screenshot', await screenshot('csp-2-router'))

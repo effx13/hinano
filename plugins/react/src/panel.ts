@@ -1,27 +1,27 @@
-import type { ReactHookHandle } from '@noah/hooks'
-import type { Cleanup, PluginContext } from '@noah/plugin-kit'
-import { createDisposables, createFrame, h, injectStyle } from '@noah/plugin-kit'
+import type { ReactHookHandle } from '@hinano/hooks'
+import type { Cleanup, PluginContext } from '@hinano/plugin-kit'
+import { createDisposables, createFrame, h, injectStyle } from '@hinano/plugin-kit'
 import frameSource from '../dist/frame.js?raw'
 import type { ReactBackend } from './backend'
 import { attachBackend, hasUntrackedReact, hookState } from './backend'
 import { createWallPair } from './wall'
 
 const CSS = `
-.noah-react { display: flex; flex-direction: column; height: 100%; }
-.noah-react-frame { flex: 1 1 auto; min-height: 0; }
-.noah-react-notice {
+.hinano-react { display: flex; flex-direction: column; height: 100%; }
+.hinano-react-frame { flex: 1 1 auto; min-height: 0; }
+.hinano-react-notice {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-  padding: 8px 12px; font: 13px/1.4 var(--noah-font);
-  background: var(--noah-warning-bg); color: var(--noah-warning-text);
-  border-bottom: 1px solid var(--noah-warning-border);
+  padding: 8px 12px; font: 13px/1.4 var(--hinano-font);
+  background: var(--hinano-warning-bg); color: var(--hinano-warning-text);
+  border-bottom: 1px solid var(--hinano-warning-border);
 }
-.noah-react-notice[hidden] { display: none; }
-.noah-react-notice p { flex: 1 1 220px; margin: 0; }
-.noah-react-notice button {
+.hinano-react-notice[hidden] { display: none; }
+.hinano-react-notice p { flex: 1 1 220px; margin: 0; }
+.hinano-react-notice button {
   min-height: 32px; padding: 0 12px; border-radius: 6px; font: inherit; cursor: pointer;
-  border: 1px solid var(--noah-border); background: var(--noah-bg); color: var(--noah-text);
+  border: 1px solid var(--hinano-border); background: var(--hinano-bg); color: var(--hinano-text);
 }
-@media (pointer: coarse) { .noah-react-notice button { min-height: 44px; } }
+@media (pointer: coarse) { .hinano-react-notice button { min-height: 44px; } }
 `
 
 interface Notice {
@@ -30,11 +30,11 @@ interface Notice {
 }
 
 const MESSAGES = {
-  late: 'React started before noah, so DevTools cannot see it. Load the noah script before your app (first in <head>), then reload.',
+  late: 'React started before hinano, so DevTools cannot see it. Load the hinano script before your app (first in <head>), then reload.',
   waiting: 'Waiting for React. No React app has rendered on this page yet.',
   busy: 'The React DevTools browser extension is already connected to this page. Use it, or attach here instead.',
   blocked:
-    'The page blocked the DevTools UI (Content Security Policy). Add a nonce to the noah script tag.',
+    'The page blocked the DevTools UI (Content Security Policy). Add a nonce to the hinano script tag.',
   failed: 'Could not connect to React DevTools on this page.',
 }
 
@@ -43,9 +43,9 @@ export function renderPanel(container: HTMLElement, context: PluginContext): Cle
   const disposables = createDisposables()
   disposables.add(injectStyle(context.ui.root, CSS, context.ui.nonce))
 
-  const notice = h('div', { className: 'noah-react-notice', hidden: true })
-  const frameHost = h('div', { className: 'noah-react-frame' })
-  container.appendChild(h('div', { className: 'noah-react' }, notice, frameHost))
+  const notice = h('div', { className: 'hinano-react-notice', hidden: true })
+  const frameHost = h('div', { className: 'hinano-react-frame' })
+  container.appendChild(h('div', { className: 'hinano-react' }, notice, frameHost))
 
   const show = (value?: Notice) => {
     notice.hidden = !value
@@ -97,7 +97,7 @@ export function renderPanel(container: HTMLElement, context: PluginContext): Cle
     try {
       backend = await attachBackend(window, stub, walls.backend)
     } catch (error) {
-      console.warn('noah: React DevTools failed to attach', error)
+      console.warn('hinano: React DevTools failed to attach', error)
       return show({ text: MESSAGES.failed })
     }
 

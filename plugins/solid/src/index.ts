@@ -1,5 +1,5 @@
-import type { SolidHookHandle } from '@noah/hooks'
-import { inspectorPlugin } from '@noah/inspector'
+import type { SolidHookHandle } from '@hinano/hooks'
+import { inspectorPlugin } from '@hinano/inspector'
 import { solidAdapter } from './adapter'
 
 /**
@@ -8,15 +8,15 @@ import { solidAdapter } from './adapter'
  *
  * @remarks
  * Solid keeps its owner graph only in development builds and exposes it through the `DEV`
- * export of the app's own `solid-js`, which noah cannot reach by itself. Connect it from the
- * app with `@noah/solid`: render `<NoahDevtools />`, or call `attachSolid()` before
- * `render()` when noah comes from the script tag or the bundler plugin. Both are dropped
+ * export of the app's own `solid-js`, which hinano cannot reach by itself. Connect it from the
+ * app with `@hinano/solid`: render `<HinanoDevtools />`, or call `attachSolid()` before
+ * `render()` when hinano comes from the script tag or the bundler plugin. Both are dropped
  * from production builds.
  *
  * Signals and stores are named after their `name` option, or listed by position.
  *
  * @example
- * import { attachSolid } from '@noah/solid'
+ * import { attachSolid } from '@hinano/solid'
  *
  * attachSolid()
  * render(() => <App />, document.getElementById('root')!)

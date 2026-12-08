@@ -1,4 +1,4 @@
-import type { AgentEvent, DomainContext } from '@noah/agent'
+import type { AgentEvent, DomainContext } from '@hinano/agent'
 import type {
   Initiator,
   NetworkRequest,
@@ -7,7 +7,7 @@ import type {
   RequestId,
   ResourceType,
   WebSocketFrame,
-} from '@noah/protocol'
+} from '@hinano/protocol'
 import type { StoredBody } from './body'
 
 export const MAX_REQUESTS = 500

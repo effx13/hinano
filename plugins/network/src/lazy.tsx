@@ -1,5 +1,5 @@
-import { injectStyle } from '@noah/plugin-kit'
-import type { Cleanup, PluginContext } from '@noah/plugin-kit'
+import { injectStyle } from '@hinano/plugin-kit'
+import type { Cleanup, PluginContext } from '@hinano/plugin-kit'
 import { render } from 'solid-js/web'
 import { NetworkPanel } from './panel'
 import type { NetworkStore } from './store'

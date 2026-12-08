@@ -1,30 +1,30 @@
-import { runtimeDomain } from '@noah/agent'
-import type { DomainFactory } from '@noah/agent'
-import { consolePlugin } from '@noah/plugin-console'
-import { elementsPlugin } from '@noah/plugin-elements'
-import { infoPlugin } from '@noah/plugin-info'
-import type { NoahPlugin } from '@noah/plugin-kit'
-import { networkPlugin } from '@noah/plugin-network'
-import { resourcesPlugin } from '@noah/plugin-resources'
-import { settingsPlugin } from '@noah/plugin-settings'
-import { sourcesPlugin } from '@noah/plugin-sources'
+import { runtimeDomain } from '@hinano/agent'
+import type { DomainFactory } from '@hinano/agent'
+import { consolePlugin } from '@hinano/plugin-console'
+import { elementsPlugin } from '@hinano/plugin-elements'
+import { infoPlugin } from '@hinano/plugin-info'
+import type { HinanoPlugin } from '@hinano/plugin-kit'
+import { networkPlugin } from '@hinano/plugin-network'
+import { resourcesPlugin } from '@hinano/plugin-resources'
+import { settingsPlugin } from '@hinano/plugin-settings'
+import { sourcesPlugin } from '@hinano/plugin-sources'
 
 /**
  * Creates fresh instances of the default panels: Console, Elements, Network, Resources,
  * Sources, Info and Settings. {@link init} includes them automatically; use this with
- * `createNoah` or with `init({ defaults: false })` when you want to filter or reorder them.
+ * `createHinano` or with `init({ defaults: false })` when you want to filter or reorder them.
  *
  * @returns New plugin objects on every call, so they can be added to a new instance.
  *
  * @example
- * import { defaultPlugins, init } from '@noah/devtools'
+ * import { defaultPlugins, init } from '@hinano/devtools'
  *
  * init({
  *   defaults: false,
  *   plugins: defaultPlugins().filter((plugin) => plugin.id !== 'sources'),
  * })
  */
-export function defaultPlugins(): NoahPlugin[] {
+export function defaultPlugins(): HinanoPlugin[] {
   return [
     consolePlugin(),
     elementsPlugin(),
@@ -45,14 +45,14 @@ export function defaultPlugins(): NoahPlugin[] {
  * @returns Domain factories, `Runtime` first.
  *
  * @example
- * import { createAgent } from '@noah/agent'
- * import { agentDomains, defaultPlugins, init } from '@noah/devtools'
+ * import { createAgent } from '@hinano/agent'
+ * import { agentDomains, defaultPlugins, init } from '@hinano/devtools'
  *
  * const plugins = defaultPlugins()
  * const agent = createAgent({ domains: agentDomains(plugins) })
  * init({ defaults: false, plugins, agent })
  */
-export function agentDomains(plugins: readonly NoahPlugin[]): DomainFactory[] {
+export function agentDomains(plugins: readonly HinanoPlugin[]): DomainFactory[] {
   const factories = plugins.flatMap((plugin) => (plugin.agent ? [plugin.agent].flat() : []))
   return [runtimeDomain, ...factories]
 }

@@ -1,1 +1,1 @@
-export { default } from '../node_modules/.noah-frame/frame.js?raw'
+export { default } from '../node_modules/.hinano-frame/frame.js?raw'

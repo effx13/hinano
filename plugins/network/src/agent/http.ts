@@ -1,5 +1,5 @@
-import { captureStack, disguise } from '@noah/agent'
-import type { Headers as HeaderMap, Initiator, NetworkRequest } from '@noah/protocol'
+import { captureStack, disguise } from '@hinano/agent'
+import type { Headers as HeaderMap, Initiator, NetworkRequest } from '@hinano/protocol'
 import {
   bodyLimit,
   bytesBody,

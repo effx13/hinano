@@ -1,5 +1,5 @@
-import type { PreactHookHandle } from '@noah/hooks'
-import { inspectorPlugin } from '@noah/inspector'
+import type { PreactHookHandle } from '@hinano/hooks'
+import { inspectorPlugin } from '@hinano/inspector'
 import { preactAdapter } from './adapter'
 
 /**
@@ -17,8 +17,8 @@ import { preactAdapter } from './adapter'
  * order the component calls them.
  *
  * @example
- * import { init } from '@noah/devtools'
- * import { preactPlugin } from '@noah/plugin-preact'
+ * import { init } from '@hinano/devtools'
+ * import { preactPlugin } from '@hinano/plugin-preact'
  *
  * init({ plugins: [preactPlugin] })
  */

@@ -1,6 +1,6 @@
-import { formatBytes } from '@noah/plugin-kit'
-import type { FrameResource } from '@noah/protocol'
-import { EmptyState } from '@noah/ui/layout'
+import { formatBytes } from '@hinano/plugin-kit'
+import type { FrameResource } from '@hinano/protocol'
+import { EmptyState } from '@hinano/ui/layout'
 import { createMemo, createSignal, For, Show } from 'solid-js'
 
 export interface ResourceGroup {

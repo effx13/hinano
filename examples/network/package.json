@@ -1,5 +1,5 @@
 {
-  "name": "@noah-examples/network",
+  "name": "@hinano-examples/network",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "e2e": "node e2e/network.mjs"
   },
   "dependencies": {
-    "@noah/devtools": "workspace:*"
+    "@hinano/devtools": "workspace:*"
   },
   "devDependencies": {
     "vite": "catalog:"

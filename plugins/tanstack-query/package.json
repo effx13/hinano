@@ -1,7 +1,7 @@
 {
-  "name": "@noah/plugin-tanstack-query",
+  "name": "@hinano/plugin-tanstack-query",
   "version": "0.0.0",
-  "description": "TanStack Query devtools for noah",
+  "description": "TanStack Query devtools for hinano",
   "license": "MIT",
   "files": [
     "dist"
@@ -24,11 +24,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noah/plugin-kit": "workspace:*"
+    "@hinano/plugin-kit": "workspace:*"
   },
   "devDependencies": {
-    "@noah/protocol": "workspace:*",
-    "@noah/vite-config": "workspace:*",
+    "@hinano/protocol": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "@tanstack/query-core": "5.107.1",
     "@tanstack/query-devtools": "5.107.1",
     "happy-dom": "catalog:",
@@ -45,7 +45,7 @@
       "optional": true
     }
   },
-  "noah": {
+  "hinano": {
     "plugin": {
       "id": "tanstack-query",
       "name": "TanStack Query",

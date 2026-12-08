@@ -1,5 +1,5 @@
-import { defineDomain } from '@noah/agent'
-import type { CacheEntry } from '@noah/protocol'
+import { defineDomain } from '@hinano/agent'
+import type { CacheEntry } from '@hinano/protocol'
 
 async function describe(cache: Cache, request: Request): Promise<CacheEntry> {
   const response = await cache.match(request)

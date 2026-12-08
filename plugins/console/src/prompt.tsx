@@ -1,11 +1,11 @@
-import type { Session } from '@noah/protocol'
+import type { Session } from '@hinano/protocol'
 import { createSignal, For, onCleanup, Show } from 'solid-js'
-import { PlayIcon } from '@noah/ui/icons'
+import { PlayIcon } from '@hinano/ui/icons'
 import { createCompleter, parseCompletionQuery } from './completion'
 import type { CompletionQuery } from './completion'
 
 const MAX_SUGGESTIONS = 50
-const HISTORY_KEY = 'noah:history'
+const HISTORY_KEY = 'hinano:history'
 const HISTORY_LIMIT = 100
 
 function readHistory(): string[] {

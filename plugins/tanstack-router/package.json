@@ -1,7 +1,7 @@
 {
-  "name": "@noah/plugin-tanstack-router",
+  "name": "@hinano/plugin-tanstack-router",
   "version": "0.0.0",
-  "description": "TanStack Router devtools for noah",
+  "description": "TanStack Router devtools for hinano",
   "license": "MIT",
   "files": [
     "dist"
@@ -24,11 +24,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noah/plugin-kit": "workspace:*"
+    "@hinano/plugin-kit": "workspace:*"
   },
   "devDependencies": {
-    "@noah/protocol": "workspace:*",
-    "@noah/vite-config": "workspace:*",
+    "@hinano/protocol": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "@tanstack/router-core": "1.171.39",
     "@tanstack/router-devtools-core": "1.168.3",
     "happy-dom": "catalog:",
@@ -44,7 +44,7 @@
       "optional": true
     }
   },
-  "noah": {
+  "hinano": {
     "plugin": {
       "id": "tanstack-router",
       "name": "TanStack Router",

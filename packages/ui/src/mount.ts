@@ -24,14 +24,14 @@ export interface MountedComponent<P> {
 }
 
 /**
- * Renders a `@noah/ui` component into an element from plain JavaScript, for
+ * Renders a `@hinano/ui` component into an element from plain JavaScript, for
  * plugins that are not written in Solid. Plugins written in Solid should use
  * the components in JSX instead.
  *
  * Props are copied into a Solid store, so the component reacts to
  * {@link MountedComponent.update} like it would to changing signals.
  *
- * @param component - Any component from `@noah/ui`, such as `JsonTree` or
+ * @param component - Any component from `@hinano/ui`, such as `JsonTree` or
  * `DataGrid`.
  * @param container - Element to render into, usually the `container` your
  * plugin's `render` receives. Pass an empty element, as Solid's `render`
@@ -43,13 +43,13 @@ export interface MountedComponent<P> {
  * @remarks
  * Components that read Solid context cannot get it this way. In particular
  * `ObjectTree`, and `Value` given an object or function, from
- * `@noah/ui/remote-object` need a `SessionContext` provider and throw without
+ * `@hinano/ui/remote-object` need a `SessionContext` provider and throw without
  * one, so they are only usable from Solid. Plain objects and arrays in props are wrapped in store proxies,
  * so compare them by content rather than identity inside custom renderers.
  *
  * @example
- * import { mountComponent } from '@noah/ui/mount'
- * import { JsonTree } from '@noah/ui/json-tree'
+ * import { mountComponent } from '@hinano/ui/mount'
+ * import { JsonTree } from '@hinano/ui/json-tree'
  *
  * render(container) {
  *   const tree = mountComponent(JsonTree, container, { value: store.getState(), expandDepth: 1 })

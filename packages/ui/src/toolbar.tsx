@@ -17,8 +17,8 @@ import { For, splitProps } from 'solid-js'
  * 44px minimum width so every control is an adequate touch target.
  *
  * @example
- * import { ClearIcon, RecordIcon } from '@noah/ui/icons'
- * import { FilterInput, Toolbar, ToolbarButton } from '@noah/ui/toolbar'
+ * import { ClearIcon, RecordIcon } from '@hinano/ui/icons'
+ * import { FilterInput, Toolbar, ToolbarButton } from '@hinano/ui/toolbar'
  *
  * <Toolbar>
  *   <ToolbarButton
@@ -43,7 +43,7 @@ export function Toolbar(props: { children: JSX.Element; class?: string }) {
 }
 
 /**
- * Icon-only toolbar button. Put an icon from `@noah/ui/icons` inside it.
+ * Icon-only toolbar button. Put an icon from `@hinano/ui/icons` inside it.
  *
  * Any other `<button>` attribute, such as `disabled` or `id`, is passed
  * through. `onClick` is attached directly to the button rather than delegated
@@ -67,8 +67,8 @@ export function Toolbar(props: { children: JSX.Element; class?: string }) {
  * is at least 44px wide on touch screens.
  *
  * @example
- * import { TrashIcon } from '@noah/ui/icons'
- * import { ToolbarButton } from '@noah/ui/toolbar'
+ * import { TrashIcon } from '@hinano/ui/icons'
+ * import { ToolbarButton } from '@hinano/ui/toolbar'
  *
  * <ToolbarButton label="Delete entry" disabled={!selected()} onClick={remove}>
  *   <TrashIcon />
@@ -191,7 +191,7 @@ export function FilterInput(props: {
  * @returns A `<select>` element.
  *
  * @example
- * import { ToolbarSelect } from '@noah/ui/toolbar'
+ * import { ToolbarSelect } from '@hinano/ui/toolbar'
  *
  * <ToolbarSelect
  *   label="Log level"

@@ -1,6 +1,6 @@
-import { installHooks } from '@noah/hooks'
-import type { VueHookHandle } from '@noah/hooks'
-import { flattenTree } from '@noah/inspector'
+import { installHooks } from '@hinano/hooks'
+import type { VueHookHandle } from '@hinano/hooks'
+import { flattenTree } from '@hinano/inspector'
 import { describe, expect, it } from 'vitest'
 import { vueAdapter } from '../src/adapter'
 

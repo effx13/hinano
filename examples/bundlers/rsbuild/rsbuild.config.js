@@ -1,9 +1,9 @@
-import { pluginNoah } from '@noah/bundler-plugin/rsbuild'
+import { pluginHinano } from '@hinano/bundler-plugin/rsbuild'
 import { defineConfig } from '@rsbuild/core'
 
 export default defineConfig({
-  html: { title: 'noah + Rsbuild' },
+  html: { title: 'hinano + Rsbuild' },
   server: { port: 5324, strictPort: true, host: 'localhost' },
   dev: { client: { overlay: false } },
-  plugins: [pluginNoah()],
+  plugins: [pluginHinano()],
 })

@@ -5,7 +5,7 @@
     "build:js": {
       "dependsOn": [],
       "inputs": ["$TURBO_DEFAULT$", "!tests/**", "!e2e/**", "!**/*.md"],
-      "outputs": ["dist/**", "node_modules/.noah-frame/**"]
+      "outputs": ["dist/**", "node_modules/.hinano-frame/**"]
     },
     "build:types": {
       "dependsOn": ["build:js", "^build:types"],

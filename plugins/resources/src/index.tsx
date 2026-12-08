@@ -1,5 +1,5 @@
-import { definePlugin, lazy, mountLazy } from '@noah/plugin-kit'
-import type { NoahPlugin } from '@noah/plugin-kit'
+import { definePlugin, lazy, mountLazy } from '@hinano/plugin-kit'
+import type { HinanoPlugin } from '@hinano/plugin-kit'
 import { resourcesDomains } from './agent'
 
 const loadPanel = lazy(() => import('./lazy'))
@@ -11,27 +11,27 @@ const loadPanel = lazy(() => import('./lazy'))
  * cleared or removed.
  *
  * It is one of the default panels, so `init()` already adds it. Call the factory yourself only
- * when starting with `init({ defaults: false })` or composing noah with `createNoah`.
+ * when starting with `init({ defaults: false })` or composing hinano with `createHinano`.
  *
  * The plugin installs {@link resourcesDomains} in the page agent and has no `setup` work. Web
  * storage is live while the tab is open, including writes from the page and from other tabs.
  * The last selected tab is saved in the plugin storage under `tab` (`localStorage` key
- * `noah:plugin:resources:tab`).
+ * `hinano:plugin:resources:tab`).
  *
  * @remarks
  * Cookies are read and written through `document.cookie`, so `HttpOnly` cookies are not visible
  * and cookie attributes such as expiry are not shown. Listing IndexedDB databases needs
- * `indexedDB.databases()`, which older Firefox versions lack. noah's own `localStorage` keys
- * (prefixed `noah:`) appear in the Local tab like any other key.
+ * `indexedDB.databases()`, which older Firefox versions lack. hinano's own `localStorage` keys
+ * (prefixed `hinano:`) appear in the Local tab like any other key.
  *
- * @returns A new plugin instance with id `resources`. Create one per noah instance.
+ * @returns A new plugin instance with id `resources`. Create one per hinano instance.
  *
  * @example
- * import { init, resourcesPlugin } from '@noah/devtools'
+ * import { init, resourcesPlugin } from '@hinano/devtools'
  *
  * init({ defaults: false, plugins: [resourcesPlugin()] })
  */
-export function resourcesPlugin(): NoahPlugin {
+export function resourcesPlugin(): HinanoPlugin {
   return definePlugin({
     id: 'resources',
     name: 'Resources',

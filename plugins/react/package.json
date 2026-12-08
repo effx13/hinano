@@ -1,7 +1,7 @@
 {
-  "name": "@noah/plugin-react",
+  "name": "@hinano/plugin-react",
   "version": "0.0.0",
-  "description": "React devtools for noah",
+  "description": "React devtools for hinano",
   "license": "MIT",
   "files": [
     "dist"
@@ -27,12 +27,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noah/plugin-kit": "workspace:*"
+    "@hinano/plugin-kit": "workspace:*"
   },
   "devDependencies": {
-    "@noah/hooks": "workspace:*",
-    "@noah/protocol": "workspace:*",
-    "@noah/vite-config": "workspace:*",
+    "@hinano/hooks": "workspace:*",
+    "@hinano/protocol": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "happy-dom": "catalog:",
     "react-devtools-inline": "8.0.0",
     "react-dom-exp": "npm:react-dom@0.0.0-experimental-df6aa4ec-20261112",
@@ -42,7 +42,7 @@
     "vite": "catalog:",
     "vitest": "catalog:"
   },
-  "noah": {
+  "hinano": {
     "plugin": {
       "id": "react",
       "name": "React",

@@ -1,4 +1,4 @@
-import { attachSolid } from '@noah/solid'
+import { attachSolid } from '@hinano/solid'
 import { createComponent, createSignal } from 'solid-js'
 import { render } from 'solid-js/web'
 

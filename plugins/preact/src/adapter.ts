@@ -1,5 +1,5 @@
-import type { PreactHookHandle } from '@noah/hooks'
-import type { InspectorAdapter, InspectorSection } from '@noah/inspector'
+import type { PreactHookHandle } from '@hinano/hooks'
+import type { InspectorAdapter, InspectorSection } from '@hinano/inspector'
 
 // Preact 10 and 11 mangle internals to the same names: `__k` children, `__e` DOM,
 // `__c` component, `__v` vnode, `__H` hooks.

@@ -1,5 +1,5 @@
 // Accessibility and touch audit of every panel at a phone viewport, in light and dark themes:
-// axe-core (WCAG 2.2 A/AA) inside noah's shadow root, plus tap targets smaller than 24px
+// axe-core (WCAG 2.2 A/AA) inside hinano's shadow root, plus tap targets smaller than 24px
 // (the WCAG 2.5.8 minimum) and inputs whose text is small enough for iOS to zoom on focus.
 // Usage: start `pnpm dev basic` (and `pnpm dev frameworks` for the framework panels), then
 // `node examples/basic/e2e/a11y.mjs [--verbose]`.
@@ -12,7 +12,7 @@ import { launch, PAGE_HELPERS, sleep } from '../../tanstack/e2e/cdp.mjs'
 const require = createRequire(import.meta.url)
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')
 const verbose = process.argv.includes('--verbose')
-const shots = process.env.SHOTS ?? join(tmpdir(), 'noah-a11y-e2e')
+const shots = process.env.SHOTS ?? join(tmpdir(), 'hinano-a11y-e2e')
 mkdirSync(shots, { recursive: true })
 
 const PAGES = [
@@ -33,9 +33,9 @@ const PAGES = [
 ]
 
 const AUDIT = `(async () => {
-  const host = document.querySelector('noah-devtools')
+  const host = document.querySelector('hinano-devtools')
   const result = await axe.run(
-    { include: [['noah-devtools']] },
+    { include: [['hinano-devtools']] },
     { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'], resultTypes: ['violations'] },
   )
   const violations = result.violations
@@ -67,12 +67,12 @@ const browser = await launch({ port: Number(process.env.PORT ?? 9412), shots })
 const { evaluate, tap, waitFor, screenshot } = browser
 
 const findTab = (label) =>
-  `__center([...__noah().querySelectorAll('.tab')].find((e) => e.textContent.trim().startsWith('${label}')))`
+  `__center([...__hinano().querySelectorAll('.tab')].find((e) => e.textContent.trim().startsWith('${label}')))`
 
 async function openTab(label) {
   let tab = await waitFor(findTab(label))
   for (let i = 0; i < 8 && (tab[0] < 8 || tab[0] > 330); i++) {
-    const bar = await evaluate(`__inNoah('.tab')`)
+    const bar = await evaluate(`__inHinano('.tab')`)
     await browser.swipe([300, bar[1]], [tab[0] > 330 ? -200 : 200, 0])
     tab = await evaluate(findTab(label))
   }
@@ -94,10 +94,10 @@ try {
     await evaluate(PAGE_HELPERS)
     await evaluate(axeSource)
     const plugin = page.tabs[0].toLowerCase()
-    if (page.optional) await waitFor(`Noah.get() && Noah.get().plugins.isLoaded('${plugin}')`)
-    await waitFor(`Noah.get() && __noah().querySelector('.launcher, .tab')`)
-    const launcher = await evaluate(`__inNoah('.launcher')`)
-    if (launcher && !(await evaluate(`__noah().querySelector('.panel')`))) await tap(launcher)
+    if (page.optional) await waitFor(`Hinano.get() && Hinano.get().plugins.isLoaded('${plugin}')`)
+    await waitFor(`Hinano.get() && __hinano().querySelector('.launcher, .tab')`)
+    const launcher = await evaluate(`__inHinano('.launcher')`)
+    if (launcher && !(await evaluate(`__hinano().querySelector('.panel')`))) await tap(launcher)
 
     for (const theme of ['light', 'dark']) {
       await browser.send('Emulation.setEmulatedMedia', {

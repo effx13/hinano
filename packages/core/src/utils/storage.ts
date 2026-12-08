@@ -1,4 +1,4 @@
-import type { ThemeSetting } from '@noah/plugin-kit'
+import type { ThemeSetting } from '@hinano/plugin-kit'
 
 export interface Settings {
   open: boolean
@@ -10,7 +10,7 @@ export interface Settings {
   disabledHooks: string[]
 }
 
-const KEY = 'noah:settings'
+const KEY = 'hinano:settings'
 
 export const defaultSettings: Settings = {
   open: false,

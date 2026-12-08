@@ -18,7 +18,7 @@
 .el-search-count {
   flex: none;
   padding: 0 4px;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -41,7 +41,7 @@
   overflow: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  font-family: var(--noah-font-mono);
+  font-family: var(--hinano-font-mono);
 }
 
 .el-tree-inner {
@@ -65,7 +65,7 @@
 }
 
 .el-row.selected {
-  background: color-mix(in srgb, var(--noah-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--hinano-accent) 18%, transparent);
 }
 
 .el-twisty {
@@ -87,7 +87,7 @@
   left: 6px;
   margin-top: -4px;
   border: 4px solid transparent;
-  border-left: 6px solid var(--noah-muted);
+  border-left: 6px solid var(--hinano-muted);
   border-right-width: 0;
   transition: transform 0.1s;
 }
@@ -97,41 +97,41 @@
 }
 
 .el-tag {
-  color: var(--noah-name);
+  color: var(--hinano-name);
 }
 
 .el-tag-name {
-  color: var(--noah-name);
+  color: var(--hinano-name);
 }
 
 .el-attr-name {
-  color: var(--noah-keyword);
+  color: var(--hinano-keyword);
 }
 
 .el-attr-value {
-  color: var(--noah-number);
+  color: var(--hinano-number);
 }
 
 .el-row.selected .el-attr {
-  text-decoration: underline dotted var(--noah-muted);
+  text-decoration: underline dotted var(--hinano-muted);
   text-underline-offset: 3px;
 }
 
 .el-text {
-  color: var(--noah-text);
+  color: var(--hinano-text);
 }
 
 .el-comment,
 .el-muted,
 .el-ellipsis {
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .el-more {
   width: 100%;
   border: 0;
   background: none;
-  color: var(--noah-accent);
+  color: var(--hinano-accent);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -142,8 +142,8 @@
   display: flex;
   gap: 2px;
   overflow-x: auto;
-  border-top: 1px solid var(--noah-border);
-  background: var(--noah-bg-alt);
+  border-top: 1px solid var(--hinano-border);
+  background: var(--hinano-bg-alt);
   scrollbar-width: none;
 }
 
@@ -155,15 +155,15 @@
   overflow: hidden;
   border: 0;
   background: none;
-  color: var(--noah-name);
-  font: 11px var(--noah-font-mono);
+  color: var(--hinano-name);
+  font: 11px var(--hinano-font-mono);
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .el-crumb.current {
-  background: color-mix(in srgb, var(--noah-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--hinano-accent) 18%, transparent);
 }
 
 /* Details */
@@ -187,8 +187,8 @@
 
 .el-rule {
   padding: 4px 8px;
-  border-bottom: 1px solid var(--noah-bg-alt);
-  font-family: var(--noah-font-mono);
+  border-bottom: 1px solid var(--hinano-bg-alt);
+  font-family: var(--hinano-font-mono);
   word-break: break-word;
 }
 
@@ -199,25 +199,25 @@
 }
 
 .el-selector {
-  color: var(--noah-text);
+  color: var(--hinano-text);
 }
 
 .el-source {
   flex: none;
   max-width: 45%;
   overflow: hidden;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .el-media {
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .el-decl {
   padding-left: 14px;
-  font-family: var(--noah-font-mono);
+  font-family: var(--hinano-font-mono);
   word-break: break-word;
 }
 
@@ -227,11 +227,11 @@
 }
 
 .el-prop-name {
-  color: var(--noah-keyword);
+  color: var(--hinano-keyword);
 }
 
 .el-prop-value {
-  color: var(--noah-text);
+  color: var(--hinano-text);
 }
 
 .el-inline-style {
@@ -241,11 +241,11 @@
   min-height: 40px;
   margin: 2px 0;
   padding: 4px 6px 4px 14px;
-  border: 1px solid var(--noah-border);
+  border: 1px solid var(--hinano-border);
   border-radius: 3px;
-  background: var(--noah-bg);
-  color: var(--noah-text);
-  font: 12px/1.4 var(--noah-font-mono);
+  background: var(--hinano-bg);
+  color: var(--hinano-text);
+  font: 12px/1.4 var(--hinano-font-mono);
   resize: vertical;
 }
 
@@ -265,20 +265,20 @@
 
 .el-computed .el-decl {
   padding: 1px 8px;
-  border-bottom: 1px solid var(--noah-bg-alt);
+  border-bottom: 1px solid var(--hinano-bg-alt);
 }
 
 .el-boxmodel {
   display: flex;
   justify-content: center;
   padding: 12px 8px;
-  font: 11px var(--noah-font-mono);
+  font: 11px var(--hinano-font-mono);
 }
 
 .el-box {
   position: relative;
   padding: 0 4px;
-  border: 1px dashed var(--noah-muted);
+  border: 1px dashed var(--hinano-muted);
   text-align: center;
   color: #222;
 }
@@ -340,8 +340,8 @@
   max-width: 80%;
   padding: 6px 12px;
   border-radius: 14px;
-  background: var(--noah-text);
-  color: var(--noah-bg);
+  background: var(--hinano-text);
+  color: var(--hinano-bg);
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -361,17 +361,17 @@
   flex-direction: column;
   max-height: 85%;
   overflow: auto;
-  border-top: 1px solid var(--noah-border);
+  border-top: 1px solid var(--hinano-border);
   border-radius: 10px 10px 0 0;
-  background: var(--noah-bg);
-  box-shadow: var(--noah-shadow);
+  background: var(--hinano-bg);
+  box-shadow: var(--hinano-shadow);
 }
 
 .el-sheet-title {
   padding: 10px 12px 6px;
   overflow: hidden;
-  color: var(--noah-muted);
-  font-family: var(--noah-font-mono);
+  color: var(--hinano-muted);
+  font-family: var(--hinano-font-mono);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -381,20 +381,20 @@
   min-height: 36px;
   padding: 0 12px;
   border: 0;
-  border-top: 1px solid var(--noah-bg-alt);
+  border-top: 1px solid var(--hinano-bg-alt);
   background: none;
-  color: var(--noah-text);
-  font: 13px var(--noah-font);
+  color: var(--hinano-text);
+  font: 13px var(--hinano-font);
   text-align: left;
   cursor: pointer;
 }
 
 .el-sheet-item.danger {
-  color: var(--noah-error-text);
+  color: var(--hinano-error-text);
 }
 
 .el-sheet-cancel {
-  color: var(--noah-accent);
+  color: var(--hinano-accent);
   font-weight: 600;
 }
 
@@ -408,11 +408,11 @@
   width: calc(100% - 24px);
   margin: 0 12px;
   padding: 6px 8px;
-  border: 1px solid var(--noah-border);
+  border: 1px solid var(--hinano-border);
   border-radius: 4px;
-  background: var(--noah-bg);
-  color: var(--noah-text);
-  font: 12px/1.4 var(--noah-font-mono);
+  background: var(--hinano-bg);
+  color: var(--hinano-text);
+  font: 12px/1.4 var(--hinano-font-mono);
 }
 
 .el-editor-area {
@@ -432,8 +432,8 @@
 }
 
 .el-primary {
-  border-color: var(--noah-accent);
-  background: var(--noah-accent);
+  border-color: var(--hinano-accent);
+  background: var(--hinano-accent);
   color: #fff;
 }
 

@@ -1,5 +1,5 @@
 {
-  "name": "@noah-examples/bundler-nuxt",
+  "name": "@hinano-examples/bundler-nuxt",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,6 +13,6 @@
     "vue": "3.5.47"
   },
   "devDependencies": {
-    "@noah/bundler-plugin": "workspace:*"
+    "@hinano/bundler-plugin": "workspace:*"
   }
 }

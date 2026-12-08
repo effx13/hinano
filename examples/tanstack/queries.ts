@@ -4,7 +4,7 @@ import type { QueryObserverOptions } from '@tanstack/query-core'
 export const queryClient = new QueryClient()
 queryClient.mount()
 
-// The convention TanStack Query's browser extension uses, which noah reads too.
+// The convention TanStack Query's browser extension uses, which hinano reads too.
 ;(window as unknown as Record<string, unknown>).__TANSTACK_QUERY_CLIENT__ = queryClient
 // For the e2e checks.
 ;(window as unknown as Record<string, unknown>).__example = { QueryClient, onlineManager }

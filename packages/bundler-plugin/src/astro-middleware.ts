@@ -5,18 +5,18 @@ type Next = () => Promise<Response>
 const LIMIT = 65_536
 
 /**
- * Creates the Astro middleware that the noah Astro integration registers. It adds `tag` to
+ * Creates the Astro middleware that the hinano Astro integration registers. It adds `tag` to
  * the start of `<head>` of every HTML response: pages rendered on demand, prerendered pages
  * during `astro build`, and every page of `astro dev`. Streaming responses keep streaming;
  * only the start of the document is held back until `<head>` has arrived.
  *
- * You do not need to call this yourself; `@noah/bundler-plugin/astro` wires it up. It only
+ * You do not need to call this yourself; `@hinano/bundler-plugin/astro` wires it up. It only
  * relies on web streams, so it runs on Node and on edge adapters alike.
  *
- * @param tag - The complete noah `<script>` tag.
+ * @param tag - The complete hinano `<script>` tag.
  * @returns An Astro `onRequest` middleware handler.
  */
-export function createNoahMiddleware(tag: string) {
+export function createHinanoMiddleware(tag: string) {
   return async function onRequest(_context: unknown, next: Next): Promise<Response> {
     const response = await next()
     const type = response.headers.get('content-type') ?? ''

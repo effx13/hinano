@@ -37,16 +37,16 @@
   gap: 8px;
   min-height: 28px;
   padding: 0 8px;
-  border-bottom: 1px solid var(--noah-bg-alt);
+  border-bottom: 1px solid var(--hinano-bg-alt);
   cursor: pointer;
 }
 
 .redux-row[aria-selected='true'] {
-  background: var(--noah-bg-hover);
+  background: var(--hinano-bg-hover);
 }
 
 .redux-current {
-  box-shadow: inset 3px 0 0 var(--noah-accent);
+  box-shadow: inset 3px 0 0 var(--hinano-accent);
 }
 
 .redux-future {
@@ -57,14 +57,14 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-family: var(--noah-font-mono);
+  font-family: var(--hinano-font-mono);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .redux-time {
   flex: none;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
   font-size: 11px;
 }
 
@@ -72,24 +72,24 @@
   flex: none;
   height: 22px;
   padding: 0 8px;
-  border: 1px solid var(--noah-accent);
+  border: 1px solid var(--hinano-accent);
   border-radius: 4px;
   background: transparent;
-  color: var(--noah-accent);
+  color: var(--hinano-accent);
   font: inherit;
   font-size: 11px;
 }
 
 .redux-note {
   padding: 8px 0;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .redux-diff {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-family: var(--noah-font-mono);
+  font-family: var(--hinano-font-mono);
 }
 
 .redux-change {
@@ -97,27 +97,27 @@
   flex-wrap: wrap;
   gap: 2px 8px;
   padding: 4px 0;
-  border-bottom: 1px solid var(--noah-bg-alt);
+  border-bottom: 1px solid var(--hinano-bg-alt);
   overflow-wrap: anywhere;
   user-select: text;
 }
 
 .redux-path {
-  color: var(--noah-name);
+  color: var(--hinano-name);
 }
 
 .redux-before {
-  color: var(--noah-error-text);
+  color: var(--hinano-error-text);
   text-decoration: line-through;
 }
 
 .redux-before + .redux-after::before {
   content: '→ ';
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .redux-after {
-  color: var(--noah-string);
+  color: var(--hinano-string);
 }
 
 .redux-dispatch {
@@ -129,11 +129,11 @@
 .redux-input {
   min-height: 72px;
   padding: 6px;
-  border: 1px solid var(--noah-border);
+  border: 1px solid var(--hinano-border);
   border-radius: 4px;
-  background: var(--noah-bg);
+  background: var(--hinano-bg);
   color: inherit;
-  font-family: var(--noah-font-mono);
+  font-family: var(--hinano-font-mono);
   font-size: 12px;
   resize: vertical;
 }
@@ -146,5 +146,5 @@
 
 .redux-error {
   flex: 1;
-  color: var(--noah-error-text);
+  color: var(--hinano-error-text);
 }

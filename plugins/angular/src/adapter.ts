@@ -1,4 +1,4 @@
-import type { InspectorAdapter, InspectorSection } from '@noah/inspector'
+import type { InspectorAdapter, InspectorSection } from '@hinano/inspector'
 
 const MAX_SCAN = 20_000
 

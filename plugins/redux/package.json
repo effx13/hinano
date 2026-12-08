@@ -1,7 +1,7 @@
 {
-  "name": "@noah/plugin-redux",
+  "name": "@hinano/plugin-redux",
   "version": "0.0.0",
-  "description": "Redux devtools for noah",
+  "description": "Redux devtools for hinano",
   "license": "MIT",
   "files": [
     "dist"
@@ -25,20 +25,20 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noah/hooks": "workspace:*",
-    "@noah/plugin-kit": "workspace:*",
-    "@noah/ui": "workspace:*",
+    "@hinano/hooks": "workspace:*",
+    "@hinano/plugin-kit": "workspace:*",
+    "@hinano/ui": "workspace:*",
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "happy-dom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plugin-solid": "catalog:",
     "vitest": "catalog:"
   },
-  "noah": {
+  "hinano": {
     "plugin": {
       "id": "redux",
       "name": "Redux",

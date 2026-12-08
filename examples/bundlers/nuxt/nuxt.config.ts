@@ -3,6 +3,6 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   telemetry: false,
   devServer: { port: 5326, host: 'localhost' },
-  app: { head: { title: 'noah + Nuxt' } },
-  modules: ['@noah/bundler-plugin/nuxt'],
+  app: { head: { title: 'hinano + Nuxt' } },
+  modules: ['@hinano/bundler-plugin/nuxt'],
 })

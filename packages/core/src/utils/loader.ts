@@ -5,7 +5,7 @@ export interface ScriptOptions {
 
 /**
  * Loads a classic script by adding a `<script>` element, which is removed again once it ran.
- * noah uses it for lazy plugin and panel bundles.
+ * hinano uses it for lazy plugin and panel bundles.
  *
  * @param url - Script URL.
  * @param options - `integrity` turns on Subresource Integrity (and CORS mode); `nonce` is
@@ -51,7 +51,7 @@ export function isUrl(value: string): boolean {
 
 /**
  * Returns the directory URL of a script element, ending with a slash, such as
- * `https://cdn.example.com/noah/` for `.../noah/noah.js`. The script-tag bundle uses it with
+ * `https://cdn.example.com/hinano/` for `.../hinano/hinano.js`. The script-tag bundle uses it with
  * `document.currentScript` to find its lazy plugin files next to itself.
  *
  * @param script - Usually `document.currentScript`, which is only set while a classic

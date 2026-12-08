@@ -1,5 +1,5 @@
-import type { VueHookHandle } from '@noah/hooks'
-import { inspectorPlugin } from '@noah/inspector'
+import type { VueHookHandle } from '@hinano/hooks'
+import { inspectorPlugin } from '@hinano/inspector'
 import { vueAdapter } from './adapter'
 
 /**
@@ -8,9 +8,9 @@ import { vueAdapter } from './adapter'
  * route. Tap the pick button and then the page to jump to the component under your finger.
  *
  * @remarks
- * In development builds noah receives Vue's devtools events through the `vue` early hook
+ * In development builds hinano receives Vue's devtools events through the `vue` early hook
  * (`window.__VUE_DEVTOOLS_GLOBAL_HOOK__`), so the tree updates as components change and
- * picking is exact. That needs noah to run before Vue: the script tag first in `<head>`,
+ * picking is exact. That needs hinano to run before Vue: the script tag first in `<head>`,
  * the bundler plugin, or `installHooks()` at the top of the entry. When Vue loaded first,
  * the hook still connects if it installs within Vue's 3 second grace period.
  *
@@ -19,13 +19,13 @@ import { vueAdapter } from './adapter'
  * With the official Vue DevTools extension installed, the hook steps aside.
  *
  * @example
- * import { init } from '@noah/devtools'
- * import { vuePlugin } from '@noah/plugin-vue'
+ * import { init } from '@hinano/devtools'
+ * import { vuePlugin } from '@hinano/plugin-vue'
  *
  * init({ plugins: [vuePlugin] })
  *
  * @example
- * <script src="https://cdn.jsdelivr.net/npm/@noah/devtools/dist/noah.js" data-plugins="vue"></script>
+ * <script src="https://cdn.jsdelivr.net/npm/@hinano/devtools/dist/hinano.js" data-plugins="vue"></script>
  */
 export const vuePlugin = inspectorPlugin({
   id: 'vue',

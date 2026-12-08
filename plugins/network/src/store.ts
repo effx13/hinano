@@ -6,7 +6,7 @@ import type {
   RequestId,
   ResourceType,
   Session,
-} from '@noah/protocol'
+} from '@hinano/protocol'
 import { batch, createSignal } from 'solid-js'
 import { createStore, produce, unwrap } from 'solid-js/store'
 import { isFailed, nameOf } from './format'

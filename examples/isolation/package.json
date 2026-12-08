@@ -1,5 +1,5 @@
 {
-  "name": "@noah-examples/isolation",
+  "name": "@hinano-examples/isolation",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "preview": "vite preview --host"
   },
   "dependencies": {
-    "@noah/devtools": "workspace:*"
+    "@hinano/devtools": "workspace:*"
   },
   "devDependencies": {
     "vite": "catalog:"

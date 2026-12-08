@@ -1,6 +1,6 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { flattenTree } from '@noah/inspector'
+import { flattenTree } from '@hinano/inspector'
 import { compile } from 'svelte/compiler'
 import { afterAll, describe, expect, it } from 'vitest'
 import { svelteAdapter } from '../src/adapter'

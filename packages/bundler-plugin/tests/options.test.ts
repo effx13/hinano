@@ -19,13 +19,13 @@ describe('enabled', () => {
     expect(isEnabled(staging, build, {})).toBe(false)
   })
 
-  it('lets the NOAH env variable override the config', () => {
-    expect(isEnabled(resolveOptions({ enabled: false }), serve, { NOAH: 'true' })).toBe(true)
-    expect(isEnabled(resolveOptions(), serve, { NOAH: 'false' })).toBe(false)
-    expect(isEnabled(resolveOptions(), build, { NOAH: '1' })).toBe(true)
+  it('lets the HINANO env variable override the config', () => {
+    expect(isEnabled(resolveOptions({ enabled: false }), serve, { HINANO: 'true' })).toBe(true)
+    expect(isEnabled(resolveOptions(), serve, { HINANO: 'false' })).toBe(false)
+    expect(isEnabled(resolveOptions(), build, { HINANO: '1' })).toBe(true)
   })
 
   it('normalizes the path', () => {
-    expect(resolveOptions({ path: '/tools/noah' }).path).toBe('tools/noah/')
+    expect(resolveOptions({ path: '/tools/hinano' }).path).toBe('tools/hinano/')
   })
 })

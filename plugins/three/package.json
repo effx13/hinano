@@ -1,7 +1,7 @@
 {
-  "name": "@noah/plugin-three",
+  "name": "@hinano/plugin-three",
   "version": "0.0.0",
-  "description": "Three.js devtools for noah",
+  "description": "Three.js devtools for hinano",
   "license": "MIT",
   "files": [
     "dist"
@@ -25,13 +25,13 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noah/hooks": "workspace:*",
-    "@noah/plugin-kit": "workspace:*",
-    "@noah/ui": "workspace:*",
+    "@hinano/hooks": "workspace:*",
+    "@hinano/plugin-kit": "workspace:*",
+    "@hinano/ui": "workspace:*",
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "@types/three": "0.186.0",
     "happy-dom": "catalog:",
     "three": "0.186.0",
@@ -40,7 +40,7 @@
     "vite-plugin-solid": "catalog:",
     "vitest": "catalog:"
   },
-  "noah": {
+  "hinano": {
     "plugin": {
       "id": "three",
       "name": "Three.js",

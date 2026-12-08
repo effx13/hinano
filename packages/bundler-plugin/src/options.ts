@@ -1,11 +1,11 @@
 /**
- * The build tool a noah integration is running in. Passed to an {@link NoahBundlerOptions.enabled}
+ * The build tool a hinano integration is running in. Passed to an {@link HinanoBundlerOptions.enabled}
  * function so one shared options object can make different decisions per tool.
  */
 export type Bundler = 'vite' | 'webpack' | 'rspack' | 'rollup' | 'next' | 'nuxt' | 'astro'
 
 /**
- * What the build tool is doing when it asks whether noah should be added.
+ * What the build tool is doing when it asks whether hinano should be added.
  */
 export interface EnabledContext {
   /** The build tool that is asking. */
@@ -23,21 +23,21 @@ export interface EnabledContext {
 }
 
 /**
- * Options shared by every noah bundler integration.
+ * Options shared by every hinano bundler integration.
  *
  * Every integration injects a single classic `<script>` at the very start of `<head>`, so
- * noah boots before any of the app's code. That ordering matters: console capture, network
+ * hinano boots before any of the app's code. That ordering matters: console capture, network
  * capture and the framework hooks (React, TanStack and so on) only see what happens after
- * noah runs.
+ * hinano runs.
  *
  * @example
  * ```ts
  * // vite.config.ts
- * import noah from '@noah/bundler-plugin/vite'
+ * import hinano from '@hinano/bundler-plugin/vite'
  *
  * export default defineConfig({
  *   plugins: [
- *     noah({
+ *     hinano({
  *       plugins: ['react', 'tanstack-query'],
  *       enabled: ({ mode }) => mode !== 'production',
  *     }),
@@ -45,28 +45,28 @@ export interface EnabledContext {
  * })
  * ```
  */
-export interface NoahBundlerOptions {
+export interface HinanoBundlerOptions {
   /**
-   * Whether noah is added to the app.
+   * Whether hinano is added to the app.
    *
    * - `'dev'` adds it while a dev server runs (`vite`, `webpack serve`, `next dev`, ...) and
    *   leaves production builds untouched.
    * - `true` or `false` force it on or off for every command.
    * - A function decides per build; it receives the bundler, command and mode.
    *
-   * The `NOAH` environment variable overrides this option: `NOAH=true` turns noah on and
-   * `NOAH=false` turns it off, which lets one developer opt in or out without changing the
-   * shared config, for example from `.env.local` or `NOAH=true pnpm build` for a staging build.
+   * The `HINANO` environment variable overrides this option: `HINANO=true` turns hinano on and
+   * `HINANO=false` turns it off, which lets one developer opt in or out without changing the
+   * shared config, for example from `.env.local` or `HINANO=true pnpm build` for a staging build.
    *
    * @default 'dev'
    */
   enabled?: boolean | 'dev' | ((context: EnabledContext) => boolean)
 
   /**
-   * Where the browser loads noah from.
+   * Where the browser loads hinano from.
    *
-   * - `'local'` serves the files of the installed `@noah/devtools` package from the app's own
-   *   origin under {@link NoahBundlerOptions.path}. This works offline, matches the installed
+   * - `'local'` serves the files of the installed `@hinano/devtools` package from the app's own
+   *   origin under {@link HinanoBundlerOptions.path}. This works offline, matches the installed
    *   version exactly and passes a `script-src 'self'` CSP. Production builds emit the files
    *   next to the app's other assets.
    * - `'cdn'` loads the same version from jsDelivr, so nothing is emitted.
@@ -81,12 +81,12 @@ export interface NoahBundlerOptions {
    * Public path the local files are served from, relative to the app's base URL.
    * Change it only if it collides with a route of the app.
    *
-   * @default '__noah/'
+   * @default '__hinano/'
    */
   path?: string
 
   /**
-   * Bundled plugins to load as soon as noah starts, by id. Without this, framework plugins
+   * Bundled plugins to load as soon as hinano starts, by id. Without this, framework plugins
    * load when picked in Settings › Integrations.
    *
    * @example ['react', 'tanstack-query', 'tanstack-router']
@@ -109,14 +109,14 @@ export interface NoahBundlerOptions {
 
   /**
    * Installs the early framework hooks (React DevTools hook and friends) before the app
-   * boots. Turn it off only if the app ships its own devtools hook and noah's interferes.
+   * boots. Turn it off only if the app ships its own devtools hook and hinano's interferes.
    *
    * @default true
    */
   hooks?: boolean
 
   /**
-   * CSP nonce added to the injected script tag. noah reuses it for every script and style it
+   * CSP nonce added to the injected script tag. hinano reuses it for every script and style it
    * adds afterwards. Not needed with `source: 'local'` and a `script-src 'self'` policy.
    */
   nonce?: string
@@ -130,11 +130,11 @@ export interface ResolvedOptions {
   theme?: 'light' | 'dark' | 'system'
   hooks: boolean
   nonce?: string
-  enabled: NonNullable<NoahBundlerOptions['enabled']>
+  enabled: NonNullable<HinanoBundlerOptions['enabled']>
 }
 
-export function resolveOptions(options: NoahBundlerOptions = {}): ResolvedOptions {
-  const path = (options.path ?? '__noah/').replace(/^\/+/, '')
+export function resolveOptions(options: HinanoBundlerOptions = {}): ResolvedOptions {
+  const path = (options.path ?? '__hinano/').replace(/^\/+/, '')
   return {
     source: options.source ?? 'local',
     path: path.endsWith('/') ? path : `${path}/`,
@@ -152,7 +152,7 @@ export function isEnabled(
   context: EnabledContext,
   env: Record<string, string | undefined> = process.env,
 ): boolean {
-  const flag = env.NOAH?.toLowerCase()
+  const flag = env.HINANO?.toLowerCase()
   if (flag === 'true' || flag === '1') return true
   if (flag === 'false' || flag === '0') return false
 

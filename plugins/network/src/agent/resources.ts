@@ -1,4 +1,4 @@
-import type { NetworkTiming, ResourceType } from '@noah/protocol'
+import type { NetworkTiming, ResourceType } from '@hinano/protocol'
 import { bodyLimit, bytesBody, readStream } from './body'
 import type { Recorder, RequestRecord } from './recorder'
 
@@ -85,7 +85,7 @@ export function entryTiming(entry: PerformanceResourceTiming): NetworkTiming | u
 export interface ResourceOptions {
   // Original fetch, so loading a body on demand is not captured as a new request.
   fetch?: typeof fetch
-  // URLs starting with any of these, such as noah's own UI and plugin files, are skipped.
+  // URLs starting with any of these, such as hinano's own UI and plugin files, are skipped.
   ignorePrefixes?: string[]
   installedAt: number
 }

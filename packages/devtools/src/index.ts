@@ -1,23 +1,23 @@
-import { createAgent } from '@noah/agent'
-import type { Agent } from '@noah/agent'
-import { createNoah } from '@noah/core'
-import type { NoahInstance, NoahOptions } from '@noah/core'
+import { createAgent } from '@hinano/agent'
+import type { Agent } from '@hinano/agent'
+import { createHinano } from '@hinano/core'
+import type { HinanoInstance, HinanoOptions } from '@hinano/core'
 import { agentDomains, defaultPlugins } from './preset'
 
-export { createNoah, installEarlyHooks } from '@noah/core'
-export type { NoahInstance, NoahOptions } from '@noah/core'
-export { definePlugin, registerPlugin } from '@noah/plugin-kit'
-export type { NoahPlugin, PluginContext, PluginManifest } from '@noah/plugin-kit'
+export { createHinano, installEarlyHooks } from '@hinano/core'
+export type { HinanoInstance, HinanoOptions } from '@hinano/core'
+export { definePlugin, registerPlugin } from '@hinano/plugin-kit'
+export type { HinanoPlugin, PluginContext, PluginManifest } from '@hinano/plugin-kit'
 export * from './preset'
 
-/** Version of the installed `@noah/devtools` package, such as `0.3.1`. */
-export const version: string = __NOAH_VERSION__
+/** Version of the installed `@hinano/devtools` package, such as `0.3.1`. */
+export const version: string = __HINANO_VERSION__
 
-let instance: NoahInstance | undefined
+let instance: HinanoInstance | undefined
 let ownedAgent: Agent | undefined
 
-/** Options for {@link init}. Everything from {@link NoahOptions} plus `defaults`. */
-export interface InitOptions extends NoahOptions {
+/** Options for {@link init}. Everything from {@link HinanoOptions} plus `defaults`. */
+export interface InitOptions extends HinanoOptions {
   /**
    * Whether to include the default panels: Console, Elements, Network, Resources, Sources,
    * Info and Settings. Set to `false` to start with only the plugins you pass.
@@ -28,7 +28,7 @@ export interface InitOptions extends NoahOptions {
 }
 
 /**
- * Starts noah with the default panels and any plugins you pass, and mounts the floating
+ * Starts hinano with the default panels and any plugins you pass, and mounts the floating
  * launcher button once `document.body` exists.
  *
  * Call it as early as possible, ideally before your app code runs, so console output, errors
@@ -46,23 +46,23 @@ export interface InitOptions extends NoahOptions {
  * `XMLHttpRequest` and other page APIs to capture activity.
  *
  * @example
- * import { init } from '@noah/devtools'
+ * import { init } from '@hinano/devtools'
  *
  * if (import.meta.env.DEV) init()
  *
  * @example
- * import { init } from '@noah/devtools'
- * import { tanstackQueryPlugin } from '@noah/plugin-tanstack-query'
+ * import { init } from '@hinano/devtools'
+ * import { tanstackQueryPlugin } from '@hinano/plugin-tanstack-query'
  *
- * const noah = init({
+ * const hinano = init({
  *   plugins: [tanstackQueryPlugin({ client: queryClient })],
  *   theme: 'dark',
  * })
- * noah.show('tanstack-query')
+ * hinano.show('tanstack-query')
  *
  * @see {@link get} to reach the instance from elsewhere.
  */
-export function init(options: InitOptions = {}): NoahInstance {
+export function init(options: InitOptions = {}): HinanoInstance {
   if (instance) return instance
 
   const { defaults = true, plugins = [], ...rest } = options
@@ -70,14 +70,14 @@ export function init(options: InitOptions = {}): NoahInstance {
   const agent = rest.agent ?? createAgent({ domains: agentDomains(all) })
   ownedAgent = rest.agent ? undefined : agent
 
-  instance = createNoah(version, { ...rest, agent, plugins: all })
+  instance = createHinano(version, { ...rest, agent, plugins: all })
   return instance
 }
 
 /**
  * Tears down the instance created by {@link init}: removes the UI, runs every plugin's
  * cleanups and disconnects the session. The next {@link init} creates a fresh instance.
- * Does nothing when noah is not running.
+ * Does nothing when hinano is not running.
  *
  * @remarks
  * The page agent `init` created is disposed too, which restores the patched console, fetch,
@@ -91,15 +91,15 @@ export function destroy(): void {
 }
 
 /**
- * Returns the instance created by {@link init}, or `undefined` when noah is not running.
- * Use it from code that should not start noah itself.
+ * Returns the instance created by {@link init}, or `undefined` when hinano is not running.
+ * Use it from code that should not start hinano itself.
  *
  * @example
- * import { get } from '@noah/devtools'
+ * import { get } from '@hinano/devtools'
  *
  * get()?.show('network')
  */
-export function get(): NoahInstance | undefined {
+export function get(): HinanoInstance | undefined {
   return instance
 }
 
@@ -107,8 +107,8 @@ let mounts = 0
 let pendingDestroy: ReturnType<typeof setTimeout> | undefined
 
 /**
- * Reference-counted {@link init} for UI components that start noah when they mount, such as
- * `<NoahDevtools />` from `@noah/react` and `@noah/vue`.
+ * Reference-counted {@link init} for UI components that start hinano when they mount, such as
+ * `<HinanoDevtools />` from `@hinano/react` and `@hinano/vue`.
  *
  * The first call creates the devtools with `options`; later calls reuse the running instance
  * and ignore their options. The devtools are destroyed once every returned release function

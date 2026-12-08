@@ -1,83 +1,83 @@
-.noah-embed {
+.hinano-embed {
   display: flex;
   flex-direction: column;
   height: 100%;
-  color: var(--noah-text);
-  font: 12px/1.4 var(--noah-font);
+  color: var(--hinano-text);
+  font: 12px/1.4 var(--hinano-font);
 }
 
-.noah-embed-bar {
+.hinano-embed-bar {
   display: flex;
   flex: none;
   align-items: center;
   gap: 8px;
   padding: 4px 8px;
-  border-bottom: 1px solid var(--noah-border);
-  background: var(--noah-bg-alt);
+  border-bottom: 1px solid var(--hinano-border);
+  background: var(--hinano-bg-alt);
 }
 
-.noah-embed-bar[hidden] {
+.hinano-embed-bar[hidden] {
   display: none;
 }
 
-.noah-embed-bar select {
+.hinano-embed-bar select {
   flex: 1;
   min-width: 0;
   min-height: 24px;
   padding: 2px 4px;
-  border: 1px solid var(--noah-border);
+  border: 1px solid var(--hinano-border);
   border-radius: 4px;
-  background: var(--noah-bg);
+  background: var(--hinano-bg);
   color: inherit;
   font: inherit;
 }
 
-.noah-embed-body {
+.hinano-embed-body {
   position: relative;
   flex: 1;
   min-height: 0;
 }
 
-.noah-embed-body[hidden] {
+.hinano-embed-body[hidden] {
   display: none;
 }
 
-.noah-embed-empty {
+.hinano-embed-empty {
   overflow: auto;
   padding: 16px;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
-.noah-embed-empty[hidden] {
+.hinano-embed-empty[hidden] {
   display: none;
 }
 
-.noah-embed-empty h2 {
+.hinano-embed-empty h2 {
   margin: 0 0 8px;
-  color: var(--noah-text);
+  color: var(--hinano-text);
   font-size: 14px;
   font-weight: 600;
 }
 
-.noah-embed-empty p {
+.hinano-embed-empty p {
   margin: 0 0 8px;
 }
 
-.noah-embed-empty pre {
+.hinano-embed-empty pre {
   margin: 0 0 12px;
   padding: 8px;
   overflow: auto;
   border-radius: 4px;
-  background: var(--noah-bg-alt);
-  color: var(--noah-text);
-  font: 12px/1.5 var(--noah-font-mono);
+  background: var(--hinano-bg-alt);
+  color: var(--hinano-text);
+  font: 12px/1.5 var(--hinano-font-mono);
   white-space: pre-wrap;
   user-select: text;
   -webkit-user-select: text;
 }
 
 @media (pointer: coarse) {
-  .noah-embed-bar select {
+  .hinano-embed-bar select {
     min-height: 36px;
     font-size: 16px;
   }

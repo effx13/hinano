@@ -1,7 +1,7 @@
-import type { StackTrace } from '@noah/protocol'
+import type { StackTrace } from '@hinano/protocol'
 import { For, Match, Show, Switch } from 'solid-js'
 import { formatArgs } from './format'
-import { Value } from '@noah/ui/remote-object'
+import { Value } from '@hinano/ui/remote-object'
 import type { ConsoleEntry } from './store'
 
 function StackView(props: { stack: StackTrace }) {

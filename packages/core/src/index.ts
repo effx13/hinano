@@ -1,9 +1,9 @@
-import { createAgent } from '@noah/agent'
-import type { Agent } from '@noah/agent'
-import { installHooks } from '@noah/hooks'
-import type { NoahPlugin, PluginManifest, PluginsApi, ThemeSetting } from '@noah/plugin-kit'
-import { createMemoryTransportPair, createSession } from '@noah/protocol'
-import type { Session } from '@noah/protocol'
+import { createAgent } from '@hinano/agent'
+import type { Agent } from '@hinano/agent'
+import { installHooks } from '@hinano/hooks'
+import type { HinanoPlugin, PluginManifest, PluginsApi, ThemeSetting } from '@hinano/plugin-kit'
+import { createMemoryTransportPair, createSession } from '@hinano/protocol'
+import type { Session } from '@hinano/protocol'
 import { createRoot } from 'solid-js'
 import { createKernel } from './kernel/kernel'
 import { mount } from './shell/mount'
@@ -11,14 +11,14 @@ import { loadSettings } from './utils/storage'
 
 export { loadScript, scriptBase } from './utils/loader'
 
-/** Options for `createNoah` and for `init` from `@noah/devtools`. */
-export interface NoahOptions {
+/** Options for `createHinano` and for `init` from `@hinano/devtools`. */
+export interface HinanoOptions {
   /**
    * Plugins to add right away, in this order. Plugins that script tags queued with
-   * `registerPlugin` before noah started are added first. With `init` from `@noah/devtools`
+   * `registerPlugin` before hinano started are added first. With `init` from `@hinano/devtools`
    * these come after the default panels.
    */
-  plugins?: NoahPlugin[]
+  plugins?: HinanoPlugin[]
   /**
    * Bundled plugins that can be loaded later by id with `load`, and that are listed in the
    * Settings panel. The script-tag bundle fills this in; npm users rarely need it.
@@ -54,7 +54,7 @@ export interface NoahOptions {
    */
   theme?: ThemeSetting
   /**
-   * CSP nonce applied to the scripts and fallback styles noah injects, and exposed to plugins
+   * CSP nonce applied to the scripts and fallback styles hinano injects, and exposed to plugins
    * as `context.ui.nonce`. Needed on pages whose Content Security Policy uses nonces.
    */
   nonce?: string
@@ -74,11 +74,11 @@ export interface NoahOptions {
 }
 
 /**
- * A running devtools instance, returned by `createNoah`, and by `init` from
- * `@noah/devtools` or the global `Noah.init()`.
+ * A running devtools instance, returned by `createHinano`, and by `init` from
+ * `@hinano/devtools` or the global `Hinano.init()`.
  */
-export interface NoahInstance {
-  /** Version of the noah build. */
+export interface HinanoInstance {
+  /** Version of the hinano build. */
   readonly version: string
   /** Protocol session connected to the page agent, the same one plugins get. */
   readonly session: Session
@@ -103,7 +103,7 @@ export interface NoahInstance {
    *
    * @param plugin - The plugin to add.
    */
-  add(plugin: NoahPlugin): void
+  add(plugin: HinanoPlugin): void
   /**
    * Removes a plugin: runs its cleanups, removes its tab and uninstalls its page-side
    * domains. Does nothing for unknown ids.
@@ -147,7 +147,7 @@ function whenReady(callback: () => void): void {
 
 /**
  * Creates a devtools instance with only the plugins you pass, for custom builds that do not
- * want the default panels. Most apps should use `init` from `@noah/devtools` instead.
+ * want the default panels. Most apps should use `init` from `@hinano/devtools` instead.
  *
  * Installs early hooks, connects a session to the agent, adds the plugins (and any plugins
  * queued by script tags), then mounts the UI once `document.body` exists and loads the
@@ -164,12 +164,12 @@ function whenReady(callback: () => void): void {
  * startup to capture activity from before the UI is created.
  *
  * @example
- * import { createNoah } from '@noah/core'
- * import { consolePlugin } from '@noah/plugin-console'
+ * import { createHinano } from '@hinano/core'
+ * import { consolePlugin } from '@hinano/plugin-console'
  *
- * const noah = createNoah('custom', { plugins: [consolePlugin()], defaultOpen: true })
+ * const hinano = createHinano('custom', { plugins: [consolePlugin()], defaultOpen: true })
  */
-export function createNoah(version: string, options: NoahOptions = {}): NoahInstance {
+export function createHinano(version: string, options: HinanoOptions = {}): HinanoInstance {
   if (options.hooks !== false) installEarlyHooks()
 
   const agent = options.agent ?? createAgent()

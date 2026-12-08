@@ -74,8 +74,8 @@ function endpoint(outbox: Set<MessageListener>, inbox: Set<MessageListener>): Tr
  *
  * @example
  * ```ts
- * import { createAgent } from '@noah/agent'
- * import { createMemoryTransportPair, createSession } from '@noah/protocol'
+ * import { createAgent } from '@hinano/agent'
+ * import { createMemoryTransportPair, createSession } from '@hinano/protocol'
  *
  * const [clientEnd, agentEnd] = createMemoryTransportPair()
  * const agent = createAgent()

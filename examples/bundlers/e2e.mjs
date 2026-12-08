@@ -17,7 +17,7 @@ import { extname, join, relative } from 'node:path'
 
 const here = import.meta.dirname
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-const MARKER = 'data-noah-injected'
+const MARKER = 'data-hinano-injected'
 
 const fixtures = [
   { name: 'vite', port: 5320, touch: 'main.js', out: ['dist'], static: 'dist' },
@@ -30,7 +30,7 @@ const fixtures = [
     port: 5325,
     touch: 'app/ready.jsx',
     out: ['.next', 'public'],
-    clean: ['public/__noah'],
+    clean: ['public/__hinano'],
     blockingOnly: true,
     react: true,
   },
@@ -41,7 +41,7 @@ const fixtures = [
     script: 'dev:webpack',
     buildScript: 'build:webpack',
     out: ['.next', 'public'],
-    clean: ['public/__noah'],
+    clean: ['public/__hinano'],
     touch: 'app/ready.jsx',
     blockingOnly: true,
     react: true,
@@ -117,14 +117,14 @@ function run(fixture, script, env, { capture = false } = {}) {
 
 const envWithout = (extra = {}) => {
   const env = { ...process.env, ...extra }
-  if (!('NOAH' in extra)) delete env.NOAH
+  if (!('HINANO' in extra)) delete env.HINANO
   delete env.NODE_ENV
   return env
 }
 
 async function chrome() {
   const port = 9420
-  const profile = mkdtempSync(join(tmpdir(), 'noah-bundlers-e2e-'))
+  const profile = mkdtempSync(join(tmpdir(), 'hinano-bundlers-e2e-'))
   const proc = spawn(CHROME, [
     '--headless=new',
     `--remote-debugging-port=${port}`,
@@ -246,13 +246,13 @@ const headState = (blockingOnly) => `(() => {
   const first = document.head && [...document.head.querySelectorAll('script')].find((s) => !skip(s))
   return {
     first: first ? first.outerHTML.slice(0, 200) : null,
-    firstIsNoah: !!first && first.hasAttribute('${MARKER}'),
+    firstIsHinano: !!first && first.hasAttribute('${MARKER}'),
     count: document.querySelectorAll('script[${MARKER}]').length,
   }
 })()`
 
 const DEEP_TEXT = `(() => {
-  const host = document.querySelector('noah-devtools')
+  const host = document.querySelector('hinano-devtools')
   if (!host || !host.shadowRoot) return ''
   const parts = []
   const walk = (root) => {
@@ -279,7 +279,7 @@ function rawHtmlCheck(html, blockingOnly) {
     scripts.find((tag) => !DATA.test(tag) && (!blockingOnly || !NON_BLOCKING.test(tag))) ?? ''
   return {
     count,
-    firstIsNoah: firstScript.includes(MARKER),
+    firstIsHinano: firstScript.includes(MARKER),
     firstScript: firstScript.slice(0, 160),
   }
 }
@@ -292,8 +292,8 @@ async function pageChecks(fixture, phase, browser, origin) {
     check(
       fixture,
       phase,
-      `${path} server HTML has the noah script once, first ${fixture.blockingOnly ? 'blocking script' : 'script'} in <head>`,
-      raw.count === 1 && raw.firstIsNoah,
+      `${path} server HTML has the hinano script once, first ${fixture.blockingOnly ? 'blocking script' : 'script'} in <head>`,
+      raw.count === 1 && raw.firstIsHinano,
       `count=${raw.count} first=${raw.firstScript}`,
     )
 
@@ -303,15 +303,15 @@ async function pageChecks(fixture, phase, browser, origin) {
     check(
       fixture,
       phase,
-      `${path} DOM has the noah script once, first ${fixture.blockingOnly ? 'blocking script' : 'script'} in <head>`,
-      head.count === 1 && head.firstIsNoah,
+      `${path} DOM has the hinano script once, first ${fixture.blockingOnly ? 'blocking script' : 'script'} in <head>`,
+      head.count === 1 && head.firstIsHinano,
       `count=${head.count} first=${head.first}`,
     )
 
     const init = await browser.evaluate(
-      `typeof Noah === 'object' ? Noah.init().then((noah) => (noah.show('console'), noah.version)) : Promise.reject(new Error('no window.Noah'))`,
+      `typeof Hinano === 'object' ? Hinano.init().then((hinano) => (hinano.show('console'), hinano.version)) : Promise.reject(new Error('no window.Hinano'))`,
     )
-    check(fixture, phase, `${path} Noah.init() resolves`, !init.error, init.error ?? init.value)
+    check(fixture, phase, `${path} Hinano.init() resolves`, !init.error, init.error ?? init.value)
     if (fixture.react) {
       const renderers = (
         await browser.evaluate('window.__REACT_DEVTOOLS_GLOBAL_HOOK__?.renderers?.size ?? 0')
@@ -319,16 +319,16 @@ async function pageChecks(fixture, phase, browser, origin) {
       check(
         fixture,
         phase,
-        `${path} noah ran before React (its hook saw react-dom)`,
+        `${path} hinano ran before React (its hook saw react-dom)`,
         renderers > 0,
         `renderers=${renderers}`,
       )
     }
-    const host = await browser.waitUntil(`!!document.querySelector('noah-devtools')`)
-    check(fixture, phase, `${path} <noah-devtools> is mounted`, !!host)
+    const host = await browser.waitUntil(`!!document.querySelector('hinano-devtools')`)
+    check(fixture, phase, `${path} <hinano-devtools> is mounted`, !!host)
     const logName = fixture.dir ?? fixture.name
     const logged = await browser.waitUntil(
-      `${DEEP_TEXT}.includes('noah-fixture ${logName} ready')`,
+      `${DEEP_TEXT}.includes('hinano-fixture ${logName} ready')`,
       20_000,
     )
     check(fixture, phase, `${path} console panel shows the app's log`, !!logged)
@@ -340,7 +340,7 @@ async function pageChecks(fixture, phase, browser, origin) {
       fixture,
       phase,
       `${path} still injected once after reload`,
-      again.count === 1 && again.firstIsNoah,
+      again.count === 1 && again.firstIsHinano,
       `count=${again.count}`,
     )
     check(
@@ -361,7 +361,7 @@ async function waitForServer(origin, child, timeout = 180_000) {
         headers: { accept: 'text/html' },
         signal: AbortSignal.timeout(60_000),
       })
-      if ((await response.text()).includes('noah +')) return true
+      if ((await response.text()).includes('hinano +')) return true
       await sleep(500)
     } catch {
       await sleep(500)
@@ -464,7 +464,7 @@ async function devPhase(fixture, browser) {
         fixture,
         phase,
         'still injected once after a source change (HMR / rebuild)',
-        after.count === 1 && raw.count === 1 && raw.firstIsNoah,
+        after.count === 1 && raw.count === 1 && raw.firstIsHinano,
         `dom=${after.count} server=${raw.count}`,
       )
     }
@@ -477,7 +477,7 @@ async function devPhase(fixture, browser) {
 
 const TEXT_FILE = /\.(html|js|mjs|cjs|json)$/
 function scan(root, dirs) {
-  const found = { markers: [], noahFiles: [] }
+  const found = { markers: [], hinanoFiles: [] }
   const walk = (dir) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const path = join(dir, entry.name)
@@ -487,7 +487,7 @@ function scan(root, dirs) {
         continue
       }
       const rel = relative(root, path).replace(/\\/g, '/')
-      if (rel.includes('__noah/')) found.noahFiles.push(rel)
+      if (rel.includes('__hinano/')) found.hinanoFiles.push(rel)
       if (TEXT_FILE.test(entry.name) && statSync(path).size < 5_000_000) {
         if (readFileSync(path, 'utf8').includes(MARKER)) found.markers.push(rel)
       }
@@ -526,18 +526,18 @@ async function buildPhase(fixture, browser) {
     check(
       fixture,
       'prod-off',
-      'no noah script and no __noah files by default',
-      found.markers.length === 0 && found.noahFiles.length === 0,
-      [...found.markers, ...found.noahFiles].slice(0, 5).join(', '),
+      'no hinano script and no __hinano files by default',
+      found.markers.length === 0 && found.hinanoFiles.length === 0,
+      [...found.markers, ...found.hinanoFiles].slice(0, 5).join(', '),
     )
   }
 
   clean()
-  const forced = await build(fixture, envWithout({ NOAH: 'true' }))
+  const forced = await build(fixture, envWithout({ HINANO: 'true' }))
   check(
     fixture,
     'prod-forced',
-    'NOAH=true build succeeds',
+    'HINANO=true build succeeds',
     forced.code === 0,
     forced.code === 0 ? `${forced.ms} ms` : forced.output.slice(-1500),
   )
@@ -546,9 +546,10 @@ async function buildPhase(fixture, browser) {
     check(
       fixture,
       'prod-forced',
-      'NOAH=true build has the noah script and __noah/noah.js',
-      found.markers.length > 0 && found.noahFiles.some((file) => file.endsWith('__noah/noah.js')),
-      `markers=${found.markers.slice(0, 3).join(', ')} files=${found.noahFiles.length}`,
+      'HINANO=true build has the hinano script and __hinano/hinano.js',
+      found.markers.length > 0 &&
+        found.hinanoFiles.some((file) => file.endsWith('__hinano/hinano.js')),
+      `markers=${found.markers.slice(0, 3).join(', ')} files=${found.hinanoFiles.length}`,
     )
     if (browser) await prodBrowserChecks(fixture, browser)
   }

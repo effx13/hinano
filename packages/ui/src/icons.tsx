@@ -15,7 +15,7 @@ export interface IconProps {
    * Accessible name. With a title the icon gets `role="img"` and a `<title>`
    * element (which browsers also show as a tooltip); without one it is
    * `aria-hidden`, which is right when the surrounding control already has a
-   * label, as `ToolbarButton` from `@noah/ui/toolbar` does.
+   * label, as `ToolbarButton` from `@hinano/ui/toolbar` does.
    */
   title?: string
 }
@@ -32,7 +32,7 @@ export interface IconProps {
  * @returns An `<svg>` element with the `icon` class.
  *
  * @example
- * import { Icon } from '@noah/ui/icons'
+ * import { Icon } from '@hinano/ui/icons'
  *
  * const BugIcon = () => (
  *   <Icon>
@@ -66,7 +66,7 @@ function icon(paths: () => JSX.Element) {
   return (props: IconProps) => <Icon {...props}>{paths()}</Icon>
 }
 
-/** Prompt chevron with an underscore. Used for the floating launcher button that opens noah. */
+/** Prompt chevron with an underscore. Used for the floating launcher button that opens hinano. */
 export const TerminalIcon = icon(() => (
   <>
     <path d="m4 17 6-5-6-5" />

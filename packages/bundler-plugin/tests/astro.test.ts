@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { createNoahMiddleware } from '../src/astro-middleware'
+import { createHinanoMiddleware } from '../src/astro-middleware'
 
-const tag = '<script src="/__noah/noah.js" data-noah-injected></script>'
-const onRequest = createNoahMiddleware(tag)
+const tag = '<script src="/__hinano/hinano.js" data-hinano-injected></script>'
+const onRequest = createHinanoMiddleware(tag)
 
 function streamed(chunks: string[], type = 'text/html; charset=utf-8') {
   const encoder = new TextEncoder()

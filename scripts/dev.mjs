@@ -59,7 +59,7 @@ function turbo(args) {
   return child
 }
 
-const turboArgs = ['--filter=@noah/devtools', '--output-logs=errors-only', '--log-prefix=task']
+const turboArgs = ['--filter=@hinano/devtools', '--output-logs=errors-only', '--log-prefix=task']
 
 console.log(dim('building packages…'))
 const started = Date.now()
@@ -107,7 +107,7 @@ const addresses = Object.values(networkInterfaces())
 const lan = addresses.find((address) => PRIVATE.test(address)) ?? addresses[0]
 
 const width = Math.max(...servers.map(({ name }) => name.length))
-console.log(`\n  ${bold('noah dev')} ${dim('rebuilds on change and reloads open pages')}\n`)
+console.log(`\n  ${bold('hinano dev')} ${dim('rebuilds on change and reloads open pages')}\n`)
 for (const { name, server } of servers) {
   const port = server.config.server.port
   const network = lan ? dim(`  http://${lan}:${port}/`) : ''

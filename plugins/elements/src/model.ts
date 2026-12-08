@@ -1,4 +1,4 @@
-import type { DOMNode, NodeId, Session } from '@noah/protocol'
+import type { DOMNode, NodeId, Session } from '@hinano/protocol'
 import { batch, createSignal } from 'solid-js'
 import type { Accessor, Setter } from 'solid-js'
 

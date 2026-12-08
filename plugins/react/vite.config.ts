@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
-import { bundle, library } from '@noah/vite-config'
+import { bundle, library } from '@hinano/vite-config'
 import type { Plugin, UserConfig } from 'vite'
 import { defineConfig } from 'vitest/config'
 
@@ -11,7 +11,7 @@ const packageDir = (name: string) => dirname(require.resolve(`${name}/package.js
 // Tree rows are virtualized at a fixed height taken from this constant. Let the frame raise
 // it for touch screens (see src/frame/prepare.ts).
 const touchRows: Plugin = {
-  name: 'noah:react-devtools-touch-rows',
+  name: 'hinano:react-devtools-touch-rows',
   transform(code, id) {
     if (!/react-devtools-inline[\\/]dist[\\/]frontend\.js$/.test(id)) return
     const target = `'--line-height-data': '22px'`
@@ -20,7 +20,7 @@ const touchRows: Plugin = {
     }
     return code.replace(
       target,
-      `'--line-height-data': globalThis.__NOAH_REACT_ROW_HEIGHT__ || '22px'`,
+      `'--line-height-data': globalThis.__HINANO_REACT_ROW_HEIGHT__ || '22px'`,
     )
   },
 }
@@ -39,7 +39,7 @@ function frame(): UserConfig {
 
 // dist/react.js inlines the frame bundle as text, so its notices belong in react.licenses.md.
 const mergeFrameLicenses: Plugin = {
-  name: 'noah:frame-licenses',
+  name: 'hinano:frame-licenses',
   apply: 'build',
   closeBundle() {
     const frameLicenses = readFileSync('dist/frame.licenses.md', 'utf8')

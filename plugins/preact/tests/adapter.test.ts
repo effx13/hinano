@@ -1,6 +1,6 @@
-import { installHooks } from '@noah/hooks'
-import type { PreactHookHandle } from '@noah/hooks'
-import { flattenTree } from '@noah/inspector'
+import { installHooks } from '@hinano/hooks'
+import type { PreactHookHandle } from '@hinano/hooks'
+import { flattenTree } from '@hinano/inspector'
 import { describe, expect, it } from 'vitest'
 import { preactAdapter } from '../src/adapter'
 

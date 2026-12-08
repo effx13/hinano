@@ -6,7 +6,7 @@ import { build } from 'vite'
 const root = mkdtempSync(join(resolve(import.meta.dirname, '..'), '.treeshake-'))
 writeFileSync(
   join(root, 'main.js'),
-  "import { NoahDevtools } from '@noah/react'\nimport '@noah/react/hook'\nwindow.app = NoahDevtools\n",
+  "import { HinanoDevtools } from '@hinano/react'\nimport '@hinano/react/hook'\nwindow.app = HinanoDevtools\n",
 )
 
 afterAll(() => rmSync(root, { recursive: true, force: true }))
@@ -30,13 +30,13 @@ async function bundle(mode: 'production' | 'development') {
 }
 
 describe('tree shaking', () => {
-  it('drops every noah module from production builds', async () => {
+  it('drops every hinano module from production builds', async () => {
     const { files, code } = await bundle('production')
     expect(files).toHaveLength(1)
-    expect(code).not.toMatch(/noah|installHooks|__REACT_DEVTOOLS_GLOBAL_HOOK__/i)
+    expect(code).not.toMatch(/hinano|installHooks|__REACT_DEVTOOLS_GLOBAL_HOOK__/i)
   }, 60_000)
 
-  it('loads noah lazily in development builds', async () => {
+  it('loads hinano lazily in development builds', async () => {
     const { files, code } = await bundle('development')
     expect(files.length).toBeGreaterThan(1)
     expect(code).toContain('__REACT_DEVTOOLS_GLOBAL_HOOK__')

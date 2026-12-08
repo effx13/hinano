@@ -1,5 +1,5 @@
-import { defineDomain } from '@noah/agent'
-import type { PageInfo, TimingPhase } from '@noah/protocol'
+import { defineDomain } from '@hinano/agent'
+import type { PageInfo, TimingPhase } from '@hinano/protocol'
 
 interface NavigatorExtras {
   deviceMemory?: number
@@ -173,7 +173,7 @@ export function collectPageInfo(win: Window): PageInfo {
  * {@link infoPlugin} already includes it as its `agent`. Use it directly only when assembling a
  * custom agent with `createAgent`. It only adds these two handlers and emits no events, so it
  * can sit next to other domains that handle `Page` methods, such as `sourcesDomain` from
- * `@noah/plugin-sources`.
+ * `@hinano/plugin-sources`.
  */
 export const infoDomain = defineDomain(({ target }) => ({
   names: [],

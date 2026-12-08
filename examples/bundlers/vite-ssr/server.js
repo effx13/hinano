@@ -1,13 +1,13 @@
 // A minimal custom SSR server on Vite middleware mode. `/` goes through transformIndexHtml like most SSR setups, `/raw` does not.
 import { createServer as createHttpServer } from 'node:http'
-import { noah } from '@noah/bundler-plugin/vite'
+import { hinano } from '@hinano/bundler-plugin/vite'
 import { createServer } from 'vite'
 
 const port = 5321
 const vite = await createServer({
   appType: 'custom',
   server: { middlewareMode: true },
-  plugins: [noah()],
+  plugins: [hinano()],
 })
 
 const page = (title) => `<!doctype html>
@@ -29,8 +29,8 @@ const render = async (request, response) => {
   }
   const html =
     url === '/raw'
-      ? page('noah + Vite SSR (raw)')
-      : await vite.transformIndexHtml(url, page('noah + Vite SSR'))
+      ? page('hinano + Vite SSR (raw)')
+      : await vite.transformIndexHtml(url, page('hinano + Vite SSR'))
   response.setHeader('content-type', 'text/html; charset=utf-8')
   response.write(html.slice(0, 40))
   response.end(html.slice(40))

@@ -1,3 +1,3 @@
-import { withNoah } from '@noah/bundler-plugin/next'
+import { withHinano } from '@hinano/bundler-plugin/next'
 
-export default withNoah({ reactStrictMode: true })
+export default withHinano({ reactStrictMode: true })

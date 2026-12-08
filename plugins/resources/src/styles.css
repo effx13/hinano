@@ -21,34 +21,34 @@
 }
 
 .rs-danger {
-  color: var(--noah-error-text);
+  color: var(--hinano-error-text);
   white-space: nowrap;
 }
 
 .rs-danger.rs-armed {
-  background: var(--noah-error-text);
-  border-color: var(--noah-error-text);
+  background: var(--hinano-error-text);
+  border-color: var(--hinano-error-text);
   color: #fff;
 }
 
 .rs-primary {
-  background: var(--noah-accent);
-  border-color: var(--noah-accent);
+  background: var(--hinano-accent);
+  border-color: var(--hinano-accent);
   color: #fff;
 }
 
 .rs-notice {
   flex: none;
   padding: 4px 8px;
-  border-bottom: 1px solid var(--noah-border);
-  color: var(--noah-muted);
-  background: var(--noah-bg-alt);
+  border-bottom: 1px solid var(--hinano-border);
+  color: var(--hinano-muted);
+  background: var(--hinano-bg-alt);
 }
 
 .rs-notice-error {
-  color: var(--noah-error-text);
-  background: var(--noah-error-bg);
-  border-bottom-color: var(--noah-error-border);
+  color: var(--hinano-error-text);
+  background: var(--hinano-error-bg);
+  border-bottom-color: var(--hinano-error-border);
 }
 
 .rs-editor {
@@ -76,18 +76,18 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .rs-input {
   width: 100%;
   min-height: 28px;
   padding: 4px 6px;
-  border: 1px solid var(--noah-border);
+  border: 1px solid var(--hinano-border);
   border-radius: 4px;
-  background: var(--noah-bg);
-  color: var(--noah-text);
-  font-family: var(--noah-font-mono);
+  background: var(--hinano-bg);
+  color: var(--hinano-text);
+  font-family: var(--hinano-font-mono);
 }
 
 .rs-textarea {
@@ -114,7 +114,7 @@
 
 .rs-hint {
   margin: 0;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .rs-actions {
@@ -125,8 +125,8 @@
 .rs-json {
   padding: 6px;
   border-radius: 4px;
-  background: var(--noah-bg-alt);
-  font-family: var(--noah-font-mono);
+  background: var(--hinano-bg-alt);
+  font-family: var(--hinano-font-mono);
   overflow: auto;
 }
 
@@ -170,7 +170,7 @@
 .rs-pager-label {
   min-width: 7em;
   text-align: center;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
   white-space: nowrap;
 }
 
@@ -194,7 +194,7 @@
   min-height: 32px;
   padding: 6px 4px 6px 10px;
   border: 0;
-  border-bottom: 1px solid var(--noah-bg-alt);
+  border-bottom: 1px solid var(--hinano-bg-alt);
   background: none;
   color: inherit;
   text-align: left;
@@ -202,11 +202,11 @@
 }
 
 .rs-row:hover {
-  background: var(--noah-bg-hover);
+  background: var(--hinano-bg-hover);
 }
 
 .rs-row .icon {
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .rs-row-main {
@@ -221,7 +221,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
   font-size: 11px;
 }
 
@@ -229,13 +229,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--noah-font-mono);
+  font-family: var(--hinano-font-mono);
 }
 
 .rs-meta {
   padding: 6px 10px;
   margin: 0;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .rs-manual {
@@ -252,8 +252,8 @@
 
 .rs-entry {
   padding: 4px 4px 6px 8px;
-  border-bottom: 1px solid var(--noah-bg-alt);
-  font-family: var(--noah-font-mono);
+  border-bottom: 1px solid var(--hinano-bg-alt);
+  font-family: var(--hinano-font-mono);
 }
 
 .rs-entry-row {
@@ -273,7 +273,7 @@
 .rs-entry-index {
   flex: none;
   min-width: 2.5em;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
   text-align: right;
 }
 
@@ -296,7 +296,7 @@
 
 .rs-block {
   padding: 4px 0 8px;
-  border-bottom: 1px solid var(--noah-bg-alt);
+  border-bottom: 1px solid var(--hinano-bg-alt);
 }
 
 .rs-heading {
@@ -306,7 +306,7 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .rs-block .rs-hint {
@@ -318,14 +318,14 @@
   margin: 6px 10px 0;
   overflow: hidden;
   border-radius: 4px;
-  background: var(--noah-bg-alt);
+  background: var(--hinano-bg-alt);
 }
 
 .rs-meter span {
   display: block;
   height: 100%;
   min-width: 2px;
-  background: var(--noah-accent);
+  background: var(--hinano-accent);
 }
 
 @media (pointer: coarse) {

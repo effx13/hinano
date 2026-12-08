@@ -1,7 +1,7 @@
 {
-  "name": "@noah/plugin-preact",
+  "name": "@hinano/plugin-preact",
   "version": "0.0.0",
-  "description": "Preact devtools for noah",
+  "description": "Preact devtools for hinano",
   "license": "MIT",
   "files": [
     "dist"
@@ -25,19 +25,19 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noah/hooks": "workspace:*",
-    "@noah/inspector": "workspace:*",
-    "@noah/plugin-kit": "workspace:*"
+    "@hinano/hooks": "workspace:*",
+    "@hinano/inspector": "workspace:*",
+    "@hinano/plugin-kit": "workspace:*"
   },
   "devDependencies": {
-    "@noah/vite-config": "workspace:*",
+    "@hinano/vite-config": "workspace:*",
     "happy-dom": "catalog:",
     "preact": "10.27.2",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
   },
-  "noah": {
+  "hinano": {
     "plugin": {
       "id": "preact",
       "name": "Preact",

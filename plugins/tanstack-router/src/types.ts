@@ -1,4 +1,4 @@
-import type { FrameGlobals } from '@noah/plugin-kit'
+import type { FrameGlobals } from '@hinano/plugin-kit'
 import type { AnyRouter } from '@tanstack/router-core'
 
 export interface RouterFrameGlobals extends FrameGlobals {

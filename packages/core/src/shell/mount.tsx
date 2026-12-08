@@ -1,6 +1,6 @@
 import { render } from 'solid-js/web'
-import { injectStyle } from '@noah/plugin-kit'
-import { uiStyles } from '@noah/ui/styles'
+import { injectStyle } from '@hinano/plugin-kit'
+import { uiStyles } from '@hinano/ui/styles'
 import type { Kernel } from '../kernel/kernel'
 import shellStyles from '../styles/shell.css?inline'
 import { KernelContext } from './context'
@@ -65,7 +65,7 @@ function isolate(host: HTMLElement): void {
 }
 
 export function mount(container: HTMLElement, kernel: Kernel, nonce?: string): () => void {
-  const host = document.createElement('noah-devtools')
+  const host = document.createElement('hinano-devtools')
   // CSSOM writes are allowed under a strict CSP, unlike a style attribute.
   host.style.cssText = HOST_STYLE
 

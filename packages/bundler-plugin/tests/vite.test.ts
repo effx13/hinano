@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { build, createServer } from 'vite'
-import { noah } from '../src/vite'
+import { hinano } from '../src/vite'
 
-const root = mkdtempSync(join(tmpdir(), 'noah-vite-'))
+const root = mkdtempSync(join(tmpdir(), 'hinano-vite-'))
 writeFileSync(
   join(root, 'index.html'),
   '<!doctype html><html><head><title>x</title></head><body><script type="module" src="./main.js"></script></body></html>',
@@ -16,10 +16,10 @@ writeFileSync(join(root, 'main.js'), 'console.log("app")')
 
 afterAll(() => rmSync(root, { recursive: true, force: true }))
 
-const count = (html: string) => html.split('data-noah-injected').length - 1
+const count = (html: string) => html.split('data-hinano-injected').length - 1
 
-async function run(options: Parameters<typeof noah>[0], outDir: string) {
-  await build({ root, logLevel: 'silent', build: { outDir }, plugins: [noah(options)] })
+async function run(options: Parameters<typeof hinano>[0], outDir: string) {
+  await build({ root, logLevel: 'silent', build: { outDir }, plugins: [hinano(options)] })
   return readFileSync(join(outDir, 'index.html'), 'utf8')
 }
 
@@ -27,27 +27,27 @@ describe('vite plugin', () => {
   it('leaves production builds alone by default', async () => {
     const outDir = join(root, 'off')
     const html = await run({}, outDir)
-    expect(html).not.toContain('noah')
-    expect(readdirSync(outDir)).not.toContain('__noah')
+    expect(html).not.toContain('hinano')
+    expect(readdirSync(outDir)).not.toContain('__hinano')
   })
 
   it('injects the script first and emits the files when enabled', async () => {
     const outDir = join(root, 'on')
     const html = await run({ enabled: true, plugins: ['react'] }, outDir)
     expect(html).toMatch(
-      /<head><script src="\/__noah\/noah\.js" data-noah-injected data-plugins="react"><\/script><title>/,
+      /<head><script src="\/__hinano\/hinano\.js" data-hinano-injected data-plugins="react"><\/script><title>/,
     )
-    expect(readdirSync(join(outDir, '__noah'))).toEqual(
-      expect.arrayContaining(['noah.js', 'noah-ui.js']),
+    expect(readdirSync(join(outDir, '__hinano'))).toEqual(
+      expect.arrayContaining(['hinano.js', 'hinano-ui.js']),
     )
-    expect(readdirSync(join(outDir, '__noah', 'plugins')).length).toBeGreaterThan(0)
+    expect(readdirSync(join(outDir, '__hinano', 'plugins')).length).toBeGreaterThan(0)
   })
 
   it('emits nothing for the cdn source', async () => {
     const outDir = join(root, 'cdn')
     const html = await run({ enabled: true, source: 'cdn' }, outDir)
-    expect(html).toContain('https://cdn.jsdelivr.net/npm/@noah/devtools@')
-    expect(readdirSync(outDir)).not.toContain('__noah')
+    expect(html).toContain('https://cdn.jsdelivr.net/npm/@hinano/devtools@')
+    expect(readdirSync(outDir)).not.toContain('__hinano')
   })
 })
 
@@ -57,7 +57,7 @@ describe('vite dev server', () => {
       root,
       logLevel: 'silent',
       server: { port: 0, host: '127.0.0.1', ws: false },
-      plugins: [noah()],
+      plugins: [hinano()],
     })
     await server.listen()
     try {
@@ -68,9 +68,11 @@ describe('vite dev server', () => {
       const html = await response.text()
       expect(response.status).toBe(200)
       expect(count(html)).toBe(1)
-      expect(html).toMatch(/<head><script src="\/__noah\/noah\.js" data-noah-injected><\/script>/)
+      expect(html).toMatch(
+        /<head><script src="\/__hinano\/hinano\.js" data-hinano-injected><\/script>/,
+      )
 
-      const script = await fetch(`http://127.0.0.1:${port}/__noah/noah.js`)
+      const script = await fetch(`http://127.0.0.1:${port}/__hinano/hinano.js`)
       expect(script.headers.get('content-type')).toContain('text/javascript')
     } finally {
       await server.close()
@@ -83,7 +85,7 @@ describe('vite dev server', () => {
       logLevel: 'silent',
       appType: 'custom',
       server: { middlewareMode: true, ws: false },
-      plugins: [noah()],
+      plugins: [hinano()],
     })
     const page = '<!doctype html><html><head><title>ssr</title></head><body>ok</body></html>'
     const http = createHttpServer((request, response) =>
@@ -106,7 +108,7 @@ describe('vite dev server', () => {
       expect(response.status).toBe(200)
       expect(count(html)).toBe(1)
       expect(html).toContain(
-        '<head><script src="/__noah/noah.js" data-noah-injected></script><title>',
+        '<head><script src="/__hinano/hinano.js" data-hinano-injected></script><title>',
       )
       expect(html.endsWith('</html>')).toBe(true)
     } finally {

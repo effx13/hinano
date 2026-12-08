@@ -1,13 +1,13 @@
-import type { NoahBundlerOptions } from './options'
-import { NoahWebpackLikePlugin } from './webpack-like'
+import type { HinanoBundlerOptions } from './options'
+import { HinanoWebpackLikePlugin } from './webpack-like'
 
-export type { NoahBundlerOptions } from './options'
+export type { HinanoBundlerOptions } from './options'
 
 /**
- * Adds noah to an Rspack app. For Rsbuild, Rspress and Modern.js use
- * `@noah/bundler-plugin/rsbuild` instead, which also skips server environments for you.
+ * Adds hinano to an Rspack app. For Rsbuild, Rspress and Modern.js use
+ * `@hinano/bundler-plugin/rsbuild` instead, which also skips server environments for you.
  *
- * The plugin emits the noah files next to the app's assets and adds a `<script>` to the
+ * The plugin emits the hinano files next to the app's assets and adds a `<script>` to the
  * start of `<head>` in every emitted HTML file, such as the ones from `HtmlRspackPlugin`.
  * Compilations that target Node are skipped.
  *
@@ -18,28 +18,28 @@ export type { NoahBundlerOptions } from './options'
  * ```js
  * // rspack.config.mjs
  * import { rspack } from '@rspack/core'
- * import { NoahRspackPlugin } from '@noah/bundler-plugin/rspack'
+ * import { HinanoRspackPlugin } from '@hinano/bundler-plugin/rspack'
  *
  * export default {
- *   plugins: [new rspack.HtmlRspackPlugin(), new NoahRspackPlugin({ open: true })],
+ *   plugins: [new rspack.HtmlRspackPlugin(), new HinanoRspackPlugin({ open: true })],
  * }
  * ```
  */
-export class NoahRspackPlugin extends NoahWebpackLikePlugin {
-  /** @param options - When and how noah is added. See {@link NoahBundlerOptions}. */
-  constructor(options?: NoahBundlerOptions) {
+export class HinanoRspackPlugin extends HinanoWebpackLikePlugin {
+  /** @param options - When and how hinano is added. See {@link HinanoBundlerOptions}. */
+  constructor(options?: HinanoBundlerOptions) {
     super(options, 'rspack')
   }
 }
 
 /**
- * Function form of {@link NoahRspackPlugin}.
+ * Function form of {@link HinanoRspackPlugin}.
  *
- * @param options - When and how noah is added. See {@link NoahBundlerOptions}.
+ * @param options - When and how hinano is added. See {@link HinanoBundlerOptions}.
  * @returns An Rspack plugin instance.
  */
-export default function noah(options?: NoahBundlerOptions): NoahRspackPlugin {
-  return new NoahRspackPlugin(options)
+export default function hinano(options?: HinanoBundlerOptions): HinanoRspackPlugin {
+  return new HinanoRspackPlugin(options)
 }
 
-export { noah }
+export { hinano }

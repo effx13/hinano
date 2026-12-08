@@ -28,7 +28,7 @@ export interface ReactHookTarget {
 }
 
 /**
- * noah's stand-in for `__REACT_DEVTOOLS_GLOBAL_HOOK__`. It records renderers and mounted
+ * hinano's stand-in for `__REACT_DEVTOOLS_GLOBAL_HOOK__`. It records renderers and mounted
  * roots until the React plugin installs the real DevTools hook, then forwards every call to
  * `target`, translating renderer ids through `ids`.
  */

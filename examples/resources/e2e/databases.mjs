@@ -5,9 +5,9 @@ export async function testDatabases(page) {
   await page.showPanel('Resources')
   await tap('.rs .subtab', 'IndexedDB')
   await waitFor(`${root}.querySelector('.rs .rs-row')`)
-  check('lists databases', (await texts('.rs .rs-row')).includes('noah-demo'))
+  check('lists databases', (await texts('.rs .rs-row')).includes('hinano-demo'))
 
-  await tap('.rs .rs-row', 'noah-demo')
+  await tap('.rs .rs-row', 'hinano-demo')
   await waitFor(`${root}.querySelectorAll('.rs .rs-row').length === 2`)
   const stores = await texts('.rs .rs-row .rs-row-main > span:first-child')
   check('lists object stores', stores.join(',') === 'settings,users', stores.join(','))
@@ -81,7 +81,7 @@ export async function testDatabases(page) {
 
   await tap('.rs .rs-crumbs .icon-button', 'Back')
   await evaluate(
-    `new Promise((resolve) => { const request = indexedDB.open('noah-demo'); request.onsuccess = () => { window.heldDb = request.result; resolve(true) } })`,
+    `new Promise((resolve) => { const request = indexedDB.open('hinano-demo'); request.onsuccess = () => { window.heldDb = request.result; resolve(true) } })`,
   )
   await tap('.rs .rs-danger', 'Delete database')
   await tap('.rs .rs-danger', 'Delete?')
@@ -96,13 +96,13 @@ export async function testDatabases(page) {
   check(
     'deletes the database',
     !!(await waitFor(
-      `!(${root}.querySelector('.rs .rs-trail').textContent.includes('noah-demo')) && ![...${root}.querySelectorAll('.rs .rs-row')].some((row) => row.textContent.includes('noah-demo'))`,
+      `!(${root}.querySelector('.rs .rs-trail').textContent.includes('hinano-demo')) && ![...${root}.querySelectorAll('.rs .rs-row')].some((row) => row.textContent.includes('hinano-demo'))`,
     )),
   )
   check(
     'database is gone from the page',
     (await evaluate(
-      `indexedDB.databases().then((list) => list.some((db) => db.name === 'noah-demo'))`,
+      `indexedDB.databases().then((list) => list.some((db) => db.name === 'hinano-demo'))`,
     )) === false,
   )
 

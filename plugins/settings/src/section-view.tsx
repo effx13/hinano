@@ -1,5 +1,5 @@
-import type { PluginContext, SettingsField, SettingsSection } from '@noah/plugin-kit'
-import { createStorage } from '@noah/plugin-kit'
+import type { PluginContext, SettingsField, SettingsSection } from '@hinano/plugin-kit'
+import { createStorage } from '@hinano/plugin-kit'
 import { createSignal, For, Match, onCleanup, onMount, Show, Switch } from 'solid-js'
 
 function FieldView(props: { field: SettingsField; namespace: string }) {

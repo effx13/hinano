@@ -10,31 +10,31 @@
   min-height: 0;
   overflow: auto;
   -webkit-overflow-scrolling: touch;
-  font-family: var(--noah-font-mono);
+  font-family: var(--hinano-font-mono);
 }
 
 .message {
   position: relative;
   padding: 3px 8px;
-  border-bottom: 1px solid var(--noah-bg-alt);
+  border-bottom: 1px solid var(--hinano-bg-alt);
   white-space: pre-wrap;
   word-break: break-word;
 }
 
 .level-warning {
-  background: var(--noah-warning-bg);
-  color: var(--noah-warning-text);
-  border-bottom-color: var(--noah-warning-border);
+  background: var(--hinano-warning-bg);
+  color: var(--hinano-warning-text);
+  border-bottom-color: var(--hinano-warning-border);
 }
 
 .level-error {
-  background: var(--noah-error-bg);
-  color: var(--noah-error-text);
-  border-bottom-color: var(--noah-error-border);
+  background: var(--hinano-error-bg);
+  color: var(--hinano-error-text);
+  border-bottom-color: var(--hinano-error-border);
 }
 
 .level-verbose {
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .kind-command::before,
@@ -43,12 +43,12 @@
   left: 0;
   width: 14px;
   text-align: center;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .kind-command::before {
   content: '›';
-  color: var(--noah-accent);
+  color: var(--hinano-accent);
 }
 
 .kind-result::before {
@@ -69,8 +69,8 @@
   display: flex;
   align-items: flex-start;
   flex: none;
-  border-top: 1px solid var(--noah-border);
-  font-family: var(--noah-font-mono);
+  border-top: 1px solid var(--hinano-border);
+  font-family: var(--hinano-font-mono);
 }
 
 .prompt-caret {
@@ -78,7 +78,7 @@
   width: 16px;
   padding-top: 6px;
   text-align: center;
-  color: var(--noah-accent);
+  color: var(--hinano-accent);
 }
 
 .prompt textarea {
@@ -96,7 +96,7 @@
 
 .prompt .run {
   height: 32px;
-  color: var(--noah-accent);
+  color: var(--hinano-accent);
 }
 
 .suggestions {
@@ -109,10 +109,10 @@
   padding: 2px 0;
   overflow: auto;
   list-style: none;
-  background: var(--noah-bg);
-  border: 1px solid var(--noah-border);
+  background: var(--hinano-bg);
+  border: 1px solid var(--hinano-border);
   border-radius: 4px;
-  box-shadow: var(--noah-shadow);
+  box-shadow: var(--hinano-shadow);
 }
 
 .suggestions li {
@@ -122,7 +122,7 @@
 }
 
 .suggestions li[aria-selected='true'] {
-  background: var(--noah-accent);
+  background: var(--hinano-accent);
   color: #fff;
 }
 

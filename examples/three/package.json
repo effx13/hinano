@@ -1,5 +1,5 @@
 {
-  "name": "@noah-examples/three",
+  "name": "@hinano-examples/three",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@noah/devtools": "workspace:*",
+    "@hinano/devtools": "workspace:*",
     "three": "0.186.0"
   },
   "devDependencies": {

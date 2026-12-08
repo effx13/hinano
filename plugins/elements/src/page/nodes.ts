@@ -1,15 +1,15 @@
-import type { DOMNode, NodeId, ProtocolEvents } from '@noah/protocol'
+import type { DOMNode, NodeId, ProtocolEvents } from '@hinano/protocol'
 
 export const MAX_CHILDREN = 150
 const MAX_TEXT = 10_000
 const MAX_INLINE_TEXT = 200
 const FLUSH_DELAY = 100
 const SVG_NS = 'http://www.w3.org/2000/svg'
-const IGNORED = new Set(['noah-devtools', 'noah-overlay'])
+const IGNORED = new Set(['hinano-devtools', 'hinano-overlay'])
 
 type Emit = <E extends keyof ProtocolEvents>(method: E, params: ProtocolEvents[E]) => void
 
-/** Whether a node belongs to noah itself and stays out of the tree and the picker. */
+/** Whether a node belongs to hinano itself and stays out of the tree and the picker. */
 export function isIgnored(node: Node): boolean {
   return node.nodeType === 1 && IGNORED.has((node as Element).localName)
 }
@@ -18,7 +18,7 @@ function isBlankText(node: Node): boolean {
   return node.nodeType === 3 && !/\S/.test(node.nodeValue ?? '')
 }
 
-/** Child nodes shown in the tree: no whitespace-only text and no noah hosts. */
+/** Child nodes shown in the tree: no whitespace-only text and no hinano hosts. */
 export function visibleChildren(node: Node): Node[] {
   const result: Node[] = []
   for (let child = node.firstChild; child; child = child.nextSibling) {

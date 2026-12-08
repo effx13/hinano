@@ -1,5 +1,5 @@
-import type { SolidHookHandle, SolidOwner } from '@noah/hooks'
-import type { InspectorAdapter, InspectorSection } from '@noah/inspector'
+import type { SolidHookHandle, SolidOwner } from '@hinano/hooks'
+import type { InspectorAdapter, InspectorSection } from '@hinano/inspector'
 
 const MAX_DEPTH = 1000
 
@@ -31,11 +31,11 @@ export function elementsOf(owner: SolidOwner, detached?: Detached, depth = 0): E
   return componentsUnder(owner, detached).flatMap((child) => elementsOf(child, detached, depth + 1))
 }
 
-function isNoahRoot(root: SolidOwner): boolean {
+function isHinanoRoot(root: SolidOwner): boolean {
   return componentsUnder(root).some((component) =>
     elementsOf(component).some((element) => {
       const scope = element.getRootNode() as ShadowRoot
-      return !!scope.host && scope.host.localName.startsWith('noah-')
+      return !!scope.host && scope.host.localName.startsWith('hinano-')
     }),
   )
 }
@@ -79,11 +79,11 @@ function signalSections(owner: SolidOwner, hook: SolidHookHandle | undefined): I
 
 /**
  * Inspector adapter for Solid's development build. Roots come from the `solid` hook, which
- * `@noah/solid` connects with `<NoahDevtools />` or `attachSolid()`. Roots of noah's own
- * window are left out when the app and noah share one copy of Solid.
+ * `@hinano/solid` connects with `<HinanoDevtools />` or `attachSolid()`. Roots of hinano's own
+ * window are left out when the app and hinano share one copy of Solid.
  */
 export function solidAdapter(hook: SolidHookHandle | undefined): InspectorAdapter<SolidOwner> {
-  const noah = new WeakMap<SolidOwner, boolean>()
+  const hinano = new WeakMap<SolidOwner, boolean>()
   const detached: Detached | undefined = hook ? (owner) => hook.detached(owner) : undefined
   return {
     framework: 'Solid',
@@ -92,8 +92,8 @@ export function solidAdapter(hook: SolidHookHandle | undefined): InspectorAdapte
       const roots: SolidOwner[] = []
       for (const root of hook.roots) {
         if (!root.owned?.length) continue
-        if (!noah.get(root) && !isNoahRoot(root)) roots.push(root)
-        else noah.set(root, true)
+        if (!hinano.get(root) && !isHinanoRoot(root)) roots.push(root)
+        else hinano.set(root, true)
       }
       return roots
     },
@@ -109,7 +109,7 @@ export function solidAdapter(hook: SolidHookHandle | undefined): InspectorAdapte
     empty: {
       title: hook?.dev ? 'No Solid roots yet' : 'Solid is not connected',
       description:
-        'Solid needs the app to connect its development build: render <NoahDevtools /> from @noah/solid, or call attachSolid() from @noah/solid before render().',
+        'Solid needs the app to connect its development build: render <HinanoDevtools /> from @hinano/solid, or call attachSolid() from @hinano/solid before render().',
     },
   }
 }

@@ -68,7 +68,7 @@ export interface SplitViewProps {
  * keep `first` stable and swap only `second`.
  *
  * @example
- * import { SplitView } from '@noah/ui/split-view'
+ * import { SplitView } from '@hinano/ui/split-view'
  *
  * <SplitView
  *   first={<RequestList />}

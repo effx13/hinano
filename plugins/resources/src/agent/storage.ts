@@ -1,5 +1,5 @@
-import { defineDomain } from '@noah/agent'
-import type { PageCookie, ServiceWorkerRegistrationInfo, SetPageCookie } from '@noah/protocol'
+import { defineDomain } from '@hinano/agent'
+import type { PageCookie, ServiceWorkerRegistrationInfo, SetPageCookie } from '@hinano/protocol'
 
 const EXPIRED = 'expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0'
 

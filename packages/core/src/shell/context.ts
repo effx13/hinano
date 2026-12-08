@@ -5,6 +5,6 @@ export const KernelContext = createContext<Kernel>()
 
 export function useKernel(): Kernel {
   const kernel = useContext(KernelContext)
-  if (!kernel) throw new Error('noah: missing KernelContext')
+  if (!kernel) throw new Error('hinano: missing KernelContext')
   return kernel
 }

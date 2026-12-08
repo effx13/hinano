@@ -1,15 +1,15 @@
-import type { Agent } from '@noah/agent'
-import { detectedHooks } from '@noah/hooks'
+import type { Agent } from '@hinano/agent'
+import { detectedHooks } from '@hinano/hooks'
 import {
   API_VERSION,
   createStorage,
   getHook,
   PLUGIN_QUEUE_KEY,
   pluginQueue,
-} from '@noah/plugin-kit'
+} from '@hinano/plugin-kit'
 import type {
   Cleanup,
-  NoahPlugin,
+  HinanoPlugin,
   PluginContext,
   PluginInfo,
   PluginManifest,
@@ -17,8 +17,8 @@ import type {
   PluginsApi,
   Theme,
   UiApi,
-} from '@noah/plugin-kit'
-import type { Session } from '@noah/protocol'
+} from '@hinano/plugin-kit'
+import type { Session } from '@hinano/protocol'
 import { batch, createEffect, createMemo, createSignal, on, onCleanup } from 'solid-js'
 import type { Accessor } from 'solid-js'
 import { createStore } from 'solid-js/store'
@@ -47,7 +47,7 @@ export interface KernelOptions {
 }
 
 export interface PluginEntry {
-  readonly plugin: NoahPlugin
+  readonly plugin: HinanoPlugin
   readonly preset: boolean
   readonly context: PluginContext
   readonly badge: Accessor<string | undefined>
@@ -64,7 +64,7 @@ export interface Kernel {
   readonly viewport: Accessor<Viewport>
   readonly plugins: PluginsApi
   attach(root: ShadowRoot): void
-  add(plugin: NoahPlugin, preset?: boolean): void
+  add(plugin: HinanoPlugin, preset?: boolean): void
   remove(id: string): void
   show(pluginId?: string): void
   hide(): void
@@ -172,7 +172,7 @@ export function createKernel(options: KernelOptions): Kernel {
       }
     }
     if (isUrl(idOrUrl)) return { url: idOrUrl }
-    throw new Error(`noah: unknown plugin "${idOrUrl}"`)
+    throw new Error(`hinano: unknown plugin "${idOrUrl}"`)
   }
 
   const load: PluginsApi['load'] = (idOrUrl, loadOptions = {}) => {
@@ -189,7 +189,7 @@ export function createKernel(options: KernelOptions): Kernel {
     const task =
       loadOptions.type === 'module' || target.url.endsWith('.mjs')
         ? loadModule(target.url).then((mod) => {
-            const plugin = (mod.default ?? mod.plugin) as NoahPlugin | undefined
+            const plugin = (mod.default ?? mod.plugin) as HinanoPlugin | undefined
             if (plugin && typeof plugin.id === 'string') add(plugin)
           })
         : loadScript(target.url, { integrity: target.integrity, nonce: options.nonce })
@@ -230,12 +230,15 @@ export function createKernel(options: KernelOptions): Kernel {
     },
   }
 
-  const createContext = (plugin: NoahPlugin, setBadge: (value?: string) => void): PluginContext => {
+  const createContext = (
+    plugin: HinanoPlugin,
+    setBadge: (value?: string) => void,
+  ): PluginContext => {
     const isActive = () => settings.open && activeId() === plugin.id
 
     const ui: UiApi = {
       get root() {
-        if (!shadowRoot) throw new Error('noah: devtools are not mounted yet')
+        if (!shadowRoot) throw new Error('hinano: devtools are not mounted yet')
         return shadowRoot
       },
       nonce: options.nonce,
@@ -286,10 +289,10 @@ export function createKernel(options: KernelOptions): Kernel {
     on(theme, (value) => events.emit('core.themeChanged', { theme: value }), { defer: true }),
   )
 
-  function add(plugin: NoahPlugin, preset = false): void {
+  function add(plugin: HinanoPlugin, preset = false): void {
     if (!plugin || typeof plugin.id !== 'string') return
     if ((plugin.apiVersion ?? API_VERSION) > API_VERSION) {
-      console.warn(`noah: plugin "${plugin.id}" needs a newer noah (api ${plugin.apiVersion})`)
+      console.warn(`hinano: plugin "${plugin.id}" needs a newer hinano (api ${plugin.apiVersion})`)
       return
     }
     if (isLoaded(plugin.id)) remove(plugin.id)
@@ -305,7 +308,7 @@ export function createKernel(options: KernelOptions): Kernel {
       const cleanup = plugin.setup?.(context)
       if (cleanup) owned.push(cleanup)
     } catch (error) {
-      console.error(`noah: plugin "${plugin.id}" failed to set up`, error)
+      console.error(`hinano: plugin "${plugin.id}" failed to set up`, error)
     }
 
     cleanups.set(plugin.id, owned)
@@ -330,11 +333,11 @@ export function createKernel(options: KernelOptions): Kernel {
     notify()
   }
 
-  const host = globalThis as unknown as Record<string, PluginQueue | NoahPlugin[] | undefined>
+  const host = globalThis as unknown as Record<string, PluginQueue | HinanoPlugin[] | undefined>
   const queued = pluginQueue()
   if (Array.isArray(queued)) queued.splice(0).forEach((plugin) => add(plugin))
   host[PLUGIN_QUEUE_KEY] = {
-    push(...items: NoahPlugin[]) {
+    push(...items: HinanoPlugin[]) {
       items.forEach((plugin) => add(plugin))
       return entries().length
     },

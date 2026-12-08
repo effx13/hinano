@@ -1,4 +1,4 @@
-import { disguise } from '@noah/agent'
+import { disguise } from '@hinano/agent'
 
 type AnyRecord = Record<PropertyKey, unknown>
 
@@ -82,7 +82,7 @@ export function waitFor<T>(
       }
       if (value) return resolve(value)
       if (timeout > 0 && Date.now() - started >= timeout) {
-        return reject(new Error('noah: waitFor timed out'))
+        return reject(new Error('hinano: waitFor timed out'))
       }
       setTimeout(tick, interval)
     }

@@ -7,7 +7,7 @@ import { join } from 'node:path'
 
 const [, , chromePath, origin = 'http://localhost:5301', shots = '.'] = process.argv
 const PORT = 9401
-const profile = mkdtempSync(join(tmpdir(), 'noah-elements-'))
+const profile = mkdtempSync(join(tmpdir(), 'hinano-elements-'))
 const chrome = spawn(chromePath, [
   '--headless=new',
   `--remote-debugging-port=${PORT}`,
@@ -87,7 +87,7 @@ const shot = async (name) => {
   console.log('screenshot', file)
 }
 
-const root = `document.querySelector('noah-devtools').shadowRoot`
+const root = `document.querySelector('hinano-devtools').shadowRoot`
 // Center of the first element matching a selector, optionally filtered by text.
 const center = (selector, text = '', scope = root) =>
   ev(`(() => {
@@ -125,13 +125,13 @@ await send('Page.enable')
 // 1. Open the panel on the demo page.
 await send('Page.navigate', { url: `${origin}/index.html` })
 await sleep(1500)
-await ev(`Noah.get().show('elements')`)
+await ev(`Hinano.get().show('elements')`)
 await sleep(800)
 const rows = await ev(`${root}.querySelectorAll('.el-row').length`)
 check('tree renders', rows > 5, `${rows} rows, selected ${await selectedRow()}`)
 check(
-  'noah host hidden from tree',
-  !(await ev(`${root}.querySelector('.el-tree').textContent.includes('noah-devtools')`)),
+  'hinano host hidden from tree',
+  !(await ev(`${root}.querySelector('.el-tree').textContent.includes('hinano-devtools')`)),
 )
 await shot('01-tree')
 
@@ -153,7 +153,7 @@ const picked = await selectedRow()
 check('picked node selected', /<button id="target"/.test(picked ?? ''), picked)
 check('breadcrumbs follow selection', (await crumbs()).endsWith('button#target'), await crumbs())
 const overlay = await ev(`(() => {
-  const host = document.querySelector('noah-overlay')
+  const host = document.querySelector('hinano-overlay')
   if (!host) return null
   const boxes = [...host.shadowRoot.children].map((e) => e.getBoundingClientRect())
   return { display: host.style.display, content: [Math.round(boxes[3].width), Math.round(boxes[3].height)], label: host.shadowRoot.lastChild.textContent }
@@ -275,7 +275,7 @@ await shot('05-box')
 await tapOn('.subtab', 'Styles')
 
 // 8. Reveal a node logged in the console.
-await ev(`Noah.get().show('console')`)
+await ev(`Hinano.get().show('console')`)
 await sleep(300)
 await ev(
   `console.log(document.querySelector('#shadow-host').shadowRoot.getElementById('in-shadow'))`,
@@ -302,13 +302,13 @@ await shot('07-revealed')
 // 9. Strict CSP page: picker and overlay still work.
 await send('Page.navigate', { url: `${origin}/csp.html` })
 await sleep(1500)
-await ev(`Noah.get().show('elements')`)
+await ev(`Hinano.get().show('elements')`)
 await sleep(800)
 await tapOn('[aria-label="Select an element in the page"]')
 const [cx, cy] = await center('#target', '', 'document')
 await tap(cx, cy, 600)
 const cspOverlay = await ev(
-  `(() => { const h = document.querySelector('noah-overlay'); const r = h.shadowRoot.children[3].getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), getComputedStyle(h.shadowRoot.children[3]).backgroundColor] })()`,
+  `(() => { const h = document.querySelector('hinano-overlay'); const r = h.shadowRoot.children[3].getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), getComputedStyle(h.shadowRoot.children[3]).backgroundColor] })()`,
 )
 check('CSP page: overlay drawn', cspOverlay?.[0] > 100, JSON.stringify(cspOverlay))
 check('CSP page: picked node selected', /<button id="target"/.test((await selectedRow()) ?? ''))

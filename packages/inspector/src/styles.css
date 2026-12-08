@@ -7,8 +7,8 @@
 .inspector-status {
   flex: none;
   padding: 4px 8px;
-  border-bottom: 1px solid var(--noah-border);
-  color: var(--noah-muted);
+  border-bottom: 1px solid var(--hinano-border);
+  color: var(--hinano-muted);
 }
 
 .inspector-tree,
@@ -41,7 +41,7 @@
 }
 
 .inspector-row[aria-selected='true'] {
-  background: var(--noah-bg-hover);
+  background: var(--hinano-bg-hover);
 }
 
 .inspector-twisty {
@@ -54,7 +54,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .inspector-twisty svg {
@@ -64,28 +64,28 @@
 
 .inspector-name {
   overflow: hidden;
-  color: var(--noah-keyword);
-  font-family: var(--noah-font-mono);
+  color: var(--hinano-keyword);
+  font-family: var(--hinano-font-mono);
   text-overflow: ellipsis;
 }
 
 .inspector-key-badge {
-  color: var(--noah-muted);
-  font-family: var(--noah-font-mono);
+  color: var(--hinano-muted);
+  font-family: var(--hinano-font-mono);
   font-size: 11px;
 }
 
 .inspector-badge {
   padding: 0 5px;
-  border: 1px solid var(--noah-border);
+  border: 1px solid var(--hinano-border);
   border-radius: 8px;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
   font-size: 10px;
 }
 
 .inspector-note {
   padding: 10px 8px;
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .inspector-header {
@@ -94,17 +94,17 @@
   align-items: center;
   gap: 4px 8px;
   padding: 6px 8px;
-  border-bottom: 1px solid var(--noah-bg-alt);
+  border-bottom: 1px solid var(--hinano-bg-alt);
 }
 
 .inspector-title {
-  color: var(--noah-keyword);
-  font-family: var(--noah-font-mono);
+  color: var(--hinano-keyword);
+  font-family: var(--hinano-font-mono);
   font-weight: 600;
 }
 
 .inspector-source {
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
   font-size: 11px;
   overflow-wrap: anywhere;
 }
@@ -117,7 +117,7 @@
 
 .inspector-values {
   margin: 0;
-  font-family: var(--noah-font-mono);
+  font-family: var(--hinano-font-mono);
 }
 
 .inspector-entry {
@@ -129,12 +129,12 @@
 
 .inspector-key {
   flex: none;
-  color: var(--noah-name);
+  color: var(--hinano-name);
 }
 
 .inspector-key::after {
   content: ':';
-  color: var(--noah-muted);
+  color: var(--hinano-muted);
 }
 
 .inspector-entry dd {
@@ -154,9 +154,9 @@
 }
 
 .inspector-field:focus {
-  border-color: var(--noah-accent);
-  background: var(--noah-bg);
-  color: var(--noah-text);
+  border-color: var(--hinano-accent);
+  background: var(--hinano-bg);
+  color: var(--hinano-text);
   outline: none;
 }
 
@@ -166,5 +166,5 @@
 
 .inspector-error {
   padding-top: 4px;
-  color: var(--noah-error-text);
+  color: var(--hinano-error-text);
 }
