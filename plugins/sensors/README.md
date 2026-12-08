@@ -1,7 +1,7 @@
 # @hinano/plugin-sensors
 
-The Sensors panel for [hinano](https://github.com/eFFx/hinano): override geolocation and device orientation, and fire motion events.
+The Sensors panel for [hinano](https://github.com/eFFx/hinano): override geolocation and device orientation, optionally with matching motion events, and see the time zone and locale the page sees.
 
-It is an optional plugin. With the script tag or bookmarklet build, turn it on in Settings. From npm, import `sensorsPlugin` from `@hinano/plugin-sensors` and pass it to `init({ plugins })`.
+It is an optional plugin. With the script tag, the bookmarklet or the bundler plugin, turn it on under Settings › Integrations. From npm, import `sensorsPlugin` from `@hinano/plugin-sensors` and pass it to `init({ plugins })`.
 
 See the [documentation](https://effx.github.io/hinano/) for how to use it.

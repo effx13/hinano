@@ -1,6 +1,6 @@
 # 번들러 플러그인
 
-`@hinano/bundler-plugin`을 쓰면 앱 코드를 건드리지 않고 빌드 설정만으로 hinano를 넣을 수 있어요. `<head>` 맨 앞에 일반 `<script>` 하나를 넣어서 hinano가 앱 코드보다 먼저 실행되게 하고, 기본값으로는 개발 서버가 돌 때만 동작해요.
+`@hinano/bundler-plugin`을 쓰면 앱 코드를 건드리지 않고 빌드 설정만으로 hinano를 넣을 수 있어요. `<head>` 맨 앞에 일반 `<script>` 하나를 넣어서 hinano가 앱 코드보다 먼저 실행되게 하고, 기본값으로는 개발 서버나 watch 모드가 돌 때만 동작해요.
 
 ::: code-group
 
@@ -158,23 +158,43 @@ export const handle = ({ event, resolve }) =>
 
 모든 연동이 같은 옵션을 받아요.
 
-| 옵션      | 기본값        | 설명                                                                                                                                                                                            |
-| --------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled` | `'dev'`       | `'dev'`는 개발 서버가 돌 때만 hinano를 넣어요. `true`나 `false`는 항상 켜거나 꺼요. 함수를 넘기면 `{ bundler, command, mode }`를 받아 빌드마다 정해요.                                          |
-| `source`  | `'local'`     | `'local'`은 설치된 `@hinano/devtools` 파일을 내 도메인에서 제공해요(오프라인과 `script-src 'self'`에서도 동작). `'cdn'`은 같은 버전을 jsDelivr에서 불러와요. 다른 문자열은 스크립트 URL로 써요. |
-| `path`    | `'__hinano/'` | 로컬 파일을 제공할 경로예요. 앱의 base URL 기준이고, 라우트와 겹칠 때만 바꾸세요.                                                                                                               |
-| `plugins` | `[]`          | hinano가 시작되자마자 불러올 연동의 id 목록이에요. 예: `['react', 'tanstack-query']`                                                                                                            |
-| `open`    | `false`       | 런처 버튼만 보여 주지 않고 페이지가 로드되면 바로 패널을 열어요.                                                                                                                                |
-| `theme`   | `'system'`    | 처음 테마예요. `'light'`, `'dark'`, `'system'` 중 하나이고, Settings에서 고른 테마가 우선해요.                                                                                                  |
-| `hooks`   | `true`        | 앱이 시작되기 전에 프레임워크용 초기 훅을 설치해요. 앱에 자체 devtools 훅이 있어 충돌할 때만 끄세요.                                                                                            |
-| `nonce`   | —             | 삽입하는 스크립트 태그에 붙일 CSP nonce예요. hinano는 이후에 추가하는 모든 것에 이 값을 다시 써요.                                                                                              |
+| 옵션      | 기본값        | 설명                                                                                                                                                                                                                                                              |
+| --------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | `'dev'`       | `'dev'`는 개발 서버나 watch 모드가 돌 때만 hinano를 넣고, 한 번 돌고 끝나는 빌드는 건드리지 않아요. `true`나 `false`는 항상 켜거나 꺼요. 함수를 넘기면 `{ bundler, command, mode }`를 받아 빌드마다 정해요. [개발 모드의 기준](#what-counts-as-dev)을 참고하세요. |
+| `source`  | `'local'`     | `'local'`은 설치된 `@hinano/devtools` 파일을 내 도메인에서 제공해요(오프라인과 `script-src 'self'`에서도 동작). `'cdn'`은 같은 버전을 jsDelivr에서 불러와요. 다른 문자열은 스크립트 URL로 써요.                                                                   |
+| `path`    | `'__hinano/'` | 로컬 파일을 제공할 경로예요. 앱의 base URL 기준이고, 라우트와 겹칠 때만 바꾸세요.                                                                                                                                                                                 |
+| `plugins` | `[]`          | hinano가 시작되자마자 불러올 연동의 id 목록이에요. 예: `['react', 'tanstack-query']`                                                                                                                                                                              |
+| `open`    | `false`       | 런처 버튼만 보여 주지 않고 페이지가 로드되면 바로 패널을 열어요.                                                                                                                                                                                                  |
+| `theme`   | `'system'`    | 기본 테마예요. `'light'`, `'dark'`, `'system'` 중 하나예요. Settings에서 테마를 고르기 전까지만 쓰이고, 고른 테마는 출처(origin)별로 저장돼서 항상 우선해요.                                                                                                      |
+| `hooks`   | `true`        | 앱이 시작되기 전에 프레임워크용 초기 훅을 설치해요. 앱에 자체 devtools 훅이 있어 충돌할 때만 끄세요. 훅 하나씩은 **Settings › Early hooks**에서 끌 수 있어요.                                                                                                     |
+| `nonce`   | —             | 삽입하는 스크립트 태그에 붙일 CSP nonce예요. hinano는 이후에 추가하는 모든 것에 이 값을 다시 써요.                                                                                                                                                                |
 
 Next.js 래퍼는 로컬 파일을 복사할 디렉터리인 `publicDir`(기본값 `public`)도 받아요.
 
+### 개발 모드의 기준 {#what-counts-as-dev}
+
+`enabled: 'dev'`는 도구가 `command: 'serve'`라고 알려 줄 때 hinano를 켜요. `enabled`에 넘긴 함수도 같은 값을 받아요.
+
+| 도구                     | `serve`                                                                             | `build`                |
+| ------------------------ | ----------------------------------------------------------------------------------- | ---------------------- |
+| Vite                     | `vite`(개발 서버)                                                                   | `vite build`           |
+| webpack, Rspack, Rsbuild | watch 모드: `webpack serve`, `rspack serve`, `rsbuild dev`, dev 미들웨어, `--watch` | 한 번 돌고 끝나는 빌드 |
+| Rollup                   | watch 모드(`rollup -w`)                                                             | `rollup -c`            |
+| Next.js                  | `next dev`                                                                          | `next build`           |
+| Nuxt                     | `nuxt dev`                                                                          | `nuxt build`           |
+| Astro                    | `astro dev`                                                                         | `astro build`          |
+
+webpack이나 Rspack에서 한 번 돌고 끝나는 빌드는 `mode: 'development'`여도 건드리지 않아요. 그런 빌드에 hinano를 넣으려면 `enabled: true`나 `({ mode }) => mode !== 'production'` 같은 함수, 또는 `HINANO=true`를 쓰세요.
+
 ## `HINANO` 환경 변수
 
-`HINANO=true`나 `HINANO=false`는 어떤 연동이든 `enabled`보다 우선해요. 공유 설정을 고치지 않고도 개발자 한 명만 켜거나 끌 수 있고(예: `.env.local`), 스테이징 빌드 한 번만 켤 수도 있어요.
+`HINANO=true`(또는 `1`)와 `HINANO=false`(또는 `0`)는 어떤 연동이든 `enabled`보다 우선해요. 공유 설정을 고치지 않고도 개발자 한 명만 켜거나 끌 수 있고, 스테이징 빌드 한 번만 켤 수도 있어요.
 
 ```sh
 HINANO=true pnpm build
 ```
+
+이 변수는 빌드 프로세스의 `process.env`에서 읽어요. 그래서 `.env` 파일에 적어도 되는지는 도구마다 달라요.
+
+- **Next.js와 Nuxt**는 설정 파일을 실행하기 전에 `.env` 파일을 `process.env`로 읽어 들여요. `.env.local`(Next.js)이나 `.env`(Nuxt)에 `HINANO=true` 한 줄만 적으면 돼요.
+- **Vite, Astro, webpack, Rspack, Rsbuild, Rollup**은 그렇지 않아요. Vite와 Astro는 `.env` 파일을 앱 코드의 `import.meta.env`로만 노출하고, 나머지는 `.env` 파일을 아예 읽지 않아요. 셸이나 npm 스크립트에서 변수를 지정하거나, `node --env-file=.env.local`처럼 파일을 직접 불러오세요.

@@ -1,6 +1,6 @@
 # @hinano/plugin-kit
 
-Everything needed to write a hinano plugin: the plugin contract and context types, plus small helpers for styles, sandboxed frames, globals, timing, storage, formatting and talking to the page.
+Everything needed to write a hinano plugin: the plugin contract and context types, plus small helpers for styles, same-origin iframes, Trusted Types, globals, timing, storage, formatting and talking to the page.
 
 It has no UI framework dependency, so plugins can be written with anything.
 

@@ -74,7 +74,7 @@ Unlike the script-tag build, the npm build doesn't list bundled integrations in 
 
 ## Early hooks
 
-Framework panels such as React, Vue, Preact, Solid, Svelte and three.js need a tiny hook in place before the framework loads, so they can see roots created at startup. `init()` installs them for you. If you call `init()` later than your framework loads, call `installEarlyHooks()` first thing instead:
+Framework panels such as React, Vue, Preact, Solid, Svelte, Redux and three.js need a tiny hook in place before the framework loads, so they can see roots created at startup. `init()` installs them for you. If you call `init()` later than your framework loads, call `installEarlyHooks()` first thing instead:
 
 ```ts
 import { installEarlyHooks } from '@hinano/devtools'
@@ -82,11 +82,11 @@ import { installEarlyHooks } from '@hinano/devtools'
 installEarlyHooks()
 ```
 
-It respects the hooks the user turned off in Settings and does nothing if they're already installed.
+It skips the hooks turned off under **Settings › Early hooks** and does nothing for hooks that are already installed.
 
 ## Choosing panels
 
-`init` always includes the default panels (Console, Elements, Network, Resources, Sources, Info and Settings) unless you pass `defaults: false`. Use `defaultPlugins()` to filter or reorder them:
+`init` always includes the default panels (Console, Elements, Network, Resources, Sources, Performance, Issues, Info and Settings) unless you pass `defaults: false`. Use `defaultPlugins()` to filter or reorder them:
 
 ```ts
 import { defaultPlugins, init } from '@hinano/devtools'

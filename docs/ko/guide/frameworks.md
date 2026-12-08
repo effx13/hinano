@@ -4,10 +4,25 @@
 
 모든 컴포넌트에 공통인 특징이 두 가지 있어요.
 
-- **프로덕션에서는 사라져요.** 개발 환경이 아니면(`process.env.NODE_ENV !== 'development'`, Svelte는 `DEV` 플래그) 빈 컴포넌트가 되고, 번들러가 hinano 모듈을 전부 빼 버려요. 스테이징 빌드처럼 일부러 넣고 싶다면 `<패키지>/production`에서 import하세요.
+- **프로덕션에서는 사라져요.** 개발 환경이 아니면(`process.env.NODE_ENV !== 'development'`, Svelte는 `esm-env`의 `DEV` 플래그) 빈 컴포넌트가 되고, 번들러가 hinano 모듈을 전부 빼 버려요. 스테이징 빌드처럼 일부러 넣고 싶다면 `<패키지>/production`에서 import하세요.
 - **지연 로딩돼요.** 개발자 도구 코드는 동적 `import()`로 불러오기 때문에 첫 렌더링이 기다리지 않아요.
 
-props는 [`init` 옵션](../reference/api#options)(`defaultOpen`, `theme`, `plugins`, `nonce` 등)과 같고, 첫 인스턴스가 마운트될 때 한 번만 읽어요.
+## Props {#props}
+
+모든 컴포넌트가 같은 props를 받아요. `agent`를 뺀 [`init` 옵션](../reference/api#options) 전부예요. 첫 인스턴스가 마운트될 때 한 번만 읽고, 그 뒤에 바꿔도 반영되지 않아요.
+
+| Prop                         | 설명                                                                                           |
+| ---------------------------- | ---------------------------------------------------------------------------------------------- |
+| `defaultOpen`                | 런처 버튼만 보여 주지 않고 바로 창을 열어요.                                                   |
+| `theme`                      | 기본 테마예요. `'light'`, `'dark'`, `'system'` 중 하나이고, Settings에서 고른 테마가 우선해요. |
+| `plugins`                    | 추가할 플러그인이에요. `@hinano/plugin-*` 연동이나 직접 만든 플러그인을 넘기세요.              |
+| `nonce`                      | hinano가 추가하는 스크립트와 스타일에 쓸 CSP nonce예요.                                        |
+| `container`                  | 개발자 도구의 호스트 요소를 붙일 요소예요. 기본값은 `<html>`이에요.                            |
+| `hooks`                      | `false`로 두면 프레임워크용 초기 훅을 설치하지 않아요.                                         |
+| `defaults`                   | `false`로 두면 기본 패널 없이 `plugins`만으로 시작해요.                                        |
+| `manifests`, `pluginBaseUrl` | 나중에 id로 불러올 수 있는 번들 플러그인과 그 파일을 제공하는 위치예요. 쓸 일이 거의 없어요.   |
+
+`@hinano/react`에는 아래에서 설명하는 `react` prop이 하나 더 있어요. Vue 템플릿에서는 props를 케밥 케이스로 쓰고, 문자열이 아닌 값은 `:default-open="true"`처럼 바인딩하세요.
 
 ## React
 

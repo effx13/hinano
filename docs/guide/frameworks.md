@@ -4,10 +4,25 @@ If you'd rather add hinano from your component tree, each supported framework ha
 
 All of them share two properties:
 
-- **Gone in production.** Outside development (`process.env.NODE_ENV !== 'development'`, or Svelte's `DEV` flag) the component is empty and your bundler drops every hinano module. To ship hinano on purpose, for example in a staging build, import from `<package>/production` instead.
+- **Gone in production.** Outside development (`process.env.NODE_ENV !== 'development'`, or the `DEV` flag of `esm-env` for Svelte) the component is empty and your bundler drops every hinano module. To ship hinano on purpose, for example in a staging build, import from `<package>/production` instead.
 - **Lazy.** The devtools code is loaded with a dynamic `import()`, so your first render never waits for it.
 
-Props are the [`init` options](../reference/api#options) (`defaultOpen`, `theme`, `plugins`, `nonce` and so on), read once when the first instance mounts.
+## Props
+
+Every component takes the same props: all the [`init` options](../reference/api#options) except `agent`. They are read once, when the first instance mounts, and later changes are ignored.
+
+| Prop                         | Description                                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------ |
+| `defaultOpen`                | Opens the window right away instead of showing only the launcher button.                         |
+| `theme`                      | Default theme: `'light'`, `'dark'` or `'system'`. A theme picked in Settings wins.               |
+| `plugins`                    | Extra plugins, such as `@hinano/plugin-*` integrations or your own.                              |
+| `nonce`                      | CSP nonce for the scripts and styles hinano adds.                                                |
+| `container`                  | Element the devtools host is appended to. Defaults to `<html>`.                                  |
+| `hooks`                      | Set to `false` to skip installing the early framework hooks.                                     |
+| `defaults`                   | Set to `false` to start without the default panels, with only `plugins`.                         |
+| `manifests`, `pluginBaseUrl` | Bundled plugins that can be loaded later by id, and where their files are served. Rarely needed. |
+
+`@hinano/react` adds one prop of its own, `react`, described below. In Vue templates, write the props in kebab-case and bind anything that isn't a string, for example `:default-open="true"`.
 
 ## React
 

@@ -74,7 +74,7 @@ init({
 
 ## 초기 훅
 
-React, Vue, Preact, Solid, Svelte, three.js 같은 프레임워크 패널은 프레임워크가 로드되기 전에 작은 훅이 미리 설치돼 있어야 초기화 때 만들어진 루트까지 볼 수 있어요. `init()`이 알아서 설치해 주지만, 프레임워크보다 늦게 `init()`을 호출한다면 그 대신 `installEarlyHooks()`를 가장 먼저 호출하세요.
+React, Vue, Preact, Solid, Svelte, Redux, three.js 같은 프레임워크 패널은 프레임워크가 로드되기 전에 작은 훅이 미리 설치돼 있어야 초기화 때 만들어진 루트까지 볼 수 있어요. `init()`이 알아서 설치해 주지만, 프레임워크보다 늦게 `init()`을 호출한다면 그 대신 `installEarlyHooks()`를 가장 먼저 호출하세요.
 
 ```ts
 import { installEarlyHooks } from '@hinano/devtools'
@@ -82,11 +82,11 @@ import { installEarlyHooks } from '@hinano/devtools'
 installEarlyHooks()
 ```
 
-사용자가 Settings에서 끈 훅은 설치하지 않고, 이미 설치돼 있으면 아무 일도 하지 않아요.
+**Settings › Early hooks**에서 끈 훅은 설치하지 않고, 이미 설치된 훅은 건드리지 않아요.
 
 ## 패널 고르기
 
-`defaults: false`를 넘기지 않는 한 `init`은 항상 기본 패널(Console, Elements, Network, Resources, Sources, Info, Settings)을 포함해요. 걸러 내거나 순서를 바꾸고 싶다면 `defaultPlugins()`를 쓰세요.
+`defaults: false`를 넘기지 않는 한 `init`은 항상 기본 패널(Console, Elements, Network, Resources, Sources, Performance, Issues, Info, Settings)을 포함해요. 걸러 내거나 순서를 바꾸고 싶다면 `defaultPlugins()`를 쓰세요.
 
 ```ts
 import { defaultPlugins, init } from '@hinano/devtools'

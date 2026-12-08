@@ -44,5 +44,5 @@ You can also skip the bookmark and type the code straight into the address bar. 
 ## Limitations
 
 - **It starts late.** A bookmarklet runs after the page has loaded, so console output and requests from page startup are not captured, and framework panels may not see roots created before hinano's hooks existed. Reload-sensitive bugs need the [script tag](./script-tag) or the [bundler plugin](./bundlers).
-- **Content Security Policy.** Sites whose CSP doesn't allow scripts from `cdn.jsdelivr.net` will block it. Nothing appears, and you'll usually find a CSP error in the browser's own log.
-- **Self-hosted copies.** To use your own copy, replace the `s.src` URL. Keep `hinano-ui.js` and `plugins/` next to `hinano.js`.
+- **Content Security Policy.** Sites whose CSP doesn't allow scripts from `cdn.jsdelivr.net`, or that enforce Trusted Types, will block it. Nothing appears, and you'll usually find a CSP error in the browser's own log.
+- **Self-hosted copies.** To use your own copy, replace the `s.src` URL. Keep `hinano-ui.js` and `plugins/` from the same release next to `hinano.js`.

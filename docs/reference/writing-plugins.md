@@ -62,17 +62,18 @@ init({ plugins: [buildInfoPlugin] })
 
 `setup` and `render` receive the same `context`:
 
-| Member       | What it's for                                                                                       |
-| ------------ | --------------------------------------------------------------------------------------------------- |
-| `session`    | Protocol session to the page agent. Call `Runtime.evaluate` and other methods, or your own domains. |
-| `events`     | Event bus shared by all plugins (`emit`, `on`).                                                     |
-| `commands`   | Named actions other plugins can call.                                                               |
-| `services`   | Long-lived objects shared between plugins.                                                          |
-| `extensions` | Contribution lists, such as `settings.section` for adding a block to Settings.                      |
-| `storage`    | `localStorage` namespaced to your plugin (`get`, `set`, `remove`), safe in private browsing.        |
-| `plugins`    | List, load and remove plugins at runtime.                                                           |
-| `ui`         | The devtools window: `root` (the shadow root), `nonce`, theme, `show`, `hide`, `setBadge` and more. |
-| `hook(id)`   | An early framework hook such as `react`, if hinano installed it before the framework loaded.        |
+| Member                        | What it's for                                                                                                               |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `session`                     | Protocol session to the page agent. Call `Runtime.evaluate` and other methods, or your own domains.                         |
+| `events`                      | Event bus shared by all plugins (`emit`, `on`).                                                                             |
+| `commands`                    | Named actions other plugins can call.                                                                                       |
+| `services`                    | Long-lived objects shared between plugins.                                                                                  |
+| `extensions`                  | Contribution lists, such as `settings.section` for adding a block to Settings.                                              |
+| `storage`                     | `localStorage` namespaced to your plugin (`get`, `set`, `remove`), safe in private browsing.                                |
+| `plugins`                     | List, load and remove plugins at runtime, and manage autoload and early hooks. See the [API reference](./api#plugins).      |
+| `ui`                          | The devtools window: `root` (the shadow root), `nonce`, `theme()` and `onThemeChange`, `show`, `hide`, `setBadge` and more. |
+| `hook(id)`                    | An early framework hook such as `react`, if hinano installed it before the framework loaded.                                |
+| `id`, `version`, `apiVersion` | Your plugin's id, the hinano version, and the host's contract version.                                                      |
 
 ## Styles
 
@@ -105,7 +106,9 @@ Use the `--hinano-*` CSS variables (for example `--hinano-muted` and `--hinano-f
 - `callInPage(session, fn, ...args)` runs a self-contained function in the page with JSON arguments.
 - `context.session.send(method, params)` calls any protocol method directly.
 
-For code that has to run in the page from the start, such as patching an API to record calls, define an `agent` domain. See `packages/agent` and the built-in plugins for examples.
+`evaluateValue` and `callInPage` send source text that the page agent runs with `eval`, so a page whose CSP has no `'unsafe-eval'` blocks them. An `agent` domain has no such limit: it is ordinary code that runs in the page. Define one for anything that must work under a strict CSP, or that has to run from the start, such as patching an API to record calls. See `packages/agent` and the built-in plugins for examples.
+
+When a panel holds a page object, such as an element, and needs a protocol `objectId` for it, use `createObjectAccess()` from `@hinano/agent` and list its `domain` in your plugin's `agent`. It reaches the agent's object store directly, without evaluating code.
 
 ## Settings
 
@@ -159,12 +162,36 @@ Plugins don't have to be bundled with your app. A classic script can register on
 </script>
 ```
 
-You can also load a plugin by URL, from code or from **Settings › Plugins**. A classic script should call `registerPlugin`; an ES module should export the plugin as `default` or `plugin`:
+You can also load a plugin by URL, from code or from **Settings › Load script**. A classic script should call `registerPlugin`; an ES module should export the plugin as `default` or `plugin`:
 
 ```ts
 hinano.load('https://example.com/my-plugin.js')
 hinano.load('https://example.com/my-plugin.mjs', { type: 'module' })
 ```
+
+## Strict CSP and Trusted Types
+
+hinano is often loaded into pages with a strict Content Security Policy. A plugin that follows a few rules works there too:
+
+- **Pass the nonce.** Give `context.ui.nonce` to `injectStyle`, `createFrame` and any `<script>` you create yourself.
+- **No `style` attributes.** `h('div', { style })` applies both string and object styles through the CSSOM, which a CSP doesn't block. Avoid `setAttribute('style', …)` and inline styles in HTML strings.
+- **Copy inside the shadow root.** `copyText(text, context.ui.root)` keeps its fallback textarea out of the page. It resolves to `true` when the copy worked.
+- **Wrap what Trusted Types guard.** On pages that send `require-trusted-types-for 'script'`, assigning a plain string to `script.src`, a script's text, `innerHTML` or `iframe.srcdoc` throws. `trustedScriptUrl`, `trustedScript` and `trustedHtml` pass the value through hinano's `hinano` policy and return it unchanged where Trusted Types don't exist. They don't sanitize anything, so only pass values you trust.
+
+```ts
+import { trustedHtml, trustedScriptUrl } from '@hinano/plugin-kit'
+
+const script = document.createElement('script')
+script.src = trustedScriptUrl('https://cdn.example.com/widget.js')
+if (context.ui.nonce) script.nonce = context.ui.nonce
+
+const preview = document.createElement('iframe')
+preview.srcdoc = trustedHtml('<!doctype html><p>Preview</p>')
+```
+
+`createFrame` makes a same-origin `about:blank` iframe. It keeps a third-party UI's styles, portals and event delegation away from both the page and hinano, but it is not a sandbox: scripts in the frame can reach the page, and the page's CSP applies to them. Inline scripts passed as `{ text }` need the nonce.
+
+See [Security & isolation](../guide/security#content-security-policy) for what hinano itself needs from a CSP.
 
 ## Helpers
 
@@ -176,6 +203,7 @@ hinano.load('https://example.com/my-plugin.mjs', { type: 'module' })
 - Data: `formatBytes`, `formatDuration`, `safeStringify`, `toPlain`, `createRingBuffer`
 - Browser: `copyText`, `downloadText`, `createStorage`, `isMobile`, `isSafeUrl`
 - State: `createEmitter`, `createState`, `createDisposables`
-- Frames: `createFrame`, for running a third-party UI (such as an official devtools bundle) in an isolated iframe
+- Frames: `createFrame` and `frameGlobals`, for running a third-party UI (such as an official devtools bundle) in an iframe of its own
+- Trusted Types: `trustedScriptUrl`, `trustedHtml`, `trustedScript`
 
 Each export has detailed JSDoc, so your editor shows usage and examples inline.

@@ -4,11 +4,11 @@
 
 hinano는 Chrome DevTools처럼 생기고 Chrome DevTools처럼 동작하는, 모바일 브라우저용 인페이지 개발자 도구예요. 스크립트 하나를 넣고 떠 있는 버튼을 누르면, 휴대폰에서 바로 어떤 페이지든 디버깅할 수 있어요.
 
-- **휴대폰 속 Chrome DevTools.** Console, Elements, Network, Resources, Sources(Snippets 포함), Info, Settings를 이미 익숙한 배치 그대로 담았어요.
-- **작고, 필요할 때만 불러와요.** 앱보다 먼저 실행되는 코드는 gzip 기준 약 15 kB예요. UI와 각 패널은 열 때 비로소 내려받아요.
+- **휴대폰 속 Chrome DevTools.** Console, Elements, Network, Resources, Sources(Snippets 포함), Performance, Issues, Info, Settings를 이미 익숙한 배치 그대로 담았어요.
+- **작고, 필요할 때만 불러와요.** 앱보다 먼저 실행되는 코드는 gzip 기준 16 kB가 안 돼요. UI는 hinano가 시작할 때, 각 패널은 처음 열 때 내려받아요.
 - **첫 줄부터 기록해요.** 스크립트가 실행된 순간부터 콘솔 출력, 에러, 요청을 남겨요.
-- **프레임워크를 알아봐요.** React, Vue, Preact, Solid, Svelte, Angular, Redux, TanStack Query·Router, GraphQL, three.js 패널과 Performance, Sensors, Rendering, Animations, Issues 도구를 켤 수 있어요.
-- **페이지를 건드리지 않아요.** 섀도 루트 안의 UI, 밖으로 새지 않는 스타일·이벤트·전역 변수, 불러오는 모든 파일에 대한 서브리소스 무결성(SRI), 그리고 엄격한 CSP에서도 동작해요.
+- **프레임워크를 알아봐요.** React, Vue, Preact, Solid, Svelte, Angular, Redux, TanStack Query·Router, GraphQL, three.js 패널과 Sensors, Rendering, Animations 도구를 켤 수 있어요.
+- **페이지에 끼어들지 않아요.** 섀도 루트 안의 UI, 밖으로 새지 않는 스타일과 전역 변수, 불러오는 모든 파일에 대한 서브리소스 무결성(SRI), 그리고 엄격한 CSP와 Trusted Types 지원까지 갖췄어요.
 - **터치를 먼저 생각했어요.** 24px 이상의 터치 영역, iOS 입력창 확대 없음, 휴대폰 화면에서 axe 위반 0건.
 
 ## 빠르게 시작하기
@@ -37,7 +37,7 @@ import { init } from '@hinano/devtools'
 if (import.meta.env.DEV) init()
 ```
 
-**번들러 플러그인.** Vite, webpack, Rspack, Rsbuild, Rollup, Next.js, Nuxt, Astro를 지원하고, 개발 서버가 돌 때만 추가돼요.
+**번들러 플러그인.** Vite, webpack, Rspack, Rsbuild, Rollup, Next.js, Nuxt, Astro를 지원하고, 개발 서버나 watch 모드가 돌 때만 추가돼요.
 
 ```sh
 npm install -D @hinano/bundler-plugin

@@ -1,6 +1,6 @@
 # Built-in panels
 
-These panels are always there. Console ships with the UI; the others load the first time you open their tab.
+These panels are always there, in this order. Console and Settings ship with the UI (`hinano-ui.js`); each of the others is a separate file that loads the first time you open its tab.
 
 ## Console
 
@@ -8,7 +8,8 @@ Logs, warnings and errors from page start, including uncaught exceptions and unh
 
 - Objects, arrays, DOM nodes, maps and sets render as expandable trees.
 - Filter by text and by level (errors, warnings, default levels or all).
-- A prompt at the bottom runs JavaScript in the page, with history and autocomplete.
+- `%c` styling works. Only declarations that change how the text looks are applied; anything that could load a URL is dropped.
+- A prompt at the bottom runs JavaScript in the page, with autocomplete and a history that is kept across reloads.
 - The tab shows an error count badge even before you open the panel.
 
 ## Elements
@@ -25,7 +26,7 @@ A live DOM tree, much like Chrome's.
 Every request the page makes from the first one: `fetch`, `XMLHttpRequest`, beacons, WebSockets, EventSource, and resources such as scripts, styles, images and fonts.
 
 - Filter by type (Fetch/XHR, Doc, CSS, JS, Img, Font, Media and more) or by text.
-- Request details: headers, query string and payload, a preview of JSON, images and HTML, the raw response, initiator and timing.
+- Request details: headers, query string and payload, a preview of JSON, images and HTML, the raw response, initiator and timing. HTML previews are sandboxed: no scripts run and nothing is fetched.
 - WebSocket and EventSource messages.
 - Copy as cURL or as `fetch`, and replay a request.
 - **Preserve log** in Settings keeps entries across navigations.
@@ -50,11 +51,32 @@ Files loaded by the page: documents, scripts, styles, images and others.
 
 ### Snippets
 
-The Snippets section of the Sources tree holds bits of code you want to run again and again, saved in the page's `localStorage`.
+The **Snippets** section of the Sources tree holds bits of code you want to run again and again.
 
-- Create, rename and delete snippets, and edit them in a plain text editor.
+- Create a snippet and edit it in a plain text editor. Rename it in place, and delete it after confirming in the panel.
 - **Run** executes the snippet in the page and shows the result.
 - **Benchmark** runs it 100, 1,000 or 10,000 times and reports how long it took, handy for comparing two approaches on the actual device.
+- Snippets are saved per origin, in the page's `localStorage` under `hinano:snippets`, and stay in sync across tabs of the same origin.
+- Running a snippet uses `eval`, so a CSP without `'unsafe-eval'` blocks it. See [Security & isolation](./security#content-security-policy).
+
+## Performance
+
+A performance monitor and the page's Web Vitals, after Chrome's.
+
+- Live charts of frames per second, JS heap, DOM nodes and long-task blocking time over the last minute. Tick a metric off to hide its chart.
+- LCP, INP, CLS, FCP and TTFB, each rated good, needs improvement or poor.
+- Nothing is measured until you open the tab, and the charts sample only while the panel is on screen. Load metrics are still there when you open it late, because the browser keeps them. INP is the exception: browsers only keep interactions of 104 ms and longer, so faster ones count from the moment you first open the tab.
+- Taps, layout shifts and paints of hinano's own UI are left out of the vitals.
+- What you see depends on the browser: the JS heap, CLS and long tasks are Chromium-only.
+
+## Issues
+
+Problems the page has that don't show up as errors, like Chrome's Issues panel.
+
+- Content Security Policy violations (enforced and report-only), mixed content, elements that failed to load, deprecated APIs and browser interventions.
+- Collected from page start with the script tag, where `hinano.js` keeps the first 100 CSP violations and failed loads until the panel needs them, and from `init` with npm. Identical issues are merged with a count.
+- The tab shows the number of distinct issues as a badge, even before you open the panel. The panel's file loads in the background as soon as there is something to list.
+- Deprecation and intervention reports come from Chromium only; CSP violations, failed loads and mixed content work everywhere. Resources from `http://localhost` and other loopback addresses don't count as mixed content.
 
 ## Info
 
@@ -62,7 +84,9 @@ Device, browser, display, network, page and performance details at a glance. **C
 
 ## Settings
 
-- **Appearance:** light, dark or system theme, and resetting the launcher button's position.
-- **Integrations:** the [optional plugins](./plugins) bundled with hinano. Load one now, or mark it to load automatically on every page.
-- **Plugins:** load a plugin or any script by URL.
-- Panels can add their own sections here, such as Network's **Preserve log**.
+- **Appearance:** light, dark or system theme, and a button that resets the launcher's position. The theme you pick is saved per origin and wins over the theme the page configured.
+- **Integrations:** the [optional plugins](./plugins) bundled with hinano, with the ones whose framework was found on the page listed first. Load one now, or tick **Load automatically** to load it on every page of the origin. Not shown with the npm package, which bundles no integrations.
+- **Early hooks:** a checkbox for each [early framework hook](./plugins#framework-and-library-panels) (React, Vue, Preact, Solid, Svelte, Redux, three.js). Turn one off if it conflicts with your app. Hooks are installed before the page's frameworks load, so a change applies on the next reload.
+- **Load script:** load a plugin, or any other script, from an `http:` or `https:` URL. The script runs with full access to the page, so only load code you trust.
+- Sections added by panels, such as Network's **Preserve log**.
+- **Plugins:** the plugins you added on top of the default panels, each with a **Remove** button.

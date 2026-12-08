@@ -2,13 +2,13 @@
 
 hinano can be loaded in several ways. Pick the one that matches who needs it and where.
 
-| Method                              | Best for                                             | Needs a code change |
-| ----------------------------------- | ---------------------------------------------------- | ------------------- |
-| [Script tag](./script-tag)          | Plain HTML, staging pages, quick experiments         | Yes, one line       |
-| [Bookmarklet](./bookmarklet)        | Any site on any phone, including ones you don't own  | No                  |
-| [npm package](./npm)                | Apps that want full control from code                | Yes                 |
-| [Bundler plugin](./bundlers)        | Vite, webpack, Rspack, Rsbuild, Next.js, Nuxt, Astro | Config only         |
-| [Framework component](./frameworks) | React, Vue, Svelte, Solid and Preact apps            | One component       |
+| Method                              | Best for                                                     | Needs a code change |
+| ----------------------------------- | ------------------------------------------------------------ | ------------------- |
+| [Script tag](./script-tag)          | Plain HTML, staging pages, quick experiments                 | Yes, one line       |
+| [Bookmarklet](./bookmarklet)        | Any site on any phone, including ones you don't own          | No                  |
+| [npm package](./npm)                | Apps that want full control from code                        | Yes                 |
+| [Bundler plugin](./bundlers)        | Vite, webpack, Rspack, Rsbuild, Rollup, Next.js, Nuxt, Astro | Config only         |
+| [Framework component](./frameworks) | React, Vue, Svelte, Solid and Preact apps                    | One component       |
 
 ## The fastest way
 
@@ -24,7 +24,7 @@ Reload the page on your phone. A round button appears in the corner; tap it to o
 
 hinano patches `console`, `fetch`, `XMLHttpRequest` and other page APIs to record what happens, and it lets anyone holding the phone run code in the page. Ship it only in development, on staging, or behind a flag you control.
 
-- The [bundler plugin](./bundlers) only adds hinano while the dev server runs, unless you turn it on for a build.
+- The [bundler plugin](./bundlers) only adds hinano while a dev server or watcher runs, unless you turn it on for a build.
 - The [framework components](./frameworks) compile to nothing outside development.
 - With the [npm package](./npm), import it dynamically behind a condition so it never lands in your main bundle.
 

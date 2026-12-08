@@ -1,6 +1,6 @@
 # Bundler plugin
 
-`@hinano/bundler-plugin` adds hinano to your app from the build config, without touching app code. It injects one classic `<script>` at the very start of `<head>`, so hinano runs before any of your code, and by default it only does so while the dev server runs.
+`@hinano/bundler-plugin` adds hinano to your app from the build config, without touching app code. It injects one classic `<script>` at the very start of `<head>`, so hinano runs before any of your code, and by default it only does so while a dev server or watcher runs.
 
 ::: code-group
 
@@ -158,23 +158,43 @@ With `source: 'local'`, also serve the files of `@hinano/devtools/dist` under th
 
 Every integration takes the same options.
 
-| Option    | Default       | Description                                                                                                                                                                                                           |
-| --------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled` | `'dev'`       | `'dev'` adds hinano only while a dev server runs. `true` or `false` force it on or off. A function receives `{ bundler, command, mode }` and decides per build.                                                       |
-| `source`  | `'local'`     | `'local'` serves the installed `@hinano/devtools` files from your own origin (works offline and under `script-src 'self'`). `'cdn'` loads the same version from jsDelivr. Any other string is used as the script URL. |
-| `path`    | `'__hinano/'` | Public path for the local files, relative to the app's base URL. Change it only if it clashes with a route.                                                                                                           |
-| `plugins` | `[]`          | Bundled integrations to load as soon as hinano starts, by id, such as `['react', 'tanstack-query']`.                                                                                                                  |
-| `open`    | `false`       | Opens the panel on page load instead of only showing the launcher.                                                                                                                                                    |
-| `theme`   | `'system'`    | Initial theme: `'light'`, `'dark'` or `'system'`. A theme picked in Settings takes precedence.                                                                                                                        |
-| `hooks`   | `true`        | Installs the early framework hooks before the app boots. Turn off only if your app ships its own devtools hook and they conflict.                                                                                     |
-| `nonce`   | —             | CSP nonce for the injected script tag. hinano reuses it for everything it adds later.                                                                                                                                 |
+| Option    | Default       | Description                                                                                                                                                                                                                                                |
+| --------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | `'dev'`       | `'dev'` adds hinano only while a dev server or watcher runs, and leaves one-off builds alone. `true` or `false` force it on or off. A function receives `{ bundler, command, mode }` and decides per build. See [What counts as dev](#what-counts-as-dev). |
+| `source`  | `'local'`     | `'local'` serves the installed `@hinano/devtools` files from your own origin (works offline and under `script-src 'self'`). `'cdn'` loads the same version from jsDelivr. Any other string is used as the script URL.                                      |
+| `path`    | `'__hinano/'` | Public path for the local files, relative to the app's base URL. Change it only if it clashes with a route.                                                                                                                                                |
+| `plugins` | `[]`          | Bundled integrations to load as soon as hinano starts, by id, such as `['react', 'tanstack-query']`.                                                                                                                                                       |
+| `open`    | `false`       | Opens the panel on page load instead of only showing the launcher.                                                                                                                                                                                         |
+| `theme`   | `'system'`    | Default theme: `'light'`, `'dark'` or `'system'`. Used until someone picks a theme in Settings; that choice is saved per origin and always wins.                                                                                                           |
+| `hooks`   | `true`        | Installs the early framework hooks before the app boots. Turn off only if your app ships its own devtools hook and they conflict. Single hooks can be turned off under **Settings › Early hooks**.                                                         |
+| `nonce`   | —             | CSP nonce for the injected script tag. hinano reuses it for everything it adds later.                                                                                                                                                                      |
 
 The Next.js wrapper also takes `publicDir` (default `public`), the directory the local files are copied into.
 
+### What counts as dev
+
+`enabled: 'dev'` turns hinano on when the tool reports `command: 'serve'`, which an `enabled` function also receives:
+
+| Tool                     | `serve`                                                                                  | `build`           |
+| ------------------------ | ---------------------------------------------------------------------------------------- | ----------------- |
+| Vite                     | `vite` (dev server)                                                                      | `vite build`      |
+| webpack, Rspack, Rsbuild | Watch mode: `webpack serve`, `rspack serve`, `rsbuild dev`, dev middleware and `--watch` | Any one-off build |
+| Rollup                   | Watch mode (`rollup -w`)                                                                 | `rollup -c`       |
+| Next.js                  | `next dev`                                                                               | `next build`      |
+| Nuxt                     | `nuxt dev`                                                                               | `nuxt build`      |
+| Astro                    | `astro dev`                                                                              | `astro build`     |
+
+A one-off webpack or Rspack build stays untouched even with `mode: 'development'`. To include hinano in such a build, use `enabled: true`, a function such as `({ mode }) => mode !== 'production'`, or `HINANO=true`.
+
 ## The `HINANO` environment variable
 
-`HINANO=true` or `HINANO=false` overrides `enabled` for any integration. It lets one developer opt in or out without editing the shared config, for example from `.env.local`, or turn hinano on for a single staging build:
+`HINANO=true` (or `1`) and `HINANO=false` (or `0`) override `enabled` for any integration. It lets one developer opt in or out without editing the shared config, or turns hinano on for a single staging build:
 
 ```sh
 HINANO=true pnpm build
 ```
+
+The variable is read from `process.env` of the build process, so whether a `.env` file works depends on the tool:
+
+- **Next.js and Nuxt** load `.env` files into `process.env` before the config runs, so a line such as `HINANO=true` in `.env.local` (Next.js) or `.env` (Nuxt) is enough.
+- **Vite, Astro, webpack, Rspack, Rsbuild and Rollup** don't. Vite and Astro only expose `.env` files to app code as `import.meta.env`, and the others read no `.env` file at all. Set the variable in the shell or the npm script, or load the file yourself, for example with `node --env-file=.env.local`.

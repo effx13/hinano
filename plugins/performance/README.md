@@ -1,7 +1,5 @@
 # @hinano/plugin-performance
 
-The Performance panel for [hinano](https://github.com/eFFx/hinano): performance monitor: FPS, JS heap, DOM nodes, long tasks, and Web Vitals.
+The Performance panel for hinano: a performance monitor with live charts of FPS, JS heap, DOM nodes and long-task blocking time, plus the page's Web Vitals (LCP, INP, CLS, FCP, TTFB) with ratings. It measures nothing until its tab is first opened.
 
-It is an optional plugin. With the script tag or bookmarklet build, turn it on in Settings. From npm, import `performancePlugin` from `@hinano/plugin-performance` and pass it to `init({ plugins })`.
-
-See the [documentation](https://effx.github.io/hinano/) for how to use it.
+Part of [hinano](https://github.com/eFFx/hinano), in-page devtools for mobile browsers. See the [documentation](https://effx.github.io/hinano/) for how to use it.
