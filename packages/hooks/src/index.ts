@@ -67,7 +67,8 @@ function registryOf(target: typeof globalThis): HookRegistry {
  * is imported.
  *
  * Safe to call repeatedly: hooks already in the registry are kept, and a hook whose install
- * throws is skipped.
+ * throws is skipped. `include` and `exclude` values that are not arrays are ignored, so a
+ * list restored from storage cannot make it throw.
  *
  * @param options - Which hooks to install and where.
  * @returns The registry, including hooks installed earlier.
@@ -86,10 +87,12 @@ function registryOf(target: typeof globalThis): HookRegistry {
 export function installHooks(options: InstallHooksOptions = {}): HookRegistry {
   const target = options.target ?? globalThis
   const registry = registryOf(target)
+  const include = Array.isArray(options.include) ? options.include : undefined
+  const exclude = Array.isArray(options.exclude) ? options.exclude : []
   for (const definition of hookDefinitions) {
     if (registry[definition.id]) continue
-    if (options.include && !options.include.includes(definition.id)) continue
-    if (options.exclude?.includes(definition.id)) continue
+    if (include && !include.includes(definition.id)) continue
+    if (exclude.includes(definition.id)) continue
     try {
       const handle = definition.install(target)
       if (handle) registry[definition.id] = handle

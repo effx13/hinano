@@ -20,7 +20,8 @@ let sensors: Sensors | undefined
  *   at rest, while real sensor events are held back. The panel shows real readings too.
  *
  * Overrides are saved in `localStorage` under `hinano:sensors:` and applied again as soon as
- * the plugin loads. Turning them off or removing the plugin restores the original methods.
+ * the plugin loads. Turning the location override off lets real positions through again,
+ * and watches keep the ids the page holds. Removing the plugin restores the original methods.
  *
  * @remarks
  * iOS Safari only delivers real orientation and motion events after

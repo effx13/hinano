@@ -36,6 +36,7 @@ export default defineConfig({
       fileName: (format, name) => `${name}.${format === 'es' ? 'js' : 'cjs'}`,
     },
     rolldownOptions: {
+      platform: 'node',
       external: (id) => external.some((name) => id === name || id.startsWith(`${name}/`)),
     },
   },

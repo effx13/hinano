@@ -26,6 +26,5 @@ export function localeInfo(date = new Date()): Array<[string, string]> {
     ['UTC offset', formatOffset(-date.getTimezoneOffset())],
     ['Locale', options.locale],
     ['Languages', (nav?.languages ?? [nav?.language]).filter(Boolean).join(', ') || 'Unknown'],
-    ['Local time', date.toLocaleString()],
   ]
 }

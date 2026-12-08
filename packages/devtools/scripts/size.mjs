@@ -10,6 +10,8 @@ const budgets = [
   ['dist/plugins/network.panel.js', 9],
   ['dist/plugins/resources.panel.js', 10],
   ['dist/plugins/sources.panel.js', 11],
+  ['dist/plugins/performance.panel.js', 5],
+  ['dist/plugins/issues.panel.js', 4],
   ['dist/plugins/info.panel.js', 4],
 ]
 

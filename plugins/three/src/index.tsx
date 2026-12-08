@@ -25,7 +25,7 @@ import css from './styles.css?inline'
  * init({ plugins: [threePlugin] })
  *
  * @example
- * <script src="https://cdn.jsdelivr.net/npm/@hinano/devtools/dist/hinano.js" data-plugins="three"></script>
+ * <script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js" data-plugins="three"></script>
  */
 export const threePlugin = definePlugin({
   id: 'three',

@@ -36,6 +36,10 @@
     },
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build:js": "node -e \"require('fs').cpSync('src','dist',{recursive:true})\""
   },

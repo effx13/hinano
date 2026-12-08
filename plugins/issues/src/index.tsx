@@ -1,102 +1,98 @@
-import type { PluginContext } from '@hinano/plugin-kit'
-import { definePlugin, injectStyle } from '@hinano/plugin-kit'
-import { render } from 'solid-js/web'
-import { collectIssues } from './collect'
-import type { IssueStore } from './issues'
-import { createIssueStore, throttle } from './issues'
-import { IssuesPanel } from './panel'
-import css from './styles.css?inline'
+import { definePlugin, lazy, mountLazy } from '@hinano/plugin-kit'
+import type { HinanoPlugin } from '@hinano/plugin-kit'
+import type { EarlyIssues } from './early'
+import { createEarlyIssues, whenIssue } from './early'
+import type * as panelModule from './lazy'
+import type { IssuesState } from './lazy'
 
-interface State {
-  store: IssueStore
-  listeners: Set<() => void>
-  clear(): void
-}
+type Panel = typeof panelModule
 
-const states = new WeakMap<PluginContext, State>()
+const loadPanel = lazy(() => import('./lazy'))
 
 /**
- * Issues panel, like Chrome's: problems the page has that do not show up as errors.
+ * Creates the Issues panel, like Chrome's: problems the page has that do not show up as
+ * errors.
  *
  * - Content Security Policy violations, enforced and report-only, from
  *   `securitypolicyviolation` events and `csp-violation` reports.
  * - Deprecated API uses and browser interventions, from `ReportingObserver`.
  * - Mixed content: `http:` resources on an `https:` page, from resource timing entries and
- *   failed loads.
+ *   failed loads. Loopback addresses such as `http://localhost` are not mixed content.
  * - Elements whose `src` or `href` failed to load.
  *
- * Collection starts when the plugin is added, not when the tab is first opened, and reports
- * the browser buffered before that are included. Identical issues are merged with a count,
- * grouped by kind, and expand to show the source location, blocked URI, directive and
- * message. The tab shows the number of distinct issues as a badge. At most 300 distinct
- * issues are kept, the oldest dropped first.
+ * It is one of the default panels, so `init()` already adds it. Call the factory yourself only
+ * when starting with `init({ defaults: false })` or composing hinano with `createHinano`.
+ *
+ * The plugin watches from the moment it is added, not from when the tab is first opened, and
+ * reports the browser buffered before that are included. With the script-tag build,
+ * `hinano.js` also keeps the CSP violation and failed load events from the moment it runs (up
+ * to 100), so those are listed from page start. The panel's code is a separate file: it loads
+ * in the background at the first sign of a problem, or when the tab is opened, and a page
+ * without problems never fetches it.
+ *
+ * Identical issues are merged with a count, grouped by kind, and expand to show the source
+ * location, blocked URI, directive and message. The tab shows the number of distinct issues
+ * as a badge, also while the panel has never been opened. At most 300 distinct issues are
+ * kept, the oldest dropped first. `data:` and `blob:` URLs are cut to 64 characters and
+ * other long values to 1000.
+ *
+ * @returns A new plugin instance with id `issues`. Create one per hinano instance.
  *
  * @remarks
  * Deprecations and interventions need `ReportingObserver`, and in practice only Chromium
- * browsers report them. Firefox and Safari (including iOS) show the other kinds; CSP
- * violations come from `securitypolicyviolation` events there, which only see violations
- * after the plugin was added.
+ * browsers report them. Firefox and Safari (including iOS) show the other kinds. From npm,
+ * without `hinano.js`, CSP violations and failed loads in those browsers are only seen after
+ * the plugin was added.
  * Blocked mixed content is found through the element's `error` event; `fetch()` and XHR
  * requests the browser blocks are not, since they leave no element or timing entry.
  *
  * @example
- * import { init } from '@hinano/devtools'
- * import { issuesPlugin } from '@hinano/plugin-issues'
+ * import { init, consolePlugin, issuesPlugin } from '@hinano/devtools'
  *
- * init({ plugins: [issuesPlugin] })
- *
- * @example
- * <script src="https://cdn.jsdelivr.net/npm/@hinano/devtools/dist/hinano.js" data-plugins="issues"></script>
+ * init({ defaults: false, plugins: [consolePlugin(), issuesPlugin()] })
  */
-export const issuesPlugin = definePlugin({
-  id: 'issues',
-  name: 'Issues',
-  setup(context) {
-    const store = createIssueStore()
-    const listeners = new Set<() => void>()
-    const notify = throttle(() => {
-      context.ui.setBadge(store.size() || undefined)
-      listeners.forEach((listener) => listener())
-    }, 100)
-    const stop = collectIssues(window, (issue, origin) => {
-      if (store.add(issue, origin)) notify()
-    })
-    states.set(context, {
-      store,
-      listeners,
-      clear() {
-        store.clear()
-        notify()
-      },
-    })
-    return () => {
-      stop()
-      notify.cancel()
-      listeners.clear()
-      context.ui.setBadge()
-      states.delete(context)
-    }
-  },
-  render(container, context) {
-    const state = states.get(context)
-    if (!state) return undefined
-    const removeStyle = injectStyle(context.ui.root, css, context.ui.nonce)
-    const subscribe = (listener: () => void) => {
-      state.listeners.add(listener)
-      return () => state.listeners.delete(listener)
-    }
-    const dispose = render(
-      () => <IssuesPanel store={state.store} subscribe={subscribe} clear={state.clear} />,
-      container,
-    )
-    return () => {
-      dispose()
-      removeStyle()
-    }
-  },
-})
+export function issuesPlugin(): HinanoPlugin {
+  let begin: ((panel: Panel) => IssuesState) | undefined
+
+  return definePlugin({
+    id: 'issues',
+    name: 'Issues',
+    order: 57,
+
+    setup(context) {
+      const shared = (globalThis as { __HINANO_SHARED__?: { issues?: EarlyIssues } })
+        .__HINANO_SHARED__?.issues
+      const early = shared ?? createEarlyIssues()
+      let state: IssuesState | undefined
+      if (!shared) early.watch(true)
+      begin = (panel) => (state ??= panel.collect(context, early))
+      // Stops waiting before loading, so a blocked panel script cannot ask for itself again.
+      const stop = whenIssue(early, () => {
+        loadPanel().then(
+          (panel) => begin?.(panel),
+          () => undefined,
+        )
+      })
+      return () => {
+        begin = undefined
+        stop()
+        state?.dispose()
+        early.watch(!!shared)
+      }
+    },
+
+    render: (container, context) =>
+      mountLazy(
+        container,
+        loadPanel,
+        (panel) => begin && panel.mount(container, context, begin(panel)),
+      ),
+  })
+}
 
 export { collectIssues } from './collect'
+export { createEarlyIssues, whenIssue } from './early'
+export type { EarlyIssues } from './early'
 export {
   createIssueStore,
   formatSource,
@@ -105,8 +101,11 @@ export {
   fromResourceError,
   fromViolation,
   groupIssues,
+  isInsecureUrl,
   KIND_LABELS,
+  shortUrl,
 } from './issues'
 export type { CspViolation, Issue, IssueEntry, IssueGroup, IssueKind, IssueStore } from './issues'
+export type { IssuesState } from './lazy'
 
 export default issuesPlugin

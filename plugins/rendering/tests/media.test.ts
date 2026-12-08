@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { emulateMedia, rewriteMedia } from '../src/media'
+import { emulateMedia, MEDIA_KEY, rewriteMedia } from '../src/media'
+import type { MediaRegistry } from '../src/media'
+
+const registryOf = () => (window as unknown as Record<string, MediaRegistry | undefined>)[MEDIA_KEY]
 
 afterEach(() => {
   document.head.innerHTML = ''
@@ -83,5 +86,107 @@ describe('emulateMedia', () => {
     await vi.waitFor(() => expect(onStats).toHaveBeenCalled())
     expect((style.sheet!.cssRules[0] as CSSMediaRule).media.mediaText).toBe('(min-width: 0px)')
     emulator.dispose()
+  })
+
+  it('follows every list however many are made, and restores them all', () => {
+    const emulator = emulateMedia(window)
+    emulator.set({ colorScheme: 'dark' })
+    const theme = window.matchMedia('(prefers-color-scheme: dark)')
+    const listener = vi.fn<(event: Event) => void>()
+    theme.addEventListener('change', listener)
+    const others = Array.from({ length: 300 }, () =>
+      window.matchMedia('(prefers-color-scheme: light)'),
+    )
+
+    emulator.set({ colorScheme: 'light' })
+    expect(theme.matches).toBe(false)
+    expect(listener).toHaveBeenCalledTimes(1)
+    expect(others.every((list) => list.matches)).toBe(true)
+
+    emulator.dispose()
+    for (const list of [theme, ...others]) {
+      expect(Object.getOwnPropertyNames(list)).not.toContain('matches')
+    }
+  })
+
+  it('stops following lists the page dropped', () => {
+    const dropped = new WeakSet<object>()
+    class FakeRef {
+      constructor(private readonly value: object) {}
+      deref() {
+        return dropped.has(this.value) ? undefined : this.value
+      }
+    }
+    vi.stubGlobal('WeakRef', FakeRef)
+    try {
+      const emulator = emulateMedia(window)
+      emulator.set({ colorScheme: 'dark' })
+      const gone = window.matchMedia('(prefers-color-scheme: dark)')
+      const listener = vi.fn<(event: Event) => void>()
+      gone.addEventListener('change', listener)
+      dropped.add(gone)
+      emulator.set({ colorScheme: 'light' })
+      expect(listener).not.toHaveBeenCalled()
+      emulator.dispose()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('offers the real matchMedia and authored media texts to hinano panels', () => {
+    const real = window.matchMedia
+    const style = document.createElement('style')
+    style.textContent =
+      '@media (prefers-color-scheme: dark) { a { color: red } } @media print { a { color: blue } }'
+    document.head.append(style)
+    const [dark, print] = Array.from(style.sheet!.cssRules) as CSSMediaRule[]
+    const authored = dark!.media.mediaText
+
+    const emulator = emulateMedia(window)
+    expect(registryOf()).toBeUndefined()
+    emulator.set({ colorScheme: 'dark' })
+    const registry = registryOf()!
+    expect(Object.keys(window)).not.toContain(MEDIA_KEY)
+    expect(registry.matchMedia).toBe(real)
+    expect(dark!.media.mediaText).toBe('(min-width: 0px)')
+    expect(registry.mediaText(dark!.media)).toBe(authored)
+    expect(registry.mediaText(print!.media)).toBeUndefined()
+
+    const list = registry.matchMedia.call(window, '(prefers-color-scheme: dark)')
+    expect(Object.getOwnPropertyNames(list)).not.toContain('matches')
+
+    emulator.dispose()
+    expect(MEDIA_KEY in window).toBe(false)
+  })
+
+  it('reads only new stylesheets again and forgets removed ones', async () => {
+    const first = document.createElement('style')
+    first.textContent = '@media (prefers-reduced-motion: reduce) { a { color: red } }'
+    document.head.append(first)
+    const onStats = vi.fn<(stats: { rules: number; sheets: number }) => void>()
+    const emulator = emulateMedia(window, onStats)
+    expect(emulator.set({ reducedMotion: 'reduce' })).toEqual({ rules: 1, sheets: 1, blocked: 0 })
+
+    const sheet = first.sheet!
+    const rules = sheet.cssRules
+    const read = vi.fn<() => CSSRuleList>(() => rules)
+    Object.defineProperty(sheet, 'cssRules', { configurable: true, get: read })
+
+    const second = document.createElement('style')
+    second.textContent = '@media (prefers-reduced-motion) { b { color: red } }'
+    document.head.append(second)
+    await vi.waitFor(() => expect(onStats).toHaveBeenCalledTimes(1))
+    expect(onStats).toHaveBeenLastCalledWith({ rules: 2, sheets: 2, blocked: 0 })
+    expect(read).not.toHaveBeenCalled()
+
+    const rule = second.sheet!.cssRules[0] as CSSMediaRule
+    second.remove()
+    await vi.waitFor(() => expect(onStats).toHaveBeenCalledTimes(2))
+    expect(onStats).toHaveBeenLastCalledWith({ rules: 1, sheets: 1, blocked: 0 })
+    expect(rule.media.mediaText).toBe('(prefers-reduced-motion)')
+    expect(read).not.toHaveBeenCalled()
+
+    emulator.dispose()
+    expect((rules[0] as CSSMediaRule).media.mediaText).toBe('(prefers-reduced-motion: reduce)')
   })
 })

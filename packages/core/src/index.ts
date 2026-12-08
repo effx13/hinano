@@ -49,8 +49,11 @@ export interface HinanoOptions {
    */
   defaultOpen?: boolean
   /**
-   * Theme to start with. When omitted, the user's last choice from Settings is used, which
-   * defaults to `system`. A value passed here overrides and replaces the stored choice.
+   * Default theme, used until the user picks one in Settings. The user's choice is stored in
+   * `localStorage` per origin and always wins over this option; this option never overwrites
+   * it.
+   *
+   * @default 'system'
    */
   theme?: ThemeSetting
   /**
@@ -118,8 +121,9 @@ export interface HinanoInstance {
    * @param idOrUrl - A manifest id such as `react`, or a URL.
    * @param options - `type: 'module'` imports the URL as an ES module and adds its `default`
    * or `plugin` export; otherwise it is loaded as a classic script that calls
-   * `registerPlugin`.
-   * @returns Resolves once the file has run. Rejects for unknown ids and failed requests.
+   * `registerPlugin`. Bundled ids always load as integrity-checked classic scripts.
+   * @returns Resolves once the file has run, or right away for the id of a plugin that is
+   * already added, such as a default panel. Rejects for unknown ids and failed requests.
    *
    * @see {@link PluginsApi.load}
    */
@@ -132,9 +136,16 @@ export interface HinanoInstance {
 }
 
 /**
- * Installs early framework hooks, skipping the ones the user turned off in Settings. Call it
- * before your framework loads when you create the devtools later, so integrations such as
- * React can still find the app. Calling it again does not reinstall existing hooks.
+ * Installs early framework hooks, skipping the ones the user turned off under Settings ›
+ * Early hooks. Call it before your framework loads when you create the devtools later, so
+ * integrations such as React can still find the app. Calling it again does not reinstall
+ * existing hooks.
+ *
+ * @example
+ * import { installEarlyHooks } from '@hinano/devtools'
+ *
+ * installEarlyHooks()
+ * const { createRoot } = await import('react-dom/client')
  */
 export function installEarlyHooks(): void {
   installHooks({ exclude: loadSettings().disabledHooks })
@@ -169,7 +180,9 @@ function whenReady(callback: () => void): void {
  *
  * const hinano = createHinano('custom', { plugins: [consolePlugin()], defaultOpen: true })
  */
-export function createHinano(version: string, options: HinanoOptions = {}): HinanoInstance {
+export function createHinano(version: string, input: HinanoOptions = {}): HinanoInstance {
+  // Own properties only, so a polluted Object.prototype cannot supply a plugin URL or manifests.
+  const options: HinanoOptions = Object.assign(Object.create(null), input)
   if (options.hooks !== false) installEarlyHooks()
 
   const agent = options.agent ?? createAgent()

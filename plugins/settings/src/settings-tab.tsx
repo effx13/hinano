@@ -1,6 +1,6 @@
 import type { PluginContext, SettingsSection, ThemeSetting } from '@hinano/plugin-kit'
 import { isSafeUrl } from '@hinano/plugin-kit'
-import { createSignal, For, onCleanup, Show } from 'solid-js'
+import { createSignal, For, Index, onCleanup, Show } from 'solid-js'
 import { SectionView } from './section-view'
 
 const THEMES: Array<{ value: ThemeSetting; label: string }> = [
@@ -20,6 +20,7 @@ export function SettingsTab(props: { context: PluginContext }) {
 
   const loaded = useSubscription(() => plugins.list(), plugins.subscribe)
   const autoload = useSubscription(() => plugins.autoload().slice(), plugins.subscribe)
+  const hooks = useSubscription(() => plugins.hooks(), plugins.subscribe)
   const [detected, setDetected] = createSignal(plugins.detectedHooks())
   const [theme, setTheme] = createSignal(ui.themeSetting())
   const [sections, setSections] = createSignal<SettingsSection[]>(
@@ -133,6 +134,23 @@ export function SettingsTab(props: { context: PluginContext }) {
           </For>
         </section>
       </Show>
+
+      <section>
+        <h2>Early hooks</h2>
+        <p class="muted">Applies on reload.</p>
+        <Index each={hooks()}>
+          {(hook) => (
+            <label class="check">
+              <input
+                type="checkbox"
+                checked={hook().enabled}
+                onChange={(event) => plugins.setHookEnabled(hook().id, event.currentTarget.checked)}
+              />
+              {hook().id}
+            </label>
+          )}
+        </Index>
+      </section>
 
       <section>
         <h2>Load script</h2>

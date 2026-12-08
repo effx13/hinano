@@ -8,7 +8,10 @@ type Child = Node | string | number | false | null | undefined | Child[]
 export type ElementProps<K extends keyof HTMLElementTagNameMap> = Partial<
   Omit<HTMLElementTagNameMap[K], 'style' | 'children'>
 > & {
-  /** Inline styles, as a CSS text string or an object of camelCase style properties. */
+  /**
+   * Inline styles, as a CSS text string or an object of camelCase style properties. Both are
+   * applied through the CSSOM, so they work on pages whose CSP forbids `style` attributes.
+   */
   style?: Partial<CSSStyleDeclaration> | string
   /** `data-*` attributes, keyed in camelCase like `element.dataset`. */
   dataset?: Record<string, string>
@@ -61,7 +64,7 @@ export function hIn<K extends keyof HTMLElementTagNameMap>(
   if (props) {
     const { style, dataset, attrs, on, ...rest } = props
 
-    if (typeof style === 'string') el.setAttribute('style', style)
+    if (typeof style === 'string') el.style.cssText = style
     else if (style) Object.assign(el.style, style)
 
     if (dataset) Object.assign(el.dataset, dataset)

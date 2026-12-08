@@ -25,7 +25,7 @@ import { vueAdapter } from './adapter'
  * init({ plugins: [vuePlugin] })
  *
  * @example
- * <script src="https://cdn.jsdelivr.net/npm/@hinano/devtools/dist/hinano.js" data-plugins="vue"></script>
+ * <script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js" data-plugins="vue"></script>
  */
 export const vuePlugin = inspectorPlugin({
   id: 'vue',

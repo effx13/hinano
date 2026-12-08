@@ -56,7 +56,7 @@ export const renderingPlugin = definePlugin({
   },
 })
 
-export { emulateMedia, rewriteMedia } from './media'
-export type { MediaEmulation, MediaEmulator, MediaStats } from './media'
+export { emulateMedia, MEDIA_KEY, rewriteMedia } from './media'
+export type { MediaEmulation, MediaEmulator, MediaRegistry, MediaStats } from './media'
 
 export default renderingPlugin

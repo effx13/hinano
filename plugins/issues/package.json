@@ -28,8 +28,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./bundle": "./dist/issues.js",
     "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
     "build:js": "vite build && vite build --mode bundle",
@@ -49,13 +52,5 @@
     "vite": "catalog:",
     "vite-plugin-solid": "catalog:",
     "vitest": "catalog:"
-  },
-  "hinano": {
-    "plugin": {
-      "id": "issues",
-      "name": "Issues",
-      "description": "CSP violations, deprecations, interventions, mixed content and other page problems",
-      "bundle": "dist/issues.js"
-    }
   }
 }

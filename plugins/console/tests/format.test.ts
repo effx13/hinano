@@ -35,6 +35,55 @@ describe('sanitizeStyle', () => {
   it('drops layout and url rules', () => {
     expect(sanitizeStyle('color:red;position:absolute;background:url(x)')).toBe('color:red')
   })
+
+  it('keeps colors, gradients, var and calc', () => {
+    const css = [
+      'color: rgb(255 0 0 / 50%)',
+      'background: linear-gradient(to right, hsl(0 100% 50%), oklch(70% 0.1 200))',
+      'background-color: RGBA(0, 0, 0, 0.5)',
+      'padding: calc((1px + 2px) * 2) var(--gap, 4px)',
+      'font: bold 12px "Fira Code", monospace',
+      'border: 1px solid color(display-p3 1 0 0)',
+      'background: linear-gradient(rgb(255,0,0), blue)',
+      'margin: calc(var(--a) + 1px)',
+    ].join(';')
+    expect(sanitizeStyle(css)).toBe(css)
+  })
+
+  it.each([
+    'background: image-set("https://evil.example/x.png" 1x)',
+    'background: -webkit-image-set(url(https://evil.example/x.png) 1x)',
+    'background: \\75rl(https://evil.example/x.png)',
+    'background: u\\rl(https://evil.example/x.png)',
+    'color: r\\67 b(1 2 3)',
+    'font-family: "a\\22 "',
+    'background: URL(https://evil.example/x.png)',
+    'background: url (https://evil.example/x.png)',
+    'background: url/**/(https://evil.example/x.png)',
+    'background: linear-gradient(red, blue), url(https://evil.example/x.png)',
+    'background: linear-gradient(url(https://evil.example/x.png), red)',
+    'background: cross-fade(url(a), url(b))',
+    'background: element(#secret)',
+    'background: paint(worklet)',
+    'color: expression(alert(1))',
+    'color: attr(data-x)',
+    'font-family: x; @import "https://evil.example/x.css"',
+    'color: red; @import url(https://evil.example/x.css)',
+    'border-image: src("https://evil.example/x.png")',
+    'text-decoration: env(safe-area-inset-top)',
+    ': red',
+    'color',
+  ])('rejects %s', (css) => {
+    expect(sanitizeStyle(css)).not.toMatch(
+      /evil|url|import|expression|attr|element|paint|env|src|\\/i,
+    )
+  })
+
+  it('keeps the safe declarations next to a rejected one', () => {
+    expect(sanitizeStyle('color: red; background: image-set("x" 1x); font-weight: bold')).toBe(
+      'color: red;font-weight: bold',
+    )
+  })
 })
 
 describe('functionSignature', () => {

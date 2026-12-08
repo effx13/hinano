@@ -1,7 +1,6 @@
+import { REPORT_TYPES } from './early'
 import type { Issue } from './issues'
 import { fromReport, fromResourceEntry, fromResourceError, fromViolation } from './issues'
-
-const REPORT_TYPES = ['deprecation', 'intervention', 'csp-violation']
 
 /**
  * Starts collecting page problems from a window and passes each one to `add`.
@@ -12,12 +11,19 @@ const REPORT_TYPES = ['deprecation', 'intervention', 'csp-violation']
  * Each source is skipped where the browser lacks it.
  *
  * @param win - The window to watch.
- * @param add - Receives each issue and where it came from: `event`, `report` or `timing`.
+ * @param add - Receives each issue, where it came from (`event`, `report` or `timing`) and,
+ * for replayed events, the `Date.now()` time it happened.
+ * @param early - Events recorded before the call, replayed first as if they had just
+ * happened but with their own time, such as the `events` of an `EarlyIssues` buffer.
  * @returns A function that removes every listener and observer.
+ *
+ * @example
+ * const stop = collectIssues(window, (issue, origin) => console.log(origin, issue.title))
  */
 export function collectIssues(
   win: Window & typeof globalThis,
-  add: (issue: Issue, origin: string) => void,
+  add: (issue: Issue, origin: string, time?: number) => void,
+  early: readonly Event[] = [],
 ): () => void {
   const doc = win.document
   const secure = win.location.protocol === 'https:'
@@ -28,16 +34,20 @@ export function collectIssues(
     cleanups.push(() => target.removeEventListener(type, listener, true))
   }
 
-  listen(doc, 'securitypolicyviolation', (event) =>
-    add(fromViolation(event as SecurityPolicyViolationEvent), 'event'),
-  )
-
-  listen(win, 'error', (event) => {
+  const onEvent = (event: Event, time?: number) => {
     const target = event.target as Element | null
-    if (target?.nodeType !== 1) return
-    const issue = fromResourceError(target, secure)
-    if (issue) add(issue, 'event')
-  })
+    const issue =
+      event.type !== 'error'
+        ? fromViolation(event as SecurityPolicyViolationEvent)
+        : target?.nodeType === 1
+          ? fromResourceError(target, secure)
+          : undefined
+    if (issue) add(issue, 'event', time)
+  }
+
+  early.forEach((event) => onEvent(event, Date.now() - win.performance.now() + event.timeStamp))
+  listen(doc, 'securitypolicyviolation', onEvent)
+  listen(win, 'error', onEvent)
 
   if (typeof win.ReportingObserver === 'function') {
     try {

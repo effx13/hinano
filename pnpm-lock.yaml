@@ -596,12 +596,18 @@ importers:
       '@hinano/plugin-info':
         specifier: workspace:*
         version: link:../../plugins/info
+      '@hinano/plugin-issues':
+        specifier: workspace:*
+        version: link:../../plugins/issues
       '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../plugin-kit
       '@hinano/plugin-network':
         specifier: workspace:*
         version: link:../../plugins/network
+      '@hinano/plugin-performance':
+        specifier: workspace:*
+        version: link:../../plugins/performance
       '@hinano/plugin-resources':
         specifier: workspace:*
         version: link:../../plugins/resources
@@ -630,12 +636,6 @@ importers:
       '@hinano/plugin-graphql':
         specifier: workspace:*
         version: link:../../plugins/graphql
-      '@hinano/plugin-issues':
-        specifier: workspace:*
-        version: link:../../plugins/issues
-      '@hinano/plugin-performance':
-        specifier: workspace:*
-        version: link:../../plugins/performance
       '@hinano/plugin-preact':
         specifier: workspace:*
         version: link:../../plugins/preact
@@ -727,6 +727,9 @@ importers:
 
   packages/inspector:
     dependencies:
+      '@hinano/agent':
+        specifier: workspace:*
+        version: link:../agent
       '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../plugin-kit
@@ -946,6 +949,9 @@ importers:
       '@hinano/devtools':
         specifier: workspace:*
         version: link:../devtools
+      '@hinano/plugin-kit':
+        specifier: workspace:*
+        version: link:../plugin-kit
     devDependencies:
       '@hinano/vite-config':
         specifier: workspace:*
@@ -993,6 +999,9 @@ importers:
 
   plugins/animations:
     dependencies:
+      '@hinano/agent':
+        specifier: workspace:*
+        version: link:../../packages/agent
       '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
@@ -1330,13 +1339,13 @@ importers:
 
   plugins/react:
     dependencies:
+      '@hinano/hooks':
+        specifier: workspace:*
+        version: link:../../packages/hooks
       '@hinano/plugin-kit':
         specifier: workspace:*
         version: link:../../packages/plugin-kit
     devDependencies:
-      '@hinano/hooks':
-        specifier: workspace:*
-        version: link:../../packages/hooks
       '@hinano/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol

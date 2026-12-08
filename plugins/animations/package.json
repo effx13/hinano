@@ -20,7 +20,9 @@
     "dist"
   ],
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/animations.js"
+  ],
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -31,6 +33,10 @@
     "./bundle": "./dist/animations.js",
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build:js": "vite build && vite build --mode bundle",
     "build:types": "tsc -p tsconfig.build.json",
@@ -38,6 +44,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@hinano/agent": "workspace:*",
     "@hinano/plugin-kit": "workspace:*",
     "@hinano/ui": "workspace:*",
     "solid-js": "catalog:"

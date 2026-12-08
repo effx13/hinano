@@ -1,6 +1,7 @@
 import type { PluginContext } from '@hinano/plugin-kit'
 import { KeyValueList } from '@hinano/ui/layout'
 import { createSignal, For, onCleanup, Show } from 'solid-js'
+import type { JSX } from 'solid-js'
 import type { Sensors } from './controller'
 import { PLACES } from './geolocation'
 import type { GeoOverride } from './geolocation'
@@ -9,6 +10,8 @@ import { ORIENTATIONS } from './orientation'
 import type { Orientation } from './orientation'
 
 type Permission = () => Promise<string>
+
+const CLOCK_MS = 1000
 
 const AXES = [
   { key: 'alpha', label: 'Alpha (α)', min: 0, max: 359 },
@@ -266,16 +269,42 @@ function Motion(props: { sensors: Sensors; context: PluginContext }) {
   )
 }
 
+function Locale(props: { context: PluginContext }) {
+  const { ui } = props.context
+  const [now, setNow] = createSignal(new Date())
+  let timer: ReturnType<typeof setInterval> | undefined
+
+  const run = (visible: boolean) => {
+    clearInterval(timer)
+    timer = undefined
+    if (!visible) return
+    setNow(new Date())
+    timer = setInterval(() => setNow(new Date()), CLOCK_MS)
+  }
+  run(ui.isActive())
+  onCleanup(ui.onVisibilityChange(run))
+  onCleanup(() => clearInterval(timer))
+
+  const rows: Array<[string, JSX.Element]> = [
+    ...localeInfo(),
+    ['Local time', <>{now().toLocaleString()}</>],
+  ]
+
+  return (
+    <section class="sensors-section" aria-labelledby="sensors-locale">
+      <h2 id="sensors-locale">Time zone and locale</h2>
+      <KeyValueList items={rows} />
+    </section>
+  )
+}
+
 /** The Sensors panel: location, orientation, time zone and locale. */
 export function SensorsPanel(props: { sensors: Sensors; context: PluginContext }) {
   return (
     <div class="sensors" role="region" aria-label="Sensors" tabindex="0">
       <Location sensors={props.sensors} />
       <Motion sensors={props.sensors} context={props.context} />
-      <section class="sensors-section" aria-labelledby="sensors-locale">
-        <h2 id="sensors-locale">Time zone and locale</h2>
-        <KeyValueList items={localeInfo()} />
-      </section>
+      <Locale context={props.context} />
     </div>
   )
 }

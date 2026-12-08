@@ -24,7 +24,11 @@
     "dist"
   ],
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/hinano.js",
+    "./dist/hinano-ui.js",
+    "./dist/plugins/*"
+  ],
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "unpkg": "./dist/hinano.js",
@@ -38,6 +42,10 @@
     "./plugins/*": "./dist/plugins/*",
     "./package.json": "./package.json",
     "./ui": "./dist/hinano-ui.js"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
     "build:js": "vite build && vite build --mode ui && vite build --mode bundle && node scripts/size.mjs",
@@ -53,8 +61,10 @@
     "@hinano/plugin-console": "workspace:*",
     "@hinano/plugin-elements": "workspace:*",
     "@hinano/plugin-info": "workspace:*",
+    "@hinano/plugin-issues": "workspace:*",
     "@hinano/plugin-kit": "workspace:*",
     "@hinano/plugin-network": "workspace:*",
+    "@hinano/plugin-performance": "workspace:*",
     "@hinano/plugin-resources": "workspace:*",
     "@hinano/plugin-settings": "workspace:*",
     "@hinano/plugin-sources": "workspace:*",
@@ -66,8 +76,6 @@
     "@hinano/plugin-angular": "workspace:*",
     "@hinano/plugin-animations": "workspace:*",
     "@hinano/plugin-graphql": "workspace:*",
-    "@hinano/plugin-issues": "workspace:*",
-    "@hinano/plugin-performance": "workspace:*",
     "@hinano/plugin-preact": "workspace:*",
     "@hinano/plugin-react": "workspace:*",
     "@hinano/plugin-redux": "workspace:*",

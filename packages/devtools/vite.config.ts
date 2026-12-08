@@ -58,6 +58,22 @@ const splitPanels: Plugin = {
   },
 }
 
+const SOLID_TEMPLATE = 't.innerHTML = html'
+
+// Solid clones its templates from innerHTML, which throws on pages that enforce Trusted Types.
+const trustedTemplates: Plugin = {
+  name: 'hinano:trusted-templates',
+  transform(code, id) {
+    if (!/solid-js[/\\]web[/\\]dist[/\\]/.test(id.split('?')[0]!)) return undefined
+    if (!code.includes(SOLID_TEMPLATE)) this.error(`${id} does not contain "${SOLID_TEMPLATE}"`)
+    const patched = code.replace(SOLID_TEMPLATE, 't.innerHTML = __hinanoTrustedHtml(html)')
+    return {
+      code: `import { trustedHtml as __hinanoTrustedHtml } from '@hinano/plugin-kit'\n${patched}`,
+      map: null,
+    }
+  },
+}
+
 // Bundled-but-lazy plugins, with an SRI hash so the loader can verify what it fetches.
 const lazyPlugins = lazyPackages.flatMap((dir) => {
   const plugin = readPackage(dir).hinano?.plugin
@@ -100,7 +116,7 @@ export default defineConfig(({ mode }) => {
     return bundle({
       entry: 'src/ui.ts',
       fileName: 'hinano-ui',
-      plugins: [copyLazyPlugins, splitPanels, sharedRuntimeProvider()],
+      plugins: [copyLazyPlugins, splitPanels, trustedTemplates, sharedRuntimeProvider()],
       define: {
         __HINANO_BUILTIN_PLUGINS__: manifests,
         __HINANO_PANEL_INTEGRITY__: Object.fromEntries(

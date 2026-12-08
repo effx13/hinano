@@ -8,14 +8,15 @@ export type { HinanoVueOptions } from './devtools'
 
 /**
  * Adds hinano to a Vue 3 app. Place it once, for example in `App.vue`. It renders nothing;
- * the devtools attach their own element to `document.body`.
+ * the devtools attach their own element to `<html>`.
  *
  * Outside development (`process.env.NODE_ENV !== 'development'`) this is an empty component
  * and the bundler drops every hinano module from the build. Import from `@hinano/vue/production`
  * to ship hinano on purpose, for example in a staging build.
  *
- * Props: `defaultOpen`, `theme`, `plugins` and `nonce`, read once when the first instance
- * mounts.
+ * Props: every option of `init` from `@hinano/devtools` except `agent` (`defaultOpen`,
+ * `theme`, `plugins`, `nonce`, `container`, `hooks`, `defaults`, `manifests` and
+ * `pluginBaseUrl`), read once when the first instance mounts.
  *
  * @example
  * ```vue

@@ -1,5 +1,5 @@
 import type { Agent } from '@hinano/agent'
-import { detectedHooks } from '@hinano/hooks'
+import { detectedHooks, hookDefinitions } from '@hinano/hooks'
 import {
   API_VERSION,
   createStorage,
@@ -16,6 +16,7 @@ import type {
   PluginQueue,
   PluginsApi,
   Theme,
+  ThemeSetting,
   UiApi,
 } from '@hinano/plugin-kit'
 import type { Session } from '@hinano/protocol'
@@ -24,7 +25,7 @@ import type { Accessor } from 'solid-js'
 import { createStore } from 'solid-js/store'
 import type { SetStoreFunction } from 'solid-js/store'
 import { isUrl, loadModule, loadScript } from '../utils/loader'
-import { loadSettings, saveSettings } from '../utils/storage'
+import { isThemeSetting, loadSettings, saveSettings } from '../utils/storage'
 import type { Settings } from '../utils/storage'
 import { createViewport } from '../utils/viewport'
 import type { Viewport } from '../utils/viewport'
@@ -43,7 +44,7 @@ export interface KernelOptions {
   pluginBaseUrl?: string
   nonce?: string
   defaultOpen?: boolean
-  theme?: Settings['theme']
+  theme?: ThemeSetting
 }
 
 export interface PluginEntry {
@@ -99,7 +100,6 @@ export function createKernel(options: KernelOptions): Kernel {
   const [settings, setSettings] = createStore<Settings>({
     ...stored,
     open: options.defaultOpen ?? stored.open,
-    theme: options.theme ?? stored.theme,
   })
   createEffect(() => saveSettings(JSON.parse(JSON.stringify(settings))))
 
@@ -110,8 +110,12 @@ export function createKernel(options: KernelOptions): Kernel {
 
   const viewport = createViewport()
   const systemDark = systemDarkSignal()
-  const theme = (): Theme =>
-    settings.theme === 'system' ? (systemDark() ? 'dark' : 'light') : settings.theme
+  const themeSetting = (): ThemeSetting =>
+    settings.themeChoice ?? (isThemeSetting(options.theme) ? options.theme : 'system')
+  const theme = (): Theme => {
+    const value = themeSetting()
+    return value === 'system' ? (systemDark() ? 'dark' : 'light') : value
+  }
 
   const [entries, setEntries] = createSignal<PluginEntry[]>([])
   const cleanups = new Map<string, Cleanup[]>()
@@ -165,42 +169,50 @@ export function createKernel(options: KernelOptions): Kernel {
 
   const resolveUrl = (idOrUrl: string): { url: string; integrity?: string } => {
     const manifest = manifestFor(idOrUrl)
-    if (manifest && options.pluginBaseUrl) {
+    if (manifest) {
+      if (!options.pluginBaseUrl) throw new Error(`hinano: no pluginBaseUrl to load "${idOrUrl}"`)
       return {
         url: `${options.pluginBaseUrl}${encodeURIComponent(manifest.id)}.js`,
         integrity: manifest.integrity,
       }
     }
-    if (isUrl(idOrUrl)) return { url: idOrUrl }
+    if (isUrl(idOrUrl)) return { url: idOrUrl, integrity: undefined }
     throw new Error(`hinano: unknown plugin "${idOrUrl}"`)
   }
 
-  const load: PluginsApi['load'] = (idOrUrl, loadOptions = {}) => {
+  const isLoaded = (id: string) => entries().some((entry) => entry.plugin.id === id)
+
+  const load: PluginsApi['load'] = (idOrUrl, loadOptions) => {
+    if (!manifestFor(idOrUrl) && isLoaded(idOrUrl)) return Promise.resolve()
     let target: { url: string; integrity?: string }
     try {
       target = resolveUrl(idOrUrl)
     } catch (error) {
       return Promise.reject(error)
     }
+    // Bundled ids always load as integrity-checked scripts, whatever the options (or a polluted prototype) say.
+    const asModule =
+      !manifestFor(idOrUrl) &&
+      ((!!loadOptions &&
+        Object.prototype.hasOwnProperty.call(loadOptions, 'type') &&
+        loadOptions.type === 'module') ||
+        target.url.endsWith('.mjs'))
 
     const existing = pending.get(target.url)
     if (existing) return existing
 
-    const task =
-      loadOptions.type === 'module' || target.url.endsWith('.mjs')
-        ? loadModule(target.url).then((mod) => {
-            const plugin = (mod.default ?? mod.plugin) as HinanoPlugin | undefined
-            if (plugin && typeof plugin.id === 'string') add(plugin)
-          })
-        : loadScript(target.url, { integrity: target.integrity, nonce: options.nonce })
+    const task = asModule
+      ? loadModule(target.url).then((mod) => {
+          const plugin = (mod.default ?? mod.plugin) as HinanoPlugin | undefined
+          if (plugin && typeof plugin.id === 'string') add(plugin)
+        })
+      : loadScript(target.url, { integrity: target.integrity, nonce: options.nonce })
 
     pending.set(target.url, task)
     task.catch(() => pending.delete(target.url))
 
     return task
   }
-
-  const isLoaded = (id: string) => entries().some((entry) => entry.plugin.id === id)
 
   const plugins: PluginsApi = {
     list: () =>
@@ -224,6 +236,14 @@ export function createKernel(options: KernelOptions): Kernel {
       notify()
     },
     detectedHooks: () => detectedHooks(),
+    hooks: () =>
+      hookDefinitions.map(({ id }) => ({ id, enabled: !settings.disabledHooks.includes(id) })),
+    setHookEnabled(id, enabled) {
+      setSettings('disabledHooks', (list) =>
+        list.filter((item) => item !== id).concat(enabled ? [] : id),
+      )
+      notify()
+    },
     subscribe(listener) {
       listeners.add(listener)
       return () => listeners.delete(listener)
@@ -245,8 +265,10 @@ export function createKernel(options: KernelOptions): Kernel {
       theme,
       onThemeChange: (listener) =>
         events.on('core.themeChanged', ({ theme: value }) => listener(value)),
-      themeSetting: () => settings.theme,
-      setThemeSetting: (value) => setSettings('theme', value),
+      themeSetting,
+      setThemeSetting(value) {
+        if (isThemeSetting(value)) setSettings('themeChoice', value)
+      },
       resetLauncher: () => setSettings('launcher', null),
       isOpen: () => settings.open,
       isActive,

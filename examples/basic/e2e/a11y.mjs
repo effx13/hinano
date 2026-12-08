@@ -18,11 +18,21 @@ mkdirSync(shots, { recursive: true })
 const PAGES = [
   {
     url: process.env.BASIC ?? 'http://localhost:5300/',
-    tabs: ['Console', 'Elements', 'Network', 'Resources', 'Sources', 'Info', 'Settings'],
+    tabs: [
+      'Console',
+      'Elements',
+      'Network',
+      'Resources',
+      'Sources',
+      'Performance',
+      'Issues',
+      'Info',
+      'Settings',
+    ],
   },
   {
     url: process.env.BASIC ?? 'http://localhost:5300/',
-    tabs: ['Performance', 'Sensors', 'Rendering', 'Animations', 'Issues'],
+    tabs: ['Sensors', 'Rendering', 'Animations'],
     load: true,
   },
   {

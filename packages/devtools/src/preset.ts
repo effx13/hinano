@@ -3,16 +3,19 @@ import type { DomainFactory } from '@hinano/agent'
 import { consolePlugin } from '@hinano/plugin-console'
 import { elementsPlugin } from '@hinano/plugin-elements'
 import { infoPlugin } from '@hinano/plugin-info'
+import { issuesPlugin } from '@hinano/plugin-issues'
 import type { HinanoPlugin } from '@hinano/plugin-kit'
 import { networkPlugin } from '@hinano/plugin-network'
+import { performancePlugin } from '@hinano/plugin-performance'
 import { resourcesPlugin } from '@hinano/plugin-resources'
 import { settingsPlugin } from '@hinano/plugin-settings'
 import { sourcesPlugin } from '@hinano/plugin-sources'
 
 /**
  * Creates fresh instances of the default panels: Console, Elements, Network, Resources,
- * Sources, Info and Settings. {@link init} includes them automatically; use this with
- * `createHinano` or with `init({ defaults: false })` when you want to filter or reorder them.
+ * Sources, Performance, Issues, Info and Settings. {@link init} includes them automatically;
+ * use this with `createHinano` or with `init({ defaults: false })` when you want to filter or
+ * reorder them.
  *
  * @returns New plugin objects on every call, so they can be added to a new instance.
  *
@@ -31,6 +34,8 @@ export function defaultPlugins(): HinanoPlugin[] {
     networkPlugin(),
     resourcesPlugin(),
     sourcesPlugin(),
+    performancePlugin(),
+    issuesPlugin(),
     infoPlugin(),
     settingsPlugin(),
   ]
@@ -61,7 +66,9 @@ export {
   consolePlugin,
   elementsPlugin,
   infoPlugin,
+  issuesPlugin,
   networkPlugin,
+  performancePlugin,
   resourcesPlugin,
   settingsPlugin,
   sourcesPlugin,

@@ -1,4 +1,7 @@
+import { weakRef } from '@hinano/agent'
+import type { WeakReference } from '@hinano/agent'
 import { patchMethod } from '@hinano/plugin-kit'
+import { timelineOf } from './model'
 
 /** Global controls over the page's animations, made by {@link createAnimationControl}. */
 export interface AnimationControl {
@@ -11,7 +14,9 @@ export interface AnimationControl {
   rate(): number
   /**
    * Multiplies every animation's own playback rate by `rate`, including animations that
-   * start while it is set. `1` restores the original rates.
+   * start while it is set. `1` restores the original rates, also of animations that have
+   * finished or were removed from the document since. Rates that are not positive numbers
+   * are ignored.
    */
   setRate(rate: number): void
   /** Whether {@link AnimationControl.pauseAll} is in effect. */
@@ -24,7 +29,55 @@ export interface AnimationControl {
   dispose(): void
 }
 
+const scrollDriven = (animation: Animation) => timelineOf(animation) !== 'document'
+
+/**
+ * Restarts animations from the beginning. Scroll and view driven animations are skipped,
+ * since their time follows the scroll position, and so is any animation that throws.
+ *
+ * @param animations - Animations to restart.
+ * @returns How many were restarted.
+ *
+ * @example
+ * replayAnimations(document.getAnimations())
+ */
+export function replayAnimations(animations: readonly Animation[]): number {
+  let count = 0
+  for (const animation of animations) {
+    if (scrollDriven(animation)) continue
+    try {
+      animation.currentTime = 0
+      animation.play()
+      count++
+    } catch {}
+  }
+  return count
+}
+
+/**
+ * Pauses an animation at a time, for scrubbing.
+ *
+ * @param animation - The animation to move.
+ * @param time - Position in milliseconds.
+ * @returns `false` for scroll and view driven animations, which are left alone, and when the
+ * animation throws.
+ *
+ * @example
+ * seekAnimation(animation, 250)
+ */
+export function seekAnimation(animation: Animation, time: number): boolean {
+  if (scrollDriven(animation)) return false
+  try {
+    animation.pause()
+    animation.currentTime = time
+    return true
+  } catch {
+    return false
+  }
+}
+
 const START_EVENTS = ['animationstart', 'transitionrun', 'transitionstart']
+const PRUNE_AT = 200
 
 /**
  * Creates the pause-all and playback-rate controls for a document.
@@ -41,6 +94,7 @@ export function createAnimationControl(
   ignore: (target: Element) => boolean,
 ): AnimationControl {
   const scaled = new WeakMap<Animation, number>()
+  const slowed = new Set<WeakReference<Animation>>()
   const held = new Set<Animation>()
   let seen = new WeakSet<Animation>()
   let rate = 1
@@ -52,13 +106,38 @@ export function createAnimationControl(
     return !!target && ignore(target)
   }
 
+  const scale = (animation: Animation) => {
+    const applied = scaled.get(animation)
+    if ((applied ?? 1) === rate) return
+    try {
+      animation.playbackRate = (animation.playbackRate / (applied ?? 1)) * rate
+    } catch {}
+    if (rate === 1) return void scaled.delete(animation)
+    if (applied === undefined && slowed.add(weakRef(animation)).size > PRUNE_AT) prune()
+    scaled.set(animation, rate)
+  }
+
+  // Without WeakRef the refs hold animations strongly, so long-finished ones are let go past a limit.
+  const prune = () => {
+    slowed.forEach((ref) => {
+      const animation = ref.deref()
+      const done = animation?.playState === 'finished' || animation?.playState === 'idle'
+      if (!animation || (done && !('WeakRef' in globalThis))) slowed.delete(ref)
+    })
+  }
+
+  // Finished and removed animations are no longer in getAnimations() but can be played again.
+  const rescale = () => {
+    slowed.forEach((ref) => {
+      const animation = ref.deref()
+      if (animation) scale(animation)
+      if (!animation || rate === 1) slowed.delete(ref)
+    })
+  }
+
   const adopt = (animation: Animation) => {
     if (ignored(animation)) return
-    const applied = scaled.get(animation) ?? 1
-    if (applied !== rate) {
-      animation.playbackRate = (animation.playbackRate / applied) * rate
-      scaled.set(animation, rate)
-    }
+    scale(animation)
     if (!pausedAll || seen.has(animation)) return
     seen.add(animation)
     if (animation.playState === 'running') {
@@ -102,6 +181,7 @@ export function createAnimationControl(
   }
 
   const sync = () => {
+    rescale()
     list()
     const needed = rate !== 1 || pausedAll
     if (needed && !unhook) unhook = hook()
@@ -124,6 +204,7 @@ export function createAnimationControl(
     list,
     rate: () => rate,
     setRate(next) {
+      if (!(next > 0) || !Number.isFinite(next)) return
       rate = next
       sync()
     },

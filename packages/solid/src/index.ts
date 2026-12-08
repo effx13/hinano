@@ -7,7 +7,7 @@ export type { HinanoDevtoolsProps } from './devtools'
 
 /**
  * Adds hinano to a Solid app. Render it once, anywhere; it renders nothing in the tree and
- * the devtools attach their own element to `document.body`.
+ * the devtools attach their own element to `<html>`.
  *
  * Outside development (`process.env.NODE_ENV !== 'development'`) this is an empty component
  * and the bundler drops every hinano module from the build. Import from

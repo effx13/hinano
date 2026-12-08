@@ -64,6 +64,14 @@ function baseFor(compilation: Compilation, htmlFile: string): string {
 /**
  * The plugin class behind the webpack and Rspack integrations. Both bundlers share the
  * compiler API it relies on.
+ *
+ * @remarks
+ * A compilation counts as a dev server (`command: 'serve'`, which is what `enabled: 'dev'`
+ * checks) when the compiler is in watch mode, which covers webpack-dev-server,
+ * `rspack serve`, Rsbuild's dev server, dev middleware and `--watch`, or when webpack-cli's
+ * `serve` command set `WEBPACK_SERVE=true`. A one-off build is `command: 'build'` whatever
+ * its `mode`. Only a compiler without a boolean `watchMode` falls back to treating
+ * `mode: 'development'` as a dev server.
  */
 export class HinanoWebpackLikePlugin {
   readonly #options: ResolvedOptions
@@ -86,9 +94,8 @@ export class HinanoWebpackLikePlugin {
     compiler.hooks.thisCompilation.tap(NAME, (compilation) => {
       const mode = compiler.options.mode ?? process.env.NODE_ENV ?? 'production'
       const serving =
-        compiler.watchMode === true ||
         process.env.WEBPACK_SERVE === 'true' ||
-        mode === 'development'
+        (typeof compiler.watchMode === 'boolean' ? compiler.watchMode : mode === 'development')
       if (!isEnabled(options, { bundler, command: serving ? 'serve' : 'build', mode })) return
 
       if (servesLocalFiles(options)) {

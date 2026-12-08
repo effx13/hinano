@@ -521,8 +521,11 @@ export interface PluginsApi {
    *
    * @param idOrUrl - A {@link PluginManifest.id}, or an absolute or relative URL.
    * @param options - `type` picks between a classic `<script>` and a dynamic `import()`.
-   * @returns Resolves once the file has run. Rejects when the id is unknown, the request
-   * fails, or the integrity check does not match.
+   * It only applies to URLs: bundled ids always load as classic scripts checked against their
+   * integrity hash.
+   * @returns Resolves once the file has run, or right away when a plugin with that id was
+   * already added some other way, such as a default panel. Rejects when the id is unknown,
+   * the request fails, or the integrity check does not match.
    *
    * @remarks
    * Pages with a strict Content Security Policy must allow the plugin's origin in
@@ -562,7 +565,33 @@ export interface PluginsApi {
   detectedHooks(): string[]
 
   /**
-   * Calls `listener` after a plugin is added or removed, or the autoload list changes.
+   * Every early framework hook hinano knows, and whether the user left it enabled.
+   *
+   * @returns One entry per hook, in install order.
+   *
+   * @example
+   * context.plugins.hooks().filter((hook) => !hook.enabled)
+   */
+  hooks(): Array<{ id: string; enabled: boolean }>
+
+  /**
+   * Turns an early framework hook on or off in the settings stored in `localStorage`. Hooks
+   * are installed before the page's frameworks load, so the change applies on the next page
+   * load; nothing is installed or removed right now.
+   *
+   * @param id - A hook id, such as `react`.
+   * @param enabled - Whether the hook is installed on the next page load.
+   *
+   * @remarks
+   * Honoured wherever hinano installs the hooks itself: the script-tag bundle, the bundler
+   * integrations and `installEarlyHooks`. Importing `@hinano/hooks/auto` or calling
+   * `installHooks` directly ignores it.
+   */
+  setHookEnabled(id: string, enabled: boolean): void
+
+  /**
+   * Calls `listener` after a plugin is added or removed, or the autoload list or the enabled
+   * hooks change.
    *
    * @returns A function that stops the notifications.
    */
@@ -600,11 +629,15 @@ export interface UiApi {
    */
   onThemeChange(listener: (theme: Theme) => void): Unsubscribe
 
-  /** The user's choice, which may be `system`. */
+  /**
+   * The theme setting in effect, which may be `system`: the user's choice from Settings, or
+   * the configured `theme` option while the user has not picked one.
+   */
   themeSetting(): ThemeSetting
 
   /**
-   * Changes the theme setting for the whole devtools and persists it.
+   * Changes the theme setting for the whole devtools and persists it as the user's choice,
+   * which from then on takes precedence over the configured `theme` option.
    *
    * @param value - `light`, `dark`, or `system` to follow the OS.
    */

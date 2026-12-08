@@ -20,7 +20,8 @@ let ownedAgent: Agent | undefined
 export interface InitOptions extends HinanoOptions {
   /**
    * Whether to include the default panels: Console, Elements, Network, Resources, Sources,
-   * Info and Settings. Set to `false` to start with only the plugins you pass.
+   * Performance, Issues, Info and Settings. Set to `false` to start with only the plugins you
+   * pass.
    *
    * @default true
    */

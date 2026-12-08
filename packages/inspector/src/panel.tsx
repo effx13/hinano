@@ -1,3 +1,4 @@
+import type { ObjectAccess } from '@hinano/agent'
 import type { PluginContext } from '@hinano/plugin-kit'
 import type { NodeId } from '@hinano/protocol'
 import { ChevronDownIcon, ChevronRightIcon, InspectIcon } from '@hinano/ui/icons'
@@ -10,7 +11,7 @@ import type { InspectorAdapter, InspectorSection } from './adapter'
 import { findByElement, flattenTree, identityOf, isEditable, parseLike, pathTo, safe } from './tree'
 
 const POLL_MS = 1000
-const SLOT = '__hinano_inspector_value__'
+const GROUP = 'hinano-inspector'
 const REVEAL = 'elements.revealObject'
 
 type Host = Record<string, unknown>
@@ -108,12 +109,43 @@ function SectionView(props: { section: InspectorSection; version: number }) {
  *
  * Most plugins use {@link inspectorPlugin} instead, which renders this with the plugin's
  * styles. Use the component directly to put the inspector inside a larger panel.
+ *
+ * @param props.adapter - Describes the framework's component tree.
+ * @param props.context - The plugin context the panel was rendered with.
+ * @param props.objects - Access to the agent's object store, from `createObjectAccess()` of
+ * `@hinano/agent`, with its `domain` listed in your plugin's `agent`. Picking, highlighting
+ * and "Show in Elements" hand elements to the page agent through it; without it they do
+ * nothing.
+ *
+ * @example
+ * ```tsx
+ * const objects = createObjectAccess()
+ *
+ * export const widgetsPlugin = definePlugin({
+ *   id: 'widgets',
+ *   name: 'Widgets',
+ *   agent: objects.domain,
+ *   render(container, context) {
+ *     const removeStyle = injectStyle(context.ui.root, inspectorStyles, context.ui.nonce)
+ *     const dispose = render(
+ *       () => <ComponentInspector adapter={widgetsAdapter} context={context} objects={objects} />,
+ *       container,
+ *     )
+ *     return () => {
+ *       dispose()
+ *       removeStyle()
+ *     }
+ *   },
+ * })
+ * ```
  */
 export function ComponentInspector<N extends object>(props: {
   adapter: InspectorAdapter<N>
   context: PluginContext
+  objects?: ObjectAccess
 }) {
   const adapter = props.adapter
+  const objects = props.objects
   const { session, commands, ui } = props.context
   const host = globalThis as unknown as Host
   const [version, setVersion] = createSignal(0)
@@ -164,23 +196,14 @@ export function ComponentInspector<N extends object>(props: {
     return undefined
   }
 
-  const toRemote = async (value: unknown) => {
-    host[SLOT] = value
-    try {
-      const { result } = await session.send('Runtime.evaluate', {
-        expression: SLOT,
-        objectGroup: 'hinano-inspector',
-      })
-      return result.objectId
-    } finally {
-      delete host[SLOT]
-    }
-  }
-
   const nodeIdOf = async (element: Element): Promise<NodeId | undefined> => {
-    const objectId = await toRemote(element)
+    const objectId = objects?.register(element, GROUP)
     if (!objectId) return undefined
-    return (await session.send('DOM.requestNode', { objectId })).nodeId
+    try {
+      return (await session.send('DOM.requestNode', { objectId })).nodeId
+    } finally {
+      objects!.release(objectId)
+    }
   }
 
   let overlayReady: Promise<unknown> | undefined
@@ -238,17 +261,11 @@ export function ComponentInspector<N extends object>(props: {
       if (!picking()) return
       finishPicking()
       try {
-        const { object } = await session.send('DOM.resolveNode', {
-          nodeId,
-          objectGroup: 'hinano-inspector',
-        })
-        if (!object.objectId) return
-        await session.send('Runtime.callFunctionOn', {
-          objectId: object.objectId,
-          functionDeclaration: `function () { globalThis.${SLOT} = this }`,
-        })
-        const picked = host[SLOT] as Element | null
-        delete host[SLOT]
+        const { object } = await session.send('DOM.resolveNode', { nodeId, objectGroup: GROUP })
+        const picked = object.objectId
+          ? ((objects?.resolve(object.objectId) as Element | undefined) ?? null)
+          : null
+        objects?.releaseGroup(GROUP)
         let node: N | undefined
         if (adapter.find) {
           for (let element = picked; element && !node; element = element.parentElement) {
@@ -267,6 +284,7 @@ export function ComponentInspector<N extends object>(props: {
   onCleanup(() => {
     if (picking()) finishPicking()
     hide()
+    objects?.releaseGroup(GROUP)
   })
 
   const togglePicking = async () => {
@@ -289,15 +307,19 @@ export function ComponentInspector<N extends object>(props: {
       setStatus('This component has no element')
       return
     }
-    const objectId = await toRemote(element)
+    const objectId = objects?.register(element, GROUP)
     // The command is declared by the Elements plugin, which this package does not depend on.
     const registry = commands as unknown as {
       has(id: string): boolean
       execute(id: string, objectId: string): Promise<void>
     }
     if (!objectId) return
-    if (registry.has(REVEAL)) await registry.execute(REVEAL, objectId)
-    else setStatus('The Elements panel is not loaded')
+    try {
+      if (registry.has(REVEAL)) await registry.execute(REVEAL, objectId)
+      else setStatus('The Elements panel is not loaded')
+    } finally {
+      objects!.release(objectId)
+    }
   }
 
   const log = (node: N) => {

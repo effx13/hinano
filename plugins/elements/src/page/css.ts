@@ -104,6 +104,13 @@ function matches(element: Element, selector: string): boolean {
   }
 }
 
+interface MediaHost {
+  __HINANO_MEDIA__?: {
+    matchMedia?: Window['matchMedia']
+    mediaText?(list: MediaList): string | undefined
+  }
+}
+
 function sheetsFor(element: Element): CSSStyleSheet[] {
   const root = element.getRootNode() as Document | ShadowRoot
   const adopted = (root as { adoptedStyleSheets?: CSSStyleSheet[] }).adoptedStyleSheets ?? []
@@ -113,6 +120,10 @@ function sheetsFor(element: Element): CSSStyleSheet[] {
 /** CSS rules from the page's readable stylesheets that apply to an element, most specific first. */
 export function matchedRules(element: Element): CSSRuleMatch[] {
   const win = element.ownerDocument.defaultView
+  // The Rendering plugin rewrites media conditions while it emulates media features, and keeps
+  // the authored texts and the page's own matchMedia here.
+  const emulated = (win as MediaHost | null)?.__HINANO_MEDIA__
+  const matchMedia = emulated?.matchMedia ?? win?.matchMedia
   const found: Found[] = []
   let order = 0
 
@@ -141,8 +152,10 @@ export function matchedRules(element: Element): CSSRuleMatch[] {
         const imported = rulesOf(rule.styleSheet)
         if (imported) walk(imported, rule.styleSheet, media)
       } else if (rule.cssRules) {
-        const condition = rule.media?.mediaText ?? rule.conditionText
-        if (rule.media && win?.matchMedia && !win.matchMedia(rule.media.mediaText).matches) continue
+        const authored = rule.media && emulated?.mediaText?.(rule.media)
+        const condition = authored ?? rule.media?.mediaText ?? rule.conditionText
+        if (rule.media && matchMedia && !matchMedia.call(win, rule.media.mediaText).matches)
+          continue
         if (rule.constructor.name === 'CSSSupportsRule' && rule.conditionText) {
           if (win?.CSS?.supports && !win.CSS.supports(rule.conditionText)) continue
         }

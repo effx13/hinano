@@ -102,6 +102,50 @@ describe('collectIssues', () => {
     expect(FakePerformanceObserver.last!.observing).toBe(false)
   })
 
+  it('replays early events with the time they happened', () => {
+    const image = document.createElement('img')
+    image.src = 'https://cdn.test/early.png'
+    const failed = new Event('error')
+    Object.defineProperty(failed, 'target', { value: image })
+    Object.defineProperty(failed, 'timeStamp', { value: 250 })
+    const scriptError = new Event('error')
+    Object.defineProperty(scriptError, 'target', { value: window })
+    const violation = Object.assign(new Event('securitypolicyviolation'), {
+      blockedURI: 'inline',
+      effectiveDirective: 'style-src',
+    })
+    Object.defineProperty(violation, 'timeStamp', { value: 400 })
+
+    const seen: Array<[string, string, number | undefined]> = []
+    const win = {
+      document,
+      location: { protocol: 'http:' },
+      addEventListener: window.addEventListener.bind(window),
+      removeEventListener: window.removeEventListener.bind(window),
+      performance: { now: () => 1000 },
+    } as unknown as Window & typeof globalThis
+    const before = Date.now()
+    const stop = collectIssues(
+      win,
+      (issue, origin, time) => seen.push([issue.title, origin, time]),
+      [failed, scriptError, violation],
+    )
+    const after = Date.now()
+
+    expect(seen.map(([title, origin]) => [title, origin])).toEqual([
+      ['<img> https://cdn.test/early.png', 'event'],
+      ['style-src blocked inline', 'event'],
+    ])
+    expect(seen[0]![2]).toBeGreaterThanOrEqual(before - 750)
+    expect(seen[0]![2]).toBeLessThanOrEqual(after - 750)
+    expect(seen[1]![2]! - seen[0]![2]!).toBeGreaterThanOrEqual(149)
+    expect(seen[1]![2]! - seen[0]![2]!).toBeLessThanOrEqual(151)
+
+    fail('https://cdn.test/late.png')
+    expect(seen[2]).toEqual(['<img> https://cdn.test/late.png', 'event', undefined])
+    stop()
+  })
+
   it('skips resource timing on http pages', () => {
     FakePerformanceObserver.last = undefined
     const { issues, stop } = start('http:')

@@ -1,5 +1,6 @@
 import type { Theme } from './contract'
 import { injectStyle } from './style'
+import { trustedScript, trustedScriptUrl } from './trusted'
 
 /**
  * Global key (`window.__HINANO_FRAME__`) inside a plugin frame that holds the
@@ -132,7 +133,8 @@ body { overflow: auto; font: 12px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe 
  * @remarks
  * The container must already be in the document, otherwise the iframe has no window yet.
  * On pages with a strict CSP, pass `nonce: context.ui.nonce` and make sure the script URLs
- * are allowed by `script-src`.
+ * are allowed by `script-src`. Scripts go through the `hinano` Trusted Types policy, so pages
+ * that restrict policy names need `trusted-types hinano`.
  *
  * @example
  * render(container, context) {
@@ -178,13 +180,13 @@ export function createFrame(container: HTMLElement, options: FrameOptions = {}):
       if (options.nonce) script.setAttribute('nonce', options.nonce)
 
       if ('text' in source) {
-        script.textContent = source.text
+        script.textContent = trustedScript(source.text)
         doc.head.appendChild(script)
         resolve()
         return
       }
 
-      script.src = source.url
+      script.src = trustedScriptUrl(source.url)
       if (source.integrity) {
         script.integrity = source.integrity
         script.crossOrigin = 'anonymous'

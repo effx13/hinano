@@ -1,9 +1,12 @@
+import { createObjectAccess } from '@hinano/agent'
 import { definePlugin, injectStyle } from '@hinano/plugin-kit'
 import { render } from 'solid-js/web'
 import { createAnimationControl } from './control'
 import { isInside } from './model'
 import { AnimationsPanel } from './panel'
 import css from './styles.css?inline'
+
+const objects = /* @__PURE__ */ createObjectAccess()
 
 /**
  * Animations panel, like Chrome's: every CSS animation, CSS transition and Web Animation on
@@ -20,7 +23,8 @@ import css from './styles.css?inline'
  * Slowing down multiplies each animation's own playback rate. Removing the plugin restores
  * the original rates and resumes what "Pause all" paused. A slower rate also wraps
  * `Element.prototype.animate` while it is set. Revealing and highlighting need the Elements
- * panel and a page CSP that allows `eval`.
+ * panel. Animations on a `ScrollTimeline` or `ViewTimeline` are listed with their progress
+ * in percent, and cannot be scrubbed or replayed, since scrolling sets their time.
  *
  * Needs `document.getAnimations()`: Chrome 84, Firefox 75, Safari 13.1 (iOS 13.4). The panel
  * says so in older browsers.
@@ -32,15 +36,19 @@ import css from './styles.css?inline'
  * init({ plugins: [animationsPlugin] })
  *
  * @example
- * <script src="https://cdn.jsdelivr.net/npm/@hinano/devtools/dist/hinano.js" data-plugins="animations"></script>
+ * <script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js" data-plugins="animations"></script>
  */
 export const animationsPlugin = definePlugin({
   id: 'animations',
   name: 'Animations',
+  agent: objects.domain,
   render(container, context) {
     const removeStyle = injectStyle(context.ui.root, css, context.ui.nonce)
     const control = createAnimationControl(document, (target) => isInside(target, context.ui.root))
-    const dispose = render(() => <AnimationsPanel context={context} control={control} />, container)
+    const dispose = render(
+      () => <AnimationsPanel context={context} control={control} objects={objects} />,
+      container,
+    )
     return () => {
       dispose()
       control.dispose()
@@ -49,9 +57,18 @@ export const animationsPlugin = definePlugin({
   },
 })
 
-export { createAnimationControl } from './control'
+export { createAnimationControl, replayAnimations, seekAnimation } from './control'
 export type { AnimationControl } from './control'
-export { describe, formatMs, groupByStart, isInside, merge, selectorOf } from './model'
-export type { AnimationGroup, AnimationInfo, AnimationKind } from './model'
+export {
+  describe,
+  formatMs,
+  formatTime,
+  groupByStart,
+  isInside,
+  merge,
+  selectorOf,
+  timelineOf,
+} from './model'
+export type { AnimationGroup, AnimationInfo, AnimationKind, TimelineKind } from './model'
 
 export default animationsPlugin

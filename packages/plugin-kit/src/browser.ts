@@ -53,34 +53,47 @@ export function createStorage(namespace: string, backend?: Storage): PluginStora
  * Safari.
  *
  * @param text - Text to copy.
+ * @param root - Where the fallback puts its temporary textarea. Pass `context.ui.root`.
+ * When omitted, the devtools shadow root is used if hinano is mounted, and `document.body`
+ * otherwise.
  * @returns Resolves to whether the copy worked. Never rejects.
  *
  * @remarks
  * Browsers only allow copying during a user gesture, so call it directly from a click or tap
- * handler, not after an `await` on a slow operation.
+ * handler, not after an `await` on a slow operation. The fallback textarea is styled through
+ * the CSSOM, so it also works under a strict Content Security Policy, and inside the shadow
+ * root it is invisible to the page's selectors and observers. The page can still observe the
+ * `copy` event.
  *
  * @example
  * button.addEventListener('click', async () => {
- *   const ok = await copyText(toCurl(entry))
+ *   const ok = await copyText(toCurl(entry), context.ui.root)
  *   button.textContent = ok ? 'Copied' : 'Copy failed'
  * })
  */
-export async function copyText(text: string): Promise<boolean> {
+export async function copyText(text: string, root?: ShadowRoot | HTMLElement): Promise<boolean> {
   try {
     if (navigator.clipboard && globalThis.isSecureContext) {
       await navigator.clipboard.writeText(text)
       return true
     }
   } catch {}
-  const textarea = document.createElement('textarea')
-  textarea.value = text
-  textarea.setAttribute('readonly', '')
-  textarea.setAttribute('style', 'position:fixed;top:0;left:0;opacity:0;font-size:16px')
-  document.body.appendChild(textarea)
-  textarea.select()
-  textarea.setSelectionRange(0, text.length)
   let ok = false
+  const textarea = document.createElement('textarea')
   try {
+    textarea.value = text
+    textarea.readOnly = true
+    Object.assign(textarea.style, {
+      position: 'fixed',
+      top: '0',
+      left: '0',
+      opacity: '0',
+      fontSize: '16px',
+    })
+    const parent = root ?? document.querySelector('hinano-devtools')?.shadowRoot ?? document.body
+    parent.appendChild(textarea)
+    textarea.select()
+    textarea.setSelectionRange(0, text.length)
     ok = document.execCommand('copy')
   } catch {}
   textarea.remove()
@@ -96,7 +109,11 @@ export async function copyText(text: string): Promise<boolean> {
  * @param type - MIME type of the file.
  *
  * @remarks
+ * The link is never added to the page, so its click is not seen by the page's listeners.
  * iOS Safari may open the file in a new tab or a share sheet instead of saving it.
+ *
+ * @example
+ * downloadText('requests.json', JSON.stringify(entries, null, 2), 'application/json')
  */
 export function downloadText(fileName: string, text: string, type = 'text/plain'): void {
   const url = URL.createObjectURL(new Blob([text], { type }))
@@ -104,9 +121,7 @@ export function downloadText(fileName: string, text: string, type = 'text/plain'
   link.href = url
   link.download = fileName
   link.rel = 'noopener'
-  document.body.appendChild(link)
   link.click()
-  link.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 

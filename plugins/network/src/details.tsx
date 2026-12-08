@@ -16,6 +16,7 @@ import {
   Switch,
 } from 'solid-js'
 import { duration, parseForm, parseJson, parseQuery, toCurl, toFetch } from './format'
+import { previewDocument } from './preview'
 import type { NetworkEntry, NetworkStore, ResponseBody } from './store'
 
 type TabId = 'headers' | 'payload' | 'preview' | 'response' | 'messages' | 'timing' | 'initiator'
@@ -142,7 +143,12 @@ function PreviewTab(props: { entry: NetworkEntry; body: ResponseBody }) {
         </div>
       </Match>
       <Match when={/html/.test(mime())}>
-        <iframe class="html-preview" sandbox="" srcdoc={text()} title="HTML preview" />
+        <iframe
+          class="html-preview"
+          sandbox=""
+          srcdoc={previewDocument(text())}
+          title="HTML preview"
+        />
       </Match>
     </Switch>
   )

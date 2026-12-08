@@ -193,6 +193,20 @@ h2.src-file-name {
   font-weight: 600;
 }
 
+.src-snip-rename {
+  flex: 1;
+  font-weight: 600;
+}
+
+.src-snip-question {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding-left: 4px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .src-snip-status {
   flex: none;
   margin: 0;

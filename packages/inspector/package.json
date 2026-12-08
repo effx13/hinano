@@ -30,6 +30,10 @@
     },
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build:js": "vite build",
     "build:types": "tsc -p tsconfig.build.json",
@@ -37,6 +41,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@hinano/agent": "workspace:*",
     "@hinano/plugin-kit": "workspace:*",
     "@hinano/protocol": "workspace:*",
     "@hinano/ui": "workspace:*",

@@ -20,6 +20,9 @@
     "dist"
   ],
   "type": "module",
+  "sideEffects": [
+    "./dist/tanstack-query.js"
+  ],
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -29,6 +32,10 @@
     },
     "./bundle": "./dist/tanstack-query.js",
     "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
     "build:js": "vite build --mode frame && vite build && vite build --mode bundle",

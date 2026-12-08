@@ -40,6 +40,10 @@
     },
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build:js": "vite build",
     "build:types": "tsc -p tsconfig.build.json",

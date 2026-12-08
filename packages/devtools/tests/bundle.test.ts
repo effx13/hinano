@@ -13,7 +13,7 @@ const sri = (path: string) =>
     .update(readFileSync(resolve(dist, path)))
     .digest('base64')}`
 
-const PANELS = ['elements', 'network', 'resources', 'sources', 'info']
+const PANELS = ['elements', 'network', 'resources', 'sources', 'performance', 'issues', 'info']
 
 interface SourceMap {
   sources: string[]
@@ -75,6 +75,61 @@ describe('hinano.js', () => {
     expect(typeof realm.Hinano!.init).toBe('function')
     expect(typeof realm.Hinano!.get).toBe('function')
     expect(realm.Hinano!.version).toMatch(/^\d+\.\d+\.\d+/)
+  })
+
+  const open = () => {
+    window = new Window({
+      url: 'https://example.com/',
+      settings: {
+        enableJavaScriptEvaluation: true,
+        suppressInsecureJavaScriptEnvironmentWarning: true,
+        disableJavaScriptFileLoading: true,
+      },
+    })
+    return window as unknown as {
+      Hinano?: { init(): Promise<unknown> }
+      __HINANO_HOOKS__?: Record<string, unknown>
+      localStorage: Storage
+      console: Console
+      eval(code: string): unknown
+    }
+  }
+
+  it.each([
+    '{"disabledHooks":1,"autoload":5,"launcher":"x"}',
+    '{"disabledHooks":{"includes":true}}',
+    'null',
+    '[]',
+    '{broken',
+  ])('boots and installs hooks with %s in hinano:settings', (stored) => {
+    const realm = open()
+    realm.localStorage.setItem('hinano:settings', stored)
+
+    expect(() => realm.eval(`${read('hinano.js')}\n`)).not.toThrow()
+    expect(typeof realm.Hinano?.init).toBe('function')
+    expect(realm.__HINANO_HOOKS__?.react).toBeDefined()
+  })
+
+  it('skips the hooks turned off in Settings', () => {
+    const realm = open()
+    realm.localStorage.setItem('hinano:settings', '{"disabledHooks":["react"]}')
+    realm.eval(`${read('hinano.js')}\n`)
+    expect(realm.__HINANO_HOOKS__?.react).toBeUndefined()
+    expect(realm.__HINANO_HOOKS__?.vue).toBeDefined()
+  })
+
+  it('reports a version mismatch when hinano-ui.js cannot be loaded', async () => {
+    const realm = open()
+    const errors: unknown[][] = []
+    realm.console.error = (...args: unknown[]) => void errors.push(args)
+    realm.eval(`${read('hinano.js')}\n`)
+
+    await expect(realm.Hinano!.init()).rejects.toThrow(/hinano-ui\.js.*version mismatch/)
+    const reported = errors.filter(([tag]) => tag === '[hinano]')
+    expect(reported).toHaveLength(1)
+    expect(String(reported[0]![1])).toContain(
+      `https://cdn.jsdelivr.net/npm/@hinano/devtools@${String((realm.Hinano as unknown as { version: string }).version)}/dist/hinano-ui.js`,
+    )
   })
 })
 

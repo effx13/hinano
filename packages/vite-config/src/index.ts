@@ -135,6 +135,7 @@ export const sharedRuntime: Record<string, { global: string; names?: string[] }>
       'onGlobalAssigned',
       'patchMethod',
       'registerPlugin',
+      'trustedHtml',
       'waitFor',
     ],
   },

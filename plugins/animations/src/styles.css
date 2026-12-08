@@ -170,6 +170,15 @@
   gap: 8px;
 }
 
+.anim-note {
+  margin: 0;
+  color: var(--hinano-muted);
+}
+
+.anim-scrub input:disabled {
+  opacity: 0.5;
+}
+
 .anim-scrub {
   display: flex;
   flex-direction: column;

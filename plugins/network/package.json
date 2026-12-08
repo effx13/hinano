@@ -34,6 +34,10 @@
     },
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build:js": "vite build && vite build --mode bundle",
     "build:types": "tsc -p tsconfig.build.json",

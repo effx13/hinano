@@ -86,6 +86,20 @@ describe('kernel', () => {
     warn.mockRestore()
   })
 
+  it('treats loading the id of a plugin that is already added as done', async () => {
+    const append = vi.spyOn(document.head, 'appendChild')
+    hinano = createHinano('test', {
+      hooks: false,
+      plugins: [definePlugin({ id: 'issues', name: 'Issues' })],
+    })
+
+    await expect(hinano.load('issues')).resolves.toBeUndefined()
+    await expect(hinano.plugins.load('issues')).resolves.toBeUndefined()
+    await expect(hinano.load('missing')).rejects.toThrow('unknown plugin "missing"')
+    expect(append).not.toHaveBeenCalled()
+    append.mockRestore()
+  })
+
   it('only autoloads bundled plugin ids', () => {
     localStorage.setItem(
       'hinano:settings',

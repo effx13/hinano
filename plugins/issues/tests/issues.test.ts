@@ -7,6 +7,8 @@ import {
   fromResourceError,
   fromViolation,
   groupIssues,
+  isInsecureUrl,
+  shortUrl,
   throttle,
 } from '../src/issues'
 
@@ -191,5 +193,99 @@ describe('throttle', () => {
     run.cancel()
     vi.advanceTimersByTime(100)
     expect(fn).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('long values', () => {
+  const data = `data:image/png;base64,${'A'.repeat(5000)}`
+  const short = `${data.slice(0, 64)}…`
+
+  it('cuts data: and blob: URLs to 64 characters and other URLs to 1000', () => {
+    expect(shortUrl(data)).toBe(short)
+    expect(shortUrl(`BLOB:${'b'.repeat(100)}`)).toHaveLength(65)
+    expect(shortUrl('data:text/plain,hi')).toBe('data:text/plain,hi')
+    expect(shortUrl(`https://a.test/${'x'.repeat(2000)}`)).toHaveLength(1001)
+    expect(shortUrl('https://a.test/a.png')).toBe('https://a.test/a.png')
+    expect(shortUrl('')).toBeUndefined()
+    expect(shortUrl(null)).toBeUndefined()
+  })
+
+  it('keeps inline URLs out of failed resource titles and urls', () => {
+    const image = document.createElement('img')
+    image.src = data
+    expect(fromResourceError(image, true)).toMatchObject({
+      kind: 'resource',
+      title: `<img> ${short}`,
+      url: short,
+    })
+  })
+
+  it('keeps inline URLs out of CSP titles and caps the other fields', () => {
+    const issue = fromViolation({
+      blockedURI: data,
+      effectiveDirective: 'img-src',
+      sourceFile: `https://a.test/${'s'.repeat(3000)}`,
+      sample: 'x'.repeat(3000),
+    })
+    expect(issue.title).toBe(`img-src blocked ${short}`)
+    expect(issue.url).toBe(short)
+    expect(issue.source).toHaveLength(1001)
+    expect(issue.sample).toHaveLength(1001)
+  })
+
+  it('caps report messages', () => {
+    const issue = fromReport({ type: 'deprecation', body: { message: 'm'.repeat(5000) } })
+    expect(issue!.title).toHaveLength(1001)
+    expect(issue!.title.endsWith('…')).toBe(true)
+  })
+})
+
+describe('mixed content', () => {
+  it.each([
+    'http://localhost/a.js',
+    'http://localhost:5173/a.js',
+    'http://LOCALHOST',
+    'http://app.localhost:3000/',
+    'http://127.0.0.1/a.js',
+    'http://127.12.0.9:8080/a.js',
+    'http://[::1]:8080/a.js',
+    'http://user:pass@localhost/a.js',
+    'https://cdn.test/a.js',
+    'data:text/plain,http://cdn.test',
+  ])('does not flag %s', (url) => {
+    expect(isInsecureUrl(url)).toBe(false)
+    expect(fromResourceEntry({ name: url }, true)).toBeUndefined()
+  })
+
+  it.each([
+    'http://cdn.test/a.js',
+    'HTTP://cdn.test/a.js',
+    'http://localhost.evil.test/a.js',
+    'http://notlocalhost/a.js',
+    'http://127.0.0.1.evil.test/a.js',
+    'http://1270.0.0.1/a.js',
+    'http://evil.test/?http://localhost/',
+    'http://evil.test@cdn.test/',
+  ])('flags %s', (url) => {
+    expect(isInsecureUrl(url)).toBe(true)
+    expect(fromResourceEntry({ name: url }, true)?.kind).toBe('mixed-content')
+  })
+
+  it('reports a failed loopback load as a failed resource, not mixed content', () => {
+    const image = document.createElement('img')
+    image.src = 'http://localhost:5173/missing.png'
+    expect(fromResourceError(image, true)?.kind).toBe('resource')
+  })
+})
+
+describe('createIssueStore times', () => {
+  it('uses the given time for replayed issues', () => {
+    const store = createIssueStore(10, () => 5000)
+    store.add({ kind: 'resource', title: 'a' }, 'event', 1200)
+    store.add({ kind: 'resource', title: 'b' })
+    expect(store.list().map((entry) => [entry.first, entry.last])).toEqual([
+      [1200, 1200],
+      [5000, 5000],
+    ])
   })
 })

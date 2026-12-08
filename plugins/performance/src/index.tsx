@@ -1,22 +1,37 @@
-import type { PluginContext } from '@hinano/plugin-kit'
-import { definePlugin, injectStyle } from '@hinano/plugin-kit'
-import { render } from 'solid-js/web'
-import type { Collector } from './collector'
-import { createCollector } from './collector'
-import { PerformancePanel } from './panel'
-import css from './styles.css?inline'
+import { definePlugin, lazy, mountLazy } from '@hinano/plugin-kit'
+import type { HinanoPlugin } from '@hinano/plugin-kit'
 
-const collectors = new WeakMap<PluginContext, Collector>()
+const loadPanel = lazy(() => import('./lazy'))
+
+const OWN_EVENTS = [
+  'pointerdown',
+  'pointerup',
+  'pointercancel',
+  'click',
+  'contextmenu',
+  'keydown',
+  'keypress',
+  'keyup',
+  'input',
+  'beforeinput',
+]
+const MAX_OWN_EVENTS = 200
 
 /**
- * Performance panel, after Chrome's Performance monitor: live charts of frames per second,
- * JS heap, DOM nodes and long-task blocking time over the last minute, and the page's Web
- * Vitals (LCP, INP, CLS, FCP and TTFB) rated good, needs improvement or poor.
+ * Creates the Performance panel, after Chrome's Performance monitor: live charts of frames
+ * per second, JS heap, DOM nodes and long-task blocking time over the last minute, and the
+ * page's Web Vitals (LCP, INP, CLS, FCP and TTFB) rated good, needs improvement or poor.
  *
- * Web Vitals and long tasks are observed from the moment the plugin is added, with buffered
- * entries back to page load, so loading the plugin late still reports the page's load
- * metrics. The live charts sample only while the panel is on screen and the page is
- * visible, so the panel costs nothing in the background.
+ * It is one of the default panels, so `init()` already adds it. Call the factory yourself only
+ * when starting with `init({ defaults: false })` or composing hinano with `createHinano`.
+ *
+ * Nothing is measured until the tab is first opened. Then it starts observing Web Vitals and
+ * long tasks with buffered entries back to page load, so the load metrics are reported even
+ * when the tab is opened late. The live charts sample only while the panel is on screen and
+ * the page is visible; no frame callback or timer runs otherwise. Until then the plugin only
+ * notes when hinano's own UI was tapped or typed in, to keep that out of INP.
+ *
+ * @returns A new plugin instance with id `performance`. Create one per hinano instance.
  *
  * @remarks
  * Metrics depend on the browser. The JS heap needs Chromium's `performance.memory`, and
@@ -24,44 +39,53 @@ const collectors = new WeakMap<PluginContext, Collector>()
  * Safari 26.2. Firefox reports all but CLS and long tasks. Missing metrics are hidden from
  * the monitor or marked as not supported.
  *
- * @example
- * import { init } from '@hinano/devtools'
- * import { performancePlugin } from '@hinano/plugin-performance'
+ * Browsers only buffer interactions of 104 ms and longer, so INP counts faster ones only from
+ * the moment the tab was first opened. Layout shifts, interactions and paints of hinano's own
+ * UI are left out of the vitals. Browsers do not say which element a paint inside a shadow
+ * root belongs to, so once the devtools window has been open, a largest contentful paint
+ * without an element is taken to be hinano's; a page whose largest element sits in its own
+ * shadow root can report a smaller LCP then.
  *
- * init({ plugins: [performancePlugin] })
- *
  * @example
- * <script src="https://cdn.jsdelivr.net/npm/@hinano/devtools/dist/hinano.js" data-plugins="performance"></script>
+ * import { init, consolePlugin, performancePlugin } from '@hinano/devtools'
+ *
+ * init({ defaults: false, plugins: [consolePlugin(), performancePlugin()] })
  */
-export const performancePlugin = definePlugin({
-  id: 'performance',
-  name: 'Performance',
-  setup(context) {
-    const collector = createCollector()
-    collectors.set(context, collector)
-    return () => {
-      collectors.delete(context)
-      collector.dispose()
-    }
-  },
-  render(container, context) {
-    const owned = collectors.get(context) ? undefined : createCollector()
-    const collector = owned ?? collectors.get(context)!
-    const removeStyle = injectStyle(context.ui.root, css, context.ui.nonce)
-    const dispose = render(
-      () => <PerformancePanel context={context} collector={collector} />,
-      container,
-    )
-    return () => {
-      dispose()
-      removeStyle()
-      owned?.dispose()
-    }
-  },
-})
+export function performancePlugin(): HinanoPlugin {
+  const own = { since: Infinity, events: [] as number[] }
+  const opened = () => {
+    own.since = Math.min(own.since, performance.now())
+  }
+  // Seen from the window, an event inside hinano's shadow root targets its host element.
+  const record = (event: Event) => {
+    if ((event.target as Element | null)?.localName !== 'hinano-devtools') return
+    if (own.events.push(event.timeStamp) > MAX_OWN_EVENTS) own.events.shift()
+  }
+
+  return definePlugin({
+    id: 'performance',
+    name: 'Performance',
+    order: 55,
+
+    setup(context) {
+      if (context.ui.isOpen()) opened()
+      const off = context.events.on('core.open', opened)
+      for (const type of OWN_EVENTS) addEventListener(type, record, true)
+      return () => {
+        off()
+        for (const type of OWN_EVENTS) removeEventListener(type, record, true)
+      }
+    },
+
+    render: (container, context) =>
+      mountLazy(container, loadPanel, (panel) => panel.mount(container, context, own)),
+  })
+}
 
 export { createCollector } from './collector'
-export type { Collector, LongTasks } from './collector'
+export type { Collector, LongTasks, OwnActivity } from './collector'
+export { isOwnNode, isOwnShift, isOwnSource } from './own'
+export type { ShiftSources } from './own'
 export { createSampler } from './sampler'
 export type { Sampler } from './sampler'
 export { pushSample, sparkline } from './sparkline'

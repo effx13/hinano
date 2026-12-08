@@ -1,7 +1,7 @@
 import type { Session } from '@hinano/protocol'
 import { ChevronLeftIcon, EditIcon, PlayIcon, PlusIcon, TrashIcon } from '@hinano/ui/icons'
 import { ToolbarSelect } from '@hinano/ui/toolbar'
-import { createSignal, For, Show } from 'solid-js'
+import { createEffect, createSignal, For, on, onCleanup, Show } from 'solid-js'
 import { BENCHMARK_RUNS, benchmarkSource, benchmarkSummary, summarize } from './snippets'
 import type { Snippet } from './snippets'
 
@@ -70,13 +70,55 @@ export function SnippetEditor(props: {
   onSave: (code: string) => void
   onRename: (name: string) => void
   onDelete: () => void
+  onFlush?: () => void
   onBack?: () => void
 }) {
   let area!: HTMLTextAreaElement
+  let renameButton!: HTMLButtonElement
+  let deleteButton!: HTMLButtonElement
   const initial = props.snippet.code
   const [runs, setRuns] = createSignal('1000')
   const [status, setStatus] = createSignal('')
   const [failed, setFailed] = createSignal(false)
+  const [renaming, setRenaming] = createSignal(false)
+  const [confirming, setConfirming] = createSignal(false)
+
+  createEffect(
+    on(
+      () => props.snippet.code,
+      (code) => {
+        if (area.value !== code) area.value = code
+      },
+      { defer: true },
+    ),
+  )
+  onCleanup(() => props.onFlush?.())
+
+  const finishRename = (name?: string) => {
+    if (!renaming()) return
+    setRenaming(false)
+    if (name?.trim() && name.trim() !== props.snippet.name) props.onRename(name)
+  }
+
+  const onRenameKey = (event: KeyboardEvent & { currentTarget: HTMLInputElement }) => {
+    if (event.key !== 'Enter' && event.key !== 'Escape') return
+    event.preventDefault()
+    event.stopPropagation()
+    finishRename(event.key === 'Enter' ? event.currentTarget.value : undefined)
+    renameButton.focus()
+  }
+
+  const closeConfirm = () => {
+    setConfirming(false)
+    deleteButton.focus()
+  }
+
+  const onConfirmKey = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape') return
+    event.preventDefault()
+    event.stopPropagation()
+    closeConfirm()
+  }
 
   const run = async (bench?: number) => {
     const { session } = props
@@ -133,26 +175,49 @@ export function SnippetEditor(props: {
             <ChevronLeftIcon />
           </button>
         </Show>
-        <h2 class="src-file-name">{props.snippet.name}</h2>
-        <span class="toolbar-spacer" />
+        <Show
+          when={renaming()}
+          fallback={
+            <>
+              <h2 class="src-file-name">{props.snippet.name}</h2>
+              <span class="toolbar-spacer" />
+            </>
+          }
+        >
+          <input
+            ref={(input) => queueMicrotask(() => (input.focus(), input.select()))}
+            class="filter src-snip-rename"
+            aria-label="Snippet name"
+            value={props.snippet.name}
+            maxLength={100}
+            autocapitalize="off"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck={false}
+            enterkeyhint="done"
+            onKeyDown={onRenameKey}
+            onBlur={(event) => finishRename(event.currentTarget.value)}
+          />
+        </Show>
         <button
+          ref={renameButton}
           type="button"
           class="icon-button"
           aria-label="Rename snippet"
           title="Rename snippet"
-          onClick={() => {
-            const name = prompt('Snippet name', props.snippet.name)
-            if (name) props.onRename(name)
-          }}
+          disabled={renaming()}
+          onClick={() => setRenaming(true)}
         >
           <EditIcon />
         </button>
         <button
+          ref={deleteButton}
           type="button"
           class="icon-button"
           aria-label="Delete snippet"
           title="Delete snippet"
-          onClick={() => confirm(`Delete ${props.snippet.name}?`) && props.onDelete()}
+          aria-expanded={confirming()}
+          onClick={() => setConfirming(!confirming())}
         >
           <TrashIcon />
         </button>
@@ -166,6 +231,29 @@ export function SnippetEditor(props: {
           <PlayIcon />
         </button>
       </div>
+      <Show when={confirming()}>
+        <div
+          class="toolbar src-snip-confirm"
+          role="group"
+          aria-labelledby="src-snip-confirm-text"
+          onKeyDown={onConfirmKey}
+        >
+          <span id="src-snip-confirm-text" class="src-snip-question">
+            Delete {props.snippet.name}?
+          </span>
+          <button
+            ref={(button) => queueMicrotask(() => button.focus())}
+            type="button"
+            class="button"
+            onClick={closeConfirm}
+          >
+            Cancel
+          </button>
+          <button type="button" class="button" onClick={() => props.onDelete()}>
+            Delete
+          </button>
+        </div>
+      </Show>
       <div class="toolbar">
         <ToolbarSelect label="Benchmark runs" value={runs()} options={RUNS} onChange={setRuns} />
         <button type="button" class="button" onClick={() => void run(Number(runs()))}>
@@ -187,6 +275,7 @@ export function SnippetEditor(props: {
         spellcheck={false}
         wrap="off"
         onInput={() => props.onSave(area.value)}
+        onBlur={() => props.onFlush?.()}
         onKeyDown={onKeyDown}
       />
     </div>

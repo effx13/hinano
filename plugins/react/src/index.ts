@@ -41,7 +41,7 @@ import { renderPanel } from './panel'
  * @example
  * With the script tag, first in `<head>`:
  * ```html
- * <script src="https://unpkg.com/@hinano/devtools" data-plugins="react"></script>
+ * <script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js" data-plugins="react"></script>
  * ```
  *
  * @see {@link https://react.dev/learn/react-developer-tools | React Developer Tools}

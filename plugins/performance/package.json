@@ -28,8 +28,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./bundle": "./dist/performance.js",
     "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
     "build:js": "vite build && vite build --mode bundle",
@@ -49,13 +52,5 @@
     "vite": "catalog:",
     "vite-plugin-solid": "catalog:",
     "vitest": "catalog:"
-  },
-  "hinano": {
-    "plugin": {
-      "id": "performance",
-      "name": "Performance",
-      "description": "Performance monitor: FPS, JS heap, DOM nodes, long tasks, and Web Vitals",
-      "bundle": "dist/performance.js"
-    }
   }
 }

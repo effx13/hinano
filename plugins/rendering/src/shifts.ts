@@ -1,9 +1,10 @@
 import { createLayer } from './layer'
+import { isOwnShift, isOwnSource } from './own'
 
 interface LayoutShift extends PerformanceEntry {
   value: number
   hadRecentInput: boolean
-  sources?: ReadonlyArray<{ currentRect: DOMRectReadOnly }>
+  sources?: ReadonlyArray<{ node?: Node | null; currentRect: DOMRectReadOnly }>
 }
 
 const FLASH = 600
@@ -20,10 +21,11 @@ export function layoutShiftSupported(win: Window): boolean {
 }
 
 /**
- * Briefly highlights the regions of the page that moved in each layout shift.
+ * Briefly highlights the regions of the page that moved in each layout shift. Regions of
+ * hinano's own UI are not highlighted, and shifts that moved nothing else are not reported.
  *
  * @param win - Page window.
- * @param onShift - Called with each shift's score.
+ * @param onShift - Called with the score of each shift of the page.
  * @returns A function that stops observing and removes the highlights.
  */
 export function showLayoutShifts(win: Window, onShift: (value: number) => void): () => void {
@@ -49,7 +51,10 @@ export function showLayoutShifts(win: Window, onShift: (value: number) => void):
 
   const observer = new (win as Window & typeof globalThis).PerformanceObserver((list) => {
     for (const entry of list.getEntries() as LayoutShift[]) {
-      for (const source of entry.sources ?? []) flash(source.currentRect)
+      if (isOwnShift(entry, win.document)) continue
+      for (const source of entry.sources ?? []) {
+        if (!isOwnSource(source, win.document)) flash(source.currentRect)
+      }
       onShift(entry.value)
     }
   })

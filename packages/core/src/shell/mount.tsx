@@ -60,6 +60,7 @@ const ISOLATED_EVENTS = [
 
 const stop = (event: Event) => event.stopPropagation()
 
+// Bubble phase only: capture listeners the page put on window or document still run first.
 function isolate(host: HTMLElement): void {
   for (const type of ISOLATED_EVENTS) host.addEventListener(type, stop)
 }

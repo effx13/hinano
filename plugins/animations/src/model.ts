@@ -5,6 +5,12 @@
  */
 export type AnimationKind = 'css-animation' | 'css-transition' | 'web'
 
+/**
+ * What moves an animation forward: the document's clock, the scroll position of a scroller
+ * (`ScrollTimeline`) or the visibility of an element in one (`ViewTimeline`).
+ */
+export type TimelineKind = 'document' | 'scroll' | 'view'
+
 /** A snapshot of one animation's identity, timing and state, as shown in a row. */
 export interface AnimationInfo {
   kind: AnimationKind
@@ -14,7 +20,17 @@ export interface AnimationInfo {
   target?: Element
   /** Pseudo-element such as `::before`, when the effect animates one. */
   pseudo?: string
-  /** Length of one iteration in milliseconds. */
+  /**
+   * Timeline kind. Animations without a timeline count as `document`. Scroll and view
+   * driven animations cannot be scrubbed or replayed, since scrolling sets their time.
+   */
+  timeline: TimelineKind
+  /**
+   * Unit of `duration`, `time` and `end`: milliseconds, or percent of the scroll range for
+   * scroll and view driven animations.
+   */
+  unit: 'ms' | 'percent'
+  /** Length of one iteration, in `unit`. */
   duration: number
   delay: number
   endDelay: number
@@ -26,17 +42,51 @@ export interface AnimationInfo {
   playState: string
   playbackRate: number
   /**
-   * Position on the scrub range in milliseconds: the current time, folded into the first
+   * Position on the scrub range, in `unit`: the current time, folded into the first
    * iteration for infinite animations. `0` while the animation has no current time.
    */
   time: number
-  /** End of the scrub range in milliseconds: delay plus active duration, or one iteration. */
+  /** End of the scrub range, in `unit`: delay plus active duration, or one iteration. */
   end: number
   /** `time / end`, between `0` and `1`. */
   progress: number
 }
 
-const ms = (value: unknown): number | undefined => (typeof value === 'number' ? value : undefined)
+interface NumericValue {
+  value?: unknown
+  unit?: string
+  to?(unit: string): { value: number }
+}
+
+// Times are numbers in milliseconds, or CSSNumericValue (percent) on scroll-driven animations.
+function ms(input: unknown): number | undefined {
+  if (typeof input === 'number') return input
+  const numeric = input as NumericValue | null
+  if (typeof numeric !== 'object' || !numeric) return undefined
+  if (typeof numeric.value === 'number') {
+    return numeric.unit === 's' ? numeric.value * 1000 : numeric.value
+  }
+  for (const unit of ['percent', 'ms']) {
+    try {
+      return numeric.to!(unit).value
+    } catch {}
+  }
+  return undefined
+}
+
+/**
+ * Tells which kind of timeline drives an animation, without relying on `ScrollTimeline`
+ * existing in the browser.
+ *
+ * @param animation - Any animation.
+ * @returns `scroll` or `view` for scroll-driven animations, `document` for all others,
+ * including animations without a timeline.
+ */
+export function timelineOf(animation: Animation): TimelineKind {
+  const timeline = animation.timeline as object | null | undefined
+  if (!timeline || !('axis' in timeline)) return 'document'
+  return 'subject' in timeline ? 'view' : 'scroll'
+}
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value))
 
@@ -54,7 +104,8 @@ export function describe(animation: Animation): AnimationInfo {
   const timing: ComputedEffectTiming = effect?.getComputedTiming() ?? {}
   const css = animation as Partial<CSSAnimation & CSSTransition>
   const duration = ms(timing.duration) ?? 0
-  const delay = timing.delay ?? 0
+  const delay = ms(timing.delay) ?? 0
+  const timeline = timelineOf(animation)
   const iterations = timing.iterations ?? 1
   const active = ms(timing.activeDuration) ?? duration * iterations
   const finite = Number.isFinite(active)
@@ -73,9 +124,11 @@ export function describe(animation: Animation): AnimationInfo {
     name: css.animationName ?? css.transitionProperty ?? animation.id,
     target: effect?.target ?? undefined,
     pseudo: effect?.pseudoElement ?? undefined,
+    timeline,
+    unit: timeline === 'document' ? 'ms' : 'percent',
     duration,
     delay,
-    endDelay: timing.endDelay ?? 0,
+    endDelay: ms(timing.endDelay) ?? 0,
     iterations,
     easing: timing.easing ?? 'linear',
     direction: timing.direction ?? 'normal',
@@ -131,6 +184,18 @@ export function formatMs(value: number): string {
   if (!Number.isFinite(value)) return '∞'
   if (Math.abs(value) < 1000) return `${Math.round(value)}ms`
   return `${Number((value / 1000).toFixed(2))}s`
+}
+
+/**
+ * Formats a duration or position of an animation in its own unit.
+ *
+ * @param value - The number to format.
+ * @param unit - `AnimationInfo.unit` of the animation it belongs to.
+ * @returns {@link formatMs} for milliseconds, or text such as `42%`.
+ */
+export function formatTime(value: number, unit: AnimationInfo['unit']): string {
+  if (unit === 'ms') return formatMs(value)
+  return Number.isFinite(value) ? `${Number(value.toFixed(1))}%` : '∞'
 }
 
 /** Animations that started together, as listed under one heading. */

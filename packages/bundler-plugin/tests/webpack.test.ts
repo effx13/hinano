@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { HinanoWebpackPlugin } from '../src/webpack'
 import type { CompilerLike } from '../src/webpack-like'
 
@@ -10,7 +10,11 @@ class RawSource {
 }
 
 function fakeCompiler(
-  options: Partial<CompilerLike['options']> & { name?: string; publicPath?: string } = {},
+  options: Partial<CompilerLike['options']> & {
+    name?: string
+    publicPath?: string
+    watchMode?: boolean
+  } = {},
 ) {
   const assets: Record<string, RawSource> = {
     'index.html': new RawSource('<html><head></head><body></body></html>'),
@@ -36,6 +40,7 @@ function fakeCompiler(
   let onCompilation: ((c: typeof compilation) => void) | undefined
   const compiler = {
     name: options.name,
+    watchMode: options.watchMode,
     options: { mode: options.mode, target: options.target },
     webpack: {
       Compilation: { PROCESS_ASSETS_STAGE_ADDITIONAL: -2000, PROCESS_ASSETS_STAGE_SUMMARIZE: 1000 },
@@ -73,6 +78,45 @@ describe('webpack plugin', () => {
     const assets = run()
     expect(String(assets['index.html']!.source())).not.toContain('hinano')
     expect(Object.keys(assets)).toEqual(['index.html', 'main.js'])
+  })
+
+  it('treats a one-off development build as a build', () => {
+    const { compiler, run } = fakeCompiler({ mode: 'development', watchMode: false })
+    new HinanoWebpackPlugin().apply(compiler)
+    const assets = run()
+    expect(String(assets['index.html']!.source())).not.toContain('hinano')
+    expect(Object.keys(assets)).toEqual(['index.html', 'main.js'])
+  })
+
+  it('is on while watching, whatever the mode', () => {
+    for (const mode of ['development', 'production', undefined]) {
+      const { compiler, run } = fakeCompiler({ mode, watchMode: true })
+      new HinanoWebpackPlugin().apply(compiler)
+      expect(String(run()['index.html']!.source())).toContain('__hinano/hinano.js')
+    }
+  })
+
+  it('is on under webpack serve before the compiler reports watching', () => {
+    vi.stubEnv('WEBPACK_SERVE', 'true')
+    const { compiler, run } = fakeCompiler({ mode: 'development', watchMode: false })
+    new HinanoWebpackPlugin().apply(compiler)
+    expect(String(run()['index.html']!.source())).toContain('__hinano/hinano.js')
+    vi.unstubAllEnvs()
+  })
+
+  it('reports the command to an enabled function', () => {
+    const seen: string[] = []
+    for (const watchMode of [true, false, undefined]) {
+      const { compiler, run } = fakeCompiler({ mode: 'development', watchMode })
+      new HinanoWebpackPlugin({
+        enabled: ({ command }) => {
+          seen.push(command)
+          return false
+        },
+      }).apply(compiler)
+      run()
+    }
+    expect(seen).toEqual(['serve', 'build', 'serve'])
   })
 
   it('skips server compilations', () => {

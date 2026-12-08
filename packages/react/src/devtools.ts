@@ -16,7 +16,8 @@ export interface HinanoDevtoolsProps extends Omit<InitOptions, 'agent'> {
 
 /**
  * Starts hinano when it mounts and stops it when the last mounted instance unmounts.
- * Renders nothing itself; the devtools live in their own element on `document.body`.
+ * Renders nothing itself; the devtools live in their own element, appended to `<html>` by
+ * default.
  *
  * The devtools code is loaded with dynamic `import()`, so it is a separate chunk that the
  * app's first render never waits for.

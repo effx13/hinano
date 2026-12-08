@@ -1,3 +1,4 @@
+import type { ObjectAccess } from '@hinano/agent'
 import type { PluginContext } from '@hinano/plugin-kit'
 import { PauseIcon, PlayIcon, RefreshIcon, TrashIcon } from '@hinano/ui/icons'
 import { EmptyState, KeyValueList } from '@hinano/ui/layout'
@@ -5,13 +6,21 @@ import { SplitView } from '@hinano/ui/split-view'
 import { Toolbar, ToolbarButton, ToolbarDivider, ToolbarSelect } from '@hinano/ui/toolbar'
 import type { JSX } from 'solid-js'
 import { batch, createMemo, createSignal, For, onCleanup, Show } from 'solid-js'
+import { replayAnimations, seekAnimation } from './control'
 import type { AnimationControl } from './control'
 import type { AnimationGroup, AnimationInfo } from './model'
-import { describe, formatMs, groupByStart, merge, selectorOf } from './model'
+import {
+  describe,
+  formatMs,
+  formatTime,
+  groupByStart,
+  merge,
+  selectorOf,
+  timelineOf,
+} from './model'
 
 const POLL_MS = 200
 const GROUP = 'hinano-animations'
-const SLOT = '__hinano_animations_node__'
 const REVEAL = 'elements.revealObject'
 
 const KINDS: Record<AnimationInfo['kind'], string> = {
@@ -37,23 +46,41 @@ const nameOf = (info: AnimationInfo) => info.name || '(anonymous)'
 
 const targetOf = (info: AnimationInfo) => (info.target ? selectorOf(info.target, info.pseudo) : '')
 
-function replay(animations: readonly Animation[]) {
-  animations.forEach((animation) => {
-    animation.currentTime = 0
-    animation.play()
-  })
+const TIMELINES: Record<AnimationInfo['timeline'], string> = {
+  document: 'Document',
+  scroll: 'Scroll',
+  view: 'View',
 }
+
+const SCROLL_NOTE =
+  'Driven by scrolling: scroll the page to move it. It cannot be scrubbed or replayed.'
+
+const replayable = (items: readonly Animation[]) =>
+  items.some((item) => timelineOf(item) === 'document')
+
+const fixed = (info: AnimationInfo) => info.timeline !== 'document'
+
+const time = (info: AnimationInfo, value: number) => formatTime(value, info.unit)
 
 function Details(props: { animation: Animation; info: AnimationInfo }) {
   const info = () => props.info
   const playing = () => info().playState === 'running'
+  const note = () => (fixed(info()) ? 'anim-scroll-note' : undefined)
+
+  const toggle = () => {
+    try {
+      if (playing()) props.animation.pause()
+      else props.animation.play()
+    } catch {}
+  }
 
   const rows: Array<[string, JSX.Element]> = [
     ['Type', <>{KINDS[info().kind]}</>],
     ['Target', <>{targetOf(info()) || '–'}</>],
-    ['Duration', <>{formatMs(info().duration)}</>],
-    ['Delay', <>{formatMs(info().delay)}</>],
-    ['End delay', <>{formatMs(info().endDelay)}</>],
+    ['Timeline', <>{TIMELINES[info().timeline]}</>],
+    ['Duration', <>{time(info(), info().duration)}</>],
+    ['Delay', <>{time(info(), info().delay)}</>],
+    ['End delay', <>{time(info(), info().endDelay)}</>],
     ['Iterations', <>{times(info().iterations)}</>],
     ['Direction', <>{info().direction}</>],
     ['Fill', <>{info().fill}</>],
@@ -62,36 +89,40 @@ function Details(props: { animation: Animation; info: AnimationInfo }) {
     ['Playback rate', <>{info().playbackRate}</>],
   ]
 
-  const scrub = (value: number) => {
-    props.animation.pause()
-    props.animation.currentTime = value
-  }
-
   return (
     <div class="anim-detail">
       <h2 class="anim-title">{nameOf(info())}</h2>
       <div class="anim-actions">
+        <button type="button" class="button" onClick={toggle}>
+          {playing() ? 'Pause' : 'Play'}
+        </button>
         <button
           type="button"
           class="button"
-          onClick={() => (playing() ? props.animation.pause() : props.animation.play())}
+          disabled={fixed(info())}
+          aria-describedby={note()}
+          onClick={() => replayAnimations([props.animation])}
         >
-          {playing() ? 'Pause' : 'Play'}
-        </button>
-        <button type="button" class="button" onClick={() => replay([props.animation])}>
           Replay
         </button>
       </div>
+      <Show when={fixed(info())}>
+        <p id="anim-scroll-note" class="anim-note">
+          {SCROLL_NOTE}
+        </p>
+      </Show>
       <label class="anim-scrub">
-        <span>Current time {formatMs(info().time)}</span>
+        <span>Current time {time(info(), info().time)}</span>
         <input
           type="range"
           min="0"
           max={Math.max(1, Math.round(info().end))}
           step="1"
           value={Math.round(info().time)}
-          aria-valuetext={formatMs(info().time)}
-          onInput={(event) => scrub(event.currentTarget.valueAsNumber)}
+          disabled={fixed(info())}
+          aria-describedby={note()}
+          aria-valuetext={time(info(), info().time)}
+          onInput={(event) => seekAnimation(props.animation, event.currentTarget.valueAsNumber)}
         />
       </label>
       <KeyValueList items={rows} />
@@ -100,8 +131,12 @@ function Details(props: { animation: Animation; info: AnimationInfo }) {
 }
 
 /** The Animations panel UI. It owns nothing global; the {@link AnimationControl} does. */
-export function AnimationsPanel(props: { context: PluginContext; control: AnimationControl }) {
-  const { context, control } = props
+export function AnimationsPanel(props: {
+  context: PluginContext
+  control: AnimationControl
+  objects: ObjectAccess
+}) {
+  const { context, control, objects } = props
   const { session } = context
   const doc = document
   const firstSeen = new WeakMap<Animation, number>()
@@ -138,19 +173,13 @@ export function AnimationsPanel(props: { context: PluginContext; control: Animat
   const infoOf = (animation: Animation) => (tick(), describe(animation))
 
   let overlay: Promise<unknown> | undefined
-  const toObjectId = async (element: Element) => {
-    await session.send('Runtime.releaseObjectGroup', { objectGroup: GROUP }).catch(() => {})
-    const host = globalThis as unknown as Record<string, unknown>
-    host[SLOT] = element
+  const nodeIdOf = async (element: Element) => {
+    const objectId = objects.register(element, GROUP)
+    if (!objectId) return undefined
     try {
-      const { result } = await session.send('Runtime.evaluate', {
-        expression: SLOT,
-        objectGroup: GROUP,
-        silent: true,
-      })
-      return result.objectId
+      return (await session.send('DOM.requestNode', { objectId })).nodeId
     } finally {
-      delete host[SLOT]
+      objects.release(objectId)
     }
   }
 
@@ -163,9 +192,8 @@ export function AnimationsPanel(props: { context: PluginContext; control: Animat
         session.send('DOM.enable', {}),
         session.send('Overlay.enable', {}),
       ]))
-      const objectId = await toObjectId(element)
-      if (!objectId || token !== highlightToken) return
-      const { nodeId } = await session.send('DOM.requestNode', { objectId })
+      const nodeId = await nodeIdOf(element)
+      if (nodeId === undefined) return
       if (token === highlightToken) await session.send('Overlay.highlightNode', { nodeId })
     } catch {
       await session.send('Overlay.hideHighlight', {}).catch(() => {})
@@ -174,7 +202,7 @@ export function AnimationsPanel(props: { context: PluginContext; control: Animat
   onCleanup(() => {
     highlightToken++
     session.send('Overlay.hideHighlight', {}).catch(() => {})
-    session.send('Runtime.releaseObjectGroup', { objectGroup: GROUP }).catch(() => {})
+    objects.releaseGroup(GROUP)
   })
 
   const reveal = async (element: Element) => {
@@ -186,8 +214,13 @@ export function AnimationsPanel(props: { context: PluginContext; control: Animat
     try {
       if (!element.isConnected) throw new Error('The element is no longer in the page')
       if (!registry.has(REVEAL)) throw new Error('The Elements panel is not loaded')
-      const objectId = await toObjectId(element)
-      if (objectId) await registry.execute(REVEAL, objectId)
+      const objectId = objects.register(element, GROUP)
+      if (!objectId) return
+      try {
+        await registry.execute(REVEAL, objectId)
+      } finally {
+        objects.release(objectId)
+      }
     } catch (reason) {
       setStatus((reason as Error).message || 'Could not reveal the element')
     }
@@ -248,8 +281,9 @@ export function AnimationsPanel(props: { context: PluginContext; control: Animat
             <span class="anim-name">{nameOf(info())}</span>
           </span>
           <span class="anim-meta">
-            {formatMs(info().duration)}
-            {info().delay ? ` · delay ${formatMs(info().delay)}` : ''}
+            {time(info(), info().duration)}
+            {info().delay ? ` · delay ${time(info(), info().delay)}` : ''}
+            {fixed(info()) ? ` · ${TIMELINES[info().timeline].toLowerCase()} timeline` : ''}
             {info().iterations !== 1 ? ` · ×${times(info().iterations)}` : ''}
             {` · ${info().easing} · ${info().playState}`}
           </span>
@@ -326,7 +360,15 @@ export function AnimationsPanel(props: { context: PluginContext; control: Animat
                             : `${group.items.length} animations`}
                           <span class="muted"> at {formatMs(group.start)}</span>
                         </h2>
-                        <ToolbarButton label="Replay group" onClick={() => replay(group.items)}>
+                        <ToolbarButton
+                          label={
+                            replayable(group.items)
+                              ? 'Replay group'
+                              : 'Replay group (scroll-driven animations cannot be replayed)'
+                          }
+                          disabled={!replayable(group.items)}
+                          onClick={() => replayAnimations(group.items)}
+                        >
                           <RefreshIcon />
                         </ToolbarButton>
                       </div>

@@ -1,3 +1,4 @@
+import { createObjectAccess } from '@hinano/agent'
 import { definePlugin, injectStyle } from '@hinano/plugin-kit'
 import type { HinanoPlugin, PluginContext } from '@hinano/plugin-kit'
 import { render } from 'solid-js/web'
@@ -15,7 +16,9 @@ export const inspectorStyles: string = css
  *
  * @param options - Plugin id and tab name, and `adapter`, called once each time the panel
  * is rendered with the plugin context, so it can look up early hooks with `context.hook`.
- * @returns A plugin ready for `init({ plugins })` or `hinano.add`.
+ * @returns A plugin ready for `init({ plugins })` or `hinano.add`. Its `agent` is a domain
+ * that only gives the panel access to the agent's object store, to hand elements to the
+ * Elements panel and the highlighter.
  *
  * @example
  * ```ts
@@ -32,15 +35,17 @@ export function inspectorPlugin<N extends object>(options: {
   order?: number
   adapter: (context: PluginContext) => InspectorAdapter<N>
 }): HinanoPlugin {
+  const objects = createObjectAccess()
   return definePlugin({
     id: options.id,
     name: options.name,
     order: options.order,
+    agent: objects.domain,
     render(container, context) {
       const removeStyle = injectStyle(context.ui.root, css, context.ui.nonce)
       const adapter = options.adapter(context)
       const dispose = render(
-        () => <ComponentInspector adapter={adapter} context={context} />,
+        () => <ComponentInspector adapter={adapter} context={context} objects={objects} />,
         container,
       )
       return () => {

@@ -12,6 +12,8 @@ import css from './styles.css?inline'
  * - Integrations (only when the build ships bundled plugins, as the script-tag build does):
  *   each lazy integration with a Load button and a "Load automatically" switch, with
  *   integrations whose early hook detected their framework marked and listed first;
+ * - Early hooks: a checkbox per early framework hook (React, Vue, ...). Unchecked hooks are
+ *   not installed from the next page load on;
  * - Load script: loads any `http(s)` script or module URL as a plugin;
  * - every `settings.section` contribution, sorted by `order`;
  * - plugins loaded at runtime (integrations, scripts, `registerPlugin`), each with a Remove

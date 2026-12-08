@@ -62,9 +62,48 @@ export const KIND_LABELS: Record<IssueKind, string> = {
   intervention: 'Interventions',
 }
 
-const KIND_ORDER = Object.keys(KIND_LABELS) as IssueKind[]
+const MAX_TEXT = 1000
+const MAX_INLINE_URL = 64
 
-const text = (value: unknown) => (typeof value === 'string' && value ? value : undefined)
+const clip = (value: string, max: number) =>
+  value.length > max ? `${value.slice(0, max)}…` : value
+
+const text = (value: unknown) =>
+  typeof value === 'string' && value ? clip(value, MAX_TEXT) : undefined
+
+/**
+ * Shortens a URL for display and storage. `data:` and `blob:` URLs, which can carry a whole
+ * file, are cut to their first 64 characters; any other URL to 1000. Cut values end in `…`.
+ *
+ * @param url - The URL, or anything else.
+ * @returns The shortened URL, or `undefined` when `url` is not a non-empty string.
+ *
+ * @example
+ * shortUrl(`data:image/png;base64,${'A'.repeat(5000)}`).length // 65
+ */
+export function shortUrl(url: unknown): string | undefined {
+  if (typeof url !== 'string' || !url) return undefined
+  return clip(url, /^(data|blob):/i.test(url) ? MAX_INLINE_URL : MAX_TEXT)
+}
+
+const LOOPBACK =
+  /^http:\/\/([^/?#]*@)?(([^/?#:@]+\.)?localhost|127(\.\d+){3}|\[::1\])(:\d*)?([/?#]|$)/i
+
+/**
+ * Whether an `https:` page requesting this URL makes mixed content: an `http:` URL, except
+ * loopback addresses, which browsers treat as secure (`localhost`, `*.localhost`,
+ * `127.0.0.0/8` and `[::1]`).
+ *
+ * @param url - The resource URL.
+ * @returns `true` for insecure `http:` URLs.
+ *
+ * @example
+ * isInsecureUrl('http://cdn.example.com/a.js') // true
+ * isInsecureUrl('http://localhost:3000/a.js') // false
+ */
+export function isInsecureUrl(url: string): boolean {
+  return /^http:/i.test(url) && !LOOPBACK.test(url)
+}
 const position = (value: unknown) => (typeof value === 'number' && value > 0 ? value : undefined)
 
 /** The fields shared by `SecurityPolicyViolationEvent` and a `csp-violation` report body. */
@@ -82,11 +121,13 @@ export interface CspViolation {
 
 /**
  * Turns a `securitypolicyviolation` event or a `csp-violation` report body into an issue.
- * Both give the same result for the same violation, so they deduplicate.
+ * Both give the same result for the same violation, so they deduplicate. Long values are
+ * cut: `data:` and `blob:` blocked URIs as in {@link shortUrl}, other strings at 1000
+ * characters.
  */
 export function fromViolation(violation: CspViolation): Issue {
   const directive = text(violation.effectiveDirective) ?? text(violation.violatedDirective)
-  const url = text(violation.blockedURI) ?? text(violation.blockedURL)
+  const url = shortUrl(violation.blockedURI) ?? shortUrl(violation.blockedURL)
   const reportOnly = violation.disposition === 'report'
   return {
     kind: 'csp',
@@ -94,7 +135,7 @@ export function fromViolation(violation: CspViolation): Issue {
     url,
     directive,
     disposition: text(violation.disposition),
-    source: text(violation.sourceFile),
+    source: shortUrl(violation.sourceFile),
     line: position(violation.lineNumber),
     column: position(violation.columnNumber),
     sample: text(violation.sample),
@@ -130,7 +171,7 @@ export function fromReport(report: ReportLike): Issue | undefined {
     kind: report.type,
     title: text(body.message) ?? text(body.id) ?? report.type,
     id: text(body.id),
-    source: text(body.sourceFile),
+    source: shortUrl(body.sourceFile),
     line: position(body.lineNumber),
     column: position(body.columnNumber),
     removal: removal ? new Date(removal).toDateString() : undefined,
@@ -140,7 +181,8 @@ export function fromReport(report: ReportLike): Issue | undefined {
 /**
  * Turns the target of a failed load (`error` event on an `<img>`, `<script>`, `<link>`,
  * `<video>`, `<source>`…) into an issue. On an `https:` page an `http:` URL counts as mixed
- * content.
+ * content, unless it is a loopback address (see {@link isInsecureUrl}). The URL is shortened
+ * as in {@link shortUrl}.
  *
  * @param target - The element the `error` event fired on.
  * @param secure - Whether the page is served over `https:`.
@@ -148,10 +190,13 @@ export function fromReport(report: ReportLike): Issue | undefined {
  */
 export function fromResourceError(target: Element, secure: boolean): Issue | undefined {
   const element = target as Partial<HTMLImageElement & HTMLLinkElement>
-  const url = text(element.currentSrc) ?? text(element.src) ?? text(element.href)
+  const full = [element.currentSrc, element.src, element.href].find(
+    (value) => typeof value === 'string' && value,
+  )
+  const url = shortUrl(full)
   if (!url) return undefined
   const tag = target.localName
-  const mixed = secure && url.startsWith('http:')
+  const mixed = secure && isInsecureUrl(url)
   return {
     kind: mixed ? 'mixed-content' : 'resource',
     title: `<${tag}> ${url}`,
@@ -165,7 +210,7 @@ export function fromResourceError(target: Element, secure: boolean): Issue | und
 
 /**
  * Turns a resource timing entry into a mixed content issue when an `https:` page loaded it
- * over `http:`.
+ * over `http:` from anything but a loopback address (see {@link isInsecureUrl}).
  *
  * @returns `undefined` for anything else.
  */
@@ -173,13 +218,14 @@ export function fromResourceEntry(
   entry: { name: string; initiatorType?: string },
   secure: boolean,
 ): Issue | undefined {
-  if (!secure || !entry.name.startsWith('http:')) return undefined
+  if (!secure || !isInsecureUrl(entry.name)) return undefined
   const type = entry.initiatorType || 'resource'
+  const url = shortUrl(entry.name)
   return {
     kind: 'mixed-content',
-    title: `${type} ${entry.name}`,
+    title: `${type} ${url}`,
     message: 'This HTTPS page loaded the resource over insecure HTTP.',
-    url: entry.name,
+    url,
     element: type,
   }
 }
@@ -207,9 +253,11 @@ export interface IssueStore {
    * @param origin - Where the issue came from, such as `event` or `report`. The same problem
    * seen by two origins is counted once per occurrence (the larger of the counts), so a CSP
    * violation reported both as an event and as a report is not doubled.
+   * @param time - `Date.now()` of the occurrence, for issues replayed after the fact.
+   * Defaults to the current time.
    * @returns `true` when the list changed.
    */
-  add(issue: Issue, origin?: string): boolean
+  add(issue: Issue, origin?: string, time?: number): boolean
   /** Entries in the order they were first seen. Entry objects are kept and updated in place. */
   list(): IssueEntry[]
   /** Number of distinct entries. */
@@ -226,9 +274,8 @@ export interface IssueStore {
 export function createIssueStore(limit = 300, now: () => number = Date.now): IssueStore {
   const entries = new Map<string, IssueEntry & { origins: Record<string, number> }>()
   return {
-    add(issue, origin = 'event') {
+    add(issue, origin = 'event', time = now()) {
       const key = keyOf(issue)
-      const time = now()
       let entry = entries.get(key)
       if (!entry) {
         entry = { ...issue, key, count: 0, first: time, last: time, origins: {} }
@@ -252,15 +299,17 @@ export function createIssueStore(limit = 300, now: () => number = Date.now): Iss
  * Groups entries by kind, in {@link IssueKind} order, leaving out empty kinds.
  */
 export function groupIssues(entries: readonly IssueEntry[]): IssueGroup[] {
-  return KIND_ORDER.map((kind) => {
-    const issues = entries.filter((entry) => entry.kind === kind)
-    return {
-      kind,
-      label: KIND_LABELS[kind],
-      issues,
-      count: issues.reduce((sum, entry) => sum + entry.count, 0),
-    }
-  }).filter((group) => group.issues.length)
+  return (Object.keys(KIND_LABELS) as IssueKind[])
+    .map((kind) => {
+      const issues = entries.filter((entry) => entry.kind === kind)
+      return {
+        kind,
+        label: KIND_LABELS[kind],
+        issues,
+        count: issues.reduce((sum, entry) => sum + entry.count, 0),
+      }
+    })
+    .filter((group) => group.issues.length)
 }
 
 /**

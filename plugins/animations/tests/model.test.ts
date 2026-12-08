@@ -1,5 +1,13 @@
 import { describe as suite, expect, it } from 'vitest'
-import { describe, formatMs, groupByStart, isInside, merge, selectorOf } from '../src/model'
+import {
+  describe,
+  formatMs,
+  formatTime,
+  groupByStart,
+  isInside,
+  merge,
+  selectorOf,
+} from '../src/model'
 
 function fake(
   props: Record<string, unknown>,
@@ -16,7 +24,47 @@ function fake(
   } as unknown as Animation
 }
 
+const percent = (value: number) => ({ value, unit: 'percent' }) as unknown as CSSNumericValue
+
 suite('animation snapshots', () => {
+  it('reads scroll-driven animations, whose times are CSS numeric values in percent', () => {
+    const info = describe(
+      fake(
+        { currentTime: percent(25), timeline: { axis: 'block', source: document.body } },
+        { duration: percent(100), delay: 0, iterations: 1, activeDuration: percent(100) },
+      ),
+    )
+    expect(info).toMatchObject({
+      timeline: 'scroll',
+      unit: 'percent',
+      duration: 100,
+      time: 25,
+      end: 100,
+      progress: 0.25,
+    })
+    expect(formatTime(info.time, info.unit)).toBe('25%')
+
+    const view = describe(
+      fake(
+        {
+          currentTime: { to: (unit: string) => ({ value: unit === 'percent' ? 40 : Number.NaN }) },
+          timeline: { axis: 'block', subject: document.body },
+        },
+        { duration: percent(100), activeDuration: percent(100) },
+      ),
+    )
+    expect(view).toMatchObject({ timeline: 'view', time: 40 })
+  })
+
+  it('reads seconds and plain document timelines', () => {
+    const info = describe(
+      fake({ currentTime: { value: 1.5, unit: 's' }, timeline: {} }, { duration: 3000 }),
+    )
+    expect(info).toMatchObject({ timeline: 'document', unit: 'ms', time: 1500, end: 3000 })
+    expect(formatTime(info.time, info.unit)).toBe('1.5s')
+    expect(describe(fake({ timeline: null }, { duration: 100 })).timeline).toBe('document')
+  })
+
   it('reads a CSS animation', () => {
     const target = document.createElement('div')
     const info = describe(

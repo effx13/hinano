@@ -1,12 +1,35 @@
+import type { ShiftSources } from './own'
+import { isOwnNode, isOwnShift } from './own'
 import type { Interaction, VitalName } from './vitals'
 import { addInteraction, createCls, inp } from './vitals'
 
-type Entry = PerformanceEntry & {
-  value?: number
-  hadRecentInput?: boolean
-  interactionId?: number
-  responseStart?: number
-  activationStart?: number
+type Entry = PerformanceEntry &
+  ShiftSources & {
+    element?: Element | null
+    target?: Node | null
+    value?: number
+    hadRecentInput?: boolean
+    interactionId?: number
+    responseStart?: number
+    activationStart?: number
+  }
+
+/**
+ * What the collector needs to know to leave hinano's own UI out of the Web Vitals. Browsers
+ * hide elements inside a shadow root from performance entries (`target`, `element` and
+ * `node` are `null`), so its interactions and paints are recognised by time instead.
+ */
+export interface OwnActivity {
+  /**
+   * `performance.now()` when hinano's UI could first have painted. Largest contentful paints
+   * after it without an element are taken to be hinano's.
+   */
+  since: number
+  /**
+   * `timeStamp` of the pointer and keyboard events hinano's UI received. Event timing
+   * entries starting at one of them are taken to be hinano's.
+   */
+  events: readonly number[]
 }
 
 /** Long tasks seen since the collector started, including buffered ones from before. */
@@ -55,9 +78,24 @@ const SOURCES: Readonly<Record<VitalName, string>> = {
  * entries recorded before the call, back to page load, are included. Memory stays bounded:
  * only running totals and the ten longest interactions are kept.
  *
+ * Entries caused by hinano's own UI are skipped: interactions whose target, layout shifts
+ * whose moved regions, and largest contentful paints whose element are inside a `hinano-*`
+ * element, plus what `own` identifies.
+ *
+ * @param own - What is known about hinano's own activity. Without it only entries that
+ * expose a hinano element are skipped.
  * @returns The collector. Call `dispose` to stop observing.
+ *
+ * @remarks
+ * CLS starts at `0` where layout shifts are supported, since no shift is a result too. The
+ * other vitals stay missing until the browser reports them. Browsers buffer only
+ * interactions of 104 ms and longer, so INP sees faster ones from the call on.
+ *
+ * @example
+ * const collector = createCollector()
+ * const stop = collector.subscribe(() => console.log(collector.vitals.LCP))
  */
-export function createCollector(): Collector {
+export function createCollector(own?: OwnActivity): Collector {
   const vitals: Partial<Record<VitalName, number>> = {}
   const listeners = new Set<() => void>()
   const observers: PerformanceObserver[] = []
@@ -91,12 +129,20 @@ export function createCollector(): Collector {
     if (entry.name === 'first-contentful-paint') vitals.FCP = since(entry.startTime)
   })
   observe('largest-contentful-paint', (entry) => {
-    vitals.LCP = since(entry.startTime)
+    const lcp = entry as Entry & { url?: string; id?: string }
+    // hinano's UI paints no images and has no ids, so either one marks a page element that left the DOM.
+    const ours = entry.element
+      ? isOwnNode(entry.element)
+      : !lcp.url && !lcp.id && own && entry.startTime >= own.since
+    if (!ours) vitals.LCP = since(entry.startTime)
   })
+  if (supported.includes('layout-shift')) vitals.CLS = 0
   observe('layout-shift', (entry) => {
+    if (isOwnShift(entry, document)) return
     vitals.CLS = cls.add(entry as Entry & { value: number; hadRecentInput: boolean })
   })
   const interaction = (entry: Entry) => {
+    if (isOwnNode(entry.target) || own?.events.includes(entry.startTime)) return
     const id = entry.interactionId || 0
     if (id > lastInteraction) {
       lastInteraction = id

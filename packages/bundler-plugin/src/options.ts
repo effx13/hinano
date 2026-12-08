@@ -11,8 +11,14 @@ export interface EnabledContext {
   /** The build tool that is asking. */
   bundler: Bundler
   /**
-   * `serve` for a dev server and `build` for a production or preview build. Tools without a
-   * dev server of their own (Rollup) always report `build`.
+   * `serve` for a dev server and `build` for a one-off build. Rollup has no dev server of its
+   * own, so it reports `serve` in watch mode (`rollup -w`) and `build` otherwise.
+   *
+   * webpack and Rspack report `serve` when the compiler runs in watch mode (`webpack serve`,
+   * `rspack serve`, Rsbuild's dev server, dev middleware, `--watch`) or `WEBPACK_SERVE=true`
+   * is set, and otherwise `build`, also for a one-off `mode: 'development'` build. Only a
+   * compiler that does not say whether it is watching falls back to `serve` for
+   * `mode: 'development'`.
    */
   command: 'serve' | 'build'
   /**
@@ -49,14 +55,25 @@ export interface HinanoBundlerOptions {
   /**
    * Whether hinano is added to the app.
    *
-   * - `'dev'` adds it while a dev server runs (`vite`, `webpack serve`, `next dev`, ...) and
-   *   leaves production builds untouched.
+   * - `'dev'` adds it while a dev server or watcher runs (`vite`, `webpack serve`,
+   *   `rspack serve`, `rsbuild dev`, `rollup -w`, `next dev`, `nuxt dev`, `astro dev`), which is when
+   *   {@link EnabledContext.command} is `serve`, and leaves every one-off build untouched,
+   *   including a webpack or Rspack build with `mode: 'development'`.
    * - `true` or `false` force it on or off for every command.
    * - A function decides per build; it receives the bundler, command and mode.
    *
-   * The `HINANO` environment variable overrides this option: `HINANO=true` turns hinano on and
-   * `HINANO=false` turns it off, which lets one developer opt in or out without changing the
-   * shared config, for example from `.env.local` or `HINANO=true pnpm build` for a staging build.
+   * The `HINANO` environment variable overrides this option: `HINANO=true` (or `1`) turns
+   * hinano on and `HINANO=false` (or `0`) turns it off, which lets one developer opt in or out
+   * without changing the shared config, for example `HINANO=true pnpm build` for a staging
+   * build.
+   *
+   * @remarks
+   * `HINANO` is read from `process.env` of the build process only. Next.js and Nuxt load
+   * `.env` files into `process.env` before the config runs, so `HINANO=true` in `.env.local`
+   * works there. Vite, Astro, webpack, Rspack, Rsbuild and Rollup do not: Vite and Astro
+   * expose `.env` files to the app as `import.meta.env` without touching `process.env`, and
+   * the others read no `.env` file at all. With those, set the variable in the shell or the
+   * npm script, or load the file yourself (`node --env-file=.env.local`, `dotenv`).
    *
    * @default 'dev'
    */
@@ -101,7 +118,9 @@ export interface HinanoBundlerOptions {
   open?: boolean
 
   /**
-   * Initial theme. A theme picked in Settings is remembered per origin and takes precedence.
+   * Default theme, used until the user picks one in Settings. The user's choice is stored in
+   * `localStorage` per origin and always wins over this option; this option never overwrites
+   * it.
    *
    * @default 'system'
    */

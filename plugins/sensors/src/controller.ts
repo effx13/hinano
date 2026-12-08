@@ -72,12 +72,8 @@ export function createSensors(win: Window & typeof globalThis): Sensors {
     setGeo(value)
     storage.set('geolocation', value ?? null)
     if (!target) return
-    if (value && !geo) geo = overrideGeolocation(target)
-    if (value) geo!.set(value)
-    else {
-      geo?.restore()
-      geo = undefined
-    }
+    if (value) geo ??= overrideGeolocation(target)
+    geo?.set(value)
   }
 
   const setOrientation = (value?: Partial<Orientation>) => {

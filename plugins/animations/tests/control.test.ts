@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest'
-import { createAnimationControl } from '../src/control'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createAnimationControl, replayAnimations, seekAnimation } from '../src/control'
 
 class FakeAnimation {
   playbackRate = 1
@@ -84,9 +84,90 @@ describe('createAnimationControl', () => {
     expect(made.playbackRate).toBe(0.25)
     control.pauseAll()
     control.dispose()
+    expect(made.playbackRate).toBe(1)
     expect(Element.prototype.animate).toBe(plain)
     expect(animations[0]).toMatchObject({ playbackRate: 1, playState: 'running' })
     expect(control.rate()).toBe(1)
     expect(control.paused()).toBe(false)
+  })
+
+  it('restores the rate of animations that left the document', () => {
+    const { control, animations } = setup()
+    const [first, second] = animations as [FakeAnimation, FakeAnimation]
+    second.playbackRate = 2
+    control.setRate(0.25)
+    animations.length = 0
+    control.setRate(0.1)
+    expect(first.playbackRate).toBeCloseTo(0.1)
+    expect(second.playbackRate).toBeCloseTo(0.2)
+    control.setRate(1)
+    expect([first.playbackRate, second.playbackRate]).toEqual([1, 2])
+
+    control.setRate(0.25)
+    expect(first.playbackRate).toBe(1)
+    animations.push(first)
+    control.setRate(0.1)
+    animations.length = 0
+    control.dispose()
+    expect(first.playbackRate).toBeCloseTo(1)
+  })
+
+  it('ignores rates that are not positive numbers', () => {
+    const { control, animations } = setup()
+    control.setRate(0)
+    control.setRate(Number.NaN)
+    control.setRate(-1)
+    expect(control.rate()).toBe(1)
+    expect(animations[0]!.playbackRate).toBe(1)
+  })
+})
+
+describe('replay and scrub', () => {
+  const animation = (extra: Record<string, unknown> = {}) => {
+    const item = {
+      currentTime: 500 as number | null,
+      playState: 'finished',
+      play: vi.fn<() => void>(),
+      pause: vi.fn<() => void>(),
+      ...extra,
+    }
+    return item as typeof item & Animation
+  }
+
+  it('skips scroll-driven animations and those that throw', () => {
+    const plain = animation()
+    const scroll = animation({ timeline: { axis: 'block' } })
+    const broken = animation({
+      play: () => {
+        throw new DOMException('no', 'NotSupportedError')
+      },
+    })
+    const last = animation()
+    expect(replayAnimations([plain, scroll, broken, last])).toBe(2)
+    expect(plain.currentTime).toBe(0)
+    expect(plain.play).toHaveBeenCalledTimes(1)
+    expect(scroll.currentTime).toBe(500)
+    expect(scroll.play).not.toHaveBeenCalled()
+    expect(last.play).toHaveBeenCalledTimes(1)
+  })
+
+  it('seeks document animations only', () => {
+    const plain = animation()
+    expect(seekAnimation(plain, 120)).toBe(true)
+    expect(plain.pause).toHaveBeenCalledTimes(1)
+    expect(plain.currentTime).toBe(120)
+
+    const view = animation({ timeline: { axis: 'inline', subject: document.body } })
+    expect(seekAnimation(view, 120)).toBe(false)
+    expect(view.pause).not.toHaveBeenCalled()
+    expect(view.currentTime).toBe(500)
+
+    const throwing = animation()
+    Object.defineProperty(throwing, 'currentTime', {
+      set() {
+        throw new TypeError('percent expected')
+      },
+    })
+    expect(seekAnimation(throwing, 1)).toBe(false)
   })
 })

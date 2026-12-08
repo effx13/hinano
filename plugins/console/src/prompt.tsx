@@ -3,25 +3,9 @@ import { createSignal, For, onCleanup, Show } from 'solid-js'
 import { PlayIcon } from '@hinano/ui/icons'
 import { createCompleter, parseCompletionQuery } from './completion'
 import type { CompletionQuery } from './completion'
+import { readHistory, writeHistory } from './history'
 
 const MAX_SUGGESTIONS = 50
-const HISTORY_KEY = 'hinano:history'
-const HISTORY_LIMIT = 100
-
-function readHistory(): string[] {
-  try {
-    return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]')
-  } catch {
-    return []
-  }
-}
-
-function writeHistory(history: string[]): void {
-  try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(-HISTORY_LIMIT)))
-  } catch {}
-}
-
 export function Prompt(props: { session: Session; onRun(code: string): Promise<void> }) {
   const completer = createCompleter(props.session)
   const [suggestions, setSuggestions] = createSignal<string[]>([])

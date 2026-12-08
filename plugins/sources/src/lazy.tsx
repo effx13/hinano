@@ -48,6 +48,15 @@ function SourcesPanel(props: { context: PluginContext }) {
     setSnippetId(id)
     setSnippets(store.list())
   }
+  onCleanup(
+    store.subscribe(() => {
+      const list = store.list()
+      const id = snippetId()
+      if (id && !list.some((snippet) => snippet.id === id)) setSnippetId()
+      setSnippets(list)
+    }),
+  )
+  onCleanup(store.flush)
 
   const load = async () => {
     try {
@@ -133,6 +142,7 @@ function SourcesPanel(props: { context: PluginContext }) {
           session={session}
           snippet={snippets().find((snippet) => snippet.id === id)!}
           onSave={(code) => store.save(id, code)}
+          onFlush={store.flush}
           onRename={(name) => {
             store.rename(id, name)
             setSnippets(store.list())

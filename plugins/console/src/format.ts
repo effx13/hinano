@@ -7,13 +7,39 @@ export type Part =
 const ALLOWED_STYLE =
   /^(?:color|background(?:-color)?|font(?:-[a-z]+)?|text-[a-z-]+|padding(?:-[a-z]+)?|margin(?:-[a-z]+)?|border(?:-[a-z-]+)?|line-height|letter-spacing|word-spacing|white-space|display)$/
 
+const SAFE_CALL =
+  /(^|[\s(,*/+])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|var|calc|(?:linear|radial)-gradient)(?=\()/gi
+
+// Once the allowed calls are reduced to bare parentheses, a name left in front of one is unsafe.
+const isSafeValue = (value: string): boolean =>
+  !/[\\@]|\/\*|[^\s(,*/+]\s*\(/.test(value.replace(SAFE_CALL, '$1,'))
+
+/**
+ * Filters the CSS of a `%c` console directive down to declarations that only change how the
+ * text looks. Logged data can come from anywhere, so nothing in it may fetch a resource or
+ * move content out of its line.
+ *
+ * @param css - The style argument, such as `color: red; font-weight: bold`.
+ * @returns The declarations that passed, joined with `;`.
+ *
+ * @remarks
+ * A declaration is kept when its property is on the allowlist (colors, fonts, text, spacing,
+ * borders, `display`) and its value has no backslash escape, comment or `@`, and calls only color
+ * functions, `var()`, `calc()`, `linear-gradient()` or `radial-gradient()`. Everything else,
+ * including `url()`, `image-set()` and escaped spellings of them, drops the declaration.
+ *
+ * @example
+ * sanitizeStyle('color: rgb(255 0 0); background: url(https://example.com/x.png)')
+ * // 'color: rgb(255 0 0)'
+ */
 export function sanitizeStyle(css: string): string {
   return css
     .split(';')
     .map((rule) => rule.trim())
     .filter((rule) => {
-      const name = rule.slice(0, rule.indexOf(':')).trim().toLowerCase()
-      return ALLOWED_STYLE.test(name) && !/url\s*\(/i.test(rule)
+      const colon = rule.indexOf(':')
+      const name = rule.slice(0, colon).trim().toLowerCase()
+      return colon > 0 && ALLOWED_STYLE.test(name) && isSafeValue(rule.slice(colon + 1))
     })
     .join(';')
 }
