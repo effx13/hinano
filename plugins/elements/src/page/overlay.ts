@@ -218,6 +218,26 @@ export interface OverlayOptions {
   onCancel(): void
 }
 
+// Important inline declarations win over any page stylesheet, even `!important` ones.
+const HOST_STYLE = [
+  'all:initial',
+  'display:block',
+  'position:fixed',
+  'top:0',
+  'left:0',
+  'width:0',
+  'height:0',
+  'overflow:visible',
+  'visibility:visible',
+  'opacity:1',
+  'transform:none',
+  'filter:none',
+  'pointer-events:none',
+  'z-index:2147483646',
+]
+  .map((rule) => `${rule}!important`)
+  .join(';')
+
 /**
  * Draws highlight boxes in a fixed, click-through shadow DOM host and runs the tap-to-inspect
  * picker. Styles are written through the CSSOM so a strict CSP cannot block them.
@@ -235,17 +255,7 @@ export function createOverlay(win: Window & typeof globalThis, options: OverlayO
 
   const create = () => {
     host = doc.createElement('noah-overlay')
-    Object.assign(host.style, {
-      all: 'initial',
-      position: 'fixed',
-      top: '0',
-      left: '0',
-      width: '0',
-      height: '0',
-      overflow: 'visible',
-      pointerEvents: 'none',
-      zIndex: '2147483646',
-    })
+    host.style.cssText = HOST_STYLE
     const shadow = host.attachShadow({ mode: 'open' })
 
     const make = (layer: Layer) => {

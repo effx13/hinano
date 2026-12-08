@@ -9,7 +9,7 @@ import { createKernel } from './kernel/kernel'
 import { mount } from './shell/mount'
 import { loadSettings } from './utils/storage'
 
-export { scriptBase } from './utils/loader'
+export { loadScript, scriptBase } from './utils/loader'
 
 /** Options for `createNoah` and for `init` from `@noah/devtools`. */
 export interface NoahOptions {
@@ -36,7 +36,11 @@ export interface NoahOptions {
    * Element the devtools host element is appended to. The UI itself is fixed-positioned and
    * isolated in a shadow root, so the container only matters for stacking and lifetime.
    *
-   * @default document.body
+   * The default sits outside `<body>`, so the devtools survive apps that replace the body on
+   * navigation (Turbo, htmx, pjax), and a `transform` or `filter` on the body cannot move or
+   * clip them.
+   *
+   * @default document.documentElement
    */
   container?: HTMLElement
   /**
@@ -192,7 +196,7 @@ export function createNoah(version: string, options: NoahOptions = {}): NoahInst
 
     whenReady(() => {
       if (destroyed) return
-      unmount = mount(options.container ?? document.body, kernel, options.nonce)
+      unmount = mount(options.container ?? document.documentElement, kernel, options.nonce)
 
       // Only bundled ids may autoload, so a value planted in localStorage cannot pull in an arbitrary URL.
       const known = new Set((options.manifests ?? []).map((manifest) => manifest.id))

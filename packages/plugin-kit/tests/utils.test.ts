@@ -20,6 +20,12 @@ import {
   waitForGlobal,
 } from '../src'
 
+function greet(name: string, punctuation: string) {
+  return `hi ${name}${punctuation}`
+}
+
+const later = () => 'later'
+
 describe('contract', () => {
   it('stamps the api version', () => {
     expect(definePlugin({ id: 'x', name: 'X' }).apiVersion).toBe(API_VERSION)
@@ -102,6 +108,34 @@ describe('globals', () => {
     expect(target.greet('a')).toBe('HI A')
     restore()
     expect(target.greet('a')).toBe('hi a')
+  })
+
+  it('disguises patched methods as the original', () => {
+    const target = { greet }
+    const restore = patchMethod(
+      target,
+      'greet',
+      () =>
+        (...args: [string, string]) =>
+          greet(...args).toUpperCase(),
+    )
+
+    expect(target.greet).not.toBe(greet)
+    expect(target.greet.name).toBe('greet')
+    expect(target.greet.length).toBe(2)
+    expect(String(target.greet)).toBe(String(greet))
+    expect(target.greet('a', '!')).toBe('HI A!')
+
+    restore()
+    expect(target.greet).toBe(greet)
+  })
+
+  it('does not restore over a later patch', () => {
+    const target = { greet: (name: string) => `hi ${name}` }
+    const restore = patchMethod(target, 'greet', () => () => 'patched')
+    target.greet = later
+    restore()
+    expect(target.greet).toBe(later)
   })
 })
 

@@ -3,6 +3,16 @@ export interface ScriptOptions {
   nonce?: string
 }
 
+/**
+ * Loads a classic script by adding a `<script>` element, which is removed again once it ran.
+ * noah uses it for lazy plugin and panel bundles.
+ *
+ * @param url - Script URL.
+ * @param options - `integrity` turns on Subresource Integrity (and CORS mode); `nonce` is
+ * needed on pages whose Content Security Policy only allows scripts with that nonce.
+ * @returns A promise that resolves after the script ran, or rejects when it failed to load
+ * or did not match its integrity hash.
+ */
 export function loadScript(url: string, options: ScriptOptions = {}): Promise<void> {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script')

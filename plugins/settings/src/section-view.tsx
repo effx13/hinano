@@ -71,7 +71,7 @@ export function SectionView(props: { section: SettingsSection; context: PluginCo
 
   return (
     <section>
-      <h3>{props.section.title}</h3>
+      <h2>{props.section.title}</h2>
       <For each={props.section.fields ?? []}>
         {(field) => <FieldView field={field} namespace={`plugin:${props.section.id}`} />}
       </For>

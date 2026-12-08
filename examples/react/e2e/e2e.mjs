@@ -81,7 +81,7 @@ process.on('unhandledRejection', async (error) => {
 })
 
 await b.send('Page.navigate', { url: origin })
-await b.waitUntil(`!!document.getElementById('increment')`)
+await b.waitUntil(`!!document.getElementById('increment') && !!window.Noah?.get()`)
 
 check(
   'stub hook detected React before the plugin loaded',

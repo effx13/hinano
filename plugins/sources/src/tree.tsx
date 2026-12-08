@@ -93,9 +93,11 @@ export function ResourceTree(props: {
       <Show when={total()} fallback={<EmptyState title="No files" />}>
         <For each={props.groups}>
           {(group) => (
-            <div role="group">
+            <div role="none">
               <button
                 type="button"
+                role="treeitem"
+                aria-level={1}
                 class="src-origin"
                 aria-expanded={!collapsed().has(group.origin)}
                 onClick={() => toggle(group.origin)}
@@ -105,33 +107,36 @@ export function ResourceTree(props: {
                 <span class="src-origin-count">{group.items.length}</span>
               </button>
               <Show when={!collapsed().has(group.origin)}>
-                <For each={group.items}>
-                  {(resource) => (
-                    <button
-                      type="button"
-                      role="treeitem"
-                      class="src-item"
-                      aria-selected={props.selected === resource.id}
-                      title={resource.url}
-                      onClick={() => props.onSelect(resource)}
-                    >
-                      <span
-                        class={`src-badge src-badge-${(BADGES[resource.type] ?? 'other').toLowerCase()}`}
+                <div role="group">
+                  <For each={group.items}>
+                    {(resource) => (
+                      <button
+                        type="button"
+                        role="treeitem"
+                        aria-level={2}
+                        class="src-item"
+                        aria-selected={props.selected === resource.id}
+                        title={resource.url}
+                        onClick={() => props.onSelect(resource)}
                       >
-                        {BADGES[resource.type] ?? '…'}
-                      </span>
-                      <span class="src-item-main">
-                        <span class="src-item-name">{resourceLabel(resource)}</span>
-                        <Show when={directory(resource)}>
-                          <span class="src-item-dir">{directory(resource)}</span>
+                        <span
+                          class={`src-badge src-badge-${(BADGES[resource.type] ?? 'other').toLowerCase()}`}
+                        >
+                          {BADGES[resource.type] ?? '…'}
+                        </span>
+                        <span class="src-item-main">
+                          <span class="src-item-name">{resourceLabel(resource)}</span>
+                          <Show when={directory(resource)}>
+                            <span class="src-item-dir">{directory(resource)}</span>
+                          </Show>
+                        </span>
+                        <Show when={resource.contentSize}>
+                          <span class="src-item-size">{formatBytes(resource.contentSize!)}</span>
                         </Show>
-                      </span>
-                      <Show when={resource.contentSize}>
-                        <span class="src-item-size">{formatBytes(resource.contentSize!)}</span>
-                      </Show>
-                    </button>
-                  )}
-                </For>
+                      </button>
+                    )}
+                  </For>
+                </div>
               </Show>
             </div>
           )}

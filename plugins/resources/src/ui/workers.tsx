@@ -54,7 +54,7 @@ export function WorkersView(props: { session: Session }) {
       <Notice text={error()} />
       <div class="rs-scroll">
         <section class="rs-block">
-          <h3 class="rs-heading">Storage usage</h3>
+          <h2 class="rs-heading">Storage usage</h2>
           <Show when={usage()}>
             {(value) => (
               <Show
@@ -83,7 +83,7 @@ export function WorkersView(props: { session: Session }) {
           </Show>
         </section>
         <section class="rs-block">
-          <h3 class="rs-heading">Service workers</h3>
+          <h2 class="rs-heading">Service workers</h2>
           <Show
             when={!unsupported()}
             fallback={<p class="rs-hint">Service workers are unavailable on this page.</p>}

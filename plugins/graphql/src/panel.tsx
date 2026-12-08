@@ -326,15 +326,15 @@ function ApolloView(props: { version: number }) {
                 <Show when={query()} fallback={<div class="gql-note">Select a query.</div>}>
                   {(item) => (
                     <>
-                      <h4 class="gql-heading">Variables</h4>
+                      <h2 class="gql-heading">Variables</h2>
                       <JsonTree value={item().variables ?? {}} expandDepth={2} />
-                      <h4 class="gql-heading">Data</h4>
+                      <h2 class="gql-heading">Data</h2>
                       <JsonTree value={item().data ?? null} expandDepth={2} />
                       <Show when={item().error}>
-                        <h4 class="gql-heading">Error</h4>
+                        <h2 class="gql-heading">Error</h2>
                         <JsonTree value={String(item().error)} />
                       </Show>
-                      <h4 class="gql-heading">Query</h4>
+                      <h2 class="gql-heading">Query</h2>
                       <CodeView code={item().query.trim()} />
                     </>
                   )}

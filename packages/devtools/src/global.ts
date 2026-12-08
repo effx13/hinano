@@ -1,7 +1,7 @@
 import * as agentModule from '@noah/agent'
 import type { Agent } from '@noah/agent'
 import type { NoahInstance, NoahOptions } from '@noah/core'
-import { installHooks } from '@noah/hooks'
+import * as hooksModule from '@noah/hooks'
 import * as networkModule from '@noah/plugin-network/agent'
 import * as protocolModule from '@noah/protocol'
 import type { UiModule } from './ui'
@@ -21,9 +21,15 @@ const KEY = '__NOAH__'
 const UI_KEY = '__NOAH_UI__'
 const host = globalThis as unknown as Record<string, unknown>
 
-host.__NOAH_SHARED__ ??= { agent: agentModule, protocol: protocolModule, network: networkModule }
+host.__NOAH_SHARED__ ??= {
+  agent: agentModule,
+  protocol: protocolModule,
+  network: networkModule,
+  hooks: hooksModule,
+}
 const { createAgent, runtimeDomain } = agentModule
 const { networkDomain } = networkModule
+const { installHooks } = hooksModule
 
 const script = document.currentScript as HTMLScriptElement | null
 const src = script?.src ?? ''

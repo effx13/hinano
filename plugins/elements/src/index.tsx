@@ -1,12 +1,10 @@
-import { definePlugin, injectStyle } from '@noah/plugin-kit'
+import { definePlugin, lazy, mountLazy } from '@noah/plugin-kit'
 import type { NoahPlugin } from '@noah/plugin-kit'
 import type { RemoteObjectId, Session } from '@noah/protocol'
-import { render } from 'solid-js/web'
 import { elementsDomain } from './agent'
-import { createDomModel } from './model'
 import type { DomModel } from './model'
-import { ElementsPanel } from './panel'
-import css from './styles.css?inline'
+
+const loadPanel = lazy(() => import('./lazy'))
 
 declare module '@noah/plugin-kit' {
   interface NoahCommands {
@@ -57,7 +55,8 @@ declare module '@noah/plugin-kit' {
 export function elementsPlugin(): NoahPlugin {
   let model: DomModel | undefined
 
-  const ensureModel = (session: Session) => {
+  const ensureModel = async (session: Session) => {
+    const { createDomModel } = await loadPanel()
     if (!model) {
       model = createDomModel(session)
       void model.load()
@@ -73,7 +72,7 @@ export function elementsPlugin(): NoahPlugin {
 
     setup(context) {
       const off = context.commands.register('elements.revealObject', async (objectId) => {
-        const current = ensureModel(context.session)
+        const current = await ensureModel(context.session)
         await current.ready()
         const { nodeId } = await context.session.send('DOM.requestNode', { objectId })
         context.ui.show('elements')
@@ -87,17 +86,12 @@ export function elementsPlugin(): NoahPlugin {
       }
     },
 
-    render(container, context) {
-      const removeStyle = injectStyle(context.ui.root, css, context.ui.nonce)
-      const current = ensureModel(context.session)
-      current.setActive(context.ui.isActive())
-      const dispose = render(() => <ElementsPanel context={context} model={current} />, container)
-
-      return () => {
-        dispose()
-        removeStyle()
-      }
-    },
+    render: (container, context) =>
+      mountLazy(
+        container,
+        () => Promise.all([loadPanel(), ensureModel(context.session)]),
+        ([panel, current]) => panel.mount(container, context, current),
+      ),
   })
 }
 

@@ -1,3 +1,5 @@
+import { disguise } from '@noah/agent'
+
 type AnyRecord = Record<PropertyKey, unknown>
 
 /** Timing options for {@link waitFor} and {@link waitForGlobal}. */
@@ -194,6 +196,7 @@ export function patchMethod<T extends object, K extends keyof T>(
 ): () => void {
   const original = target[key]
   const patched = wrap(original)
+  if (typeof patched === 'function') disguise(patched as never, original)
   target[key] = patched
   return () => {
     if (target[key] === patched) target[key] = original

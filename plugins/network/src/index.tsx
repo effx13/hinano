@@ -1,13 +1,13 @@
-import { definePlugin, injectStyle } from '@noah/plugin-kit'
+import { definePlugin, lazy, mountLazy } from '@noah/plugin-kit'
 import type { NoahPlugin, Unsubscribe } from '@noah/plugin-kit'
 import type { RequestId } from '@noah/protocol'
 import { createSignal } from 'solid-js'
 import { render } from 'solid-js/web'
 import { networkDomain } from './agent'
-import { NetworkPanel } from './panel'
 import { createNetworkStore } from './store'
 import type { NetworkEntry, NetworkStore, ResponseBody } from './store'
-import css from './styles.css?inline'
+
+const loadPanel = lazy(() => import('./lazy'))
 
 export { networkDomain } from './agent'
 export { toCurl, toFetch } from './format'
@@ -184,15 +184,8 @@ export function networkPlugin(): NoahPlugin {
       }
     },
 
-    render(container, context) {
-      const removeStyle = injectStyle(context.ui.root, css, context.ui.nonce)
-      const dispose = render(() => <NetworkPanel store={store!} />, container)
-
-      return () => {
-        dispose()
-        removeStyle()
-      }
-    },
+    render: (container, context) =>
+      mountLazy(container, loadPanel, (panel) => panel.mount(container, context, store!)),
   })
 }
 

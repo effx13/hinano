@@ -1,4 +1,4 @@
-import { defineDomain } from '@noah/agent'
+import { defineDomain, disguise } from '@noah/agent'
 import type { Cookie } from '@noah/protocol'
 import { decodeBody } from './body'
 import { patchBeacon, patchFetch, patchXhr } from './http'
@@ -51,6 +51,7 @@ function watchNavigation(target: Win, onChange: (url: string) => void): () => vo
       check()
       return result
     }
+    disguise(history.pushState, pushState)
   }
   target.addEventListener?.('popstate', check)
 

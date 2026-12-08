@@ -9,6 +9,10 @@ export default defineConfig(({ mode }) =>
     ? bundle({ entry: 'src/register.ts', fileName: 'graphql', plugins, shared: true })
     : {
         ...library({ entry: 'src/index.tsx', plugins }),
-        test: { environment: 'happy-dom' },
+        resolve: { conditions: ['browser', 'development', 'import', 'default'] },
+        test: {
+          environment: 'happy-dom',
+          server: { deps: { inline: [/solid-js/, /@noah/, /packages[\\/]ui/] } },
+        },
       },
 )

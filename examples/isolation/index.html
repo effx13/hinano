@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>noah · hostile page</title>
+    <script>
+      window.__before = Object.getOwnPropertyNames(window)
+      window.__pageEvents = { keydown: 0, click: 0, focusin: 0, input: 0 }
+      for (const type of Object.keys(window.__pageEvents)) {
+        document.addEventListener(type, () => window.__pageEvents[type]++)
+      }
+      Object.prototype.polluted = 'page'
+      Array.prototype.last = function () {
+        return this[this.length - 1]
+      }
+    </script>
+    <script src="/noah.js"></script>
+    <style>
+      :root {
+        --noah-bg: red;
+        --noah-accent: lime;
+        --noah-font: 'Comic Sans MS';
+        font-size: 40px;
+      }
+      * {
+        box-sizing: content-box !important;
+        color: red !important;
+        font-family: 'Comic Sans MS', cursive !important;
+        line-height: 3 !important;
+        letter-spacing: 4px !important;
+        transition: all 3s !important;
+      }
+      html > *:not(head):not(body),
+      body > *:not(main),
+      noah-devtools,
+      div {
+        display: none !important;
+        opacity: 0 !important;
+        transform: scale(0.1) !important;
+        pointer-events: none !important;
+      }
+      button,
+      input {
+        all: unset !important;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        transform: translateX(0);
+        filter: saturate(1);
+        contain: paint;
+        height: 100vh;
+      }
+      main {
+        padding: 16px;
+      }
+      #probe {
+        color: rgb(1, 2, 3) !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Hostile page</h1>
+      <p id="probe">Probe text</p>
+      <button id="replace">Replace body</button>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

@@ -1,23 +1,67 @@
 import { createHash } from 'node:crypto'
-import { cpSync, mkdirSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { basename, resolve } from 'node:path'
 import { bundle, library, readPackage, sharedRuntimeProvider } from '@noah/vite-config'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vite'
 
-const lazyPackages = Object.entries(readPackage().devDependencies ?? {})
-  .filter(([, range]) => range.startsWith('workspace:'))
-  .map(([name]) => resolve('node_modules', name))
+const workspaceDirs = (deps: Record<string, string> = {}) =>
+  Object.entries(deps)
+    .filter(([, range]) => range.startsWith('workspace:'))
+    .map(([name]) => resolve('node_modules', name))
+
+const lazyPackages = workspaceDirs(readPackage().devDependencies)
+
+const MAP_URL = /\/\/# sourceMappingURL=(\S+)\s*$/
+
+// A script as published under dist/plugins/<name>, pointing at its map under the new name.
+const publishAs = (file: string, name: string) => {
+  const code = readFileSync(file, 'utf8')
+  const map = MAP_URL.exec(code)?.[1]
+  return {
+    name,
+    code: map ? code.replace(MAP_URL, `//# sourceMappingURL=${basename(name)}.map`) : code,
+    map: map && resolve(file, '..', map),
+  }
+}
+
+const sri = (code: string) => `sha384-${createHash('sha384').update(code).digest('base64')}`
+
+// Built-in plugins whose panel is a separate file, loaded the first time its tab opens.
+const lazyPanels = workspaceDirs(readPackage().dependencies).flatMap((dir) => {
+  const file = resolve(dir, 'dist/lazy.bundle.js')
+  if (!existsSync(file)) return []
+  const id = readPackage(dir).name.replace('@noah/plugin-', '')
+  const output = publishAs(file, `${id}.panel.js`)
+  return [
+    { id, index: realpathSync(resolve(dir, 'dist/index.js')), output, integrity: sri(output.code) },
+  ]
+})
+
+const LAZY_IMPORT = 'import("./lazy.js")'
+
+const splitPanels: Plugin = {
+  name: 'noah:lazy-panels',
+  transform(code, id) {
+    const path = id.split('?')[0]!
+    if (!path.endsWith('index.js') || !existsSync(path)) return undefined
+    const panel = lazyPanels.find((item) => item.index === realpathSync(path))
+    if (!panel) return undefined
+    if (!code.includes(LAZY_IMPORT)) this.error(`${id} does not contain ${LAZY_IMPORT}`)
+    return {
+      code: code.replaceAll(LAZY_IMPORT, `__NOAH_SHARED__.loadPanel(${JSON.stringify(panel.id)})`),
+      map: null,
+    }
+  },
+}
 
 // Bundled-but-lazy plugins, with an SRI hash so the loader can verify what it fetches.
 const lazyPlugins = lazyPackages.flatMap((dir) => {
   const plugin = readPackage(dir).noah?.plugin
   if (!plugin) return []
 
-  const file = resolve(dir, plugin.bundle)
-  const integrity = `sha384-${createHash('sha384').update(readFileSync(file)).digest('base64')}`
-
-  return [{ ...plugin, file, integrity }]
+  const output = publishAs(resolve(dir, plugin.bundle), `${plugin.id}.js`)
+  return [{ ...plugin, output, integrity: sri(output.code) }]
 })
 
 const copyLazyPlugins: Plugin = {
@@ -25,7 +69,10 @@ const copyLazyPlugins: Plugin = {
   apply: 'build',
   closeBundle() {
     mkdirSync('dist/plugins', { recursive: true })
-    for (const plugin of lazyPlugins) cpSync(plugin.file, `dist/plugins/${plugin.id}.js`)
+    for (const { output } of [...lazyPlugins, ...lazyPanels]) {
+      writeFileSync(`dist/plugins/${output.name}`, output.code)
+      if (output.map) cpSync(output.map, `dist/plugins/${output.name}.map`)
+    }
   },
 }
 
@@ -42,18 +89,21 @@ const shared: Record<string, string> = {
   '@noah/agent': '__NOAH_SHARED__.agent',
   '@noah/protocol': '__NOAH_SHARED__.protocol',
   '@noah/plugin-network/agent': '__NOAH_SHARED__.network',
+  '@noah/hooks': '__NOAH_SHARED__.hooks',
 }
-
-const sri = (file: string) =>
-  `sha384-${createHash('sha384').update(readFileSync(file)).digest('base64')}`
 
 export default defineConfig(({ mode }) => {
   if (mode === 'ui') {
     return bundle({
       entry: 'src/ui.ts',
       fileName: 'noah-ui',
-      plugins: [copyLazyPlugins, sharedRuntimeProvider()],
-      define: { __NOAH_BUILTIN_PLUGINS__: manifests },
+      plugins: [copyLazyPlugins, splitPanels, sharedRuntimeProvider()],
+      define: {
+        __NOAH_BUILTIN_PLUGINS__: manifests,
+        __NOAH_PANEL_INTEGRITY__: Object.fromEntries(
+          lazyPanels.map((panel) => [panel.id, panel.integrity]),
+        ),
+      },
       shared,
     })
   }
@@ -63,12 +113,16 @@ export default defineConfig(({ mode }) => {
       entry: 'src/global.ts',
       name: 'Noah',
       fileName: 'noah',
-      define: { __NOAH_UI_INTEGRITY__: sri('dist/noah-ui.js') },
+      define: { __NOAH_UI_INTEGRITY__: sri(readFileSync('dist/noah-ui.js', 'utf8')) },
     })
   }
 
   return library({
     entry: 'src/index.ts',
-    define: { __NOAH_BUILTIN_PLUGINS__: [], __NOAH_UI_INTEGRITY__: '' },
+    define: {
+      __NOAH_BUILTIN_PLUGINS__: [],
+      __NOAH_UI_INTEGRITY__: '',
+      __NOAH_PANEL_INTEGRITY__: {},
+    },
   })
 })

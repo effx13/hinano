@@ -6,8 +6,11 @@ import shellStyles from '../styles/shell.css?inline'
 import { KernelContext } from './context'
 import { Devtools } from './devtools'
 
+// `all` leaves `direction` and `unicode-bidi` alone, so an RTL page would still flip the UI.
 const HOST_STYLE = [
   'all:initial',
+  'direction:ltr',
+  'unicode-bidi:isolate',
   'display:block',
   'position:fixed',
   'top:0',

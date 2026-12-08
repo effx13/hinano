@@ -1,10 +1,14 @@
-import { library } from '@noah/vite-config'
+import { library, panelBundle } from '@noah/vite-config'
 import solid from 'vite-plugin-solid'
 import { defineConfig } from 'vitest/config'
 
-export default defineConfig({
-  ...library({ entry: 'src/index.tsx', plugins: [solid({ solid: { delegateEvents: false } })] }),
-  test: {
-    environment: 'happy-dom',
-  },
-})
+const plugins = [solid({ solid: { delegateEvents: false } })]
+
+export default defineConfig(({ mode }) =>
+  mode === 'bundle'
+    ? panelBundle({ id: 'sources', plugins })
+    : {
+        ...library({ entry: { index: 'src/index.tsx', lazy: 'src/lazy.tsx' }, plugins }),
+        test: { environment: 'happy-dom' },
+      },
+)

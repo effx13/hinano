@@ -73,7 +73,7 @@ export function SettingsTab(props: { context: PluginContext }) {
   return (
     <div class="settings">
       <section>
-        <h3>Appearance</h3>
+        <h2>Appearance</h2>
         <label class="field">
           <span>Theme</span>
           <select
@@ -95,7 +95,7 @@ export function SettingsTab(props: { context: PluginContext }) {
 
       <Show when={plugins.manifests().length}>
         <section>
-          <h3>Integrations</h3>
+          <h2>Integrations</h2>
           <For each={manifests()}>
             {(manifest) => (
               <div class="integration">
@@ -135,7 +135,7 @@ export function SettingsTab(props: { context: PluginContext }) {
       </Show>
 
       <section>
-        <h3>Load script</h3>
+        <h2>Load script</h2>
         <p class="muted">Scripts run with full access to this page. Only load code you trust.</p>
         <form class="row" onSubmit={submitUrl}>
           <input
@@ -165,7 +165,7 @@ export function SettingsTab(props: { context: PluginContext }) {
       </For>
 
       <section>
-        <h3>Plugins</h3>
+        <h2>Plugins</h2>
         <For each={loaded().filter((plugin) => !plugin.preset)}>
           {(plugin) => (
             <div class="row">

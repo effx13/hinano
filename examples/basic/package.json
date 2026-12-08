@@ -13,6 +13,7 @@
     "@noah/plugin-hello": "workspace:*"
   },
   "devDependencies": {
+    "axe-core": "4.10.3",
     "vite": "catalog:"
   }
 }

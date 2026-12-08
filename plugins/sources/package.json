@@ -18,7 +18,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build:js": "vite build",
+    "build:js": "vite build && vite build --mode bundle",
     "build:types": "tsc -p tsconfig.build.json",
     "typecheck": "tsc",
     "test": "vitest run --passWithNoTests"

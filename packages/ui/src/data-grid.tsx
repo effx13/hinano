@@ -172,7 +172,7 @@ export function DataGrid<T>(props: DataGridProps<T>) {
   }
 
   return (
-    <div class="grid-scroll">
+    <div class="grid-scroll" tabindex="0">
       <table class="grid">
         <colgroup>
           <For each={props.columns}>{(column) => <col style={{ width: column.width }} />}</For>

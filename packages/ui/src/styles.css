@@ -23,6 +23,8 @@
   --noah-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 
   color: var(--noah-text);
+  color-scheme: light;
+  accent-color: var(--noah-accent);
   font: 12px/1.4 var(--noah-font);
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
@@ -30,6 +32,7 @@
 
 .noah[data-theme='dark'],
 .noah-frame[data-theme='dark'] {
+  color-scheme: dark;
   --noah-bg: #202124;
   --noah-bg-alt: #292a2d;
   --noah-bg-hover: #35363a;
@@ -78,6 +81,7 @@ textarea {
   display: grid;
   place-items: center;
   flex: none;
+  align-self: stretch;
   min-width: 36px;
   border: 0;
   background: none;
@@ -258,6 +262,13 @@ textarea {
   .button {
     height: 34px;
     font-size: 16px;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 24px;
+    height: 24px;
+    margin: 0;
   }
 }
 
@@ -524,5 +535,11 @@ textarea {
 
   .section-title {
     padding: 10px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
   }
 }

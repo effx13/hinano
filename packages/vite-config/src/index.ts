@@ -60,11 +60,12 @@ export function library(
 }
 
 /**
- * What `noah-ui.js` exposes on `window.__NOAH_SHARED__` for lazy plugin bundles: each
- * module's global and the names it carries. Only these names are kept, so the devtools
- * window pays for what plugins actually use rather than all of Solid.
+ * What `noah-ui.js` exposes on `window.__NOAH_SHARED__` for lazy plugin and panel bundles:
+ * each module's global and the names it carries. Solid keeps only the listed names, so the
+ * devtools window pays for what plugins use rather than all of it. Modules without `names`
+ * are shared whole. `@noah/protocol`, `@noah/agent` and `@noah/hooks` come from `noah.js`.
  */
-export const sharedRuntime: Record<string, { global: string; names: string[] }> = {
+export const sharedRuntime: Record<string, { global: string; names?: string[] }> = {
   'solid-js': {
     global: '__NOAH_SHARED__.solid',
     names: [
@@ -78,6 +79,7 @@ export const sharedRuntime: Record<string, { global: string; names: string[] }> 
       'createContext',
       'createEffect',
       'createMemo',
+      'createResource',
       'createRoot',
       'createSignal',
       'on',
@@ -111,6 +113,40 @@ export const sharedRuntime: Record<string, { global: string; names: string[] }> 
     global: '__NOAH_SHARED__.solidStore',
     names: ['createStore', 'produce', 'reconcile', 'unwrap'],
   },
+  '@noah/plugin-kit': {
+    global: '__NOAH_SHARED__.pluginKit',
+    names: [
+      'copyText',
+      'createDisposables',
+      'createFrame',
+      'createState',
+      'createStorage',
+      'debounce',
+      'definePlugin',
+      'formatBytes',
+      'formatDuration',
+      'formatTime',
+      'frameGlobals',
+      'h',
+      'injectStyle',
+      'isSafeUrl',
+      'lazy',
+      'mountLazy',
+      'onGlobalAssigned',
+      'patchMethod',
+      'registerPlugin',
+      'waitFor',
+    ],
+  },
+  '@noah/protocol': { global: '__NOAH_SHARED__.protocol' },
+  '@noah/agent': { global: '__NOAH_SHARED__.agent' },
+  '@noah/hooks': { global: '__NOAH_SHARED__.hooks' },
+  '@noah/ui/icons': { global: '__NOAH_SHARED__.uiIcons' },
+  '@noah/ui/layout': { global: '__NOAH_SHARED__.uiLayout' },
+  '@noah/ui/toolbar': { global: '__NOAH_SHARED__.uiToolbar' },
+  '@noah/ui/split-view': { global: '__NOAH_SHARED__.uiSplitView' },
+  '@noah/ui/json-tree': { global: '__NOAH_SHARED__.uiJsonTree' },
+  '@noah/ui/remote-object': { global: '__NOAH_SHARED__.uiRemoteObject' },
 }
 
 const SHARED_MODULE = 'virtual:noah-shared'
@@ -127,13 +163,16 @@ export function sharedRuntimeProvider(): PluginOption {
     load(id) {
       if (id !== RESOLVED) return undefined
       const modules = Object.entries(sharedRuntime)
-      const imports = modules.map(
-        ([name, { names }], index) =>
-          `import { ${names.map((item) => `${item} as m${index}_${item}`).join(', ')} } from '${name}'`,
+      const imports = modules.map(([name, { names }], index) =>
+        names
+          ? `import { ${names.map((item) => `${item} as m${index}_${item}`).join(', ')} } from '${name}'`
+          : `import * as m${index} from '${name}'`,
       )
       const entries = modules.map(([, { global, names }], index) => {
         const key = global.split('.').pop()
-        return `${key}: { ${names.map((item) => `${item}: m${index}_${item}`).join(', ')} }`
+        return names
+          ? `${key}: { ${names.map((item) => `${item}: m${index}_${item}`).join(', ')} }`
+          : `${key}: m${index}`
       })
       return [...imports, `export default { ${entries.join(', ')} }`].join('\n')
     },
@@ -142,13 +181,15 @@ export function sharedRuntimeProvider(): PluginOption {
 
 // A plugin bundle that imports a name noah-ui.js does not share would get `undefined`.
 function sharedImportCheck(): PluginOption {
-  const pattern = /import\s*\{([^}]*)\}\s*from\s*["'](solid-js(?:\/web|\/store)?)["']/g
+  const curated = Object.keys(sharedRuntime).filter((name) => sharedRuntime[name]!.names)
+  const escaped = curated.map((name) => name.replace(/[/.]/g, '\\$&')).join('|')
+  const pattern = new RegExp(`import\\s*\\{([^}]*)\\}\\s*from\\s*["'](${escaped})["']`, 'g')
   return {
     name: 'noah:shared-imports',
     enforce: 'post',
     transform(code, id) {
       for (const [, list = '', module = ''] of code.matchAll(pattern)) {
-        const allowed = sharedRuntime[module]!.names
+        const allowed = sharedRuntime[module]!.names!
         for (const part of list.split(',')) {
           const name = part
             .trim()
@@ -160,6 +201,30 @@ function sharedImportCheck(): PluginOption {
             )
           }
         }
+      }
+    },
+  }
+}
+
+const EXPORT_ALL_LOOP = /for \(var name in all\)(\s*\{)?\s*__defProp\(/
+
+// Rolldown builds namespace objects with `for...in`, which also walks properties a page added
+// to `Object.prototype` and then fails on them. Script-tag bundles run on any page.
+function ownExportsOnly(): PluginOption {
+  return {
+    name: 'noah:own-exports-only',
+    renderChunk(code) {
+      if (!code.includes('var __exportAll')) return null
+      if (!EXPORT_ALL_LOOP.test(code)) {
+        this.error('Rolldown changed __exportAll; update ownExportsOnly in @noah/vite-config.')
+      }
+      return {
+        code: code.replace(
+          EXPORT_ALL_LOOP,
+          (_, brace = '') =>
+            `for (var name in all)${brace} if (Object.prototype.hasOwnProperty.call(all, name)) __defProp(`,
+        ),
+        map: null,
       }
     },
   }
@@ -181,8 +246,11 @@ export function bundle(
         )
       : options.shared || undefined
   return {
-    plugins:
-      options.shared === true ? [...(options.plugins ?? []), sharedImportCheck()] : options.plugins,
+    plugins: [
+      ...(options.plugins ?? []),
+      ownExportsOnly(),
+      ...(options.shared === true ? [sharedImportCheck()] : []),
+    ],
     define: {
       ...defines(pkg, options.define),
       'process.env.NODE_ENV': JSON.stringify('production'),
@@ -200,12 +268,29 @@ export function bundle(
         formats: ['iife'],
         fileName: () => `${options.fileName}.js`,
       },
-      rolldownOptions: shared && {
-        external: Object.keys(shared),
-        output: { globals: shared },
+      rolldownOptions: {
+        external: shared && Object.keys(shared),
+        // Ignore-listed in browser devtools, so console calls point at the page's own code.
+        output: { globals: shared, sourcemapIgnoreList: () => true },
       },
     },
   }
+}
+
+/**
+ * Builds a plugin's lazily loaded panel (`src/lazy.tsx`) as `dist/lazy.bundle.js`, an IIFE
+ * that sets `window.__NOAH_PANELS__[id]` and reads its runtime from `noah-ui.js`. The
+ * devtools build copies it next to the lazy plugins and points the plugin's
+ * `import('./lazy')` at it.
+ */
+export function panelBundle(options: CommonOptions & { id: string; entry?: string }): UserConfig {
+  return bundle({
+    ...options,
+    entry: options.entry ?? 'src/lazy.tsx',
+    name: `__NOAH_PANELS__.${options.id}`,
+    fileName: 'lazy.bundle',
+    shared: true,
+  })
 }
 
 const PNPM_SOURCE = /node_modules\/\.pnpm\/([^/]+)\/node_modules\/((?:@[^/]+\/)?[^/]+)\//

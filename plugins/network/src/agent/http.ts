@@ -1,4 +1,4 @@
-import { captureStack } from '@noah/agent'
+import { captureStack, disguise } from '@noah/agent'
 import type { Headers as HeaderMap, Initiator, NetworkRequest } from '@noah/protocol'
 import {
   bodyLimit,
@@ -159,7 +159,7 @@ export function patchFetch(target: Win, recorder: Recorder): (() => void) | unde
     )
   }
 
-  target.fetch = wrapped as typeof fetch
+  target.fetch = disguise(wrapped, original) as typeof fetch
   return () => {
     if (target.fetch === wrapped) target.fetch = original
   }
@@ -233,6 +233,8 @@ export function patchXhr(target: Win, recorder: Recorder): (() => void) | undefi
     return (open as (...args: unknown[]) => void).apply(this, Array.from(arguments))
   } as typeof proto.open
 
+  disguise(proto.open, open)
+
   proto.setRequestHeader = function (this: XMLHttpRequest, name: string, value: string) {
     const state = states.get(this)
     if (state) {
@@ -241,6 +243,8 @@ export function patchXhr(target: Win, recorder: Recorder): (() => void) | undefi
     }
     return setRequestHeader.call(this, name, value)
   }
+
+  disguise(proto.setRequestHeader, setRequestHeader)
 
   proto.send = function (this: XMLHttpRequest, body?: Document | XMLHttpRequestBodyInit | null) {
     const state = states.get(this)
@@ -251,6 +255,7 @@ export function patchXhr(target: Win, recorder: Recorder): (() => void) | undefi
     }
     return send.call(this, body)
   }
+  disguise(proto.send, send)
 
   const track = (xhr: XMLHttpRequest, state: XhrState, body: unknown) => {
     const { method, url, headers } = state
@@ -355,7 +360,7 @@ export function patchBeacon(target: Win, recorder: Recorder): (() => void) | und
     return queued
   }
 
-  navigator.sendBeacon = wrapped
+  navigator.sendBeacon = disguise(wrapped, original)
   return () => {
     if (navigator.sendBeacon === wrapped) delete (navigator as Partial<Navigator>).sendBeacon
   }

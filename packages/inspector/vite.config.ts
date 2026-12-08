@@ -4,5 +4,9 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   ...library({ entry: 'src/index.tsx', plugins: [solid({ solid: { delegateEvents: false } })] }),
-  test: { environment: 'happy-dom' },
+  resolve: { conditions: ['browser', 'development', 'import', 'default'] },
+  test: {
+    environment: 'happy-dom',
+    server: { deps: { inline: [/solid-js/, /@noah/, /packages[\\/](inspector|ui)/] } },
+  },
 })

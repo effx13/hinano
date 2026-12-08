@@ -1,4 +1,5 @@
 import type { ConsoleAPIType } from '@noah/protocol'
+import { disguise } from './disguise'
 
 export type ConsoleMethod = keyof typeof METHODS
 
@@ -45,6 +46,7 @@ export function hookConsole(target: Console, onCall: ConsoleCall): () => void {
         if (original) original.apply(this, args)
       }
     }
+    disguise(console[name]!, original)
   }
 
   for (const name of Object.keys(METHODS) as ConsoleMethod[]) {

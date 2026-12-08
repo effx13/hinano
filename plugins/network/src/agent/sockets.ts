@@ -2,6 +2,7 @@ import type { WebSocketFrame } from '@noah/protocol'
 import { absoluteUrl, scriptInitiator } from './http'
 import { now, truncatePayload } from './recorder'
 import type { Recorder, RequestRecord } from './recorder'
+import { disguise } from '@noah/agent'
 
 type Win = typeof globalThis
 
@@ -62,6 +63,7 @@ export function patchWebSocket(target: Win, recorder: Recorder): (() => void) | 
     }
     return result
   }
+  disguise(proto.send, send)
 
   const restore = replaceConstructor<WebSocket>(target, 'WebSocket', (socket, args) => {
     const record = recorder.begin({
@@ -138,6 +140,7 @@ export function patchEventSource(target: Win, recorder: Recorder): (() => void) 
     }
     return (addEventListener as (...args: unknown[]) => void).call(this, type, ...rest)
   } as typeof proto.addEventListener
+  disguise(proto.addEventListener, addEventListener)
 
   const restore = replaceConstructor<EventSource>(target, 'EventSource', (source, args) => {
     const record = recorder.begin({
@@ -177,6 +180,7 @@ export function patchEventSource(target: Win, recorder: Recorder): (() => void) 
     }
     return close.call(this)
   }
+  disguise(proto.close, close)
 
   return () => {
     proto.addEventListener = addEventListener
