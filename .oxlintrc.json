@@ -17,6 +17,12 @@
   },
   "overrides": [
     {
+      "files": ["scripts/**", "examples/**", "**/tests/**", "plugins/network/src/agent/body.ts"],
+      "rules": {
+        "no-await-in-loop": "off"
+      }
+    },
+    {
       "files": ["**/*.tsx"],
       "rules": {
         "no-unassigned-vars": "off"

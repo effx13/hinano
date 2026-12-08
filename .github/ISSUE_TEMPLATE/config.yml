@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://effx.github.io/hinano/
+    about: Guides, the plugin API and the FAQ. Check here first.
+  - name: Questions and ideas
+    url: https://github.com/eFFx/hinano/discussions
+    about: Ask how to do something or talk through an idea before opening an issue.
+  - name: Report a security vulnerability
+    url: https://github.com/eFFx/hinano/security/advisories/new
+    about: Please report vulnerabilities privately, not in a public issue.

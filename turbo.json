@@ -10,7 +10,7 @@
     "build:types": {
       "dependsOn": ["build:js", "^build:types"],
       "inputs": ["$TURBO_DEFAULT$", "!tests/**", "!e2e/**", "!**/*.md"],
-      "outputs": ["dist/**/*.d.ts", "dist/**/*.d.ts.map"]
+      "outputs": ["dist/**/*.d.ts", "dist/**/*.d.ts.map", "dist/**/*.d.cts", "dist/**/*.d.cts.map"]
     },
     "build": {
       "dependsOn": ["^build", "build:js", "build:types"],
