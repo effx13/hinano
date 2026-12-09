@@ -20,7 +20,7 @@ hinano is a devtools for mobile browsers, inspired by [eruda](https://github.com
 <script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js"></script>
 ```
 
-**Bookmarklet.** Save this as a bookmark and tap it on any page, even ones you don't own:
+**Bookmarklet.** Save this as a bookmark's address, then tap the bookmark on the page you want to debug, even one you don't own. iOS Safari doesn't run it from the address bar, and sites with a strict CSP, such as GitHub, block it ([setup steps](https://effx13.github.io/hinano/guide/bookmarklet)):
 
 ```text
 javascript:(function(){if(window.Hinano){Hinano.init().then(function(h){h.show()});return}var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js';s.setAttribute('data-open','true');document.documentElement.appendChild(s)})()

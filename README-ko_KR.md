@@ -20,7 +20,7 @@ Hinano는 [eruda](https://github.com/liriliri/eruda)에서 영감을 받아 만�
 <script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js"></script>
 ```
 
-**북마클릿**: 아래 코드를 북마크로 저장해 두고 디버깅할 페이지에서 누르세요. 직접 관리하지 않는 페이지에서도 동작합니다.
+**북마클릿**: 아래 코드를 북마크의 주소로 저장해 두고, 디버깅할 페이지에서 그 북마크를 누르세요. 직접 관리하지 않는 페이지에서도 동작합니다. iOS Safari에서는 주소창에 붙여 넣으면 실행되지 않으며, GitHub처럼 CSP가 엄격한 사이트에서는 차단됩니다([설정 방법](https://effx13.github.io/hinano/ko/guide/bookmarklet)).
 
 ```text
 javascript:(function(){if(window.Hinano){Hinano.init().then(function(h){h.show()});return}var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js';s.setAttribute('data-open','true');document.documentElement.appendChild(s)})()
