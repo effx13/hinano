@@ -2,14 +2,12 @@
 
 English | [한국어](https://github.com/eFFx/hinano/blob/main/README-ko_KR.md)
 
-hinano is an in-page devtools for mobile browsers that looks and feels like Chrome DevTools. Add one script, tap the floating button, and debug any page right on the phone.
+hinano is a devtools for mobile browsers, inspired by [eruda](https://github.com/liriliri/eruda). It runs inside the page, so you get Chrome DevTools-style tools at runtime in places where DevTools are hard to reach, like WebViews and iOS Safari.
 
-- **Chrome DevTools, on your phone.** Console, Elements, Network, Resources, Sources (with Snippets), Performance, Issues, Info and Settings, laid out the way you already know.
-- **Small and lazy.** Under 16 kB gzipped runs before your app. The UI loads when hinano starts, and each panel the first time you open it.
-- **Captures from the first line.** Console output, errors and requests are recorded from the moment the script runs.
-- **Framework aware.** Optional panels for React, Vue, Preact, Solid, Svelte, Angular, Redux, TanStack Query and Router, GraphQL and three.js, plus Sensors, Rendering and Animations tools.
-- **Stays out of your page.** Shadow-root UI, no leaked styles or globals, Subresource Integrity for every file it loads, and support for strict CSP and Trusted Types.
-- **Built for touch.** 24px+ tap targets, no iOS input zoom, and zero axe violations at phone size.
+- Console, Elements, Network, Resources, Sources, Performance and Issues panels
+- Talks to the page in the Chrome DevTools Protocol (CDP) format, and plugins can add panels
+- Under 16 kB gzipped runs up front; the rest loads when needed
+- Plugins for React, Vue, Svelte, Solid, Preact, Angular, Redux, TanStack and more
 
 ## Quick start
 

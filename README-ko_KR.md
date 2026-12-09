@@ -2,14 +2,12 @@
 
 [English](./README.md) | 한국어
 
-hinano는 Chrome DevTools처럼 생기고 Chrome DevTools처럼 동작하는, 모바일 브라우저용 인페이지 개발자 도구예요. 스크립트 하나를 넣고 떠 있는 버튼을 누르면, 휴대폰에서 바로 어떤 페이지든 디버깅할 수 있어요.
+hinano는 [eruda](https://github.com/liriliri/eruda)에서 영감을 받은 모바일용 개발자 도구예요. WebView나 iOS Safari처럼 DevTools를 열기 어려운 환경에서도 페이지 안에서 바로 Chrome DevTools 같은 도구를 쓸 수 있어요.
 
-- **휴대폰 속 Chrome DevTools.** Console, Elements, Network, Resources, Sources(Snippets 포함), Performance, Issues, Info, Settings를 이미 익숙한 배치 그대로 담았어요.
-- **작고, 필요할 때만 불러와요.** 앱보다 먼저 실행되는 코드는 gzip 기준 16 kB가 안 돼요. UI는 hinano가 시작할 때, 각 패널은 처음 열 때 내려받아요.
-- **첫 줄부터 기록해요.** 스크립트가 실행된 순간부터 콘솔 출력, 에러, 요청을 남겨요.
-- **프레임워크를 알아봐요.** React, Vue, Preact, Solid, Svelte, Angular, Redux, TanStack Query·Router, GraphQL, three.js 패널과 Sensors, Rendering, Animations 도구를 켤 수 있어요.
-- **페이지에 끼어들지 않아요.** 섀도 루트 안의 UI, 밖으로 새지 않는 스타일과 전역 변수, 불러오는 모든 파일에 대한 서브리소스 무결성(SRI), 그리고 엄격한 CSP와 Trusted Types 지원까지 갖췄어요.
-- **터치를 먼저 생각했어요.** 24px 이상의 터치 영역, iOS 입력창 확대 없음, 휴대폰 화면에서 axe 위반 0건.
+- Console, Elements, Network, Resources, Sources, Performance, Issues 패널
+- Chrome DevTools Protocol(CDP) 형식으로 페이지와 통신하고, 플러그인으로 패널을 추가할 수 있어요
+- 먼저 실행되는 코드는 gzip 16 kB 이하이고, 나머지는 필요할 때 불러와요
+- React, Vue, Svelte, Solid, Preact, Angular, Redux, TanStack 등 프레임워크 플러그인
 
 ## 빠르게 시작하기
 
