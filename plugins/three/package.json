@@ -1,6 +1,6 @@
 {
   "name": "@hinano/plugin-three",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Three.js devtools for hinano",
   "keywords": [
     "debug",

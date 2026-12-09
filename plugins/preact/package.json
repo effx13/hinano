@@ -1,6 +1,6 @@
 {
   "name": "@hinano/plugin-preact",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Preact devtools for hinano",
   "keywords": [
     "debug",

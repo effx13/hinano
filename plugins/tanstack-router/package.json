@@ -1,6 +1,6 @@
 {
   "name": "@hinano/plugin-tanstack-router",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "TanStack Router devtools for hinano",
   "keywords": [
     "debug",

@@ -1,6 +1,6 @@
 {
   "name": "@hinano/ui",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Solid components and theme shared by hinano panels",
   "keywords": [
     "debug",

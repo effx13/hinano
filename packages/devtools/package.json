@@ -1,6 +1,6 @@
 {
   "name": "@hinano/devtools",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Mobile-first in-page devtools: the default hinano bundle with core panels and lazy framework integrations",
   "keywords": [
     "bookmarklet",

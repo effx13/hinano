@@ -1,6 +1,6 @@
 {
   "name": "@hinano/vue",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Drop-in <HinanoDevtools /> component and app plugin for Vue 3, removed from production builds",
   "keywords": [
     "debug",

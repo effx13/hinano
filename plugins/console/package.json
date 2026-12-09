@@ -1,6 +1,6 @@
 {
   "name": "@hinano/plugin-console",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Console panel for hinano",
   "keywords": [
     "debug",

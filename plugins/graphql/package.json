@@ -1,6 +1,6 @@
 {
   "name": "@hinano/plugin-graphql",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "GraphQL devtools for hinano",
   "keywords": [
     "debug",

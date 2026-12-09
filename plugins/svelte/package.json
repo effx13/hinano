@@ -1,6 +1,6 @@
 {
   "name": "@hinano/plugin-svelte",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Svelte devtools for hinano",
   "keywords": [
     "debug",
