@@ -1,0 +1,11 @@
+:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-break: strict;
+}
+
+:lang(ko) .VPHero .text,
+:lang(ko) .VPHero .tagline,
+:lang(ko) .VPFeature .details {
+  text-wrap: balance;
+}

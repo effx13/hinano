@@ -1,0 +1,27 @@
+{
+  "name": "hinano playground",
+  "ok": true,
+  "panels": [
+    "Console",
+    "Elements",
+    "Network",
+    "Resources",
+    "Sources",
+    "Performance",
+    "Issues",
+    "Info",
+    "Settings"
+  ],
+  "devices": [
+    {
+      "name": "iPhone",
+      "os": "iOS",
+      "touch": true
+    },
+    {
+      "name": "Pixel",
+      "os": "Android",
+      "touch": true
+    }
+  ]
+}

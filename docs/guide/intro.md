@@ -2,7 +2,7 @@
 
 hinano is an in-page devtools for mobile browsers. Add one script to a page and you get a floating button that opens a panel much like Chrome DevTools: Console, Elements, Network, Resources, Sources, Performance, Issues, Info and Settings, plus optional panels for the frameworks and libraries your app uses.
 
-It is meant for the moments when the real DevTools are out of reach: a bug that only shows up on a customer's iPhone, a page inside an in-app browser, a QA build on an Android tablet, or a quick look at a site you don't control.
+Use it when attaching DevTools is hard: a bug that only reproduces on a customer's iPhone, a page inside an in-app browser, a QA build on an Android tablet, or a quick look at a site you don't manage.
 
 ## Why hinano?
 
@@ -17,7 +17,7 @@ There are already two common ways to debug a page on a phone. hinano does not re
 - **Captures from page start.** Console output, errors and network requests are recorded from the moment the script runs, including what happens before the UI exists.
 - **Framework panels.** React, Vue, Preact, Solid, Svelte, Angular, Redux, TanStack, GraphQL and three.js integrations, and Sensors, Rendering and Animations tools, ship in the same package and load on demand.
 - **Isolation.** The UI lives in a shadow root, keeps its taps and scrolls from bubbling into the page, and adds no styles and only one public global. A dedicated end-to-end suite checks this against a hostile page.
-- **Built for touch.** Large tap targets, inputs that don't trigger iOS zoom, and no accessibility violations in automated audits.
+- **Touch input.** Tap targets are at least 24px, and text inputs don't trigger iOS zoom.
 
 ### Compared with remote debugging
 

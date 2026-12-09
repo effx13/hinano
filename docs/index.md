@@ -13,12 +13,15 @@ hero:
       text: Why hinano?
       link: /guide/intro
     - theme: alt
+      text: Playground
+      link: /playground
+    - theme: alt
       text: GitHub
       link: https://github.com/eFFx/hinano
 
 features:
   - title: Small
-    details: Under 16 kB gzipped runs before your app. The UI and every panel are separate files, loaded only when needed.
+    details: Under 16 kB gzipped runs before your app. The UI and every panel are separate files, loaded only when needed.
   - title: Captures from the first line
     details: Hooks install before your framework loads, so console output, errors, requests and component trees from page startup are all recorded.
   - title: CDP-based

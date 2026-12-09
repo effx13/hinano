@@ -2,15 +2,15 @@
 
 [English](./README.md) | 한국어
 
-hinano는 [eruda](https://github.com/liriliri/eruda)에서 영감을 받은 모바일용 개발자 도구예요. WebView나 iOS Safari처럼 DevTools를 열기 어려운 환경에서도 페이지 안에서 바로 Chrome DevTools 같은 도구를 쓸 수 있어요.
+hinano는 [eruda](https://github.com/liriliri/eruda)에서 영감을 받은 모바일 브라우저용 개발자 도구예요. 페이지 안에서 동작하므로, WebView나 iOS Safari처럼 DevTools를 연결하기 어려운 환경에서도 런타임에 Chrome DevTools 방식으로 디버깅해요.
 
-- **작은 번들 크기**: 앱보다 먼저 실행되는 코드는 gzip 16 kB 이하이고, UI와 패널은 필요할 때만 불러와요.
-- **첫 줄부터 기록**: 프레임워크보다 먼저 훅을 설치해 페이지 초기화 중의 로그, 에러, 요청도 남겨요.
-- **CDP 기반 구조**: 에이전트와 UI가 Chrome DevTools Protocol 형식으로 통신하고, 플러그인으로 패널을 추가할 수 있어요.
-- **페이지 격리와 보안**: 섀도 루트 UI, 원래대로 복원되는 패치, 모든 파일의 SRI 검증, 엄격한 CSP와 Trusted Types 지원.
-- **프레임워크·번들러 지원**: React, Vue, Svelte, Angular, Redux, TanStack 등 플러그인과 Vite, webpack, Next.js 등 8개 번들러 통합.
+- **작은 크기**: 앱보다 먼저 실행되는 코드는 gzip 기준 16 kB 미만. UI와 패널은 필요할 때만 로드
+- **첫 줄부터 기록**: 프레임워크보다 먼저 훅을 설치해서 페이지 시작 시점의 로그, 에러, 요청까지 기록
+- **CDP 기반**: 에이전트와 UI가 Chrome DevTools Protocol 형식으로 통신. 플러그인으로 패널 추가
+- **격리와 보안**: shadow root UI, 정리할 때 복원되는 패치, 모든 파일의 SRI 검증, 엄격한 CSP와 Trusted Types 지원
+- **프레임워크·번들러 지원**: React, Vue, Svelte, Angular, Redux, TanStack 등의 플러그인과 Vite, webpack, Next.js를 포함한 번들러 8종 연동
 
-## 빠르게 시작하기
+## 빠른 시작
 
 **스크립트 태그.** `<head>` 맨 앞에 넣으세요.
 
@@ -18,13 +18,13 @@ hinano는 [eruda](https://github.com/liriliri/eruda)에서 영감을 받은 모�
 <script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js"></script>
 ```
 
-**북마클릿.** 아래 코드를 북마크로 저장해 두면, 내 사이트가 아니어도 어떤 페이지에서든 눌러서 열 수 있어요.
+**북마클릿.** 아래 코드를 북마크로 저장하고, 디버깅할 페이지에서 누르세요. 내가 관리하지 않는 페이지에서도 동작해요.
 
 ```text
 javascript:(function(){if(window.Hinano){Hinano.init().then(function(h){h.show()});return}var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js';s.setAttribute('data-open','true');document.documentElement.appendChild(s)})()
 ```
 
-**npm.** 엔트리 파일에서, 개발 환경에서만 시작하세요.
+**npm.** 엔트리 파일에서 개발 환경일 때만 시작하세요.
 
 ```sh
 npm install -D @hinano/devtools
@@ -36,7 +36,7 @@ import { init } from '@hinano/devtools'
 if (import.meta.env.DEV) init()
 ```
 
-**번들러 플러그인.** Vite, webpack, Rspack, Rsbuild, Rollup, Next.js, Nuxt, Astro를 지원하고, 개발 서버나 watch 모드가 돌 때만 추가돼요.
+**번들러 플러그인.** Vite, webpack, Rspack, Rsbuild, Rollup, Next.js, Nuxt, Astro를 지원해요. 개발 서버나 watch 모드에서만 추가돼요.
 
 ```sh
 npm install -D @hinano/bundler-plugin
@@ -51,7 +51,7 @@ export default defineConfig({
 })
 ```
 
-**프레임워크 컴포넌트.** React, Vue, Svelte, Solid, Preact용 `<HinanoDevtools />`예요. 프로덕션 빌드에서는 빠져요.
+**프레임워크 컴포넌트.** React, Vue, Svelte, Solid, Preact용 `<HinanoDevtools />`. 프로덕션 빌드에서는 제거돼요.
 
 ```tsx
 import { HinanoDevtools } from '@hinano/react'
@@ -66,11 +66,11 @@ export const Root = () => (
 
 ## 문서
 
-iOS 북마크 설정부터 나만의 패널 만들기까지, 나머지 내용은 모두 **[effx.github.io/hinano/ko](https://effx.github.io/hinano/ko/)**에 있어요.
+iOS 북마크 설정부터 패널을 직접 만드는 방법까지, 나머지 내용은 **[effx.github.io/hinano/ko](https://effx.github.io/hinano/ko/)** 에 있어요.
 
 ## 기여하기
 
-버그 제보, 패널 아이디어, 풀 리퀘스트 모두 환영해요. 시작하는 방법은 [CONTRIBUTING-ko_KR.md](./CONTRIBUTING-ko_KR.md)를 참고하세요.
+버그 제보, 패널 아이디어, PR 모두 환영해요. [CONTRIBUTING-ko_KR.md](./CONTRIBUTING-ko_KR.md)를 참고하세요.
 
 ## 라이선스
 

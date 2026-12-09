@@ -2,7 +2,7 @@
 
 English | [한국어](./CONTRIBUTING-ko_KR.md)
 
-Thanks for helping make hinano better. Bug reports, panel ideas and pull requests are all welcome.
+Bug reports, panel ideas and pull requests are welcome.
 
 ## Setup
 
@@ -11,25 +11,70 @@ hinano needs Node.js 24 and pnpm 12.
 ```sh
 pnpm install
 pnpm dev        # build, watch, and serve every example in examples/
-pnpm dev basic  # serve only some examples
+pnpm dev basic  # serve only the named examples
 ```
 
 `pnpm dev` prints a LAN address for each example, so you can open it on a phone on the same network.
 
-## Checks
+## Commands
 
 ```sh
-pnpm check      # format, lint, build, typecheck and unit tests
+pnpm build      # build packages/* and plugins/*, and check the size budgets
+pnpm test       # unit tests (vitest)
+pnpm lint       # oxlint
+pnpm format     # oxfmt
+pnpm typecheck  # tsc in every package
+pnpm check      # format:check, lint, build, typecheck and test
 ```
 
-End-to-end suites live in `examples/*/e2e`. They drive Chrome over CDP against the dev servers, so start `pnpm dev` first, then run one with `node e2e/<file>.mjs` inside the example.
+Work on one package with `pnpm --filter @hinano/<name> <script>`, for example `pnpm --filter @hinano/plugin-network test`. The docs site is `pnpm --filter @hinano/docs dev`.
+
+End-to-end suites live in `examples/*/e2e` and are not part of `pnpm test`. They drive headless Chrome over CDP against the dev servers, so start `pnpm dev <example>` first, then run a suite from the repository root:
+
+```sh
+pnpm dev basic
+node examples/basic/e2e/a11y.mjs
+```
+
+The header comment of each file lists the servers it needs and its flags.
 
 ## Guidelines
 
-- Keep the page clean. hinano runs inside other people's sites: no globals, styles or prototype changes may leak. `examples/isolation` checks this.
-- Keep it small. The scripts are injected at runtime, so every kilobyte counts. `packages/devtools/scripts/size.mjs` enforces budgets, and everything must stay tree-shakeable.
-- Mobile first. Touch targets of at least 24px, inputs of at least 16px so iOS does not zoom, and no axe violations (`examples/basic/e2e/a11y.mjs`).
+- Keep the page clean. hinano runs inside other people's sites: no globals, styles or prototype changes may leak. `examples/isolation/e2e/run.mjs` checks this.
+- Keep it small. The scripts are injected at runtime, so every kilobyte counts. `packages/devtools/scripts/size.mjs` holds the size budgets and the build fails past them. Everything must stay tree-shakeable.
+- Mobile first. Touch targets of at least 24px, text inputs of at least 16px so iOS does not zoom, accessible names on controls, and no axe violations (`examples/basic/e2e/a11y.mjs`).
 - Document exported APIs with JSDoc. Prefer clear names over comments.
+- Keep `docs/` and `docs/ko/` in sync when you change either.
+
+[AGENTS.md](./AGENTS.md) describes the architecture and the code rules in more detail. It is written for coding agents, and is a good overview for people too.
+
+## Plugins belong in the tree
+
+If you build a plugin that other people would find useful (a framework, a state library, a protocol), send a pull request that adds it under `plugins/` instead of publishing it separately. This works like drivers in the Linux kernel: a plugin in the tree is released with the other packages, tested in CI, and updated together with the plugin API when it changes. A plugin maintained elsewhere has to follow those changes by itself.
+
+An in-tree plugin needs:
+
+- A package in `plugins/<id>` named `@hinano/plugin-<id>`. Use an existing optional plugin such as `plugins/redux` as a reference.
+- A `"hinano": { "plugin": { id, name, description, bundle, hook? } }` manifest in its `package.json`, and a `src/register.ts` that calls `registerPlugin`.
+- An entry in the `devDependencies` of `@hinano/devtools`, so the build ships it as a lazy bundle at `dist/plugins/<id>.js` and lists it under Settings › Integrations.
+- A small bundle that doesn't duplicate modules from the shared runtime.
+- Unit tests and a `README.md`.
+- A row in the tables in `docs/guide/plugins.md` and `docs/ko/guide/plugins.md`.
+- A changeset.
+
+External plugins remain supported for private or company-specific needs. [Writing a plugin](https://effx.github.io/hinano/reference/writing-plugins) covers the API for both.
+
+## AI-assisted contributions
+
+Changes written with AI tools are welcome. You are the author, and you are responsible for the change:
+
+- Point your tool at [AGENTS.md](./AGENTS.md). The change must follow it.
+- `pnpm check` passes: format, lint, build (including the size budgets), typecheck and tests.
+- The end-to-end suites that cover the change pass: at minimum `a11y` for UI changes and `isolation` for anything that touches the page.
+- Changes to a published package include a changeset.
+- You have read and understood every line of the diff, and can explain why it is there.
+
+Don't open pull requests with generated code you haven't reviewed, generated walls of text in the description, or unrelated churn such as reformatting and drive-by refactors.
 
 ## Changesets
 
@@ -39,4 +84,11 @@ Every pull request that changes a published package needs a changeset:
 pnpm changeset
 ```
 
-Pick the packages, the bump type and write a one-line summary for the changelog.
+Pick the packages and the bump type, and write a one-line, user-facing summary for the changelog. Private packages (`@hinano/vite-config`, `@hinano/plugin-hello`, the examples and the docs) don't need one.
+
+## Pull requests
+
+- Branch from `main` and keep one topic per pull request.
+- Commit subjects use a type prefix, as in the existing history: `feat:`, `fix:`, `docs:`, `ci:`.
+- Describe what changes and why, and link the issue if there is one.
+- Run `pnpm check` and the relevant end-to-end suites before you ask for review.

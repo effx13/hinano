@@ -9,6 +9,10 @@
     "preview": "vitepress preview"
   },
   "devDependencies": {
+    "@hinano/devtools": "workspace:*",
+    "@hinano/plugin-animations": "workspace:*",
+    "@hinano/plugin-rendering": "workspace:*",
+    "@hinano/plugin-sensors": "workspace:*",
     "vitepress": "^1.6.4"
   }
 }

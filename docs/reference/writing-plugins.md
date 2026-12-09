@@ -207,3 +207,33 @@ See [Security & isolation](../guide/security#content-security-policy) for what h
 - Trusted Types: `trustedScriptUrl`, `trustedHtml`, `trustedScript`
 
 Each export has detailed JSDoc, so your editor shows usage and examples inline.
+
+## Adding your plugin to hinano {#in-tree-plugins}
+
+If your plugin would be useful to other people (a framework, a state library, a protocol), send a pull request that adds it under `plugins/` instead of publishing it separately. hinano treats plugins the way Linux treats drivers: a plugin in the tree is released with the other packages, tested in CI, and updated together with the plugin API when it changes. Plugins that can't be public, such as company-internal ones, can stay outside the repository as before, and everything on this page applies to them as well.
+
+An in-tree plugin needs:
+
+- A package in `plugins/<id>` named `@hinano/plugin-<id>`. Use `plugins/redux` as a reference.
+- A `hinano.plugin` manifest in `package.json`. `bundle` is the path of the standalone script that calls `registerPlugin` (built from `src/register.ts`). `hook` is optional: when that early hook detects its framework, Settings lists the plugin first.
+
+  ```json
+  {
+    "hinano": {
+      "plugin": {
+        "id": "redux",
+        "name": "Redux",
+        "description": "Redux actions, state, diffs and time travel",
+        "bundle": "dist/redux.js",
+        "hook": "redux"
+      }
+    }
+  }
+  ```
+
+- An entry in the `devDependencies` of `@hinano/devtools`. The build copies the bundle to `dist/plugins/<id>.js`, computes its SRI hash and lists it under **Settings › Integrations**.
+- A small bundle. Don't copy modules that `hinano.js` already contains (`@hinano/agent`, `@hinano/protocol`, `@hinano/hooks`) into it; read them from the shared runtime, which `shared: true` in the bundle build config does.
+- Unit tests (`vitest`), a `README.md`, and a row in the tables in `docs/guide/plugins.md` and `docs/ko/guide/plugins.md`.
+- A changeset.
+
+Before you open the pull request, go through the checklist in [CONTRIBUTING](https://github.com/eFFx/hinano/blob/main/CONTRIBUTING.md).

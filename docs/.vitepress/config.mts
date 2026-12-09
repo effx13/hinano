@@ -45,7 +45,6 @@ function sidebar(prefix: string, ko: boolean): DefaultTheme.SidebarItem[] {
           text: t('Security & isolation', '보안과 격리'),
           link: `${prefix}/guide/security`,
         },
-        { text: t('Accessibility', '접근성'), link: `${prefix}/guide/accessibility` },
         { text: 'FAQ', link: `${prefix}/guide/faq` },
       ],
     },
@@ -57,6 +56,7 @@ function nav(prefix: string, ko: boolean): DefaultTheme.NavItem[] {
     { text: ko ? '가이드' : 'Guide', link: `${prefix}/guide/intro` },
     { text: ko ? '패널' : 'Panels', link: `${prefix}/guide/panels` },
     { text: 'API', link: `${prefix}/reference/api` },
+    { text: ko ? '플레이그라운드' : 'Playground', link: `${prefix}/playground` },
     {
       text: 'npm',
       link: 'https://www.npmjs.com/package/@hinano/devtools',
@@ -86,7 +86,7 @@ export default defineConfig({
     root: {
       label: 'English',
       lang: 'en',
-      description: 'Chrome DevTools-like devtools that run inside any page, built for phones.',
+      description: 'In-page devtools for mobile browsers, modeled on Chrome DevTools.',
       themeConfig: {
         nav: nav('', false),
         sidebar: sidebar('', false),
@@ -96,15 +96,16 @@ export default defineConfig({
       label: '한국어',
       lang: 'ko',
       link: '/ko/',
-      description: '어떤 페이지 안에서든 동작하는 모바일 우선 Chrome DevTools 스타일 개발자 도구.',
+      description:
+        '페이지 안에서 동작하는 모바일 브라우저용 개발자 도구. Chrome DevTools와 같은 구성이에요.',
       themeConfig: {
         nav: nav('/ko', true),
         sidebar: sidebar('/ko', true),
-        outline: { label: '이 페이지에서' },
+        outline: { label: '목차' },
         docFooter: { prev: '이전', next: '다음' },
         editLink: {
           pattern: `${repo}/edit/main/docs/:path`,
-          text: 'GitHub에서 이 페이지 수정하기',
+          text: 'GitHub에서 이 페이지 수정',
         },
         lastUpdated: { text: '마지막 수정' },
         returnToTopLabel: '맨 위로',
