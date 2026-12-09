@@ -1,6 +1,6 @@
 {
   "name": "@hinano/plugin-settings",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Settings panel for hinano",
   "keywords": [
     "debug",

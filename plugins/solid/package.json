@@ -1,6 +1,6 @@
 {
   "name": "@hinano/plugin-solid",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Solid devtools for hinano",
   "keywords": [
     "debug",

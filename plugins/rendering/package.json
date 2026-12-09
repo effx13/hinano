@@ -1,6 +1,6 @@
 {
   "name": "@hinano/plugin-rendering",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Rendering panel for hinano",
   "keywords": [
     "debug",

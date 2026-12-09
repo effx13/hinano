@@ -1,6 +1,6 @@
 {
   "name": "@hinano/plugin-tanstack-query",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "TanStack Query devtools for hinano",
   "keywords": [
     "debug",

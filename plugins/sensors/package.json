@@ -1,6 +1,6 @@
 {
   "name": "@hinano/plugin-sensors",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Sensors panel for hinano",
   "keywords": [
     "debug",

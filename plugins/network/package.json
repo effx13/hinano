@@ -1,6 +1,6 @@
 {
   "name": "@hinano/plugin-network",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Network panel for hinano",
   "keywords": [
     "debug",

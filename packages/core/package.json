@@ -1,6 +1,6 @@
 {
   "name": "@hinano/core",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Plugin host for hinano: registry, services and the mobile-first devtools shell",
   "keywords": [
     "debug",

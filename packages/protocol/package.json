@@ -1,6 +1,6 @@
 {
   "name": "@hinano/protocol",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "CDP-style protocol types and transports shared by the hinano agent and frontend",
   "keywords": [
     "debug",

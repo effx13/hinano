@@ -1,6 +1,6 @@
 {
   "name": "@hinano/hooks",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Tiny early hooks that let hinano attach framework devtools after the page has loaded",
   "keywords": [
     "debug",
