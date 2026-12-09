@@ -1,7 +1,26 @@
 import type { CallFrame, StackTrace } from '@hinano/protocol'
 
-const V8_FRAME = /^\s*at (?:(.+?) \()?(.+?):(\d+):(\d+)\)?$/
-const GECKO_FRAME = /^(.*?)@(.+?):(\d+):(\d+)$/
+const POSITION = /:(\d+):(\d+)\)?$/
+
+// Pages control stack strings, so one regex with several lazy groups could backtrack for seconds.
+function parseFrame(line: string): CallFrame | undefined {
+  const position = POSITION.exec(line)
+  if (!position) return undefined
+  const head = line.slice(0, position.index).trim()
+  const isV8 = head.startsWith('at ')
+  const location = isV8 ? head.slice(3) : head
+  const separator = isV8 ? ' (' : '@'
+  const split = location.indexOf(separator)
+  if (!isV8 && (split < 0 || line.endsWith(')'))) return undefined
+  const url = split < 0 ? location : location.slice(split + separator.length)
+  if (!url) return undefined
+  return {
+    functionName: split < 0 ? '' : location.slice(0, split),
+    url,
+    lineNumber: Number(position[1]) - 1,
+    columnNumber: Number(position[2]) - 1,
+  }
+}
 
 /**
  * Parses an `Error.prototype.stack` string into protocol call frames.
@@ -22,14 +41,8 @@ export function parseStack(stack: string | undefined, skip = 0): StackTrace | un
   if (!stack) return undefined
   const callFrames: CallFrame[] = []
   for (const line of stack.split('\n')) {
-    const match = V8_FRAME.exec(line) || GECKO_FRAME.exec(line)
-    if (!match) continue
-    callFrames.push({
-      functionName: match[1] || '',
-      url: match[2] || '',
-      lineNumber: Number(match[3]) - 1,
-      columnNumber: Number(match[4]) - 1,
-    })
+    const frame = parseFrame(line)
+    if (frame) callFrames.push(frame)
   }
   return { callFrames: callFrames.slice(skip) }
 }

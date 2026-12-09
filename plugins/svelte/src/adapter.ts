@@ -81,7 +81,10 @@ const isLegacy = (node: SvelteNode): node is SvelteLegacyComponent => '$$' in no
 
 export function componentName(node: SvelteNode): string {
   if (isLegacy(node)) return node.constructor.name || 'Component'
-  const file = filenameOf(node.function)?.match(/([^/\\]+)\.svelte$/)?.[1]
+  const file = filenameOf(node.function)
+    ?.split(/[/\\]/)
+    .pop()
+    ?.replace(/\.svelte$/, '')
   return file || node.function?.name || 'Component'
 }
 
