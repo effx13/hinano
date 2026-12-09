@@ -9,3 +9,37 @@
 :lang(ko) .VPFeature .details {
   text-wrap: balance;
 }
+
+:root {
+  --hinano-pink: #fa96c8;
+  --hinano-brown: #493632;
+  --vp-c-brand-1: #b8336f;
+  --vp-c-brand-2: #c94a85;
+  --vp-c-brand-3: var(--hinano-pink);
+  --vp-c-brand-soft: rgba(250, 150, 200, 0.16);
+  --vp-button-brand-text: var(--hinano-brown);
+  --vp-button-brand-bg: var(--hinano-pink);
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-hover-text: var(--hinano-brown);
+  --vp-button-brand-hover-bg: #f88abf;
+  --vp-button-brand-hover-border: transparent;
+  --vp-button-brand-active-text: var(--hinano-brown);
+  --vp-button-brand-active-bg: #f57fb9;
+  --vp-button-brand-active-border: transparent;
+  --vp-home-hero-name-color: var(--vp-c-brand-1);
+}
+
+.dark {
+  --vp-c-brand-1: var(--hinano-pink);
+  --vp-c-brand-2: #f88abf;
+  --vp-c-brand-soft: rgba(250, 150, 200, 0.14);
+}
+
+.VPHero .image-bg {
+  background-image: linear-gradient(
+    -45deg,
+    rgba(250, 150, 200, 0.5) 50%,
+    rgba(73, 54, 50, 0.35) 50%
+  );
+  filter: blur(68px);
+}

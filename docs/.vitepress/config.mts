@@ -2,6 +2,11 @@ import { defineConfig } from 'vitepress'
 import type { DefaultTheme } from 'vitepress'
 
 const repo = 'https://github.com/eFFx/hinano'
+const site = 'https://effx.github.io/hinano/'
+const tagline = {
+  en: 'In-page DevTools for the mobile web',
+  ko: '모바일 웹을 위한 인페이지 개발자 도구',
+}
 
 function sidebar(prefix: string, ko: boolean): DefaultTheme.SidebarItem[] {
   const t = (en: string, kr: string) => (ko ? kr : en)
@@ -66,27 +71,72 @@ function nav(prefix: string, ko: boolean): DefaultTheme.NavItem[] {
 
 export default defineConfig({
   base: '/hinano/',
-  title: 'hinano',
+  title: 'Hinano',
+  titleTemplate: ':title | Hinano',
   cleanUrls: true,
   lastUpdated: true,
+  sitemap: { hostname: site },
   head: [
-    ['meta', { name: 'theme-color', content: '#e05a8a' }],
-    ['meta', { property: 'og:title', content: 'hinano' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/hinano/logo.svg' }],
+    ['link', { rel: 'apple-touch-icon', href: '/hinano/apple-touch-icon.png' }],
+    ['meta', { name: 'theme-color', content: '#fa96c8' }],
+    ['meta', { name: 'author', content: 'hinano contributors' }],
+    [
+      'meta',
+      {
+        name: 'keywords',
+        content:
+          'devtools, mobile, debugging, console, eruda, webview, ios safari, chrome devtools, in-app browser',
+      },
+    ],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:site_name', content: 'Hinano' }],
+    ['meta', { property: 'og:image', content: `${site}og.png` }],
+    ['meta', { property: 'og:image:width', content: '1200' }],
+    ['meta', { property: 'og:image:height', content: '630' }],
+    ['meta', { property: 'og:image:alt', content: `Hinano — ${tagline.en}` }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ['meta', { name: 'twitter:image', content: `${site}og.png` }],
   ],
+  transformHead({ pageData, siteData }) {
+    const ko = pageData.relativePath.startsWith('ko/')
+    const path = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
+    const url = `${site}${path}`
+    const home = pageData.frontmatter.layout === 'home'
+    const title = home ? `Hinano — ${ko ? tagline.ko : tagline.en}` : `${pageData.title} | Hinano`
+    const description =
+      pageData.description || siteData.locales[ko ? 'ko' : 'root']?.description || ''
+    const alternate = path.replace(/^ko\//, '')
+    return [
+      ['link', { rel: 'canonical', href: url }],
+      ['link', { rel: 'alternate', hreflang: 'en', href: `${site}${alternate}` }],
+      ['link', { rel: 'alternate', hreflang: 'ko', href: `${site}ko/${alternate}` }],
+      ['link', { rel: 'alternate', hreflang: 'x-default', href: `${site}${alternate}` }],
+      ['meta', { property: 'og:title', content: title }],
+      ['meta', { property: 'og:description', content: description }],
+      ['meta', { property: 'og:url', content: url }],
+      ['meta', { property: 'og:locale', content: ko ? 'ko_KR' : 'en_US' }],
+      ['meta', { name: 'twitter:title', content: title }],
+      ['meta', { name: 'twitter:description', content: description }],
+    ]
+  },
   themeConfig: {
+    logo: '/logo.svg',
     socialLinks: [{ icon: 'github', link: repo }],
     search: { provider: 'local' },
     editLink: { pattern: `${repo}/edit/main/docs/:path` },
     footer: {
       message: 'Released under the MIT License.',
-      copyright: 'Copyright © 2026 hinano contributors',
+      copyright: 'Copyright © 2026 Hinano contributors',
     },
   },
   locales: {
     root: {
       label: 'English',
       lang: 'en',
-      description: 'In-page devtools for mobile browsers, modeled on Chrome DevTools.',
+      title: 'Hinano',
+      description:
+        'In-page DevTools for the mobile web. Console, Elements, Network and more inside WebViews, in-app browsers and iOS Safari, inspired by eruda.',
       themeConfig: {
         nav: nav('', false),
         sidebar: sidebar('', false),
@@ -96,8 +146,9 @@ export default defineConfig({
       label: '한국어',
       lang: 'ko',
       link: '/ko/',
+      title: 'Hinano',
       description:
-        '페이지 안에서 동작하는 모바일 브라우저용 개발자 도구. Chrome DevTools와 같은 구성이에요.',
+        '모바일 웹을 위한 인페이지 개발자 도구. WebView, 인앱 브라우저, iOS Safari에서 Console, Elements, Network 등을 쓸 수 있어요. eruda에서 영감을 받았어요.',
       themeConfig: {
         nav: nav('/ko', true),
         sidebar: sidebar('/ko', true),

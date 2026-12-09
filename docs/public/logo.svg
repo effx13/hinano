@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <title>hinano devtools</title>
+  <defs>
+    <clipPath id="split"><rect x="8" y="8" width="112" height="112" rx="32"/></clipPath>
+  </defs>
+  <g clip-path="url(#split)">
+    <path fill="#FA96C8" d="M8 8h56v112H8z"/>
+    <path fill="#493632" d="M64 8h56v112H64z"/>
+    <path d="M91 30c-7-4-17-3-23 3-6 6-8 14-5 21L34 83a10 10 0 0 0 14 14l29-29c7 3 15 1 21-5 6-6 7-16 3-23L87 54l-10-10 14-14Z" fill="#FFF5F8" stroke="#493632" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="41" cy="90" r="3.5" fill="#FA96C8"/>
+    <path d="M37 41C18 21 17 47 37 41Zm0 0C53 20 59 43 37 41Z" fill="#493632" stroke="#493632" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="m37 42-10 15 10-5 4 8 1-17" fill="#493632" stroke="#493632" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="37" cy="41" r="4" fill="#FFF5F8"/>
+  </g>
+</svg>

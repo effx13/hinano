@@ -1,16 +1,21 @@
 ---
 layout: home
+title: Hinano
+titleTemplate: ':title — In-page DevTools for the mobile web'
 
 hero:
-  name: hinano
-  text: In-page devtools for mobile
+  name: Hinano
+  text: In-page DevTools for the mobile web
   tagline: Inspired by eruda. Chrome DevTools-style tools at runtime in WebViews and iOS Safari.
+  image:
+    src: /logo.svg
+    alt: Hinano
   actions:
     - theme: brand
       text: Get started
       link: /guide/installation
     - theme: alt
-      text: Why hinano?
+      text: Why Hinano?
       link: /guide/intro
     - theme: alt
       text: Playground

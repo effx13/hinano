@@ -1,16 +1,21 @@
 ---
 layout: home
+title: Hinano
+titleTemplate: ':title — 모바일 웹을 위한 인페이지 개발자 도구'
 
 hero:
-  name: hinano
-  text: 모바일용 인페이지 개발자 도구
+  name: Hinano
+  text: 모바일 웹을 위한 인페이지 개발자 도구
   tagline: eruda에서 영감을 받았어요. WebView와 iOS Safari에서도 런타임에 Chrome DevTools 방식으로 디버깅해요.
+  image:
+    src: /logo.svg
+    alt: Hinano
   actions:
     - theme: brand
       text: 시작하기
       link: /ko/guide/installation
     - theme: alt
-      text: 왜 hinano인가요?
+      text: 왜 Hinano인가요?
       link: /ko/guide/intro
     - theme: alt
       text: 플레이그라운드
