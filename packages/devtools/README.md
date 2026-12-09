@@ -4,10 +4,11 @@ English | [한국어](https://github.com/eFFx/hinano/blob/main/README-ko_KR.md)
 
 hinano is a devtools for mobile browsers, inspired by [eruda](https://github.com/liriliri/eruda). It runs inside the page, so you get Chrome DevTools-style tools at runtime in places where DevTools are hard to reach, like WebViews and iOS Safari.
 
-- Console, Elements, Network, Resources, Sources, Performance and Issues panels
-- Talks to the page in the Chrome DevTools Protocol (CDP) format, and plugins can add panels
-- Under 16 kB gzipped runs up front; the rest loads when needed
-- Plugins for React, Vue, Svelte, Solid, Preact, Angular, Redux, TanStack and more
+- **Small**: under 16 kB gzipped runs before your app; the UI and panels load only when needed.
+- **Captures from the first line**: hooks install before your framework, so logs, errors and requests from startup are kept.
+- **CDP-based**: the agent and UI talk in the Chrome DevTools Protocol format, and plugins can add panels.
+- **Isolated and secure**: shadow-root UI, patches restored on cleanup, SRI on every file, strict CSP and Trusted Types support.
+- **Framework and bundler support**: plugins for React, Vue, Svelte, Angular, Redux, TanStack and more, and integrations for 8 bundlers including Vite, webpack and Next.js.
 
 ## Quick start
 

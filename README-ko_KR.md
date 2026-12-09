@@ -4,10 +4,11 @@
 
 hinano는 [eruda](https://github.com/liriliri/eruda)에서 영감을 받은 모바일용 개발자 도구예요. WebView나 iOS Safari처럼 DevTools를 열기 어려운 환경에서도 페이지 안에서 바로 Chrome DevTools 같은 도구를 쓸 수 있어요.
 
-- Console, Elements, Network, Resources, Sources, Performance, Issues 패널
-- Chrome DevTools Protocol(CDP) 형식으로 페이지와 통신하고, 플러그인으로 패널을 추가할 수 있어요
-- 먼저 실행되는 코드는 gzip 16 kB 이하이고, 나머지는 필요할 때 불러와요
-- React, Vue, Svelte, Solid, Preact, Angular, Redux, TanStack 등 프레임워크 플러그인
+- **작은 번들 크기**: 앱보다 먼저 실행되는 코드는 gzip 16 kB 이하이고, UI와 패널은 필요할 때만 불러와요.
+- **첫 줄부터 기록**: 프레임워크보다 먼저 훅을 설치해 페이지 초기화 중의 로그, 에러, 요청도 남겨요.
+- **CDP 기반 구조**: 에이전트와 UI가 Chrome DevTools Protocol 형식으로 통신하고, 플러그인으로 패널을 추가할 수 있어요.
+- **페이지 격리와 보안**: 섀도 루트 UI, 원래대로 복원되는 패치, 모든 파일의 SRI 검증, 엄격한 CSP와 Trusted Types 지원.
+- **프레임워크·번들러 지원**: React, Vue, Svelte, Angular, Redux, TanStack 등 플러그인과 Vite, webpack, Next.js 등 8개 번들러 통합.
 
 ## 빠르게 시작하기
 

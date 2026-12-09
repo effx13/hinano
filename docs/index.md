@@ -3,8 +3,8 @@ layout: home
 
 hero:
   name: hinano
-  text: DevTools that live in the page
-  tagline: Console, Elements, Network and more, inside any page on any phone. Feels like Chrome DevTools, built for a thumb.
+  text: In-page devtools for mobile
+  tagline: Inspired by eruda. Chrome DevTools-style tools at runtime in WebViews and iOS Safari.
   actions:
     - theme: brand
       text: Get started
@@ -17,16 +17,16 @@ hero:
       link: https://github.com/eFFx/hinano
 
 features:
-  - title: Chrome DevTools, on your phone
-    details: Console with object trees and autocomplete, a live DOM tree with styles and box model, a Network panel with timing and replay, plus storage, sources, Web Vitals, page issues and device info.
-  - title: Small and lazy
-    details: Under 16 kB gzipped runs before your app to capture logs and requests. The UI loads when hinano starts, and each panel the first time you open it.
+  - title: Small
+    details: Under 16 kB gzipped runs before your app. The UI and every panel are separate files, loaded only when needed.
   - title: Captures from the first line
-    details: Console output, errors and requests are recorded from the moment the script runs, so nothing from page startup is lost.
-  - title: Framework aware
-    details: Optional panels for React, Vue, Preact, Solid, Svelte, Angular, Redux, TanStack Query and Router, GraphQL and three.js, plus Sensors, Rendering and Animations tools, enabled from Settings.
-  - title: Never touches your page
-    details: The UI lives in a shadow root, its taps and scrolls don't bubble into your listeners, and your styles and globals are left alone. Works under a strict CSP with a nonce.
-  - title: Load it any way you like
-    details: A script tag, a bookmarklet on any site, an npm import, a bundler plugin for Vite, webpack, Next.js and friends, or a drop-in component.
+    details: Hooks install before your framework loads, so console output, errors, requests and component trees from page startup are all recorded.
+  - title: CDP-based
+    details: An in-page agent and the UI talk in the Chrome DevTools Protocol format. Plugins add panels on the same protocol through a versioned API.
+  - title: Isolated
+    details: The UI runs in a shadow root. Patched native APIs keep their name, length and toString and are restored on cleanup. The only public global is Hinano.
+  - title: Secure
+    details: Every lazily loaded file is verified with Subresource Integrity. Works under a strict nonce-based CSP and Trusted Types.
+  - title: Framework and bundler support
+    details: Plugins for React, Vue, Svelte, Solid, Preact, Angular, Redux, TanStack, GraphQL and three.js, and integrations for Vite, webpack, Rspack, Rsbuild, Rollup, Next.js, Nuxt and Astro.
 ---
