@@ -31,13 +31,19 @@ jobs:
       - run: pnpm check
         env:
           TURBO_CONCURRENCY: 2 # each task is a vitest run with its own workers
-      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+      - id: changesets
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           version-script: pnpm changeset:version
           publish-script: pnpm changeset:publish
           commit-message: 'chore: version packages'
           pr-title: 'chore: version packages'
+          create-github-releases: false # one release for all packages instead
         env:
           # Only for the first release of a package. Without it, scripts/publish.mjs publishes through OIDC.
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
+      - if: steps.changesets.outputs.has-changesets == 'false'
+        run: node scripts/github-release.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
