@@ -3,7 +3,7 @@
 // Packages are packed with pnpm, which resolves the `workspace:` and `catalog:` ranges, and published
 // with the npm CLI, which authenticates through trusted publishing (OIDC) and attaches provenance.
 // Set NPM_TOKEN to publish with a token instead, as the first release of a new package needs.
-// `changeset tag` then creates the git tags, and reports them to changesets/action.
+// scripts/github-release.mjs then creates one tag and GitHub release for all of them.
 import { spawnSync } from 'node:child_process'
 import { globSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -91,6 +91,5 @@ console.log(`${published} ${dryRun ? 'would be published' : 'published'}, ${fail
 if (failed > 0) process.exit(1)
 if (dryRun) process.exit(0)
 
-// Tags every version that has no tag yet and writes them to CHANGESETS_OUTPUT for changesets/action.
-const tagged = spawn('pnpm', ['exec', 'changeset', 'tag'], { stdio: 'inherit' })
-process.exit(tagged.status ?? 1)
+// changesets/action expects this file. No tags in it: the packages share one, made with the release.
+if (process.env.CHANGESETS_OUTPUT) writeFileSync(process.env.CHANGESETS_OUTPUT, '')
