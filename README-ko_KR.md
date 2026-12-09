@@ -2,7 +2,7 @@
 
 # Hinano &middot; [![npm](https://img.shields.io/npm/v/@hinano/devtools?logo=npm)](https://www.npmjs.com/package/@hinano/devtools) [![CI](https://github.com/eFFx/hinano/actions/workflows/ci.yml/badge.svg)](https://github.com/eFFx/hinano/actions/workflows/ci.yml) [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE) [![bundle size](https://img.shields.io/bundlejs/size/@hinano/devtools)](https://bundlejs.com/?q=@hinano/devtools) [![jsDelivr](https://data.jsdelivr.com/v1/package/npm/@hinano/devtools/badge)](https://www.jsdelivr.com/package/npm/@hinano/devtools)
 
-[English](./README.md) | 한국어
+[English](./README.md) | 한국어 | [日本語](./README-ja_JP.md)
 
 hinano는 [eruda](https://github.com/liriliri/eruda)에서 영감을 받은 모바일 브라우저용 개발자 도구예요. 페이지 안에서 동작하므로, WebView나 iOS Safari처럼 DevTools를 연결하기 어려운 환경에서도 런타임에 Chrome DevTools 방식으로 디버깅해요.
 

@@ -188,8 +188,103 @@ const ko: typeof en = {
   done: '완료',
 }
 
+const ja: typeof en = {
+  title: 'プレイグラウンド',
+  lead: 'このページでは Hinano が動作しています。フローティングボタンをタップするか、カードからパネルを開き、ボタンを押してパネルに表示する内容を作ってみてください。',
+  open: 'DevTools を開く',
+  loading: 'Hinano を読み込み中…',
+  openPanel: '{panel} を開く',
+  output: '結果',
+  cards: {
+    console: {
+      title: 'Console',
+      hint: '値を出力して Console で展開してみてください。2 種類のエラーではスタックトレースもたどれます。',
+    },
+    network: {
+      title: 'Network',
+      hint: 'すべてのリクエストが Network に表示されます。静的サイトのため、POST は 404 または 405 で返ります。',
+    },
+    elements: {
+      title: 'Elements',
+      hint: '下のツリーを変更すると Elements にすぐ反映されます。Elements 側で直接編集することもできます。',
+    },
+    resources: {
+      title: 'Resources',
+      hint: 'ストレージに書き込んでから Resources で確認してください。キーは hinano-playground で始まります。',
+    },
+    performance: {
+      title: 'Performance & Issues',
+      hint: 'ロングタスクとレイアウトシフトは Performance に、壊れた画像は Issues に表示されます。',
+    },
+    motion: {
+      title: 'Animations & Rendering',
+      hint: 'Animations でアニメーションをスクラブできます。Rendering でカラースキームやモーション軽減をエミュレートすると、下の値が切り替わります。',
+    },
+    sensors: {
+      title: 'Sensors',
+      hint: 'Sensors で位置情報や端末の向きを上書きしてから、ここでもう一度読み取ってみてください。',
+    },
+  },
+  actions: {
+    primitives: '文字列・数値',
+    object: 'オブジェクト・配列',
+    collections: 'Map・Set',
+    instance: 'クラスインスタンス',
+    node: 'DOM ノード',
+    table: 'console.table',
+    warn: 'console.warn',
+    error: 'console.error',
+    group: 'console.group',
+    styled: '%c スタイル付きログ',
+    time: 'console.time',
+    throwError: '未捕捉のエラーを投げる',
+    reject: '未処理の Promise 拒否',
+    fetchJson: 'fetch JSON',
+    post: 'POST JSON',
+    xhr: 'XHR',
+    missing: '存在しないファイル (404)',
+    large: '大きなレスポンス',
+    abort: 'リクエストを中断',
+    image: '画像を読み込む',
+    addNode: 'ノードを追加',
+    removeNode: 'ノードを削除',
+    editText: 'テキストを変更',
+    toggleClass: 'クラスを切り替え',
+    recolor: 'インラインスタイルを変更',
+    setLocal: 'localStorage に保存',
+    removeLocal: 'localStorage から削除',
+    setSession: 'sessionStorage に保存',
+    removeSession: 'sessionStorage から削除',
+    setCookie: 'Cookie を設定',
+    clearCookie: 'Cookie を削除',
+    addRecord: 'IndexedDB にレコードを追加',
+    deleteDb: 'IndexedDB データベースを削除',
+    block: 'メインスレッドを 300 ms ブロック',
+    shift: 'レイアウトシフト',
+    brokenImage: '壊れた画像を読み込む',
+    animate: 'Web Animation を実行',
+    locate: '現在地を取得',
+    orientation: '端末の向きを読み取る',
+  },
+  sandbox: 'サンドボックス',
+  node: 'ノード',
+  edited: '編集済み',
+  inlineBox: 'インラインスタイルのボックス',
+  shiftBanner: 'このブロックは遅れて表示され、下のコンテンツを押し下げました。',
+  loadedImage: 'プレイグラウンドが読み込んだ画像',
+  brokenImage: '壊れた画像',
+  location: '位置情報',
+  orientation: '向き',
+  idle: 'まだ読み取っていません',
+  waiting: '待機中…',
+  listening: 'イベントを待機中…',
+  unsupported: 'このブラウザでは対応していません',
+  denied: '権限が拒否されました',
+  done: '完了',
+}
+
 export type PlaygroundMessages = typeof en
 export type ActionKey = keyof PlaygroundMessages['actions']
 export type CardKey = keyof PlaygroundMessages['cards']
 
-export const messages = { en, ko }
+export const messages = { en, ko, ja }

@@ -21,7 +21,7 @@ pnpm workspace (`pnpm-workspace.yaml`), Turborepo for tasks, Node 24 (`.nvmrc`),
   - `vite-config`: private shared Vite config (`library`, `bundle`, `sharedRuntimeProvider`).
 - `plugins/`: one package per panel, `@hinano/plugin-<id>`. Built-in panels (console, elements, network, resources, sources, performance, issues, info, settings) are dependencies of `@hinano/devtools`; optional ones (react, vue, preact, solid, svelte, angular, redux, tanstack-query, tanstack-router, graphql, three, sensors, rendering, animations) are devDependencies and ship as lazy bundles. `plugins/hello` is the private example plugin.
 - `examples/`: Vite demo apps used for manual testing and end-to-end suites (`examples/*/e2e`). `examples/bundlers/*` are real fixtures for each bundler integration.
-- `docs/`: VitePress site (`@hinano/docs`), English at the root and Korean under `docs/ko/`. Keep both languages in sync.
+- `docs/`: VitePress site (`@hinano/docs`), English at the root, Korean under `docs/ko/` and Japanese under `docs/ja/`. Keep all three languages in sync.
 
 ## Commands
 
@@ -79,4 +79,4 @@ Releases use Changesets. Any change to a published package needs a changeset: ru
 1. `pnpm check` passes.
 2. Size budgets pass (`pnpm build` runs them).
 3. Relevant e2e suites pass, at minimum `a11y` and `isolation` for UI or page-facing changes.
-4. Public API changes have JSDoc, docs updates in both `docs/` and `docs/ko/`, and a changeset.
+4. Public API changes have JSDoc, docs updates in `docs/`, `docs/ko/` and `docs/ja/`, and a changeset.

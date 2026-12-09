@@ -44,7 +44,7 @@ node examples/basic/e2e/a11y.mjs
 - 작게 유지해요. 스크립트를 런타임에 주입하므로 1 kB도 중요해요. 크기 예산은 `packages/devtools/scripts/size.mjs`에 있고, 넘으면 빌드가 실패해요. 모든 코드는 트리 셰이킹이 가능해야 해요.
 - 모바일 우선. 터치 영역은 24px 이상, 텍스트 입력창은 iOS가 확대하지 않도록 16px 이상, 컨트롤에는 접근 가능한 이름, axe 위반은 0건(`examples/basic/e2e/a11y.mjs`).
 - export하는 API에는 JSDoc을 작성해요. 주석보다 명확한 이름을 우선해요.
-- `docs/`와 `docs/ko/` 중 한쪽을 수정하면 다른 쪽도 맞춰요.
+- `docs/`, `docs/ko/`, `docs/ja/` 중 하나를 수정하면 나머지도 맞춰요.
 
 아키텍처와 코드 규칙은 [AGENTS.md](./AGENTS.md)에 더 자세히 있어요. 코딩 에이전트용 문서지만 사람이 읽기에도 좋은 개요예요.
 
@@ -59,7 +59,7 @@ node examples/basic/e2e/a11y.mjs
 - `@hinano/devtools`의 `devDependencies`에 추가. 빌드가 `dist/plugins/<id>.js` 지연 번들로 포함하고 Settings › Integrations에 표시해요.
 - 공유 런타임의 모듈을 중복해서 담지 않은 작은 번들
 - 단위 테스트와 `README.md`
-- `docs/guide/plugins.md`와 `docs/ko/guide/plugins.md` 표의 항목
+- `docs/guide/plugins.md`, `docs/ko/guide/plugins.md`, `docs/ja/guide/plugins.md` 표의 항목
 - changeset
 
 사내 전용처럼 공개할 수 없는 플러그인은 저장소 밖에서 만들어 쓰면 돼요. 두 경우 모두 API는 [플러그인 만들기](https://effx.github.io/hinano/ko/reference/writing-plugins)에 있고, 매니페스트 예시는 [기여하기](https://effx.github.io/hinano/ko/guide/contributing#in-tree-plugins)에 있어요.

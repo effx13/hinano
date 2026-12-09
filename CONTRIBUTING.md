@@ -44,7 +44,7 @@ The header comment of each file lists the servers it needs and its flags.
 - Keep it small. The scripts are injected at runtime, so every kilobyte counts. `packages/devtools/scripts/size.mjs` holds the size budgets and the build fails past them. Everything must stay tree-shakeable.
 - Mobile first. Touch targets of at least 24px, text inputs of at least 16px so iOS does not zoom, accessible names on controls, and no axe violations (`examples/basic/e2e/a11y.mjs`).
 - Document exported APIs with JSDoc. Prefer clear names over comments.
-- Keep `docs/` and `docs/ko/` in sync when you change either.
+- Keep `docs/`, `docs/ko/` and `docs/ja/` in sync when you change any of them.
 
 [AGENTS.md](./AGENTS.md) describes the architecture and the code rules in more detail. It is written for coding agents, and is a good overview for people too.
 
@@ -59,7 +59,7 @@ A plugin in `plugins/` needs:
 - An entry in the `devDependencies` of `@hinano/devtools`, so the build ships it as a lazy bundle at `dist/plugins/<id>.js` and lists it under Settings › Integrations.
 - A small bundle that doesn't duplicate modules from the shared runtime.
 - Unit tests and a `README.md`.
-- A row in the tables in `docs/guide/plugins.md` and `docs/ko/guide/plugins.md`.
+- A row in the tables in `docs/guide/plugins.md`, `docs/ko/guide/plugins.md` and `docs/ja/guide/plugins.md`.
 - A changeset.
 
 Plugins that can't be public, such as company-internal ones, can stay outside the repository. [Writing a plugin](https://effx.github.io/hinano/reference/writing-plugins) covers the API for both, and [Contributing](https://effx.github.io/hinano/guide/contributing#in-tree-plugins) shows the manifest in detail.

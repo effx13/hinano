@@ -3,67 +3,99 @@ import type { DefaultTheme } from 'vitepress'
 
 const repo = 'https://github.com/eFFx/hinano'
 const site = 'https://effx.github.io/hinano/'
-const tagline = {
+type Locale = 'en' | 'ko' | 'ja'
+
+const tagline: Record<Locale, string> = {
   en: 'In-page DevTools for the mobile web',
   ko: '모바일 웹을 위한 인페이지 개발자 도구',
+  ja: 'モバイルウェブのためのインページ DevTools',
+}
+const ogLocale: Record<Locale, string> = { en: 'en_US', ko: 'ko_KR', ja: 'ja_JP' }
+
+function localeOf(relativePath: string): Locale {
+  if (relativePath.startsWith('ko/')) return 'ko'
+  if (relativePath.startsWith('ja/')) return 'ja'
+  return 'en'
 }
 
-function sidebar(prefix: string, ko: boolean): DefaultTheme.SidebarItem[] {
-  const t = (en: string, kr: string) => (ko ? kr : en)
+function sidebar(prefix: string, locale: Locale): DefaultTheme.SidebarItem[] {
+  const t = (en: string, ko: string, ja: string) => ({ en, ko, ja })[locale]
   return [
     {
-      text: t('Guide', '가이드'),
+      text: t('Guide', '가이드', 'ガイド'),
       items: [
-        { text: t('Introduction', '소개'), link: `${prefix}/guide/intro` },
-        { text: t('Installation', '설치'), link: `${prefix}/guide/installation` },
-        { text: t('Browser support', '브라우저 지원'), link: `${prefix}/guide/browser-support` },
-        { text: t('Script tag (CDN)', '스크립트 태그 (CDN)'), link: `${prefix}/guide/script-tag` },
-        { text: t('Bookmarklet', '북마클릿'), link: `${prefix}/guide/bookmarklet` },
-        { text: t('npm package', 'npm 패키지'), link: `${prefix}/guide/npm` },
-        { text: t('Bundler plugin', '번들러 플러그인'), link: `${prefix}/guide/bundlers` },
+        { text: t('Introduction', '소개', 'はじめに'), link: `${prefix}/guide/intro` },
+        { text: t('Installation', '설치', 'インストール'), link: `${prefix}/guide/installation` },
         {
-          text: t('Framework components', '프레임워크 컴포넌트'),
+          text: t('Browser support', '브라우저 지원', 'ブラウザサポート'),
+          link: `${prefix}/guide/browser-support`,
+        },
+        {
+          text: t('Script tag (CDN)', '스크립트 태그 (CDN)', 'script タグ (CDN)'),
+          link: `${prefix}/guide/script-tag`,
+        },
+        {
+          text: t('Bookmarklet', '북마클릿', 'ブックマークレット'),
+          link: `${prefix}/guide/bookmarklet`,
+        },
+        { text: t('npm package', 'npm 패키지', 'npm パッケージ'), link: `${prefix}/guide/npm` },
+        {
+          text: t('Bundler plugin', '번들러 플러그인', 'バンドラープラグイン'),
+          link: `${prefix}/guide/bundlers`,
+        },
+        {
+          text: t('Framework components', '프레임워크 컴포넌트', 'フレームワークコンポーネント'),
           link: `${prefix}/guide/frameworks`,
         },
       ],
     },
     {
-      text: t('Panels', '패널'),
+      text: t('Panels', '패널', 'パネル'),
       items: [
-        { text: t('Built-in panels', '기본 패널'), link: `${prefix}/guide/panels` },
-        { text: t('Optional plugins', '추가 플러그인'), link: `${prefix}/guide/plugins` },
+        {
+          text: t('Built-in panels', '기본 패널', '組み込みパネル'),
+          link: `${prefix}/guide/panels`,
+        },
+        {
+          text: t('Optional plugins', '추가 플러그인', 'オプションプラグイン'),
+          link: `${prefix}/guide/plugins`,
+        },
       ],
     },
     {
-      text: t('Reference', '레퍼런스'),
+      text: t('Reference', '레퍼런스', 'リファレンス'),
       items: [
-        { text: t('API', 'API'), link: `${prefix}/reference/api` },
+        { text: 'API', link: `${prefix}/reference/api` },
         {
-          text: t('Writing a plugin', '플러그인 만들기'),
+          text: t('Writing a plugin', '플러그인 만들기', 'プラグインを作る'),
           link: `${prefix}/reference/writing-plugins`,
         },
       ],
     },
     {
-      text: t('More', '더 보기'),
+      text: t('More', '더 보기', 'その他'),
       items: [
         {
-          text: t('Security & isolation', '보안과 격리'),
+          text: t('Security & isolation', '보안과 격리', 'セキュリティと分離'),
           link: `${prefix}/guide/security`,
         },
         { text: 'FAQ', link: `${prefix}/guide/faq` },
-        { text: t('Contributing', '기여하기'), link: `${prefix}/guide/contributing` },
+        {
+          text: t('Contributing', '기여하기', 'コントリビューション'),
+          link: `${prefix}/guide/contributing`,
+        },
       ],
     },
   ]
 }
 
-function nav(prefix: string, ko: boolean): DefaultTheme.NavItem[] {
+function nav(prefix: string, locale: Locale): DefaultTheme.NavItem[] {
+  const t = (en: string, ko: string, ja: string) => ({ en, ko, ja })[locale]
   return [
-    { text: ko ? '가이드' : 'Guide', link: `${prefix}/guide/intro` },
-    { text: ko ? '패널' : 'Panels', link: `${prefix}/guide/panels` },
+    { text: t('Guide', '가이드', 'ガイド'), link: `${prefix}/guide/intro` },
+    { text: t('Panels', '패널', 'パネル'), link: `${prefix}/guide/panels` },
     { text: 'API', link: `${prefix}/reference/api` },
-    { text: ko ? '플레이그라운드' : 'Playground', link: `${prefix}/playground` },
+    { text: t('Playground', '플레이그라운드', 'プレイグラウンド'), link: `${prefix}/playground` },
     {
       text: 'npm',
       link: 'https://www.npmjs.com/package/@hinano/devtools',
@@ -101,23 +133,24 @@ export default defineConfig({
     ['meta', { name: 'twitter:image', content: `${site}og.png` }],
   ],
   transformHead({ pageData, siteData }) {
-    const ko = pageData.relativePath.startsWith('ko/')
+    const locale = localeOf(pageData.relativePath)
     const path = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
     const url = `${site}${path}`
     const home = pageData.frontmatter.layout === 'home'
-    const title = home ? `Hinano — ${ko ? tagline.ko : tagline.en}` : `${pageData.title} | Hinano`
+    const title = home ? `Hinano — ${tagline[locale]}` : `${pageData.title} | Hinano`
     const description =
-      pageData.description || siteData.locales[ko ? 'ko' : 'root']?.description || ''
-    const alternate = path.replace(/^ko\//, '')
+      pageData.description || siteData.locales[locale === 'en' ? 'root' : locale]?.description || ''
+    const alternate = path.replace(/^(ko|ja)\//, '')
     return [
       ['link', { rel: 'canonical', href: url }],
       ['link', { rel: 'alternate', hreflang: 'en', href: `${site}${alternate}` }],
       ['link', { rel: 'alternate', hreflang: 'ko', href: `${site}ko/${alternate}` }],
+      ['link', { rel: 'alternate', hreflang: 'ja', href: `${site}ja/${alternate}` }],
       ['link', { rel: 'alternate', hreflang: 'x-default', href: `${site}${alternate}` }],
       ['meta', { property: 'og:title', content: title }],
       ['meta', { property: 'og:description', content: description }],
       ['meta', { property: 'og:url', content: url }],
-      ['meta', { property: 'og:locale', content: ko ? 'ko_KR' : 'en_US' }],
+      ['meta', { property: 'og:locale', content: ogLocale[locale] }],
       ['meta', { name: 'twitter:title', content: title }],
       ['meta', { name: 'twitter:description', content: description }],
     ]
@@ -140,8 +173,8 @@ export default defineConfig({
       description:
         'In-page DevTools for the mobile web. Console, Elements, Network and more inside WebViews, in-app browsers and iOS Safari, inspired by eruda.',
       themeConfig: {
-        nav: nav('', false),
-        sidebar: sidebar('', false),
+        nav: nav('', 'en'),
+        sidebar: sidebar('', 'en'),
       },
     },
     ko: {
@@ -152,8 +185,8 @@ export default defineConfig({
       description:
         '모바일 웹을 위한 인페이지 개발자 도구. WebView, 인앱 브라우저, iOS Safari에서 Console, Elements, Network 등을 쓸 수 있어요. eruda에서 영감을 받았어요.',
       themeConfig: {
-        nav: nav('/ko', true),
-        sidebar: sidebar('/ko', true),
+        nav: nav('/ko', 'ko'),
+        sidebar: sidebar('/ko', 'ko'),
         outline: { label: '목차' },
         docFooter: { prev: '이전', next: '다음' },
         editLink: {
@@ -165,6 +198,38 @@ export default defineConfig({
         sidebarMenuLabel: '메뉴',
         darkModeSwitchLabel: '다크 모드',
         langMenuLabel: '언어 변경',
+      },
+    },
+    ja: {
+      label: '日本語',
+      lang: 'ja',
+      link: '/ja/',
+      title: 'Hinano',
+      description:
+        'モバイルウェブのためのインページ DevTools。WebView、アプリ内ブラウザ、iOS Safari で Console、Elements、Network などを利用できます。eruda にインスパイアされています。',
+      themeConfig: {
+        nav: nav('/ja', 'ja'),
+        sidebar: sidebar('/ja', 'ja'),
+        outline: { label: '目次' },
+        docFooter: { prev: '前のページ', next: '次のページ' },
+        editLink: {
+          pattern: `${repo}/edit/main/docs/:path`,
+          text: 'GitHub でこのページを編集',
+        },
+        lastUpdated: { text: '最終更新' },
+        returnToTopLabel: 'トップへ戻る',
+        sidebarMenuLabel: 'メニュー',
+        darkModeSwitchLabel: 'ダークモード',
+        lightModeSwitchTitle: 'ライトモードに切り替え',
+        darkModeSwitchTitle: 'ダークモードに切り替え',
+        skipToContentLabel: '本文へスキップ',
+        langMenuLabel: '言語を変更',
+        notFound: {
+          title: 'ページが見つかりません',
+          quote: 'URL が変更されたか、ページが削除された可能性があります。',
+          linkLabel: 'ホームへ戻る',
+          linkText: 'ホームへ戻る',
+        },
       },
     },
   },

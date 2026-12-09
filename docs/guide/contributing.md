@@ -49,7 +49,7 @@ hinano/
 ├─ packages/   libraries published as @hinano/<name>
 ├─ plugins/    one package per panel, @hinano/plugin-<id>
 ├─ examples/   demo apps for manual testing and end-to-end suites
-├─ docs/       this site (English at the root, Korean in docs/ko/)
+├─ docs/       this site (English at the root, Korean in docs/ko/, Japanese in docs/ja/)
 └─ scripts/    dev server and release helpers
 ```
 
@@ -107,7 +107,7 @@ A plugin in `plugins/` needs:
 - An entry in the `devDependencies` of `@hinano/devtools`. The build copies the bundle to `dist/plugins/<id>.js`, computes its SRI hash and lists it under **Settings › Integrations**.
 - A small bundle. Don't copy modules that `hinano.js` already contains (`@hinano/agent`, `@hinano/protocol`, `@hinano/hooks`) into it; read them from the shared runtime, which `shared: true` in the bundle build config does.
 - Unit tests (`vitest`) and a `README.md`.
-- A row in the tables in `docs/guide/plugins.md` and `docs/ko/guide/plugins.md`.
+- A row in the tables in `docs/guide/plugins.md`, `docs/ko/guide/plugins.md` and `docs/ja/guide/plugins.md`.
 - A changeset.
 
 ## AI-assisted contributions
@@ -137,5 +137,5 @@ Pick the packages and the bump type, and write a one-line, user-facing summary f
 - Branch from `main` and keep one topic per pull request.
 - Commit subjects use a type prefix: `feat:`, `fix:`, `docs:`, `ci:`.
 - Describe what changes and why, and link the issue if there is one.
-- Keep `docs/` and `docs/ko/` in sync when you change either.
+- Keep `docs/`, `docs/ko/` and `docs/ja/` in sync when you change any of them.
 - Run `pnpm check` and the relevant end-to-end suites before you ask for review.

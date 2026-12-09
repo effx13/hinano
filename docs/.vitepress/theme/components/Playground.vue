@@ -22,7 +22,7 @@ const DATABASE = 'hinano-playground'
 const COOKIE = 'hinano-playground'
 
 const { lang, isDark } = useData()
-const t = computed(() => (lang.value.startsWith('ko') ? messages.ko : messages.en))
+const t = computed(() => messages[lang.value.slice(0, 2) as keyof typeof messages] ?? messages.en)
 
 const ready = ref(false)
 const out = reactive<Record<CardKey, string>>({

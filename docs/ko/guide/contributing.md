@@ -49,7 +49,7 @@ hinano/
 ├─ packages/   @hinano/<name>으로 배포하는 라이브러리
 ├─ plugins/    패널마다 패키지 하나, @hinano/plugin-<id>
 ├─ examples/   수동 테스트와 E2E 테스트용 데모 앱
-├─ docs/       이 사이트 (영어는 루트, 한국어는 docs/ko/)
+├─ docs/       이 사이트 (영어는 루트, 한국어는 docs/ko/, 일본어는 docs/ja/)
 └─ scripts/    개발 서버와 릴리스 보조 스크립트
 ```
 
@@ -107,7 +107,7 @@ hinano/
 - `@hinano/devtools`의 `devDependencies`에 추가. 빌드가 번들을 `dist/plugins/<id>.js`로 복사하고, SRI 해시를 계산하고, **Settings › Integrations**에 표시해요.
 - 작은 번들. `hinano.js`에 이미 들어 있는 모듈(`@hinano/agent`, `@hinano/protocol`, `@hinano/hooks`)은 번들에 복사하지 말고 공유 런타임에서 가져오세요. 번들 빌드 설정의 `shared: true`가 이 역할을 해요.
 - 단위 테스트(`vitest`)와 `README.md`
-- `docs/guide/plugins.md`와 `docs/ko/guide/plugins.md` 표의 항목
+- `docs/guide/plugins.md`, `docs/ko/guide/plugins.md`, `docs/ja/guide/plugins.md` 표의 항목
 - changeset
 
 ## AI를 활용한 기여
@@ -137,5 +137,5 @@ pnpm changeset
 - `main`에서 브랜치를 만들고, PR 하나에는 주제 하나만 담으세요.
 - 커밋 제목에는 타입 접두사를 쓰세요. 예: `feat:`, `fix:`, `docs:`, `ci:`
 - 무엇을 왜 바꿨는지 설명하고, 관련 이슈가 있으면 링크하세요.
-- `docs/`와 `docs/ko/` 중 한쪽을 수정하면 다른 쪽도 맞추세요.
+- `docs/`, `docs/ko/`, `docs/ja/` 중 하나를 수정하면 나머지도 맞추세요.
 - 리뷰를 요청하기 전에 `pnpm check`와 관련 E2E 테스트를 실행하세요.
