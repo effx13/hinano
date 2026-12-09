@@ -50,7 +50,7 @@
     "@hinano/protocol": "workspace:*",
     "@hinano/vite-config": "workspace:*",
     "@tanstack/router-core": "1.171.39",
-    "@tanstack/router-devtools-core": "1.168.4",
+    "@tanstack/router-devtools-core": "1.168.3",
     "happy-dom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
