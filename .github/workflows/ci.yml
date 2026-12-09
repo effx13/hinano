@@ -56,6 +56,8 @@ jobs:
           persist-credentials: false
       - uses: $/.github/actions/setup
       - run: pnpm test
+        env:
+          TURBO_CONCURRENCY: 2 # each task is a vitest run with its own workers
 
   build:
     name: build

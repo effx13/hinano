@@ -1,9 +1,7 @@
 name: PR title
 
-# pull_request_target so that pull requests from forks get a status too. The job reads the title
-# through the API with a read-only token and never checks out or runs code from the pull request.
 on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers]
+  pull_request:
     types: [opened, edited, reopened, synchronize]
 
 concurrency:

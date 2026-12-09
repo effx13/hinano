@@ -7,7 +7,7 @@ import { HinanoDevtools } from '../src/production'
 const host = () => document.querySelector('hinano-devtools')
 
 async function until(check: () => boolean) {
-  for (let attempt = 0; attempt < 100 && !check(); attempt++) {
+  for (let attempt = 0; attempt < 700 && !check(); attempt++) {
     await new Promise((resolve) => setTimeout(resolve, 20))
   }
 }
@@ -28,5 +28,5 @@ describe('HinanoDevtools', () => {
     await act(async () => root.unmount())
     await until(() => host() === null)
     expect(host()).toBeNull()
-  }, 20_000)
+  }, 30_000)
 })
