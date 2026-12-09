@@ -4,6 +4,24 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.el-details-body,
+.el-editor-error,
+.el-panel input,
+.el-panel textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* iOS picks the nearest selectable text while a row is held down. */
+.el-panel:has(.el-row:active) .el-details-body,
+.el-panel:has(.el-backdrop) .el-details-body {
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .el-toolbar {
@@ -58,9 +76,6 @@
   padding-right: 12px;
   white-space: pre;
   cursor: default;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -401,13 +416,6 @@
   font-family: var(--hinano-font-mono);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.el-sheet-title,
-.el-sheet-item {
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
 }
 
 .el-sheet-item {
