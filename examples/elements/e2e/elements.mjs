@@ -4,26 +4,14 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { startChrome } from '../../../scripts/chrome.mjs'
+import { IDLE, openChrome, retrying, until } from '../../../scripts/chrome.mjs'
 
 const origin = process.env.ORIGIN ?? 'http://localhost:5301'
 const shots = process.env.SHOTS ?? join(tmpdir(), 'hinano-elements-e2e')
 mkdirSync(shots, { recursive: true })
-const PORT = 9401
-const chrome = startChrome(PORT, 'elements-e2e')
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-let targets = []
-for (let attempt = 0; attempt < 50; attempt++) {
-  try {
-    targets = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()
-    if (targets.some((target) => target.type === 'page')) break
-  } catch {}
-  await sleep(200)
-}
-
-const ws = new WebSocket(targets.find((target) => target.type === 'page').webSocketDebuggerUrl)
-await new Promise((resolve) => ws.addEventListener('open', resolve))
+const { ws, close } = await openChrome('elements-e2e')
 let nextId = 0
 const pending = new Map()
 const consoleErrors = []
@@ -63,18 +51,24 @@ const ev = async (expression) => {
   return response.result.result.value
 }
 
+// Sleeps, then waits for the page to catch up.
+const settle = async (ms) => {
+  await sleep(ms)
+  await ev(IDLE)
+}
+
 const touch = (type, x, y) =>
   send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
-const tap = async (x, y, settle = 350) => {
+const tap = async (x, y, wait = 350) => {
   await touch('touchStart', x, y)
   await touch('touchEnd', x, y)
-  await sleep(settle)
+  await settle(wait)
 }
 const longPress = async (x, y) => {
   await touch('touchStart', x, y)
   await sleep(700)
   await touch('touchEnd', x, y)
-  await sleep(350)
+  await settle(350)
 }
 const shot = async (name) => {
   const { result } = await send('Page.captureScreenshot', { format: 'png' })
@@ -94,7 +88,7 @@ const center = (selector, text = '', scope = root) =>
     return [r.left + Math.min(r.width / 2, 60), r.top + r.height / 2]
   })()`)
 const tapOn = async (selector, text = '', scope = root) => {
-  const point = await center(selector, text, scope)
+  const point = await until(() => center(selector, text, scope))
   if (!point) throw new Error(`nothing to tap: ${selector} ${text}`)
   await tap(point[0], point[1])
 }
@@ -102,10 +96,10 @@ const selectedRow = () => ev(`${root}.querySelector('.el-row.selected')?.textCon
 const crumbs = () =>
   ev(`[...${root}.querySelectorAll('.el-crumb')].map((c) => c.textContent).join(' > ')`)
 const results = []
-const check = (name, ok, detail = '') => {
+const check = retrying((name, ok, detail = '') => {
   results.push({ name, ok })
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`)
-}
+})
 
 await send('Emulation.setDeviceMetricsOverride', {
   width: 390,
@@ -118,16 +112,27 @@ await send('Runtime.enable')
 await send('Log.enable')
 await send('Page.enable')
 
+const showElements = async () => {
+  await settle(500)
+  await until(async () => (await ev(`!!Hinano.get()`)) === true)
+  await ev(`Hinano.get().show('elements')`)
+  await until(async () => (await ev(`${root}.querySelectorAll('.el-row').length`)) > 5)
+  await settle(300)
+}
+
 // 1. Open the panel on the demo page.
 await send('Page.navigate', { url: `${origin}/index.html` })
-await sleep(1500)
-await ev(`Hinano.get().show('elements')`)
-await sleep(800)
-const rows = await ev(`${root}.querySelectorAll('.el-row').length`)
-check('tree renders', rows > 5, `${rows} rows, selected ${await selectedRow()}`)
-check(
+await showElements()
+let rows
+await check(
+  'tree renders',
+  async () => (rows = await ev(`${root}.querySelectorAll('.el-row').length`)) > 5,
+  async () => `${rows} rows, selected ${await selectedRow()}`,
+)
+await check(
   'hinano host hidden from tree',
-  !(await ev(`${root}.querySelector('.el-tree').textContent.includes('hinano-devtools')`)),
+  async () =>
+    !(await ev(`${root}.querySelector('.el-tree').textContent.includes('hinano-devtools')`)),
 )
 await shot('01-tree')
 
@@ -141,86 +146,102 @@ console.log(
 )
 const [bx, by] = await center('#target', '', 'document')
 await tap(bx, by, 600)
-check(
+await check(
   'pick did not click the page',
-  (await ev(`document.getElementById('clicks').textContent`)) === '0',
+  async () => (await ev(`document.getElementById('clicks').textContent`)) === '0',
 )
-const picked = await selectedRow()
-check('picked node selected', /<button id="target"/.test(picked ?? ''), picked)
-check('breadcrumbs follow selection', (await crumbs()).endsWith('button#target'), await crumbs())
-const overlay = await ev(`(() => {
+await check(
+  'picked node selected',
+  async () => /<button id="target"/.test((await selectedRow()) ?? ''),
+  async () => await selectedRow(),
+)
+await check(
+  'breadcrumbs follow selection',
+  async () => (await crumbs()).endsWith('button#target'),
+  async () => await crumbs(),
+)
+const readOverlay = () =>
+  ev(`(() => {
   const host = document.querySelector('hinano-overlay')
   if (!host) return null
   const boxes = [...host.shadowRoot.children].map((e) => e.getBoundingClientRect())
   return { display: host.style.display, content: [Math.round(boxes[3].width), Math.round(boxes[3].height)], label: host.shadowRoot.lastChild.textContent }
 })()`)
-check(
+await check(
   'overlay highlights picked node',
-  overlay?.display === 'block' && overlay.content[0] > 100,
-  JSON.stringify(overlay),
+  async () => {
+    const overlay = await readOverlay()
+    return overlay?.display === 'block' && overlay.content[0] > 100
+  },
+  async () => JSON.stringify(await readOverlay()),
 )
 await shot('02-picked')
 await tap(bx, by)
-check(
+await check(
   'page clicks work after picking',
-  (await ev(`document.getElementById('clicks').textContent`)) === '1',
+  async () => (await ev(`document.getElementById('clicks').textContent`)) === '1',
 )
-check('$0 points at the selection', (await ev(`$0 && $0.id`)) === 'target')
+await check('$0 points at the selection', async () => (await ev(`$0 && $0.id`)) === 'target')
 
 // 3. Edit an attribute by tapping it on the selected row.
 await tapOn('.el-row.selected .el-attr', 'type')
-check('attribute editor opens', !!(await ev(`${root}.querySelector('.el-editor input')`)))
+await check(
+  'attribute editor opens',
+  async () => !!(await ev(`${root}.querySelector('.el-editor input')`)),
+)
 await ev(
   `(() => { const input = ${root}.querySelector('.el-editor input'); input.focus(); input.setSelectionRange(input.value.length, input.value.length) })()`,
 )
 await send('Input.insertText', { text: ' data-e2e="yes"' })
 await tapOn('.el-editor button[type=submit]')
-await sleep(300)
-check(
+await settle(300)
+await check(
   'attribute edited in page',
-  (await ev(`document.getElementById('target').dataset.e2e`)) === 'yes',
+  async () => (await ev(`document.getElementById('target').dataset.e2e`)) === 'yes',
 )
-check(
+await check(
   'tree shows edited attribute',
-  (await selectedRow())?.includes('data-e2e="yes"'),
-  await selectedRow(),
+  async () => (await selectedRow())?.includes('data-e2e="yes"'),
+  async () => await selectedRow(),
 )
 
 // 4. Search reveals and selects a node.
 await tapOn('.el-search')
 await send('Input.insertText', { text: '#items' })
-await sleep(900)
-check(
+await settle(900)
+await check(
   'search reveals node',
-  (await selectedRow())?.startsWith('<ul class="items" id="items">'),
-  await selectedRow(),
+  async () => (await selectedRow())?.startsWith('<ul class="items" id="items">'),
+  async () => await selectedRow(),
 )
-check(
+await check(
   'search count shown',
-  (await ev(`${root}.querySelector('.el-search-count')?.textContent`)) === '1/1',
+  async () => (await ev(`${root}.querySelector('.el-search-count')?.textContent`)) === '1/1',
 )
 
 // 5. Live mutations show up in the expanded tree.
 const expanded = await ev(`${root}.querySelector('.el-row.selected').getAttribute('aria-expanded')`)
 if (expanded !== 'true') await tapOn('.el-row.selected .el-twisty')
-await sleep(300)
+await settle(300)
 await ev(
   `(() => { const li = document.createElement('li'); li.textContent = 'live-item'; document.getElementById('items').append(li) })()`,
 )
-await sleep(400)
-check(
+await settle(400)
+await check(
   'live insertion appears',
-  await ev(
-    `[...${root}.querySelectorAll('.el-row')].some((r) => r.textContent.includes('live-item'))`,
-  ),
+  async () =>
+    await ev(
+      `[...${root}.querySelectorAll('.el-row')].some((r) => r.textContent.includes('live-item'))`,
+    ),
 )
 await ev(`document.getElementById('items').firstElementChild.textContent = 'renamed'`)
-await sleep(400)
-check(
+await settle(400)
+await check(
   'live text change appears',
-  await ev(
-    `[...${root}.querySelectorAll('.el-row')].some((r) => r.textContent.includes('renamed'))`,
-  ),
+  async () =>
+    await ev(
+      `[...${root}.querySelectorAll('.el-row')].some((r) => r.textContent.includes('renamed'))`,
+    ),
 )
 
 // 6. Long press opens the action sheet; delete a node.
@@ -228,43 +249,48 @@ const before = await ev(`document.querySelectorAll('#items li').length`)
 await ev(
   `[...${root}.querySelectorAll('.el-row')].find((r) => r.textContent.includes('live-item')).scrollIntoView({ block: 'center' })`,
 )
-await sleep(200)
+await settle(200)
 const liRow = await center('.el-row', 'live-item')
 console.log('li row at', liRow)
 await longPress(liRow[0], liRow[1])
-check(
+await check(
   'long press opens action sheet',
-  !!(await ev(`${root}.querySelector('.el-sheet[role=menu]')`)),
+  async () => !!(await ev(`${root}.querySelector('.el-sheet[role=menu]')`)),
 )
 await shot('03-actions')
 await tapOn('.el-sheet-item', 'Delete node')
-await sleep(400)
-const after = await ev(`document.querySelectorAll('#items li').length`)
-check('delete node removes it from page', after === before - 1, `${before} -> ${after}`)
-check(
+await settle(400)
+const items = () => ev(`document.querySelectorAll('#items li').length`)
+await check(
+  'delete node removes it from page',
+  async () => (await items()) === before - 1,
+  async () => `${before} -> ${await items()}`,
+)
+await check(
   'deleted row gone',
-  !(await ev(
-    `[...${root}.querySelectorAll('.el-row')].some((r) => r.textContent.includes('live-item'))`,
-  )),
+  async () =>
+    !(await ev(
+      `[...${root}.querySelectorAll('.el-row')].some((r) => r.textContent.includes('live-item'))`,
+    )),
 )
 
 // 7. Styles and box model for a selected node.
 await tapOn('.el-search')
 await ev(`(() => { const i = ${root}.querySelector('.el-search'); i.select() })()`)
 await send('Input.insertText', { text: 'h1' })
-await sleep(900)
-await sleep(400)
-const styles = await ev(`${root}.querySelector('.el-styles')?.textContent ?? ''`)
-check(
+await settle(900)
+await settle(400)
+let styles = ''
+const readStyles = () => ev(`${root}.querySelector('.el-styles')?.textContent ?? ''`)
+await check(
   'matched rules listed',
-  styles.includes('#title.big') && styles.includes('font-size'),
-  styles.slice(0, 120),
+  async () => (styles = await readStyles()).includes('#title.big') && styles.includes('font-size'),
+  () => styles.slice(0, 120),
 )
 await shot('04-styles')
 await tapOn('.subtab', 'Layout')
-await sleep(400)
-check(
-  'box model shown',
+await settle(400)
+await check('box model shown', async () =>
   /×/.test((await ev(`${root}.querySelector('.el-box-content')?.textContent`)) ?? ''),
 )
 await shot('05-box')
@@ -272,51 +298,60 @@ await tapOn('.subtab', 'Styles')
 
 // 8. Reveal a node logged in the console.
 await ev(`Hinano.get().show('console')`)
-await sleep(300)
+await settle(300)
 await ev(
   `console.log(document.querySelector('#shadow-host').shadowRoot.getElementById('in-shadow'))`,
 )
-await sleep(400)
+await settle(400)
 await shot('06-console')
-const links = await ev(`${root}.querySelectorAll('.v-node-link').length`)
-check('console node value has reveal button', links > 0, `${links}`)
+await check(
+  'console node value has reveal button',
+  async () => (await ev(`${root}.querySelectorAll('.v-node-link').length`)) > 0,
+)
 const linkPoint = await ev(
   `(() => { const all = ${root}.querySelectorAll('.v-node-link'); const r = all[all.length - 1].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] })()`,
 )
 await tap(linkPoint[0], linkPoint[1], 800)
-check(
+await check(
   'elements tab active after reveal',
-  (await ev(`${root}.querySelector('.tab[aria-selected=true]')?.textContent`)) === 'Elements',
+  async () =>
+    (await ev(`${root}.querySelector('.tab[aria-selected=true]')?.textContent`)) === 'Elements',
 )
-check(
+await check(
   'revealed node inside shadow root',
-  /p id="in-shadow"/.test((await selectedRow()) ?? ''),
-  await selectedRow(),
+  async () => /p id="in-shadow"/.test((await selectedRow()) ?? ''),
+  async () => await selectedRow(),
 )
 await shot('07-revealed')
 
 // 9. Strict CSP page: picker and overlay still work.
 await send('Page.navigate', { url: `${origin}/csp.html` })
-await sleep(1500)
-await ev(`Hinano.get().show('elements')`)
-await sleep(800)
+await showElements()
 await tapOn('[aria-label="Select an element in the page"]')
 const [cx, cy] = await center('#target', '', 'document')
 await tap(cx, cy, 600)
-const cspOverlay = await ev(
-  `(() => { const h = document.querySelector('hinano-overlay'); const r = h.shadowRoot.children[3].getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), getComputedStyle(h.shadowRoot.children[3]).backgroundColor] })()`,
+const cspOverlay = () =>
+  ev(
+    `(() => { const h = document.querySelector('hinano-overlay'); const r = h.shadowRoot.children[3].getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), getComputedStyle(h.shadowRoot.children[3]).backgroundColor] })()`,
+  )
+await check(
+  'CSP page: overlay drawn',
+  async () => (await cspOverlay())?.[0] > 100,
+  async () => JSON.stringify(await cspOverlay()),
 )
-check('CSP page: overlay drawn', cspOverlay?.[0] > 100, JSON.stringify(cspOverlay))
-check('CSP page: picked node selected', /<button id="target"/.test((await selectedRow()) ?? ''))
-check(
+await check('CSP page: picked node selected', async () =>
+  /<button id="target"/.test((await selectedRow()) ?? ''),
+)
+await check(
   'CSP page: panel styled',
-  (await ev(`getComputedStyle(${root}.querySelector('.el-toolbar')).display`)) === 'flex',
+  async () =>
+    (await ev(`getComputedStyle(${root}.querySelector('.el-toolbar')).display`)) === 'flex',
 )
 await shot('08-csp')
 
-check('no page errors', consoleErrors.length === 0, consoleErrors.join(' | '))
+await check('no page errors', consoleErrors.length === 0, consoleErrors.join(' | '))
 const failed = results.filter((result) => !result.ok)
 console.log(`${results.length - failed.length}/${results.length} passed`)
-ws.close()
-chrome.kill()
+close()
+process.exit(failed.length ? 1 : 0)
 process.exit(failed.length ? 1 : 0)

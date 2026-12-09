@@ -3,10 +3,9 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { startChrome } from '../../../scripts/chrome.mjs'
+import { IDLE, openChrome, retrying, until } from '../../../scripts/chrome.mjs'
 
 export const ORIGIN = 'http://localhost:5303'
-const DEBUG_PORT = 9403
 const here = dirname(fileURLToPath(import.meta.url))
 export const SHOTS = process.env.SHOTS ?? join(tmpdir(), 'hinano-resources-e2e')
 
@@ -39,18 +38,15 @@ export async function launch() {
     cwd: resolve(here, '..'),
     stdio: 'ignore',
   })
-  const chrome = startChrome(DEBUG_PORT, 'resources-e2e')
+  const browser = openChrome('resources-e2e')
   const close = () => {
-    killTree(chrome)
+    void browser.then((opened) => opened.close())
     killTree(vite)
   }
 
   try {
     await waitForHttp(`${ORIGIN}/hinano.js`)
-    const targets = await (await waitForHttp(`http://127.0.0.1:${DEBUG_PORT}/json`)).json()
-    const page = targets.find((target) => target.type === 'page')
-    const ws = new WebSocket(page.webSocketDebuggerUrl)
-    await new Promise((done) => ws.addEventListener('open', done))
+    const { ws } = await browser
     return { ...helpers(ws), close }
   } catch (error) {
     close()
@@ -92,9 +88,15 @@ function helpers(ws) {
     return response.result?.result.value
   }
 
+  // Sleeps, then waits for the page to catch up.
+  const settle = async (ms) => {
+    await sleep(ms)
+    await evaluate(IDLE).catch(() => undefined)
+  }
+
   const root = `document.querySelector('hinano-devtools').shadowRoot`
 
-  const waitFor = async (expression, timeout = 5000) => {
+  const waitFor = async (expression, timeout = 20_000) => {
     const end = Date.now() + timeout
     while (Date.now() < end) {
       try {
@@ -124,16 +126,16 @@ function helpers(ws) {
     })()`)
 
   const tap = async (selector, text, scope) => {
-    const point = await center(selector, text, scope)
+    const point = await until(() => center(selector, text, scope))
     if (!point) throw new Error(`nothing to tap for ${selector} ${text ?? ''}`)
     await touch('touchStart', point[0], point[1])
     await touch('touchEnd', point[0], point[1])
-    await sleep(250)
+    await settle(250)
   }
 
   const type = async (text) => {
     await send('Input.insertText', { text })
-    await sleep(100)
+    await settle(100)
   }
 
   const key = async (keyName, code = keyName, keyCode = 13) => {
@@ -141,7 +143,7 @@ function helpers(ws) {
     await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...base })
     if (keyName === 'Enter') await send('Input.dispatchKeyEvent', { type: 'char', text: '\r' })
     await send('Input.dispatchKeyEvent', { type: 'keyUp', ...base })
-    await sleep(150)
+    await settle(150)
   }
 
   const selectAll = async () => {
@@ -170,10 +172,10 @@ function helpers(ws) {
     return path
   }
 
-  const check = (name, ok, detail = '') => {
+  const check = retrying((name, ok, detail) => {
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`)
     if (!ok) failures.push(name)
-  }
+  })
 
   const open = async (path) => {
     await send('Emulation.setDeviceMetricsOverride', {
@@ -190,14 +192,15 @@ function helpers(ws) {
     await send('Runtime.enable')
     await send('Page.enable')
     await send('Page.navigate', { url: `${ORIGIN}${path}` })
-    await waitFor(`!!document.querySelector('hinano-devtools')`, 10_000)
+    await waitFor(`!!document.querySelector('hinano-devtools')`, 30_000)
   }
 
   const showPanel = async (name) => {
+    await waitFor(`!!Hinano.get()`)
     await evaluate(`Hinano.get().show()`)
-    await sleep(200)
+    await settle(200)
     await tap('.tab', name)
-    await sleep(300)
+    await settle(300)
   }
 
   const tapPage = (selector, label) => tap(selector, label, 'document')

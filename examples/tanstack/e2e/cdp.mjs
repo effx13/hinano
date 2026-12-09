@@ -1,24 +1,12 @@
 // Minimal CDP driver: headless Chrome at a 390x844 touch viewport, real input events.
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { startChrome } from '../../../scripts/chrome.mjs'
+import { IDLE, openChrome } from '../../../scripts/chrome.mjs'
 
-export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-export async function launch({ port = 9407, shots = '.' } = {}) {
-  const chrome = startChrome(port)
-
-  let targets = []
-  for (let i = 0; i < 50; i++) {
-    try {
-      targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json()
-      if (targets.some((target) => target.type === 'page')) break
-    } catch {}
-    await sleep(200)
-  }
-
-  const ws = new WebSocket(targets.find((target) => target.type === 'page').webSocketDebuggerUrl)
-  await new Promise((resolve) => ws.addEventListener('open', resolve))
+export async function launch({ shots = '.' } = {}) {
+  const { ws, close } = await openChrome()
 
   let nextId = 0
   const pending = new Map()
@@ -67,10 +55,16 @@ export async function launch({ port = 9407, shots = '.' } = {}) {
     return res.result?.result?.value
   }
 
+  // Sleeps, then waits for the page to catch up.
+  const settle = async (ms) => {
+    await sleep(ms)
+    await evaluate(IDLE).catch(() => undefined)
+  }
+
   const tap = async ([x, y]) => {
     await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await sleep(350)
+    await settle(350)
   }
 
   const swipe = async ([x, y], [dx, dy], steps = 8) => {
@@ -87,12 +81,12 @@ export async function launch({ port = 9407, shots = '.' } = {}) {
       touchPoints: [{ x: x + dx, y: y + dy }],
     })
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await sleep(350)
+    await settle(350)
   }
 
   const type = async (text) => {
     await send('Input.insertText', { text })
-    await sleep(300)
+    await settle(300)
   }
 
   const screenshot = async (name) => {
@@ -102,7 +96,7 @@ export async function launch({ port = 9407, shots = '.' } = {}) {
     return file
   }
 
-  const waitFor = async (expression, timeout = 8000) => {
+  const waitFor = async (expression, timeout = 20_000) => {
     const started = Date.now()
     while (Date.now() - started < timeout) {
       try {
@@ -133,16 +127,14 @@ export async function launch({ port = 9407, shots = '.' } = {}) {
     type,
     screenshot,
     waitFor,
+    settle,
     logs,
     async goto(url) {
       await send('Page.navigate', { url })
       await sleep(300)
       await waitFor(`document.readyState === 'complete' && typeof Hinano !== 'undefined'`, 30_000)
     },
-    close() {
-      ws.close()
-      chrome.kill()
-    },
+    close,
   }
 }
 

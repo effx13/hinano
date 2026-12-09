@@ -18,7 +18,7 @@ try {
     if (only.length && !only.includes(name)) continue
     console.log(`\n# ${name}`)
     await page.open('/')
-    await page.waitFor('window.seeded', 10_000)
+    await page.waitFor('window.seeded')
     await run(page)
   }
 } catch (error) {

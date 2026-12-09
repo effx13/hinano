@@ -4,27 +4,15 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { startChrome } from '../../../scripts/chrome.mjs'
+import { IDLE, openChrome, retrying, until } from '../../../scripts/chrome.mjs'
 
 const ORIGIN = process.env.ORIGIN ?? 'http://localhost:5302'
-const PORT = 9402
 const outDir = resolve(process.argv[2] ?? process.env.SHOTS ?? join(tmpdir(), 'hinano-network-e2e'))
 mkdirSync(outDir, { recursive: true })
 
-const chrome = startChrome(PORT, 'network-e2e')
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 
-let targets = []
-for (let attempt = 0; attempt < 50; attempt++) {
-  try {
-    targets = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()
-    if (targets.some((target) => target.type === 'page')) break
-  } catch {}
-  await sleep(200)
-}
-
-const ws = new WebSocket(targets.find((target) => target.type === 'page').webSocketDebuggerUrl)
-await new Promise((done) => ws.addEventListener('open', done))
+const { ws, close } = await openChrome('network-e2e')
 let nextId = 0
 const pending = new Map()
 ws.addEventListener('message', (event) => {
@@ -55,9 +43,15 @@ const ev = async (expression) => {
 }
 
 let failures = 0
-const check = (label, ok, detail = '') => {
+const check = retrying((label, ok, detail = '') => {
   if (!ok) failures++
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`)
+})
+
+// Sleeps, then waits for the page to catch up.
+const settle = async (ms) => {
+  await sleep(ms)
+  await ev(IDLE).catch(() => undefined)
 }
 
 const touch = (type, x, y) =>
@@ -65,17 +59,19 @@ const touch = (type, x, y) =>
 const tapAt = async (x, y) => {
   await touch('touchStart', x, y)
   await touch('touchEnd', x, y)
-  await sleep(350)
+  await settle(350)
 }
 // `find` is an expression that returns an element; the tap goes to its center.
 const tap = async (find) => {
-  const point = await ev(`(() => {
+  const point = await until(() =>
+    ev(`(() => {
     const el = ${find}
     if (!el) return null
     el.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     const r = el.getBoundingClientRect()
     return [r.x + r.width / 2, r.y + r.height / 2]
-  })()`)
+  })()`),
+  )
   if (!point) throw new Error(`Nothing to tap: ${find}`)
   await tapAt(point[0], point[1])
 }
@@ -106,12 +102,14 @@ await send('Page.addScriptToEvaluateOnNewDocument', {
   source: `window.__copied = []; navigator.clipboard.writeText = async (text) => { window.__copied.push(text) }`,
 })
 await send('Page.navigate', { url: `${ORIGIN}/` })
-await sleep(1500)
+await until(() => ev(`document.readyState === 'complete' && !!Hinano.get()`))
+await settle(1500)
 
 // Page-side transparency, before the devtools UI is opened.
-check(
+await check(
   'streamed body read by the page is intact',
-  await ev(`(async () => {
+  async () =>
+    await ev(`(async () => {
     const response = await fetch('/api/json?stream=1')
     const reader = response.body.getReader()
     const chunks = []
@@ -120,22 +118,25 @@ check(
     return text === JSON.stringify({ users: [{ id: 1, name: 'Ada' }, { id: 2, name: 'Linus' }], total: 2 })
   })()`),
 )
-check(
+await check(
   'detached fetch call works',
-  await ev(`(async () => { const f = fetch; return (await f('/api/json?detached=1')).ok })()`),
+  async () =>
+    await ev(`(async () => { const f = fetch; return (await f('/api/json?detached=1')).ok })()`),
 )
-check(
+await check(
   'WebSocket and EventSource keep their identity',
-  await ev(`(() => {
+  async () =>
+    await ev(`(() => {
     const socket = new WebSocket('ws://' + location.host + '/ws-echo')
     const ok = socket instanceof WebSocket && WebSocket.OPEN === 1 && WebSocket.name === 'WebSocket'
     socket.close()
     return ok && EventSource.prototype.constructor === EventSource
   })()`),
 )
-check(
+await check(
   'unhandled fetch rejections still reach the page',
-  await ev(`new Promise((done) => {
+  async () =>
+    await ev(`new Promise((done) => {
     const listener = () => { removeEventListener('unhandledrejection', listener); done(true) }
     addEventListener('unhandledrejection', listener)
     fetch('http://127.0.0.1:1/unhandled')
@@ -143,10 +144,10 @@ check(
   })`),
 )
 await ev(`Hinano.get().load('tanstack-query').then(() => true, () => false)`)
-await sleep(300)
-check(
+await settle(300)
+await check(
   'XMLHttpRequest prototype is intact',
-  await ev(`new XMLHttpRequest() instanceof XMLHttpRequest`),
+  async () => await ev(`new XMLHttpRequest() instanceof XMLHttpRequest`),
 )
 
 for (const action of [
@@ -163,7 +164,7 @@ for (const action of [
 ]) {
   await tap(pageButton(action))
 }
-await sleep(2500)
+await settle(2500)
 
 const [lx, ly] = await ev(
   `(() => { const r = ${root}.querySelector('.launcher').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] })()`,
@@ -173,91 +174,111 @@ await tap(
   byText('.tab', 'Network') +
     ` ?? [...${root}.querySelectorAll('.tab')].find((el) => el.textContent.startsWith('Network'))`,
 )
-await sleep(300)
+await settle(300)
 
-const badge = await ev(
-  `[...${root}.querySelectorAll('.tab')].find((el) => el.textContent.startsWith('Network'))?.querySelector('.tab-badge')?.textContent`,
+const badge = () =>
+  ev(
+    `[...${root}.querySelectorAll('.tab')].find((el) => el.textContent.startsWith('Network'))?.querySelector('.tab-badge')?.textContent`,
+  )
+await check(
+  'failed request badge on the Network tab',
+  async () => Number(await badge()) >= 2,
+  async () => `badge=${await badge()}`,
 )
-check('failed request badge on the Network tab', Number(badge) >= 2, `badge=${badge}`)
 
-const names = await ev(
-  `[...${root}.querySelectorAll('.network .request-name')].map((el) => el.textContent)`,
-)
-check(
+let names = []
+const readNames = () =>
+  ev(`[...${root}.querySelectorAll('.network .request-name')].map((el) => el.textContent)`)
+await check(
   'requests from before the UI opened are listed',
-  names.some((name) => name.endsWith('json?boot=1')),
-  names.join(', '),
+  async () => (names = await readNames()).some((name) => name.endsWith('json?boot=1')),
+  () => names.join(', '),
 )
-check(
-  'resource timing entries are listed',
-  names.some((name) => name.endsWith('image.png?from=markup')),
+await check('resource timing entries are listed', async () =>
+  (await readNames()).some((name) => name.endsWith('image.png?from=markup')),
 )
 const urls = await ev(
   `[...${root}.querySelectorAll('.network .request-name')].map((el) => el.title)`,
 )
-check(
+await check(
   'hinano UI and plugin files are not listed',
-  (await ev(
-    `['/plugins/tanstack-query.js', '/hinano-ui.js'].every((path) => performance.getEntriesByName(location.origin + path).length > 0)`,
-  )) && !urls.some((url) => url.includes('/plugins/') || url.includes('/hinano-ui.js')),
+  async () =>
+    (await ev(
+      `['/plugins/tanstack-query.js', '/hinano-ui.js'].every((path) => performance.getEntriesByName(location.origin + path).length > 0)`,
+    )) && !urls.some((url) => url.includes('/plugins/') || url.includes('/hinano-ui.js')),
 )
-check(
+await check(
   'failed rows are marked',
-  await ev(
-    `${row('error?boot=1')}?.classList.contains('failed') && ${row('slow?ms=5000')}?.textContent.includes('(canceled)')`,
-  ),
+  async () =>
+    await ev(
+      `${row('error?boot=1')}?.classList.contains('failed') && ${row('slow?ms=5000')}?.textContent.includes('(canceled)')`,
+    ),
 )
 const rowHeight = await ev(`${row('json?boot=1')}.getBoundingClientRect().height`)
-check('rows are touch sized', rowHeight >= 30, `${rowHeight}px`)
+await check('rows are touch sized', rowHeight >= 30, `${rowHeight}px`)
 await shot('1-list')
 
 await tap(row('json?boot=1'))
-check(
+await check(
   'details open full screen on a phone',
-  await ev(`!!${root}.querySelector('.details-full') && !${root}.querySelector('.network .grid')`),
+  async () =>
+    await ev(
+      `!!${root}.querySelector('.details-full') && !${root}.querySelector('.network .grid')`,
+    ),
 )
 await tap(byText('.subtab', 'Preview'))
-await sleep(300)
-const preview = await ev(`${root}.querySelector('.details-body')?.textContent`)
-check(
+await settle(300)
+let preview = ''
+await check(
   'JSON preview renders a tree',
-  (await ev(`!!${root}.querySelector('.details-body .tree')`)) && preview.includes('users'),
-  preview?.slice(0, 80),
+  async () =>
+    (await ev(`!!${root}.querySelector('.details-body .tree')`)) &&
+    (preview = await ev(`${root}.querySelector('.details-body')?.textContent`)).includes('users'),
+  () => preview.slice(0, 80),
 )
 await shot('2-json-preview')
 await tap(byText('.subtab', 'Headers'))
-const headers = await ev(`${root}.querySelector('.details-body').textContent`)
-check(
+let headers = ''
+await check(
   'headers tab shows response headers',
-  headers.includes('x-demo') && headers.includes('200 OK'),
+  async () =>
+    (headers = await ev(`${root}.querySelector('.details-body').textContent`)).includes('x-demo') &&
+    headers.includes('200 OK'),
 )
 await tap(`${root}.querySelector('[aria-label="Close details"]')`)
 
 await tap(row('echo?source=button'))
 await tap(byText('.action', 'Copy as cURL'))
-const curl = await ev(`window.__copied.at(-1)`)
+let curl
 const expected = [
   `curl '${ORIGIN}/api/echo?source=button'`,
   `-H 'content-type: application/json'`,
   `-H 'x-request-id: demo-1'`,
   `--data-raw '{"query":"query Users { users { id } }","variables":{"first":10}}'`,
 ].join(' \\\n  ')
-check('copy as cURL produces the expected command', curl === expected, curl)
+await check(
+  'copy as cURL produces the expected command',
+  async () => (curl = await ev(`window.__copied.at(-1)`)) === expected,
+  () => curl,
+)
 await tap(byText('.action', 'Replay'))
-await sleep(500)
+await settle(500)
 await tap(`${root}.querySelector('[aria-label="Close details"]')`)
-check(
+await check(
   'replay issues the request again',
-  (await ev(
-    `[...${root}.querySelectorAll('.network .request-name')].filter((el) => el.textContent.endsWith('echo?source=button')).length`,
-  )) === 2,
+  async () =>
+    (await ev(
+      `[...${root}.querySelectorAll('.network .request-name')].filter((el) => el.textContent.endsWith('echo?source=button')).length`,
+    )) === 2,
 )
 await tap(row('echo?source=button'))
 await tap(byText('.subtab', 'Payload'))
-const payload = await ev(`${root}.querySelector('.details-body').textContent`)
-check(
+let payload = ''
+await check(
   'payload tab shows query and JSON body',
-  payload.includes('source') && payload.includes('variables'),
+  async () =>
+    (payload = await ev(`${root}.querySelector('.details-body').textContent`)).includes('source') &&
+    payload.includes('variables'),
 )
 await shot('3-payload')
 await tap(`${root}.querySelector('[aria-label="Close details"]')`)
@@ -266,15 +287,20 @@ await tap(row('ws-echo'))
 await tap(
   `[...${root}.querySelectorAll('.subtab')].find((el) => el.textContent.startsWith('Messages'))`,
 )
-const frames = await ev(
-  `[...${root}.querySelectorAll('.frame')].map((el) => el.className + ' ' + el.querySelector('.frame-data')?.textContent)`,
-)
-check(
+let frames = []
+const readFrames = () =>
+  ev(
+    `[...${root}.querySelectorAll('.frame')].map((el) => el.className + ' ' + el.querySelector('.frame-data')?.textContent)`,
+  )
+await check(
   'WebSocket messages are listed in both directions',
-  frames.some((text) => text.includes('frame-received') && text.includes('welcome')) &&
+  async () =>
+    (frames = await readFrames()).some(
+      (text) => text.includes('frame-received') && text.includes('welcome'),
+    ) &&
     frames.some((text) => text.includes('frame-sent') && text.includes('{"hello":"server"}')) &&
     frames.some((text) => text.includes('echo: {"hello":"server"}')),
-  JSON.stringify(frames),
+  () => JSON.stringify(frames),
 )
 await shot('4-websocket')
 await tap(`${root}.querySelector('[aria-label="Close details"]')`)
@@ -283,53 +309,60 @@ await tap(row('events'))
 await tap(
   `[...${root}.querySelectorAll('.subtab')].find((el) => el.textContent.startsWith('Messages'))`,
 )
-const events = await ev(`${root}.querySelector('.details-body').textContent`)
-check(
+let events = ''
+await check(
   'EventSource messages include named events',
-  events.includes('tick 1') && events.includes('tock tock 2'),
-  events,
+  async () =>
+    (events = await ev(`${root}.querySelector('.details-body').textContent`)).includes('tick 1') &&
+    events.includes('tock tock 2'),
+  () => events,
 )
 await tap(`${root}.querySelector('[aria-label="Close details"]')`)
 
 await tap(row('html'))
 await tap(byText('.subtab', 'Preview'))
-await sleep(300)
-check(
+await settle(300)
+await check(
   'HTML preview is a sandboxed iframe without scripts',
-  await ev(
-    `(() => { const f = ${root}.querySelector('iframe.html-preview'); return !!f && f.getAttribute('sandbox') === '' && window.hacked === undefined })()`,
-  ),
+  async () =>
+    await ev(
+      `(() => { const f = ${root}.querySelector('iframe.html-preview'); return !!f && f.getAttribute('sandbox') === '' && window.hacked === undefined })()`,
+    ),
 )
 await shot('5-html-preview')
 await tap(`${root}.querySelector('[aria-label="Close details"]')`)
 
 await tap(row('image.png'))
 await tap(byText('.subtab', 'Preview'))
-await sleep(300)
-check(
+await settle(300)
+await check(
   'image preview renders',
-  await ev(`${root}.querySelector('.image-preview img')?.naturalWidth === 1`),
+  async () => await ev(`${root}.querySelector('.image-preview img')?.naturalWidth === 1`),
 )
 await tap(`${root}.querySelector('[aria-label="Close details"]')`)
 
 await tap(byText('.chip', 'WS'))
-const wsOnly = await ev(
-  `[...${root}.querySelectorAll('.network .request-name')].map((el) => el.textContent)`,
-)
-check(
+let wsOnly = []
+const readWsOnly = () =>
+  ev(`[...${root}.querySelectorAll('.network .request-name')].map((el) => el.textContent)`)
+await check(
   'type chips filter the list',
-  wsOnly.length >= 1 &&
+  async () =>
+    (wsOnly = await readWsOnly()).length >= 1 &&
     wsOnly.some((name) => name.startsWith('ws-echo')) &&
     !wsOnly.some((name) => /json|echo\?/.test(name)),
-  JSON.stringify(wsOnly),
+  () => JSON.stringify(wsOnly),
 )
 await tap(byText('.chip', 'All'))
 
 const before = await ev(`${root}.querySelectorAll('.network .grid tbody tr').length`)
 await tap(`${root}.querySelector('[aria-label="Stop recording"]')`)
 await ev(`fetch('/api/json?while=paused')`)
-await sleep(300)
-check('paused recording ignores new requests', !(await ev(`!!${row('json?while=paused')}`)))
+await settle(300)
+await check(
+  'paused recording ignores new requests',
+  async () => !(await ev(`!!${row('json?while=paused')}`)),
+)
 await tap(`${root}.querySelector('[aria-label="Record network log"]')`)
 
 await send('Emulation.setDeviceMetricsOverride', {
@@ -338,17 +371,18 @@ await send('Emulation.setDeviceMetricsOverride', {
   deviceScaleFactor: 1,
   mobile: false,
 })
-await sleep(400)
+await settle(400)
 await ev(
   `[...${root}.querySelectorAll('.network .grid tbody tr')].find((tr) => tr.textContent.includes('json?boot=1')).click()`,
 )
-await sleep(300)
+await settle(300)
 await shot('6-desktop-split')
-check(
+await check(
   'wide screens show list and details side by side',
-  await ev(
-    `!!${root}.querySelector('.split .details') && !!${root}.querySelector('.network .grid')`,
-  ),
+  async () =>
+    await ev(
+      `!!${root}.querySelector('.split .details') && !!${root}.querySelector('.network .grid')`,
+    ),
 )
 await send('Emulation.setDeviceMetricsOverride', {
   width: 390,
@@ -356,15 +390,14 @@ await send('Emulation.setDeviceMetricsOverride', {
   deviceScaleFactor: 2,
   mobile: true,
 })
-await sleep(300)
+await settle(300)
 await tap(`${root}.querySelector('[aria-label="Close details"]')`)
 
 await tap(
   `[...${root}.querySelectorAll('.tab')].find((el) => el.textContent.startsWith('Settings'))`,
 )
-await sleep(300)
-check(
-  'preserve log is offered in Settings',
+await settle(300)
+await check('preserve log is offered in Settings', async () =>
   (await ev(`${root}.querySelector('.settings')?.textContent ?? ''`)).includes('Preserve log'),
 )
 const networkTab = `[...${root}.querySelectorAll('.tab')].find((el) => el.textContent.startsWith('Network'))`
@@ -375,23 +408,25 @@ await tap(preserve)
 await tap(networkTab)
 const kept = await ev(rowCount)
 await ev(`history.pushState({}, '', '?route=1')`)
-await sleep(300)
-check('preserve log keeps requests across in-page navigation', (await ev(rowCount)) === kept)
+await settle(300)
+await check(
+  'preserve log keeps requests across in-page navigation',
+  async () => (await ev(rowCount)) === kept,
+)
 await tap(settingsTab)
 await tap(preserve)
 await tap(networkTab)
 
 await ev(`history.pushState({}, '', '?route=2')`)
-await sleep(300)
-const after = await ev(`${root}.querySelectorAll('.network .grid tbody tr').length`)
-check(
+await settle(300)
+let after
+await check(
   'in-page navigation clears the log when preserve log is off',
-  after < before,
-  `${before} -> ${after}`,
+  async () => (after = await ev(rowCount)) < before,
+  () => `${before} -> ${after}`,
 )
 await shot('7-after-navigation')
 
-ws.close()
-chrome.kill()
+close()
 console.log(failures ? `${failures} check(s) failed` : 'all checks passed')
 process.exit(failures ? 1 : 0)

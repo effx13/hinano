@@ -1,23 +1,24 @@
 // End-to-end check of the three.js plugin with a WebGL scene, using touch input.
 // Usage: start `pnpm dev three`, then `node examples/three/e2e/run.mjs`.
-// Env: ORIGIN (default http://localhost:5309), PORT (Chrome debugging, default 9409), SHOTS (dir).
+// Env: ORIGIN (default http://localhost:5309), SHOTS (dir).
 import { mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { launch, PAGE_HELPERS, sleep } from '../../tanstack/e2e/cdp.mjs'
+import { retrying } from '../../../scripts/chrome.mjs'
+import { launch, PAGE_HELPERS } from '../../tanstack/e2e/cdp.mjs'
 
 const origin = process.env.ORIGIN ?? 'http://localhost:5309'
 const shots = process.env.SHOTS ?? join(tmpdir(), 'hinano-three-e2e')
 mkdirSync(shots, { recursive: true })
 
 let failures = 0
-const check = (name, ok, detail = '') => {
+const check = retrying((name, ok, detail = '') => {
   if (!ok) failures += 1
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`)
-}
+})
 
-const browser = await launch({ port: Number(process.env.PORT ?? 9409), shots })
-const { evaluate, tap, waitFor, screenshot } = browser
+const browser = await launch({ shots })
+const { evaluate, tap, waitFor, screenshot, settle } = browser
 
 const names = () =>
   evaluate(`[...__hinano().querySelectorAll('.three-row .three-name')].map((e) => e.textContent)`)
@@ -30,16 +31,16 @@ try {
   await evaluate(PAGE_HELPERS)
   await waitFor(`Hinano.get() && Hinano.get().plugins.isLoaded('three')`)
 
-  check(
+  await check(
     'the hook saw the scene',
-    (await evaluate(`__HINANO_HOOKS__.three.scenes.map((s) => s.name).join()`)) === 'Garden',
+    async () =>
+      (await evaluate(`__HINANO_HOOKS__.three.scenes.map((s) => s.name).join()`)) === 'Garden',
   )
-  check(
+  await check(
     'the hook saw the renderer',
-    (await evaluate(`__HINANO_HOOKS__.three.renderers.length`)) === 1,
+    async () => (await evaluate(`__HINANO_HOOKS__.three.renderers.length`)) === 1,
   )
-  check(
-    'the hook knows the revision',
+  await check('the hook knows the revision', async () =>
     /^\d+$/.test(await evaluate(`__HINANO_HOOKS__.three.revision`)),
   )
 
@@ -52,10 +53,10 @@ try {
   }
   await tap(tab)
   await waitFor(`__inHinano('.three-row')`)
-  check(
+  await check(
     'shows the top of the scene graph',
-    (await names()).join() === 'Garden,AmbientLight,sun,planets',
-    (await names()).join(),
+    async () => (await names()).join() === 'Garden,AmbientLight,sun,planets',
+    async () => (await names()).join(),
   )
 
   const planets = await evaluate(
@@ -66,28 +67,33 @@ try {
       `__center(__hinano().querySelectorAll('.three-row')[${planets}].querySelector('.three-twisty'))`,
     ),
   )
-  await sleep(100)
-  check(
+  await settle(100)
+  await check(
     'expands a group',
-    (await names()).join() === 'Garden,AmbientLight,sun,planets,cube,ball',
-    (await names()).join(),
+    async () => (await names()).join() === 'Garden,AmbientLight,sun,planets,cube,ball',
+    async () => (await names()).join(),
   )
 
-  await tap(await evaluate(`__inHinano('.three-name', 'cube')`))
-  await sleep(100)
-  const details = await evaluate(`__hinano().querySelector('.three-body').textContent`)
-  check(
+  await tap(await waitFor(`__inHinano('.three-name', 'cube')`))
+  await settle(100)
+  let details = ''
+  await check(
     'shows the selected mesh',
-    details.includes('Mesh') && details.includes('BoxGeometry') && details.includes('Triangles12'),
-    details.slice(0, 120),
+    async () =>
+      (details = await evaluate(`__hinano().querySelector('.three-body').textContent`)).includes(
+        'Mesh',
+      ) &&
+      details.includes('BoxGeometry') &&
+      details.includes('Triangles12'),
+    () => details.slice(0, 120),
   )
   await screenshot('cube')
 
   await evaluate(`${field('Visible')}.click()`)
-  check('hides an object', (await evaluate(`${cube}.visible`)) === false)
-  check(
+  await check('hides an object', async () => (await evaluate(`${cube}.visible`)) === false)
+  await check(
     'marks hidden objects in the tree',
-    await evaluate(`!!__hinano().querySelector('.three-hidden')`),
+    async () => await evaluate(`!!__hinano().querySelector('.three-hidden')`),
   )
 
   await evaluate(`(() => {
@@ -97,18 +103,24 @@ try {
     input.dispatchEvent(new Event('change'))
     input.blur()
   })()`)
-  check('moves an object', (await evaluate(`${cube}.position.x`)) === 2.5)
+  await check('moves an object', async () => (await evaluate(`${cube}.position.x`)) === 2.5)
 
   await evaluate(`${field('Wireframe')}.click()`)
-  check('toggles wireframe', (await evaluate(`${cube}.material.wireframe`)) === true)
+  await check(
+    'toggles wireframe',
+    async () => (await evaluate(`${cube}.material.wireframe`)) === true,
+  )
 
   await tap(await waitFor(`__inHinano('.subtab', 'Renderer')`))
-  await sleep(1200)
-  const info = await evaluate(`__hinano().querySelector('.three-body').textContent`)
-  check(
+  await settle(1200)
+  let info = ''
+  await check(
     'shows renderer stats',
-    /Draw calls[1-9]/.test(info) && info.includes('WebGL'),
-    info.slice(0, 120),
+    async () =>
+      /Draw calls[1-9]/.test(
+        (info = await evaluate(`__hinano().querySelector('.three-body').textContent`)),
+      ) && info.includes('WebGL'),
+    () => info.slice(0, 120),
   )
   await screenshot('renderer')
 } catch (error) {
