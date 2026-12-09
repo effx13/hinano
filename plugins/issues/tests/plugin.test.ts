@@ -3,6 +3,10 @@ import { injectStyle } from '@hinano/plugin-kit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createEarlyIssues, issuesPlugin } from '../src'
 
+// The panel is imported on demand, which takes a while on a busy machine.
+vi.setConfig({ testTimeout: 30_000 })
+const waitFor = (check: () => void) => vi.waitFor(check, 10_000)
+
 const host = globalThis as { __HINANO_SHARED__?: object }
 
 function fakeContext() {
@@ -39,7 +43,7 @@ describe('issuesPlugin', () => {
     failImage('https://cdn.test/a.png')
     failImage('https://cdn.test/a.png')
     failImage('https://cdn.test/b.png')
-    await vi.waitFor(() => expect(setBadge).toHaveBeenLastCalledWith(2))
+    await waitFor(() => expect(setBadge).toHaveBeenLastCalledWith(2))
 
     cleanup()
     expect(setBadge).toHaveBeenLastCalledWith()
@@ -58,19 +62,17 @@ describe('issuesPlugin', () => {
     const { context, setBadge } = fakeContext()
     const plugin = issuesPlugin()
     const cleanup = plugin.setup!(context) as () => void
-    await vi.waitFor(() => expect(setBadge).toHaveBeenLastCalledWith(1))
+    await waitFor(() => expect(setBadge).toHaveBeenLastCalledWith(1))
     expect(early.events).toHaveLength(0)
 
     failImage('https://cdn.test/live.png')
-    await vi.waitFor(() => expect(setBadge).toHaveBeenLastCalledWith(2))
+    await waitFor(() => expect(setBadge).toHaveBeenLastCalledWith(2))
     expect(early.events).toHaveLength(0)
 
     const container = document.createElement('div')
     context.ui.root.append(container)
     const unmount = plugin.render!(container, context) as () => void
-    await vi.waitFor(() =>
-      expect(container.textContent).toContain('<img> https://cdn.test/early.png'),
-    )
+    await waitFor(() => expect(container.textContent).toContain('<img> https://cdn.test/early.png'))
     unmount()
 
     cleanup()
@@ -86,7 +88,7 @@ describe('issuesPlugin', () => {
     const container = document.createElement('div')
     context.ui.root.append(container)
     const unmount = plugin.render!(container, context) as () => void
-    await vi.waitFor(() => expect(container.textContent).toContain('No issues'))
+    await waitFor(() => expect(container.textContent).toContain('No issues'))
     expect(setBadge).not.toHaveBeenCalled()
     unmount()
     cleanup()

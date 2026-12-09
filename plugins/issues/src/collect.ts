@@ -45,7 +45,8 @@ export function collectIssues(
     if (issue) add(issue, 'event', time)
   }
 
-  early.forEach((event) => onEvent(event, Date.now() - win.performance.now() + event.timeStamp))
+  const origin = Date.now() - (early.length ? win.performance.now() : 0)
+  early.forEach((event) => onEvent(event, origin + event.timeStamp))
   listen(doc, 'securitypolicyviolation', onEvent)
   listen(win, 'error', onEvent)
 
