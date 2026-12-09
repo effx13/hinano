@@ -9,6 +9,6 @@
   },
   "devDependencies": {
     "@hinano/bundler-plugin": "workspace:*",
-    "@rsbuild/core": "2.3.3"
+    "@rsbuild/core": "2.3.7"
   }
 }
