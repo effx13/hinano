@@ -38,7 +38,7 @@ Android Chrome doesn't show a bookmarks bar, so the quickest way to run it is fr
 You can also skip the bookmark and type the code straight into the address bar. A few caveats:
 
 - **Android Chrome** removes the `javascript:` prefix when you _paste_ it. Paste the code, then type `javascript:` back at the start by hand and press Enter. The bookmark trick above is usually faster.
-- **iOS Safari** does not run `javascript:` addresses typed into the address bar at all; it searches for them instead. Use the bookmark.
+- **iOS Safari** does not run `javascript:` addresses from the address bar at all; it shows an error or searches for them instead. Use the bookmark.
 - **Desktop browsers** behave like Android Chrome: retype the `javascript:` prefix after pasting.
 
 ## Limitations
