@@ -95,35 +95,35 @@ const en = {
 
 const ko: typeof en = {
   title: '플레이그라운드',
-  lead: '이 페이지에서 hinano가 실행 중이에요. 플로팅 버튼을 누르거나 카드에서 패널을 열고, 버튼을 눌러 패널에 표시할 내용을 만들어 보세요.',
+  lead: '이 페이지에서 Hinano가 실행 중입니다. 플로팅 버튼을 누르거나 카드에서 패널을 연 다음, 버튼을 눌러 패널에 표시할 내용을 만들어 보세요.',
   open: '개발자 도구 열기',
-  loading: 'hinano를 불러오는 중…',
+  loading: 'Hinano를 불러오는 중…',
   openPanel: '{panel} 열기',
   output: '결과',
   cards: {
     console: {
       title: 'Console',
-      hint: '값을 출력하고 Console에서 펼쳐 보세요. 에러 두 가지는 스택 트레이스도 확인할 수 있어요.',
+      hint: '값을 출력하고 Console에서 펼쳐 보세요. 에러 두 가지는 스택 트레이스도 확인할 수 있습니다.',
     },
     network: {
       title: 'Network',
-      hint: '모든 요청이 Network에 표시돼요. 정적 사이트라서 POST는 404나 405로 돌아와요.',
+      hint: '모든 요청이 Network에 표시됩니다. 정적 사이트라서 POST에는 404나 405가 응답됩니다.',
     },
     elements: {
       title: 'Elements',
-      hint: '아래 트리를 바꾸면 Elements에 바로 반영돼요. Elements에서 직접 수정해도 돼요.',
+      hint: '아래 트리를 바꾸면 Elements에 바로 반영됩니다. Elements에서 직접 수정해도 됩니다.',
     },
     resources: {
       title: 'Resources',
-      hint: '저장소에 값을 쓰고 Resources에서 확인하세요. 키는 hinano-playground로 시작해요.',
+      hint: '스토리지에 값을 쓰고 Resources에서 확인하세요. 키는 hinano-playground로 시작합니다.',
     },
     performance: {
       title: 'Performance & Issues',
-      hint: '긴 작업과 레이아웃 시프트는 Performance에, 깨진 이미지는 Issues에 표시돼요.',
+      hint: 'long task와 레이아웃 시프트는 Performance에, 깨진 이미지는 Issues에 표시됩니다.',
     },
     motion: {
       title: 'Animations & Rendering',
-      hint: 'Animations에서 애니메이션을 앞뒤로 움직여 보세요. Rendering에서 색 구성표나 모션 감소를 에뮬레이션하면 아래 값이 바뀌어요.',
+      hint: 'Animations에서 애니메이션을 앞뒤로 움직여 보세요. Rendering에서 색 구성표나 모션 감소를 에뮬레이션하면 아래 값이 바뀝니다.',
     },
     sensors: {
       title: 'Sensors',
@@ -175,16 +175,16 @@ const ko: typeof en = {
   node: '노드',
   edited: '수정됨',
   inlineBox: '인라인 스타일 박스',
-  shiftBanner: '이 블록이 늦게 나타나서 아래 내용을 밀어냈어요.',
+  shiftBanner: '이 블록이 늦게 나타나 아래 내용을 밀어냈습니다.',
   loadedImage: '플레이그라운드가 불러온 이미지',
   brokenImage: '깨진 이미지',
   location: '위치',
   orientation: '방향',
-  idle: '아직 읽지 않았어요',
+  idle: '아직 읽지 않음',
   waiting: '기다리는 중…',
   listening: '이벤트를 기다리는 중…',
-  unsupported: '이 브라우저에서는 지원하지 않아요',
-  denied: '권한이 거부됐어요',
+  unsupported: '이 브라우저에서는 지원하지 않음',
+  denied: '권한 거부됨',
   done: '완료',
 }
 

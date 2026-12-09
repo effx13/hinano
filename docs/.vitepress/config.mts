@@ -183,7 +183,7 @@ export default defineConfig({
       link: '/ko/',
       title: 'Hinano',
       description:
-        '모바일 웹을 위한 인페이지 개발자 도구. WebView, 인앱 브라우저, iOS Safari에서 Console, Elements, Network 등을 쓸 수 있어요. eruda에서 영감을 받았어요.',
+        '모바일 웹을 위한 인페이지 개발자 도구. WebView, 인앱 브라우저, iOS Safari에서 Console, Elements, Network 등을 쓸 수 있습니다. eruda에서 영감을 받아 만들었습니다.',
       themeConfig: {
         nav: nav('/ko', 'ko'),
         sidebar: sidebar('/ko', 'ko'),
