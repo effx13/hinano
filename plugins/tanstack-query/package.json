@@ -50,7 +50,7 @@
     "@hinano/protocol": "workspace:*",
     "@hinano/vite-config": "workspace:*",
     "@tanstack/query-core": "5.108.4",
-    "@tanstack/query-devtools": "5.107.1",
+    "@tanstack/query-devtools": "5.108.4",
     "happy-dom": "catalog:",
     "solid-js": "1.9.19",
     "typescript": "catalog:",
