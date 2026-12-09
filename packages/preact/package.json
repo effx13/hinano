@@ -49,7 +49,7 @@
   },
   "devDependencies": {
     "@hinano/vite-config": "workspace:*",
-    "preact": "^10.28.0",
+    "preact": "^11.2.0",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

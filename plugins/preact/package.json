@@ -51,7 +51,7 @@
   "devDependencies": {
     "@hinano/vite-config": "workspace:*",
     "happy-dom": "catalog:",
-    "preact": "10.27.2",
+    "preact": "11.2.0",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
