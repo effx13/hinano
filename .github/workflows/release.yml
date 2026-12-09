@@ -29,6 +29,8 @@ jobs:
         with:
           cache: false
       - run: pnpm check
+        env:
+          TURBO_CONCURRENCY: 2 # each task is a vitest run with its own workers
       - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           version-script: pnpm changeset:version
