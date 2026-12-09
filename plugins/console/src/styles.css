@@ -107,6 +107,10 @@
   margin: 0;
   padding: 2px 0;
   overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
   list-style: none;
   background: var(--hinano-bg);
   border: 1px solid var(--hinano-border);

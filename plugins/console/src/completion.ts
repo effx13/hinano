@@ -77,7 +77,8 @@ export function createCompleter(session: Session) {
       return unique.sort((a, b) => {
         const aExact = a.startsWith(query.prefix) ? 0 : 1
         const bExact = b.startsWith(query.prefix) ? 0 : 1
-        return aExact - bExact || a.localeCompare(b)
+        const internal = Number(a.startsWith('__')) - Number(b.startsWith('__'))
+        return aExact - bExact || internal || a.localeCompare(b)
       })
     },
     reset() {

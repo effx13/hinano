@@ -121,17 +121,15 @@ export function Prompt(props: { session: Session; onRun(code: string): Promise<v
   return (
     <div class="prompt">
       <Show when={suggestions().length}>
-        <ul class="suggestions" role="listbox" ref={list}>
+        <ul
+          class="suggestions"
+          role="listbox"
+          ref={list}
+          onMouseDown={(event) => event.preventDefault()}
+        >
           <For each={suggestions()}>
             {(name, index) => (
-              <li
-                role="option"
-                aria-selected={index() === selected()}
-                onPointerDown={(event) => {
-                  event.preventDefault()
-                  accept(name)
-                }}
-              >
+              <li role="option" aria-selected={index() === selected()} onClick={() => accept(name)}>
                 {name}
               </li>
             )}
