@@ -1,12 +1,12 @@
 import { spawn, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { startChrome } from '../../../scripts/chrome.mjs'
 
 export const ORIGIN = 'http://localhost:5303'
 const DEBUG_PORT = 9403
-const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const here = dirname(fileURLToPath(import.meta.url))
 export const SHOTS = process.env.SHOTS ?? join(tmpdir(), 'hinano-resources-e2e')
 
@@ -39,14 +39,7 @@ export async function launch() {
     cwd: resolve(here, '..'),
     stdio: 'ignore',
   })
-  const profile = mkdtempSync(join(tmpdir(), 'hinano-resources-e2e-'))
-  const chrome = spawn(CHROME, [
-    '--headless=new',
-    `--remote-debugging-port=${DEBUG_PORT}`,
-    `--user-data-dir=${profile}`,
-    '--no-first-run',
-    'about:blank',
-  ])
+  const chrome = startChrome(DEBUG_PORT, 'resources-e2e')
   const close = () => {
     killTree(chrome)
     killTree(vite)

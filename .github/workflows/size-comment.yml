@@ -1,0 +1,75 @@
+name: Size comment
+
+# Posts the report that the unprivileged Size workflow measured, so pull requests from forks get a
+# comment too. It never checks out or runs code from the pull request: it reads three small files
+# from the artifact, validates them, and renders the comment with the script from the default branch.
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [Size]
+    types: [completed]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  comment:
+    name: comment
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read # download the artifact of the Size run
+      contents: read
+      pull-requests: write # create or update the size comment
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: |
+            .github/scripts
+            .nvmrc
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: size
+          path: ${{ runner.temp }}/size
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Render and post the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          SIZE_DIR: ${{ runner.temp }}/size
+        run: |
+          pr="$(head -c 16 "$SIZE_DIR/pr" | tr -d '\r\n')"
+          if ! [[ "$pr" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::The artifact has no valid pull request number"
+            exit 1
+          fi
+
+          actual="$(gh api "repos/$REPO/pulls/$pr" --jq '.state + " " + .head.sha')"
+          if [[ "$actual" != "open $HEAD_SHA" ]]; then
+            echo "Pull request #$pr is closed or has moved past $HEAD_SHA, nothing to post"
+            exit 0
+          fi
+
+          node .github/scripts/size-comment.mjs \
+            --head "$SIZE_DIR/head.json" --base "$SIZE_DIR/base.json" --sha "$HEAD_SHA" > "$RUNNER_TEMP/comment.md"
+
+          existing="$(gh api "repos/$REPO/issues/$pr/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- hinano-size -->"))) | .id' | head -n 1)"
+          if [[ -n "$existing" ]]; then
+            gh api --method PATCH "repos/$REPO/issues/comments/$existing" -F "body=@$RUNNER_TEMP/comment.md" --silent
+          else
+            gh api --method POST "repos/$REPO/issues/$pr/comments" -F "body=@$RUNNER_TEMP/comment.md" --silent
+          fi

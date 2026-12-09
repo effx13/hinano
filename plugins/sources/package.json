@@ -8,12 +8,12 @@
     "hinano",
     "mobile"
   ],
-  "homepage": "https://effx.github.io/hinano/",
-  "bugs": "https://github.com/eFFx/hinano/issues",
+  "homepage": "https://effx13.github.io/hinano/",
+  "bugs": "https://github.com/effx13/hinano/issues",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/eFFx/hinano.git",
+    "url": "git+https://github.com/effx13/hinano.git",
     "directory": "plugins/sources"
   },
   "files": [

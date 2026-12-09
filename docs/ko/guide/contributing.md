@@ -1,13 +1,13 @@
 # 기여하기
 
-버그 제보, 패널 아이디어, PR 모두 환영해요. 이 페이지는 요약본이에요. 전체 가이드는 [CONTRIBUTING-ko_KR.md](https://github.com/eFFx/hinano/blob/main/CONTRIBUTING-ko_KR.md)에, 아키텍처와 코드 규칙은 [AGENTS.md](https://github.com/eFFx/hinano/blob/main/AGENTS.md)에 있어요.
+버그 제보, 패널 아이디어, PR 모두 환영해요. 이 페이지는 요약본이에요. 전체 가이드는 [CONTRIBUTING-ko_KR.md](https://github.com/effx13/hinano/blob/main/CONTRIBUTING-ko_KR.md)에, 아키텍처와 코드 규칙은 [AGENTS.md](https://github.com/effx13/hinano/blob/main/AGENTS.md)에 있어요.
 
 ## 준비
 
 Node.js 24와 pnpm 12가 필요해요.
 
 ```sh
-git clone https://github.com/eFFx/hinano.git
+git clone https://github.com/effx13/hinano.git
 cd hinano
 pnpm install
 pnpm dev        # 빌드, 변경 감시, examples/의 모든 예제 서빙
@@ -114,7 +114,7 @@ hinano/
 
 AI 도구로 작성한 변경도 환영해요. 다만 작성자는 PR을 보내는 사람이고, 변경에 대한 책임도 작성자에게 있어요.
 
-- AI 도구가 [AGENTS.md](https://github.com/eFFx/hinano/blob/main/AGENTS.md)를 읽게 하세요. 변경은 이 문서를 따라야 해요.
+- AI 도구가 [AGENTS.md](https://github.com/effx13/hinano/blob/main/AGENTS.md)를 읽게 하세요. 변경은 이 문서를 따라야 해요.
 - `pnpm check`가 통과해야 해요. 포맷, 린트, 빌드(크기 예산 포함), 타입 검사, 테스트를 실행해요.
 - 변경 범위에 해당하는 E2E 테스트가 통과해야 해요.
 - 배포되는 패키지를 수정했다면 changeset을 포함하세요.
@@ -136,6 +136,7 @@ pnpm changeset
 
 - `main`에서 브랜치를 만들고, PR 하나에는 주제 하나만 담으세요.
 - 커밋 제목에는 타입 접두사를 쓰세요. 예: `feat:`, `fix:`, `docs:`, `ci:`
+- PR 제목에도 같은 타입 접두사를 붙이세요(`feat: …`). CI가 검사해요. 배포되는 패키지를 바꿨는데 changeset이 없으면 CI가 실패하고(릴리스가 필요 없는 변경이면 `pnpm changeset --empty`를 실행하세요), 번들 크기 변화는 댓글로 알려 줘요.
 - 무엇을 왜 바꿨는지 설명하고, 관련 이슈가 있으면 링크하세요.
 - `docs/`, `docs/ko/`, `docs/ja/` 중 하나를 수정하면 나머지도 맞추세요.
 - 리뷰를 요청하기 전에 `pnpm check`와 관련 E2E 테스트를 실행하세요.

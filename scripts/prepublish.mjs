@@ -2,8 +2,8 @@
 import { copyFileSync, globSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-const repo = 'https://github.com/eFFx/hinano/blob/main'
-const raw = 'https://raw.githubusercontent.com/eFFx/hinano/main'
+const repo = 'https://github.com/effx13/hinano/blob/main'
+const raw = 'https://raw.githubusercontent.com/effx13/hinano/main'
 
 for (const file of globSync('{packages,plugins}/*/package.json')) {
   const pkg = JSON.parse(readFileSync(file, 'utf8'))

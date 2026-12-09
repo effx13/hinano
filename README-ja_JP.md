@@ -1,6 +1,6 @@
 <p align="center"><img src="./docs/public/logo.svg" width="96" height="96" alt="Hinano logo"></p>
 
-# Hinano &middot; [![npm](https://img.shields.io/npm/v/@hinano/devtools?logo=npm)](https://www.npmjs.com/package/@hinano/devtools) [![CI](https://github.com/eFFx/hinano/actions/workflows/ci.yml/badge.svg)](https://github.com/eFFx/hinano/actions/workflows/ci.yml) [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE) [![bundle size](https://img.shields.io/bundlejs/size/@hinano/devtools)](https://bundlejs.com/?q=@hinano/devtools) [![jsDelivr](https://data.jsdelivr.com/v1/package/npm/@hinano/devtools/badge)](https://www.jsdelivr.com/package/npm/@hinano/devtools)
+# Hinano &middot; [![npm](https://img.shields.io/npm/v/@hinano/devtools?logo=npm)](https://www.npmjs.com/package/@hinano/devtools) [![CI](https://github.com/effx13/hinano/actions/workflows/ci.yml/badge.svg)](https://github.com/effx13/hinano/actions/workflows/ci.yml) [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE) [![bundle size](https://img.shields.io/bundlejs/size/@hinano/devtools)](https://bundlejs.com/?q=@hinano/devtools) [![jsDelivr](https://data.jsdelivr.com/v1/package/npm/@hinano/devtools/badge)](https://www.jsdelivr.com/package/npm/@hinano/devtools)
 
 [English](./README.md) | [한국어](./README-ko_KR.md) | 日本語
 
@@ -68,7 +68,7 @@ export const Root = () => (
 
 ## ドキュメント
 
-iOS でのブックマーク設定から独自パネルの作り方まで、その他の内容はすべて **[effx.github.io/hinano/ja](https://effx.github.io/hinano/ja/)** にあります。
+iOS でのブックマーク設定から独自パネルの作り方まで、その他の内容はすべて **[effx13.github.io/hinano/ja](https://effx13.github.io/hinano/ja/)** にあります。
 
 ## コントリビューション
 

@@ -1,21 +1,12 @@
 // Minimal CDP driver: headless Chrome at a 390x844 touch viewport, real input events.
-import { spawn } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { startChrome } from '../../../scripts/chrome.mjs'
 
-const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export async function launch({ port = 9407, shots = '.' } = {}) {
-  const profile = mkdtempSync(join(tmpdir(), 'hinano-e2e-'))
-  const chrome = spawn(CHROME, [
-    '--headless=new',
-    `--remote-debugging-port=${port}`,
-    `--user-data-dir=${profile}`,
-    '--no-first-run',
-    'about:blank',
-  ])
+  const chrome = startChrome(port)
 
   let targets = []
   for (let i = 0; i < 50; i++) {

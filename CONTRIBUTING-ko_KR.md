@@ -2,7 +2,7 @@
 
 [English](./CONTRIBUTING.md) | 한국어
 
-버그 제보, 패널 아이디어, PR 모두 환영해요. 문서 사이트의 [기여하기](https://effx.github.io/hinano/ko/guide/contributing)에 이 문서의 요약본과 저장소 폴더 구조가 있어요.
+버그 제보, 패널 아이디어, PR 모두 환영해요. 문서 사이트의 [기여하기](https://effx13.github.io/hinano/ko/guide/contributing)에 이 문서의 요약본과 저장소 폴더 구조가 있어요.
 
 ## 준비
 
@@ -62,7 +62,7 @@ node examples/basic/e2e/a11y.mjs
 - `docs/guide/plugins.md`, `docs/ko/guide/plugins.md`, `docs/ja/guide/plugins.md` 표의 항목
 - changeset
 
-사내 전용처럼 공개할 수 없는 플러그인은 저장소 밖에서 만들어 쓰면 돼요. 두 경우 모두 API는 [플러그인 만들기](https://effx.github.io/hinano/ko/reference/writing-plugins)에 있고, 매니페스트 예시는 [기여하기](https://effx.github.io/hinano/ko/guide/contributing#in-tree-plugins)에 있어요.
+사내 전용처럼 공개할 수 없는 플러그인은 저장소 밖에서 만들어 쓰면 돼요. 두 경우 모두 API는 [플러그인 만들기](https://effx13.github.io/hinano/ko/reference/writing-plugins)에 있고, 매니페스트 예시는 [기여하기](https://effx13.github.io/hinano/ko/guide/contributing#in-tree-plugins)에 있어요.
 
 ## AI를 활용한 기여
 
@@ -90,5 +90,6 @@ pnpm changeset
 
 - `main`에서 브랜치를 만들고, PR 하나에는 주제 하나만 담으세요.
 - 커밋 제목에는 기존 히스토리처럼 타입 접두사를 쓰세요. 예: `feat:`, `fix:`, `docs:`, `ci:`
+- PR 제목에도 같은 타입 접두사를 붙이세요(`feat: …`). CI가 검사해요. 배포되는 패키지를 바꿨는데 changeset이 없으면 CI가 실패하고(릴리스가 필요 없는 변경이면 `pnpm changeset --empty`를 실행하세요), 번들 크기 변화는 댓글로 알려 줘요.
 - 무엇을 왜 바꿨는지 설명하고, 관련 이슈가 있으면 링크하세요.
 - 리뷰를 요청하기 전에 `pnpm check`와 관련 E2E 테스트를 실행하세요.

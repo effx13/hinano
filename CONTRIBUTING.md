@@ -2,7 +2,7 @@
 
 English | [한국어](./CONTRIBUTING-ko_KR.md)
 
-Bug reports, panel ideas and pull requests are welcome. The docs site has a shorter version of this page, with a map of the repository: [Contributing](https://effx.github.io/hinano/guide/contributing).
+Bug reports, panel ideas and pull requests are welcome. The docs site has a shorter version of this page, with a map of the repository: [Contributing](https://effx13.github.io/hinano/guide/contributing).
 
 ## Setup
 
@@ -62,7 +62,7 @@ A plugin in `plugins/` needs:
 - A row in the tables in `docs/guide/plugins.md`, `docs/ko/guide/plugins.md` and `docs/ja/guide/plugins.md`.
 - A changeset.
 
-Plugins that can't be public, such as company-internal ones, can stay outside the repository. [Writing a plugin](https://effx.github.io/hinano/reference/writing-plugins) covers the API for both, and [Contributing](https://effx.github.io/hinano/guide/contributing#in-tree-plugins) shows the manifest in detail.
+Plugins that can't be public, such as company-internal ones, can stay outside the repository. [Writing a plugin](https://effx13.github.io/hinano/reference/writing-plugins) covers the API for both, and [Contributing](https://effx13.github.io/hinano/guide/contributing#in-tree-plugins) shows the manifest in detail.
 
 ## AI-assisted contributions
 
@@ -90,5 +90,6 @@ Pick the packages and the bump type, and write a one-line, user-facing summary f
 
 - Branch from `main` and keep one topic per pull request.
 - Commit subjects use a type prefix, as in the existing history: `feat:`, `fix:`, `docs:`, `ci:`.
+- Give the pull request title the same type prefix (`feat: …`); CI checks it. CI also fails when a published package changes without a changeset (run `pnpm changeset --empty` if the change needs no release), and comments the bundle size difference.
 - Describe what changes and why, and link the issue if there is one.
 - Run `pnpm check` and the relevant end-to-end suites before you ask for review.

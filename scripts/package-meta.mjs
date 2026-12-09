@@ -2,7 +2,7 @@
 import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, sep } from 'node:path'
 
-const repo = 'https://github.com/eFFx/hinano'
+const repo = 'https://github.com/effx13/hinano'
 const files =
   process.argv.length > 2
     ? process.argv.slice(2).map((dir) => `${dir.replace(/\/+$/, '')}/package.json`)
@@ -12,7 +12,7 @@ for (const file of files) {
   const pkg = JSON.parse(readFileSync(file, 'utf8'))
   if (pkg.private) continue
   const meta = {
-    homepage: 'https://effx.github.io/hinano/',
+    homepage: 'https://effx13.github.io/hinano/',
     bugs: `${repo}/issues`,
     repository: {
       type: 'git',

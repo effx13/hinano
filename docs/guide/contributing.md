@@ -1,13 +1,13 @@
 # Contributing
 
-Bug reports, panel ideas and pull requests are welcome. This page is the short version. [CONTRIBUTING.md](https://github.com/eFFx/hinano/blob/main/CONTRIBUTING.md) has the full guidelines, and [AGENTS.md](https://github.com/eFFx/hinano/blob/main/AGENTS.md) describes the architecture and the code rules.
+Bug reports, panel ideas and pull requests are welcome. This page is the short version. [CONTRIBUTING.md](https://github.com/effx13/hinano/blob/main/CONTRIBUTING.md) has the full guidelines, and [AGENTS.md](https://github.com/effx13/hinano/blob/main/AGENTS.md) describes the architecture and the code rules.
 
 ## Setup
 
 hinano needs Node.js 24 and pnpm 12.
 
 ```sh
-git clone https://github.com/eFFx/hinano.git
+git clone https://github.com/effx13/hinano.git
 cd hinano
 pnpm install
 pnpm dev        # build, watch, and serve every example in examples/
@@ -114,7 +114,7 @@ A plugin in `plugins/` needs:
 
 Changes written with AI tools are welcome. You are the author, and you are responsible for the change:
 
-- Point your tool at [AGENTS.md](https://github.com/eFFx/hinano/blob/main/AGENTS.md). The change must follow it.
+- Point your tool at [AGENTS.md](https://github.com/effx13/hinano/blob/main/AGENTS.md). The change must follow it.
 - `pnpm check` passes: format, lint, build (including the size budgets), typecheck and tests.
 - The end-to-end suites that cover the change pass.
 - Changes to a published package include a changeset.
@@ -136,6 +136,7 @@ Pick the packages and the bump type, and write a one-line, user-facing summary f
 
 - Branch from `main` and keep one topic per pull request.
 - Commit subjects use a type prefix: `feat:`, `fix:`, `docs:`, `ci:`.
+- Give the pull request title the same type prefix (`feat: …`); CI checks it. CI also fails when a published package changes without a changeset (run `pnpm changeset --empty` if the change needs no release), and comments the bundle size difference.
 - Describe what changes and why, and link the issue if there is one.
 - Keep `docs/`, `docs/ko/` and `docs/ja/` in sync when you change any of them.
 - Run `pnpm check` and the relevant end-to-end suites before you ask for review.

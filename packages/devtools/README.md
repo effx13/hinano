@@ -1,8 +1,8 @@
-<p align="center"><img src="https://raw.githubusercontent.com/eFFx/hinano/main/docs/public/logo.svg" width="96" height="96" alt="Hinano logo"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/effx13/hinano/main/docs/public/logo.svg" width="96" height="96" alt="Hinano logo"></p>
 
-# Hinano &middot; [![npm](https://img.shields.io/npm/v/@hinano/devtools?logo=npm)](https://www.npmjs.com/package/@hinano/devtools) [![CI](https://github.com/eFFx/hinano/actions/workflows/ci.yml/badge.svg)](https://github.com/eFFx/hinano/actions/workflows/ci.yml) [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/eFFx/hinano/blob/main/LICENSE) [![bundle size](https://img.shields.io/bundlejs/size/@hinano/devtools)](https://bundlejs.com/?q=@hinano/devtools) [![jsDelivr](https://data.jsdelivr.com/v1/package/npm/@hinano/devtools/badge)](https://www.jsdelivr.com/package/npm/@hinano/devtools)
+# Hinano &middot; [![npm](https://img.shields.io/npm/v/@hinano/devtools?logo=npm)](https://www.npmjs.com/package/@hinano/devtools) [![CI](https://github.com/effx13/hinano/actions/workflows/ci.yml/badge.svg)](https://github.com/effx13/hinano/actions/workflows/ci.yml) [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/effx13/hinano/blob/main/LICENSE) [![bundle size](https://img.shields.io/bundlejs/size/@hinano/devtools)](https://bundlejs.com/?q=@hinano/devtools) [![jsDelivr](https://data.jsdelivr.com/v1/package/npm/@hinano/devtools/badge)](https://www.jsdelivr.com/package/npm/@hinano/devtools)
 
-English | [한국어](https://github.com/eFFx/hinano/blob/main/README-ko_KR.md) | [日本語](https://github.com/eFFx/hinano/blob/main/README-ja_JP.md)
+English | [한국어](https://github.com/effx13/hinano/blob/main/README-ko_KR.md) | [日本語](https://github.com/effx13/hinano/blob/main/README-ja_JP.md)
 
 hinano is a devtools for mobile browsers, inspired by [eruda](https://github.com/liriliri/eruda). It runs inside the page, so you get Chrome DevTools-style tools at runtime in places where DevTools are hard to reach, like WebViews and iOS Safari.
 
@@ -68,12 +68,12 @@ export const Root = () => (
 
 ## Documentation
 
-Everything else, from iOS bookmark setup to writing your own panel, is at **[effx.github.io/hinano](https://effx.github.io/hinano/)**.
+Everything else, from iOS bookmark setup to writing your own panel, is at **[effx13.github.io/hinano](https://effx13.github.io/hinano/)**.
 
 ## Contributing
 
-Bug reports, panel ideas and pull requests are welcome. See [CONTRIBUTING.md](https://github.com/eFFx/hinano/blob/main/CONTRIBUTING.md) to get started.
+Bug reports, panel ideas and pull requests are welcome. See [CONTRIBUTING.md](https://github.com/effx13/hinano/blob/main/CONTRIBUTING.md) to get started.
 
 ## License
 
-[MIT](https://github.com/eFFx/hinano/blob/main/LICENSE) © hinano contributors
+[MIT](https://github.com/effx13/hinano/blob/main/LICENSE) © hinano contributors

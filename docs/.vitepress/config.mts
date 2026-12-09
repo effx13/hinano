@@ -1,8 +1,8 @@
 import { defineConfig } from 'vitepress'
 import type { DefaultTheme } from 'vitepress'
 
-const repo = 'https://github.com/eFFx/hinano'
-const site = 'https://effx.github.io/hinano/'
+const repo = 'https://github.com/effx13/hinano'
+const site = 'https://effx13.github.io/hinano/'
 type Locale = 'en' | 'ko' | 'ja'
 
 const tagline: Record<Locale, string> = {

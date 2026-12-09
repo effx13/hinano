@@ -1,0 +1,75 @@
+name: E2E
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: e2e (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: shell
+            suites: a11y isolation elements
+            timeout: 20
+          - name: panels
+            suites: network resources react
+            timeout: 20
+          - name: plugins
+            suites: frameworks state tanstack three
+            timeout: 20
+          - name: bundlers
+            suites: bundlers
+            timeout: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+      - run: pnpm build
+      - name: Run ${{ matrix.suites }}
+        env:
+          SUITES: ${{ matrix.suites }}
+          SHOTS: ${{ runner.temp }}/e2e
+        run: |
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable)"
+          export CHROME
+          "$CHROME" --version
+          read -ra suites <<< "$SUITES"
+          pnpm e2e "${suites[@]}" --retries=1
+      - name: Upload screenshots and logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-${{ matrix.name }}
+          path: ${{ runner.temp }}/e2e
+          if-no-files-found: ignore
+          retention-days: 7
+
+  e2e-ok:
+    name: e2e-ok
+    if: always()
+    needs: [e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Every suite passed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e 'all(.[]; .result == "success")' > /dev/null

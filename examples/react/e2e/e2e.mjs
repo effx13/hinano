@@ -1,12 +1,14 @@
-// node e2e/e2e.mjs [origin] [shots dir]
+// Usage: start `pnpm dev react`, then `node examples/react/e2e/e2e.mjs [origin] [shots dir] [tag]`.
+// Env: ORIGIN (default http://localhost:5304), SHOTS (dir), used when the arguments are omitted.
 // Real touch input at 390x844: load the React integration from Settings, inspect a component,
 // update state from the page, record a profile, switch theme, remove and re-add the plugin.
 import { mkdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { launch, sleep } from './cdp.mjs'
 
-const origin = process.argv[2] ?? 'http://localhost:5304'
-const out =
-  process.argv[3] ?? new URL('./shots', import.meta.url).pathname.replace(/^\/(\w:)/, '$1')
+const origin = process.argv[2] ?? process.env.ORIGIN ?? 'http://localhost:5304'
+const out = process.argv[3] ?? process.env.SHOTS ?? join(tmpdir(), 'hinano-react-e2e')
 const tag = process.argv[4] ?? 'dev'
 mkdirSync(out, { recursive: true })
 

@@ -1,20 +1,16 @@
 // Real-browser check of the Elements panel at a phone viewport with touch input.
-// Usage: node e2e/elements.mjs <chrome> <origin> <screenshot dir>
-import { spawn } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+// Usage: start `pnpm dev elements`, then `node examples/elements/e2e/elements.mjs`.
+// Env: ORIGIN (default http://localhost:5301), SHOTS (dir).
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { startChrome } from '../../../scripts/chrome.mjs'
 
-const [, , chromePath, origin = 'http://localhost:5301', shots = '.'] = process.argv
+const origin = process.env.ORIGIN ?? 'http://localhost:5301'
+const shots = process.env.SHOTS ?? join(tmpdir(), 'hinano-elements-e2e')
+mkdirSync(shots, { recursive: true })
 const PORT = 9401
-const profile = mkdtempSync(join(tmpdir(), 'hinano-elements-'))
-const chrome = spawn(chromePath, [
-  '--headless=new',
-  `--remote-debugging-port=${PORT}`,
-  `--user-data-dir=${profile}`,
-  '--no-first-run',
-  'about:blank',
-])
+const chrome = startChrome(PORT, 'elements-e2e')
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 let targets = []

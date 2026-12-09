@@ -1,10 +1,11 @@
 {
-  "name": "root",
+  "name": "hinano",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "turbo run build --filter=./packages/* --filter=./plugins/*",
     "dev": "node scripts/dev.mjs",
+    "e2e": "node scripts/e2e.mjs",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
@@ -12,15 +13,18 @@
     "test": "turbo run test --filter=./packages/* --filter=./plugins/*",
     "typecheck": "turbo run typecheck",
     "check": "pnpm format:check && pnpm lint && turbo run build typecheck test",
+    "check:packages": "node scripts/package-checks.mjs",
     "changeset": "changeset",
     "changeset:version": "changeset version && pnpm install --no-frozen-lockfile && pnpm format",
-    "changeset:publish": "node scripts/prepublish.mjs && changeset publish"
+    "changeset:publish": "node scripts/prepublish.mjs && node scripts/publish.mjs"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@changesets/changelog-github": "^1.0.1",
     "@changesets/cli": "^3.0.3",
     "oxfmt": "^0.78.0",
     "oxlint": "^1.94.0",
+    "publint": "^0.3.25",
     "turbo": "^2.11.13"
   },
   "engines": {

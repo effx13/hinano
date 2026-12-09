@@ -42,14 +42,13 @@ Work on a single package with `pnpm --filter @hinano/<name> <script>`, for examp
 
 ### End-to-end suites
 
-E2E suites live in `examples/*/e2e/*.mjs`. They drive headless Chrome over CDP (`examples/tanstack/e2e/cdp.mjs`) at a phone viewport with real touch input. They are not part of `pnpm test`:
+E2E suites live in `examples/*/e2e/*.mjs`. They drive headless Chrome over CDP (`examples/tanstack/e2e/cdp.mjs`) at a phone viewport with real touch input. They are not part of `pnpm test`; CI runs them on Linux in `.github/workflows/e2e.yml`.
 
-1. Start the dev server for the example: `pnpm dev basic` (or `pnpm dev isolation`, `pnpm dev network`, …). `pnpm dev` prints each example's URL.
-2. In another shell, run the suite: `node examples/basic/e2e/a11y.mjs`, `node examples/isolation/e2e/run.mjs`, and so on. Each file's header comment says which servers it needs and its flags (`ORIGIN`, `SHOTS` env vars).
+After `pnpm build`, `pnpm e2e [suite…]` (`scripts/e2e.mjs`) starts the example servers the suites need, runs them one after another, prints a PASS/FAIL table and stops everything it started. Without names it runs every suite; `pnpm e2e --list` shows them (`a11y`, `isolation`, `elements`, `network`, `resources`, `react`, `frameworks`, `state`, `tanstack`, `three`, `bundlers`). `--build` builds first, `--retries=1` reruns a failed suite once, and `suite:arg,arg` passes arguments on, as in `pnpm e2e bundlers:vite,--dev-only`. Screenshots and logs go to a temp directory, or to `SHOTS` if set. Chrome is found on Windows, macOS and Linux (`scripts/chrome.mjs`); set `CHROME` to use another binary.
 
-`node examples/bundlers/e2e.mjs [fixture…] [--dev-only] [--build-only]` runs real dev servers and builds for every bundler fixture; set `CHROME` to the Chrome binary if it isn't at the Windows default path.
+To iterate on one suite, serve the example yourself with `pnpm dev basic` (add `--no-watch` or `--no-build` to skip the rebuilds) and run the file with node, for example `node examples/basic/e2e/a11y.mjs`. Each file's header comment lists its servers and flags. The slow `bundlers` suite (`examples/bundlers/e2e.mjs [fixture…] [--dev-only] [--build-only]`) runs real dev servers and builds for every bundler fixture.
 
-Run the suites that cover what you changed: `a11y.mjs` for any UI change, `isolation` for anything that touches the page, the panel's own suite for panel changes.
+Run the suites that cover what you changed: `a11y` for any UI change, `isolation` for anything that touches the page, the panel's own suite for panel changes.
 
 ## Architecture
 

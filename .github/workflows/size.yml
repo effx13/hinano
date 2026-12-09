@@ -1,0 +1,66 @@
+name: Size
+
+on:
+  pull_request:
+    paths:
+      - packages/**
+      - plugins/**
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .github/workflows/size.yml
+      - .github/workflows/size-comment.yml
+      - .github/scripts/size-comment.mjs
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    name: measure
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: head
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+        with:
+          working-directory: head
+
+      - name: Build head
+        working-directory: head
+        # The build fails past a size budget. The report still has to be written then.
+        run: pnpm exec turbo run build --filter=@hinano/devtools || echo "::warning::The head build failed"
+
+      - name: Build base
+        working-directory: base
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec turbo run build --filter=@hinano/devtools || echo "::warning::The base build failed"
+
+      - name: Measure
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          mkdir size
+          node head/packages/devtools/scripts/size.mjs --json --root head/packages/devtools > size/head.json
+          node head/packages/devtools/scripts/size.mjs --json --root base/packages/devtools > size/base.json
+          echo "$PR_NUMBER" > size/pr
+          node head/.github/scripts/size-comment.mjs --head size/head.json --base size/base.json >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: size
+          path: size/
+          if-no-files-found: error
+          retention-days: 7

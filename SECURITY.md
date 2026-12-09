@@ -14,7 +14,7 @@ All `@hinano/*` packages are released together under one version. Security fixes
 
 Please do not open a public issue for a security problem.
 
-Report it privately through GitHub Security Advisories: open the [Security tab](https://github.com/eFFx/hinano/security/advisories/new) of this repository and choose **Report a vulnerability**. Only the maintainers can see the report.
+Report it privately through GitHub Security Advisories: open the [Security tab](https://github.com/effx13/hinano/security/advisories/new) of this repository and choose **Report a vulnerability**. Only the maintainers can see the report.
 
 Include as much of the following as you can:
 

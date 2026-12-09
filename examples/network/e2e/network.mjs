@@ -1,24 +1,17 @@
 // End-to-end check of the Network panel in headless Chrome at a phone viewport with touch input.
-// Usage: start `vite --port 5302` in examples/network, then `node e2e/network.mjs [outDir]`.
-import { spawn } from 'node:child_process'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+// Usage: start `pnpm dev network`, then `node examples/network/e2e/network.mjs [outDir]`.
+// Env: ORIGIN (default http://localhost:5302), SHOTS (dir, when no outDir is given).
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { startChrome } from '../../../scripts/chrome.mjs'
 
-const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const ORIGIN = process.env.ORIGIN ?? 'http://localhost:5302'
 const PORT = 9402
-const outDir = resolve(process.argv[2] ?? 'e2e/out')
+const outDir = resolve(process.argv[2] ?? process.env.SHOTS ?? join(tmpdir(), 'hinano-network-e2e'))
 mkdirSync(outDir, { recursive: true })
 
-const profile = mkdtempSync(join(tmpdir(), 'hinano-network-e2e-'))
-const chrome = spawn(CHROME, [
-  '--headless=new',
-  `--remote-debugging-port=${PORT}`,
-  `--user-data-dir=${profile}`,
-  '--no-first-run',
-  'about:blank',
-])
+const chrome = startChrome(PORT, 'network-e2e')
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 
 let targets = []

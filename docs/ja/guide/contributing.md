@@ -1,13 +1,13 @@
 # コントリビューション {#contributing}
 
-バグ報告、パネルのアイデア、プルリクエストを歓迎します。このページは要約版です。完全なガイドラインは [CONTRIBUTING.md](https://github.com/eFFx/hinano/blob/main/CONTRIBUTING.md) に、アーキテクチャとコードのルールは [AGENTS.md](https://github.com/eFFx/hinano/blob/main/AGENTS.md) にあります。
+バグ報告、パネルのアイデア、プルリクエストを歓迎します。このページは要約版です。完全なガイドラインは [CONTRIBUTING.md](https://github.com/effx13/hinano/blob/main/CONTRIBUTING.md) に、アーキテクチャとコードのルールは [AGENTS.md](https://github.com/effx13/hinano/blob/main/AGENTS.md) にあります。
 
 ## セットアップ {#setup}
 
 Hinano の開発には Node.js 24 と pnpm 12 が必要です。
 
 ```sh
-git clone https://github.com/eFFx/hinano.git
+git clone https://github.com/effx13/hinano.git
 cd hinano
 pnpm install
 pnpm dev        # ビルドとウォッチを行い、examples/ のすべてのサンプルを配信
@@ -114,7 +114,7 @@ hinano/
 
 AI ツールを使って書いた変更も歓迎します。ただし、作者はあなたであり、変更に対する責任もあなたにあります。
 
-- ツールに [AGENTS.md](https://github.com/eFFx/hinano/blob/main/AGENTS.md) を読み込ませてください。変更はこれに従っている必要があります。
+- ツールに [AGENTS.md](https://github.com/effx13/hinano/blob/main/AGENTS.md) を読み込ませてください。変更はこれに従っている必要があります。
 - `pnpm check` が通ること: format、lint、build (サイズ予算を含む)、typecheck、test。
 - 変更をカバーする E2E スイートが通ること。
 - 公開パッケージへの変更には changeset を含めること。
@@ -136,6 +136,7 @@ pnpm changeset
 
 - `main` からブランチを切り、1 つのプルリクエストでは 1 つのトピックだけを扱ってください。
 - コミットの件名には種類を示すプレフィックスを付けます: `feat:`、`fix:`、`docs:`、`ci:`。
+- プルリクエストのタイトルにも同じプレフィックスを付けます (`feat: …`)。CI が確認します。公開パッケージを変更したのに changeset がない場合、CI は失敗します (リリースが不要な変更なら `pnpm changeset --empty` を実行してください)。バンドルサイズの差分はコメントで知らせます。
 - 何を、なぜ変更するのかを説明し、関連する issue があればリンクしてください。
 - `docs/`、`docs/ko/`、`docs/ja/` のいずれかを変更したら、他の言語も合わせて更新してください。
 - レビューを依頼する前に、`pnpm check` と関連する E2E スイートを実行してください。

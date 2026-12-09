@@ -22,7 +22,7 @@ hero:
       link: /ja/playground
     - theme: alt
       text: GitHub
-      link: https://github.com/eFFx/hinano
+      link: https://github.com/effx13/hinano
 
 features:
   - title: 軽量

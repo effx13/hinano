@@ -1,9 +1,16 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /.github/actions/setup
     schedule:
       interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    labels: [dependencies, github-actions]
     commit-message:
       prefix: ci
     groups:
@@ -14,8 +21,12 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     open-pull-requests-limit: 5
     versioning-strategy: increase
+    labels: [dependencies]
     commit-message:
       prefix: chore
       include: scope

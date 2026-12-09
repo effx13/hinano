@@ -1,22 +1,10 @@
-import { spawn } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { writeFileSync } from 'node:fs'
+import { startChrome } from '../../../scripts/chrome.mjs'
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-export async function launch({
-  chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  port = 9404,
-} = {}) {
-  const profile = mkdtempSync(join(tmpdir(), 'hinano-react-e2e-'))
-  const proc = spawn(chrome, [
-    '--headless=new',
-    `--remote-debugging-port=${port}`,
-    `--user-data-dir=${profile}`,
-    '--no-first-run',
-    'about:blank',
-  ])
+export async function launch({ port = 9404 } = {}) {
+  const proc = startChrome(port, 'react-e2e')
 
   let targets = []
   for (let i = 0; i < 50; i++) {

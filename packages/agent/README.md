@@ -4,4 +4,4 @@ The page-side half of hinano. It captures console output and errors, evaluates c
 
 Plugins extend it with their own protocol domains, so the same page code can later serve a remote devtools UI.
 
-Part of [hinano](https://github.com/eFFx/hinano), in-page devtools for mobile browsers. See the [documentation](https://effx.github.io/hinano/) for how to use it.
+Part of [hinano](https://github.com/effx13/hinano), in-page devtools for mobile browsers. See the [documentation](https://effx13.github.io/hinano/) for how to use it.

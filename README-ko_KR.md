@@ -1,6 +1,6 @@
 <p align="center"><img src="./docs/public/logo.svg" width="96" height="96" alt="Hinano logo"></p>
 
-# Hinano &middot; [![npm](https://img.shields.io/npm/v/@hinano/devtools?logo=npm)](https://www.npmjs.com/package/@hinano/devtools) [![CI](https://github.com/eFFx/hinano/actions/workflows/ci.yml/badge.svg)](https://github.com/eFFx/hinano/actions/workflows/ci.yml) [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE) [![bundle size](https://img.shields.io/bundlejs/size/@hinano/devtools)](https://bundlejs.com/?q=@hinano/devtools) [![jsDelivr](https://data.jsdelivr.com/v1/package/npm/@hinano/devtools/badge)](https://www.jsdelivr.com/package/npm/@hinano/devtools)
+# Hinano &middot; [![npm](https://img.shields.io/npm/v/@hinano/devtools?logo=npm)](https://www.npmjs.com/package/@hinano/devtools) [![CI](https://github.com/effx13/hinano/actions/workflows/ci.yml/badge.svg)](https://github.com/effx13/hinano/actions/workflows/ci.yml) [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE) [![bundle size](https://img.shields.io/bundlejs/size/@hinano/devtools)](https://bundlejs.com/?q=@hinano/devtools) [![jsDelivr](https://data.jsdelivr.com/v1/package/npm/@hinano/devtools/badge)](https://www.jsdelivr.com/package/npm/@hinano/devtools)
 
 [English](./README.md) | 한국어 | [日本語](./README-ja_JP.md)
 
@@ -68,7 +68,7 @@ export const Root = () => (
 
 ## 문서
 
-iOS 북마크 설정부터 패널을 직접 만드는 방법까지, 나머지 내용은 **[effx.github.io/hinano/ko](https://effx.github.io/hinano/ko/)** 에 있어요.
+iOS 북마크 설정부터 패널을 직접 만드는 방법까지, 나머지 내용은 **[effx13.github.io/hinano/ko](https://effx13.github.io/hinano/ko/)** 에 있어요.
 
 ## 기여하기
 

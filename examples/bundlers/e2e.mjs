@@ -1,22 +1,13 @@
 // node examples/bundlers/e2e.mjs [fixture...] [--dev-only] [--build-only]: real dev servers and builds for every bundler integration, checked in headless Chrome.
 /* oxlint-disable no-await-in-loop */
 import { spawn } from 'node:child_process'
-import {
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { connect } from 'node:net'
-import { tmpdir } from 'node:os'
 import { extname, join, relative } from 'node:path'
+import { startChrome } from '../../scripts/chrome.mjs'
 
 const here = import.meta.dirname
-const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const MARKER = 'data-hinano-injected'
 
 const fixtures = [
@@ -83,7 +74,11 @@ function killTree(child) {
         () => resolve(),
       )
     } else {
-      process.kill(-child.pid, 'SIGKILL')
+      try {
+        process.kill(-child.pid, 'SIGKILL')
+      } catch {
+        child.kill('SIGKILL')
+      }
       resolve()
     }
   })
@@ -124,14 +119,7 @@ const envWithout = (extra = {}) => {
 
 async function chrome() {
   const port = 9420
-  const profile = mkdtempSync(join(tmpdir(), 'hinano-bundlers-e2e-'))
-  const proc = spawn(CHROME, [
-    '--headless=new',
-    `--remote-debugging-port=${port}`,
-    `--user-data-dir=${profile}`,
-    '--no-first-run',
-    'about:blank',
-  ])
+  const proc = startChrome(port, 'bundlers-e2e')
   let targets = []
   for (let i = 0; i < 100; i++) {
     try {
@@ -232,10 +220,6 @@ async function chrome() {
     async close() {
       ws.close()
       await killTree(proc)
-      await sleep(500)
-      try {
-        rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
-      } catch {}
     },
   }
 }
@@ -393,7 +377,11 @@ function serveStatic(dir, port) {
   return {
     exitCode: null,
     output: '',
-    close: () => new Promise((resolve) => server.close(resolve)),
+    close: () =>
+      new Promise((resolve) => {
+        server.close(resolve)
+        server.closeAllConnections()
+      }),
   }
 }
 

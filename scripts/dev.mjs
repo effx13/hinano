@@ -1,4 +1,6 @@
-// pnpm dev [example...]: build once, rebuild on change, and serve every example from one process.
+// pnpm dev [example...] [--no-watch] [--no-build]: build once, rebuild on change, and serve every
+// example from one process. --no-watch builds once and skips the watcher; --no-build serves the
+// existing build as it is (what `pnpm e2e` uses).
 import { spawn } from 'node:child_process'
 import { existsSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -9,7 +11,10 @@ import { pathToFileURL } from 'node:url'
 const root = resolve(import.meta.dirname, '..')
 const examplesDir = join(root, 'examples')
 const distDir = join(root, 'packages/devtools/dist')
-const wanted = process.argv.slice(2)
+const argv = process.argv.slice(2)
+const wanted = argv.filter((arg) => !arg.startsWith('--'))
+const build = !argv.includes('--no-build')
+const watch = build && !argv.includes('--no-watch')
 
 const examples = readdirSync(examplesDir, { withFileTypes: true })
   .filter(
@@ -61,15 +66,20 @@ function turbo(args) {
 
 const turboArgs = ['--filter=@hinano/devtools', '--output-logs=errors-only', '--log-prefix=task']
 
-console.log(dim('building packages…'))
-const started = Date.now()
-const firstBuild = await new Promise((done) =>
-  turbo(['run', 'build:js-all', ...turboArgs]).on('exit', done),
-)
-if (firstBuild !== 0) process.exit(firstBuild ?? 1)
-console.log(dim(`built in ${((Date.now() - started) / 1000).toFixed(1)}s`))
+if (build) {
+  console.log(dim('building packages…'))
+  const started = Date.now()
+  const firstBuild = await new Promise((done) =>
+    turbo(['run', 'build:js-all', ...turboArgs]).on('exit', done),
+  )
+  if (firstBuild !== 0) process.exit(firstBuild ?? 1)
+  console.log(dim(`built in ${((Date.now() - started) / 1000).toFixed(1)}s`))
+} else if (!existsSync(join(distDir, 'hinano.js'))) {
+  console.error('packages/devtools/dist is missing. Run `pnpm build` first.')
+  process.exit(1)
+}
 
-turbo(['watch', 'build:js-all', ...turboArgs])
+if (watch) turbo(['watch', 'build:js-all', ...turboArgs])
 
 const require = createRequire(join(examplesDir, examples[0], 'package.json'))
 const { createServer } = await import(pathToFileURL(require.resolve('vite')).href)
@@ -90,6 +100,7 @@ for (const name of examples) {
     console.error(`\n  ${name}: ${error.message}. Is another dev server still running?\n`)
     await close(1)
   }
+  if (!watch) continue
   server.watcher.add(distDir)
   let timer
   server.watcher.on('change', (file) => {
@@ -107,7 +118,8 @@ const addresses = Object.values(networkInterfaces())
 const lan = addresses.find((address) => PRIVATE.test(address)) ?? addresses[0]
 
 const width = Math.max(...servers.map(({ name }) => name.length))
-console.log(`\n  ${bold('hinano dev')} ${dim('rebuilds on change and reloads open pages')}\n`)
+const mode = watch ? 'rebuilds on change and reloads open pages' : 'serves the current build'
+console.log(`\n  ${bold('hinano dev')} ${dim(mode)}\n`)
 for (const { name, server } of servers) {
   const port = server.config.server.port
   const network = lan ? dim(`  http://${lan}:${port}/`) : ''

@@ -22,7 +22,7 @@ hero:
       link: /ko/playground
     - theme: alt
       text: GitHub
-      link: https://github.com/eFFx/hinano
+      link: https://github.com/effx13/hinano
 
 features:
   - title: 작은 크기
