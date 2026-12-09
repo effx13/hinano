@@ -57,6 +57,7 @@ describe('loadSettings', () => {
       JSON.stringify({
         open: true,
         height: 320,
+        scale: 9,
         activeId: 'network',
         themeChoice: 'dark',
         launcher: { x: 4, y: 8, extra: true },
@@ -68,6 +69,7 @@ describe('loadSettings', () => {
     expect(loadSettings()).toEqual({
       open: true,
       height: 320,
+      scale: 2,
       activeId: 'network',
       themeChoice: 'dark',
       launcher: { x: 4, y: 8 },
@@ -125,6 +127,28 @@ describe('theme precedence', () => {
     expect(context.ui.themeSetting()).toBe('system')
     context.ui.setThemeSetting('neon' as never)
     expect(context.ui.themeSetting()).toBe('system')
+  })
+})
+
+describe('size setting', () => {
+  it('scales the panel, stays within range and is stored', async () => {
+    const context = start({ defaultOpen: true })
+    const panel = document
+      .querySelector('hinano-devtools')!
+      .shadowRoot!.querySelector<HTMLElement>('.panel')!
+    expect(panel.style.transform).toBe('')
+
+    context.ui.setScale(0.8)
+    expect(context.ui.scale()).toBe(0.8)
+    expect(panel.style.transform).toBe('scale(0.8)')
+    expect(parseFloat(panel.style.width)).toBeCloseTo(innerWidth / 0.8)
+    await Promise.resolve()
+    expect(stored().scale).toBe(0.8)
+
+    context.ui.setScale(10)
+    expect(context.ui.scale()).toBe(2)
+    context.ui.setScale(Number.NaN)
+    expect(context.ui.scale()).toBe(2)
   })
 })
 

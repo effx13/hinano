@@ -20,11 +20,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
-}
-
-.settings .filter {
-  height: 26px;
+  min-height: 32px;
+  margin-bottom: 4px;
 }
 
 .integration {
@@ -47,10 +44,16 @@
   font-weight: 600;
 }
 
+.hooks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 4px 16px;
+}
+
 .check {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 24px;
+  gap: 8px;
+  min-height: 32px;
   color: var(--hinano-muted);
 }

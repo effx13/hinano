@@ -174,6 +174,28 @@
   height: 100%;
 }
 
+.el-details-head {
+  display: flex;
+  flex: none;
+}
+
+.el-details-head .subtabs {
+  flex: 1;
+  min-width: 0;
+}
+
+.el-details-head .icon-button {
+  border-bottom: 1px solid var(--hinano-border);
+}
+
+.el-details-head .icon {
+  transition: transform 0.15s;
+}
+
+.el-details-head [aria-expanded='false'] .icon {
+  transform: rotate(180deg);
+}
+
 .el-details-body {
   flex: 1;
   min-height: 0;
@@ -439,8 +461,8 @@
 
 @media (pointer: coarse) {
   .el-row {
-    min-height: 32px;
-    line-height: 32px;
+    min-height: 26px;
+    line-height: 26px;
   }
 
   .el-twisty {
@@ -449,22 +471,15 @@
   }
 
   .el-crumb {
-    height: 36px;
+    height: 28px;
   }
 
   .el-sheet-item {
-    min-height: 46px;
-    font-size: 15px;
-  }
-
-  .el-editor-field,
-  .el-inline-style,
-  .el-computed-filter {
-    font-size: 16px;
+    min-height: 40px;
   }
 
   .el-editor-actions .button {
-    min-width: 88px;
-    height: 44px;
+    min-width: 80px;
+    height: 36px;
   }
 }

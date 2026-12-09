@@ -34,6 +34,10 @@ const en = {
       title: 'Sensors',
       hint: 'Override the location or orientation in Sensors, then read them again here.',
     },
+    plugins: {
+      title: 'Optional plugins',
+      hint: 'Sensors, Rendering and Animations are already loaded. Load the others, such as React or GraphQL, under Settings › Integrations.',
+    },
   },
   actions: {
     primitives: 'String & numbers',
@@ -129,6 +133,10 @@ const ko: typeof en = {
       title: 'Sensors',
       hint: 'Sensors에서 위치나 기기 방향을 바꾼 다음 여기에서 다시 읽어 보세요.',
     },
+    plugins: {
+      title: '추가 플러그인',
+      hint: 'Sensors, Rendering, Animations는 이미 불러온 상태입니다. React, GraphQL 같은 나머지 플러그인은 Settings › Integrations에서 불러오세요.',
+    },
   },
   actions: {
     primitives: '문자열·숫자',
@@ -223,6 +231,10 @@ const ja: typeof en = {
     sensors: {
       title: 'Sensors',
       hint: 'Sensors で位置情報や端末の向きを上書きしてから、ここでもう一度読み取ってみてください。',
+    },
+    plugins: {
+      title: 'オプションプラグイン',
+      hint: 'Sensors、Rendering、Animations は読み込み済みです。React や GraphQL などは Settings › Integrations から読み込めます。',
     },
   },
   actions: {

@@ -1,5 +1,6 @@
 import type { PluginContext, SettingsSection, ThemeSetting } from '@hinano/plugin-kit'
 import { isSafeUrl } from '@hinano/plugin-kit'
+import { ToolbarSelect } from '@hinano/ui/toolbar'
 import { createSignal, For, Index, onCleanup, Show } from 'solid-js'
 import { SectionView } from './section-view'
 
@@ -8,6 +9,11 @@ const THEMES: Array<{ value: ThemeSetting; label: string }> = [
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },
 ]
+
+const SCALES = [80, 90, 100, 110, 125, 150].map((percent) => ({
+  value: String(percent / 100),
+  label: `${percent}%`,
+}))
 
 function useSubscription<T>(read: () => T, subscribe: (listener: () => void) => () => void) {
   const [value, setValue] = createSignal(read())
@@ -23,6 +29,7 @@ export function SettingsTab(props: { context: PluginContext }) {
   const hooks = useSubscription(() => plugins.hooks(), plugins.subscribe)
   const [detected, setDetected] = createSignal(plugins.detectedHooks())
   const [theme, setTheme] = createSignal(ui.themeSetting())
+  const [scale, setScale] = createSignal(String(ui.scale()))
   const [sections, setSections] = createSignal<SettingsSection[]>(
     extensions.list('settings.section'),
   )
@@ -75,20 +82,30 @@ export function SettingsTab(props: { context: PluginContext }) {
     <div class="settings">
       <section>
         <h2>Appearance</h2>
-        <label class="field">
-          <span>Theme</span>
-          <select
-            class="select"
+        <div class="field">
+          Theme
+          <ToolbarSelect
+            label="Theme"
             value={theme()}
-            onChange={(event) => {
-              const value = event.currentTarget.value as ThemeSetting
+            options={THEMES}
+            onChange={(value) => {
               setTheme(value)
               ui.setThemeSetting(value)
             }}
-          >
-            <For each={THEMES}>{(item) => <option value={item.value}>{item.label}</option>}</For>
-          </select>
-        </label>
+          />
+        </div>
+        <div class="field">
+          Size
+          <ToolbarSelect
+            label="Size"
+            value={scale()}
+            options={SCALES}
+            onChange={(value) => {
+              setScale(value)
+              ui.setScale(+value)
+            }}
+          />
+        </div>
         <button type="button" class="button" onClick={() => ui.resetLauncher()}>
           Reset launcher position
         </button>
@@ -138,18 +155,22 @@ export function SettingsTab(props: { context: PluginContext }) {
       <section>
         <h2>Early hooks</h2>
         <p class="muted">Applies on reload.</p>
-        <Index each={hooks()}>
-          {(hook) => (
-            <label class="check">
-              <input
-                type="checkbox"
-                checked={hook().enabled}
-                onChange={(event) => plugins.setHookEnabled(hook().id, event.currentTarget.checked)}
-              />
-              {hook().id}
-            </label>
-          )}
-        </Index>
+        <div class="hooks">
+          <Index each={hooks()}>
+            {(hook) => (
+              <label class="check">
+                <input
+                  type="checkbox"
+                  checked={hook().enabled}
+                  onChange={(event) =>
+                    plugins.setHookEnabled(hook().id, event.currentTarget.checked)
+                  }
+                />
+                {hook().id}
+              </label>
+            )}
+          </Index>
+        </div>
       </section>
 
       <section>

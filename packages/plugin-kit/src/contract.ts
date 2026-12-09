@@ -643,6 +643,17 @@ export interface UiApi {
    */
   setThemeSetting(value: ThemeSetting): void
 
+  /** The size of the devtools window's content, where `1` is the default size. */
+  scale(): number
+
+  /**
+   * Changes the size of the devtools window's content, like **Settings › Appearance ›
+   * Size**, and persists it.
+   *
+   * @param value - Scale factor, limited to the range `0.5` to `2`.
+   */
+  setScale(value: number): void
+
   /** Moves the floating launcher button back to its default corner. */
   resetLauncher(): void
 

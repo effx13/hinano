@@ -236,10 +236,6 @@ h2.src-file-name {
 @media (pointer: coarse) {
   .src-origin,
   .src-item {
-    min-height: 40px;
-  }
-
-  .src-snip-code {
-    font-size: 16px;
+    min-height: 34px;
   }
 }

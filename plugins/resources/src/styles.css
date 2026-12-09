@@ -330,26 +330,25 @@
 
 @media (pointer: coarse) {
   .rs-input {
-    min-height: 40px;
-    font-size: 16px;
+    min-height: 32px;
+    font-size: 13px;
   }
 
   .rs-row {
-    min-height: 44px;
+    min-height: 36px;
   }
 
   .rs-entry-head,
   .rs-editor-head .icon-button,
   .rs-entry-head .icon-button {
-    min-height: 40px;
-    height: 40px;
+    min-height: 34px;
+    height: 34px;
   }
 
   .rs-actions .button,
   .rs-manual .button,
   .rs-danger {
-    height: 44px;
-    min-width: 88px;
-    font-size: 16px;
+    height: 36px;
+    min-width: 80px;
   }
 }

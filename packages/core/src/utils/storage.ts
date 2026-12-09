@@ -3,6 +3,7 @@ import type { ThemeSetting } from '@hinano/plugin-kit'
 export interface Settings {
   open: boolean
   height: number
+  scale: number
   activeId: string
   // The theme picked in Settings; unset until the user picks one.
   themeChoice?: ThemeSetting
@@ -16,6 +17,7 @@ const KEY = 'hinano:settings'
 export const defaultSettings: Settings = {
   open: false,
   height: 0,
+  scale: 1,
   activeId: 'console',
   launcher: null,
   autoload: [],
@@ -26,6 +28,14 @@ export const defaultSettings: Settings = {
 const bare = (value: unknown): Record<string, unknown> => Object.assign(Object.create(null), value)
 
 const finite = (value: unknown): value is number => Number.isFinite(value)
+
+/**
+ * Keeps a UI scale within the range that stays usable.
+ *
+ * @param value - The requested scale, where 1 is the default size.
+ * @returns The scale, between 0.5 and 2.
+ */
+export const clampScale = (value: number): number => Math.min(2, Math.max(0.5, value))
 
 /**
  * Whether a value is one of the theme settings.
@@ -64,6 +74,7 @@ export function loadSettings(): Settings {
 
     if (typeof saved.open === 'boolean') settings.open = saved.open
     if (finite(saved.height)) settings.height = saved.height
+    if (finite(saved.scale)) settings.scale = clampScale(saved.scale)
     if (typeof saved.activeId === 'string') settings.activeId = saved.activeId
     if (isThemeSetting(saved.themeChoice)) settings.themeChoice = saved.themeChoice
     if (finite(launcher.x) && finite(launcher.y))

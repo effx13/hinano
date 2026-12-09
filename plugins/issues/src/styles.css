@@ -90,6 +90,6 @@
 
 @media (pointer: coarse) {
   .issue summary {
-    min-height: 44px;
+    min-height: 36px;
   }
 }

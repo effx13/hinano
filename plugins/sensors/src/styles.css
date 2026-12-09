@@ -41,7 +41,7 @@
   border-radius: 4px;
   background: var(--hinano-bg);
   color: var(--hinano-text);
-  font-size: 16px;
+  font-size: 13px;
 }
 
 .sensors-field .sensors-input {
@@ -50,8 +50,8 @@
 
 .sensors-check input {
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
   margin: 0;
   accent-color: var(--hinano-accent);
 }

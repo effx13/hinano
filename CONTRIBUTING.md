@@ -42,7 +42,7 @@ The header comment of each file lists the servers it needs and its flags.
 
 - Keep the page clean. hinano runs inside other people's sites: no globals, styles or prototype changes may leak. `examples/isolation/e2e/run.mjs` checks this.
 - Keep it small. The scripts are injected at runtime, so every kilobyte counts. `packages/devtools/scripts/size.mjs` holds the size budgets and the build fails past them. Everything must stay tree-shakeable.
-- Mobile first. Touch targets of at least 24px, text inputs of at least 16px so iOS does not zoom, accessible names on controls, and no axe violations (`examples/basic/e2e/a11y.mjs`).
+- Mobile first. Touch targets of at least 24px, text inputs at 16px while focused so iOS does not zoom, accessible names on controls, and no axe violations (`examples/basic/e2e/a11y.mjs`).
 - Document exported APIs with JSDoc. Prefer clear names over comments.
 - Keep `docs/`, `docs/ko/` and `docs/ja/` in sync when you change any of them.
 

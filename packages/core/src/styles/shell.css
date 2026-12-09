@@ -44,6 +44,7 @@
   left: 0;
   right: 0;
   bottom: 0;
+  transform-origin: 0 100%;
   display: flex;
   flex-direction: column;
   background: var(--hinano-bg);
@@ -125,12 +126,11 @@
 
 @media (pointer: coarse) {
   .tabbar {
-    height: 44px;
+    height: 38px;
   }
 
   .tab {
-    padding: 0 16px;
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .resizer {

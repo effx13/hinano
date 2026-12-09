@@ -13,8 +13,8 @@ import { For, splitProps } from 'solid-js'
  * @returns An element with `role="toolbar"`.
  *
  * @remarks
- * On touch screens (`pointer: coarse`) the bar grows to 44px and buttons get a
- * 44px minimum width so every control is an adequate touch target.
+ * On touch screens (`pointer: coarse`) the bar grows to 38px so every control is an
+ * adequate touch target.
  *
  * @example
  * import { ClearIcon, RecordIcon } from '@hinano/ui/icons'
@@ -63,8 +63,7 @@ export function Toolbar(props: { children: JSX.Element; class?: string }) {
  * @remarks
  * Passing `class` replaces the base `icon-button` class instead of adding to
  * it, so include it yourself (`class="icon-button record"`) to keep the
- * standard look. Likewise `title` and `type` override the defaults. The button
- * is at least 44px wide on touch screens.
+ * standard look. Likewise `title` and `type` override the defaults.
  *
  * @example
  * import { TrashIcon } from '@hinano/ui/icons'

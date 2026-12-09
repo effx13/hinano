@@ -196,7 +196,7 @@
 @media (pointer: coarse) {
   .anim-main,
   .anim-target {
-    min-height: 44px;
+    min-height: 36px;
   }
 
   .anim-scrub input {

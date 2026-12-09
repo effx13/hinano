@@ -5,7 +5,7 @@ import { brotliCompressSync, gzipSync } from 'node:zlib'
 // Gzipped size budgets in kilobytes. The build fails when a file grows past its budget.
 const budgets = [
   ['dist/hinano.js', 16],
-  ['dist/hinano-ui.js', 50],
+  ['dist/hinano-ui.js', 51],
   ['dist/index.js', 4],
   ['dist/plugins/elements.panel.js', 12],
   ['dist/plugins/network.panel.js', 9],

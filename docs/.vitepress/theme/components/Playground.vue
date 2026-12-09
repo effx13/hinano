@@ -1,9 +1,18 @@
 <script setup lang="ts">
-import type { HinanoInstance } from '@hinano/devtools'
+import type { HinanoInstance, HinanoOptions } from '@hinano/devtools'
 import { useData, withBase } from 'vitepress'
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { messages } from './playground-messages'
 import type { ActionKey, CardKey } from './playground-messages'
+
+declare global {
+  interface Window {
+    Hinano?: {
+      init(options?: HinanoOptions): Promise<HinanoInstance>
+      destroy(): void
+    }
+  }
+}
 
 interface Action {
   key: ActionKey
@@ -17,6 +26,7 @@ interface Card {
   actions: Action[]
 }
 
+const PLUGINS = ['sensors', 'rendering', 'animations']
 const PREFIX = 'hinano-playground:'
 const DATABASE = 'hinano-playground'
 const COOKIE = 'hinano-playground'
@@ -33,6 +43,7 @@ const out = reactive<Record<CardKey, string>>({
   performance: '',
   motion: '',
   sensors: '',
+  plugins: '',
 })
 
 const sandbox = ref<HTMLElement[]>()
@@ -49,7 +60,6 @@ const tilt = ref('')
 
 let alive = false
 let hinano: HinanoInstance | undefined
-let destroyHinano: (() => void) | undefined
 let database: IDBDatabase | undefined
 let animation: Animation | undefined
 let listening = false
@@ -72,6 +82,19 @@ function later(task: () => void, ms: number) {
 
 function asset(path: string) {
   return withBase(`/playground/${path}`)
+}
+
+// The script-tag build, so that Settings › Integrations works as it does on a real page.
+function loadHinano() {
+  if (window.Hinano) return Promise.resolve()
+  return new Promise<void>((resolve, reject) => {
+    const script = document.createElement('script')
+    script.src = withBase('/devtools/hinano.js')
+    script.dataset.auto = 'false'
+    script.addEventListener('load', () => resolve())
+    script.addEventListener('error', () => reject(new Error(`Failed to load ${script.src}`)))
+    document.head.append(script)
+  })
 }
 
 function open(panel?: string) {
@@ -447,23 +470,17 @@ const cards: Card[] = [
       { key: 'orientation', run: readOrientation },
     ],
   },
+  { id: 'plugins', panels: [{ id: 'settings', name: 'Settings' }], actions: [] },
 ]
 
 onMounted(async () => {
   alive = true
-  const [devtools, sensors, rendering, animations] = await Promise.all([
-    import('@hinano/devtools'),
-    import('@hinano/plugin-sensors'),
-    import('@hinano/plugin-rendering'),
-    import('@hinano/plugin-animations'),
-  ])
+  await loadHinano()
   if (!alive) return
-  hinano = devtools.init({
-    defaultOpen: false,
-    theme: isDark.value ? 'dark' : 'light',
-    plugins: [sensors.sensorsPlugin, rendering.renderingPlugin, animations.animationsPlugin],
-  })
-  destroyHinano = devtools.destroy
+  hinano = await window.Hinano!.init({ theme: isDark.value ? 'dark' : 'light' })
+  if (!alive) return window.Hinano!.destroy()
+  await Promise.all(PLUGINS.map((id) => hinano!.load(id)))
+  if (!alive) return
   ready.value = true
 })
 
@@ -476,7 +493,7 @@ onUnmounted(() => {
   database = undefined
   if (listening) window.removeEventListener('deviceorientation', onOrientation)
   hinano = undefined
-  destroyHinano?.()
+  window.Hinano?.destroy()
 })
 </script>
 

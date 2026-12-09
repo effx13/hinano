@@ -90,7 +90,6 @@
   outline: none;
   resize: none;
   background: transparent;
-  font-size: 16px;
   line-height: 20px;
 }
 
@@ -127,31 +126,28 @@
 }
 
 @media (pointer: coarse) {
-  .messages {
-    font-size: 13px;
-  }
-
   .message {
-    padding-top: 6px;
-    padding-bottom: 6px;
+    padding-top: 4px;
+    padding-bottom: 4px;
   }
 
   .prompt-caret {
-    padding-top: 12px;
+    padding-top: 9px;
   }
 
   .prompt textarea {
-    min-height: 44px;
-    padding: 12px 4px;
+    min-height: 38px;
+    padding: 9px 4px;
+    font-size: 13px;
   }
 
   .prompt .run {
-    height: 44px;
-    min-width: 48px;
+    height: 38px;
+    min-width: 44px;
   }
 
   .suggestions li {
-    padding: 10px 14px;
-    font-size: 15px;
+    padding: 8px 12px;
+    font-size: 13px;
   }
 }

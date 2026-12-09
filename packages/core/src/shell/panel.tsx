@@ -17,6 +17,16 @@ export function Panel() {
     return Math.max(Math.min(preferred, max), Math.min(MIN_HEIGHT, max))
   }
 
+  // Scaling with a transform keeps drag coordinates in page pixels.
+  const style = () => {
+    const { scale } = kernel.settings
+    return {
+      width: `${kernel.viewport().width / scale}px`,
+      height: `${height() / scale}px`,
+      transform: scale === 1 ? undefined : `scale(${scale})`,
+    }
+  }
+
   let start = 0
 
   const resize = createDrag({
@@ -32,7 +42,7 @@ export function Panel() {
       role="dialog"
       aria-label="Devtools"
       hidden={!kernel.settings.open}
-      style={{ height: `${height()}px` }}
+      style={style()}
     >
       <div
         class="resizer"

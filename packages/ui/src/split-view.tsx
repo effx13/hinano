@@ -31,6 +31,14 @@ export interface SplitViewProps {
    */
   direction?: SplitDirection
   /**
+   * Shrinks the second pane to the size of its content and removes the resize handle, for
+   * example to leave only a tab strip. The size the user picked comes back when it turns
+   * `false` again.
+   *
+   * @default false
+   */
+  collapsed?: boolean
+  /**
    * Initial size of the second pane, as a fraction of the container between
    * `0` and `1`. It is read once when the view is created; after that the user
    * controls the size by dragging the handle, within 15% to 85%. The size is
@@ -129,13 +137,18 @@ export function SplitView(props: SplitViewProps) {
     <div ref={container} class="split" classList={{ 'split-column': direction() === 'column' }}>
       <div class="split-pane split-first">{props.first}</div>
       <Show when={props.second}>
+        <Show when={!props.collapsed}>
+          <div
+            class="split-handle"
+            role="separator"
+            aria-orientation={direction() === 'row' ? 'vertical' : 'horizontal'}
+            onPointerDown={startResize}
+          />
+        </Show>
         <div
-          class="split-handle"
-          role="separator"
-          aria-orientation={direction() === 'row' ? 'vertical' : 'horizontal'}
-          onPointerDown={startResize}
-        />
-        <div class="split-pane split-second" style={{ 'flex-basis': `${fraction() * 100}%` }}>
+          class="split-pane split-second"
+          style={{ 'flex-basis': props.collapsed ? 'auto' : `${fraction() * 100}%` }}
+        >
           {props.second}
         </div>
       </Show>

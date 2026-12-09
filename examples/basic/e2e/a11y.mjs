@@ -1,6 +1,7 @@
 // Accessibility and touch audit of every panel at a phone viewport, in light and dark themes:
 // axe-core (WCAG 2.2 A/AA) inside hinano's shadow root, plus tap targets smaller than 24px
-// (the WCAG 2.5.8 minimum) and inputs whose text is small enough for iOS to zoom on focus.
+// (the WCAG 2.5.8 minimum, counting the label of a checkbox) and inputs whose text is small
+// enough for iOS to zoom once they have focus.
 // Usage: start `pnpm dev basic` (and `pnpm dev frameworks` for the framework panels), then
 // `node examples/basic/e2e/a11y.mjs [--verbose]`.
 import { mkdirSync, readFileSync } from 'node:fs'
@@ -67,13 +68,19 @@ const AUDIT = `(async () => {
   const describe = (el) => el.localName + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\\s+/).join('.') : '') + (el.getAttribute('aria-label') ? '[' + el.getAttribute('aria-label') + ']' : '')
   const small = interactive
     .filter((el) => !['treeitem'].includes(el.getAttribute('role')))
-    .map((el) => ({ el, r: el.getBoundingClientRect() }))
+    .map((el) => ({ el, r: (el.type === 'checkbox' && el.closest('label') || el).getBoundingClientRect() }))
     .filter(({ r }) => r.width < 24 || r.height < 24)
     .map(({ el, r }) => describe(el) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height))
   const zoom = [...host.shadowRoot.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select')]
     .filter(visible)
-    .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 16)
-    .map((el) => describe(el) + ' ' + getComputedStyle(el).fontSize)
+    .map((el) => {
+      el.focus()
+      const size = getComputedStyle(el).fontSize
+      el.blur()
+      return { el, size }
+    })
+    .filter(({ size }) => parseFloat(size) < 16)
+    .map(({ el, size }) => describe(el) + ' ' + size)
   return { violations, small: [...new Set(small)], zoom: [...new Set(zoom)] }
 })()`
 

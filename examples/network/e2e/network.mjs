@@ -208,7 +208,7 @@ check(
   ),
 )
 const rowHeight = await ev(`${row('json?boot=1')}.getBoundingClientRect().height`)
-check('rows are touch sized', rowHeight >= 32, `${rowHeight}px`)
+check('rows are touch sized', rowHeight >= 30, `${rowHeight}px`)
 await shot('1-list')
 
 await tap(row('json?boot=1'))

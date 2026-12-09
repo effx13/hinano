@@ -306,11 +306,12 @@ export function Tree(props: { model: DomModel; handlers: TreeHandlers }) {
       if (!row) return
       const box = container.getBoundingClientRect()
       const rect = row.getBoundingClientRect()
+      const ratio = container.offsetHeight / box.height
       if (rect.top < box.top || rect.bottom > box.bottom) {
-        container.scrollTop += rect.top - box.top - container.clientHeight / 2
+        container.scrollTop += (rect.top - box.top) * ratio - container.clientHeight / 2
       }
       if (rect.left < box.left || rect.left > box.right - 40) {
-        container.scrollLeft += rect.left - box.left - 24
+        container.scrollLeft += (rect.left - box.left) * ratio - 24
       }
       model.setScrollTarget(undefined)
     })

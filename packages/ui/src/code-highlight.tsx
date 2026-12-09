@@ -424,7 +424,8 @@ export function CodeViewer(props: CodeViewerProps) {
   const gutter = () => `calc(${String(starts().length).length + 1}ch + 4px)`
 
   onMount(() => {
-    const width = probe.getBoundingClientRect().width / 10
+    const { width: shown } = scroller.getBoundingClientRect()
+    const width = ((probe.getBoundingClientRect().width / 10) * scroller.offsetWidth) / shown
     if (width > 0) setCharWidth(width)
     const win = scroller.ownerDocument.defaultView ?? window
     let frame = 0

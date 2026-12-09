@@ -65,6 +65,9 @@ export function ElementsPanel(props: { context: PluginContext; model: DomModel }
   const [search, setSearch] = createSignal<Search>()
   const [sheet, setSheet] = createSignal<NodeId>()
   const [editor, setEditor] = createSignal<EditorRequest>()
+  const [collapsed, setCollapsed] = createSignal(
+    props.context.storage.get<boolean>('detailsCollapsed', false) === true,
+  )
   const [toast, setToast] = createSignal<string>()
   let toastTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -75,6 +78,11 @@ export function ElementsPanel(props: { context: PluginContext; model: DomModel }
   }
 
   const run = (task: Promise<unknown>) => task.catch((reason) => notify(message(reason)))
+
+  const collapse = (value: boolean) => {
+    setCollapsed(value)
+    props.context.storage.set('detailsCollapsed', value)
+  }
 
   // Picker
 
@@ -302,7 +310,8 @@ export function ElementsPanel(props: { context: PluginContext; model: DomModel }
           fallback={<EmptyState title="Could not read the page" description={model.error()} />}
         >
           <SplitView
-            direction="auto"
+            direction={collapsed() ? 'column' : 'auto'}
+            collapsed={collapsed()}
             initial={0.45}
             first={
               <div class="el-main">
@@ -310,7 +319,14 @@ export function ElementsPanel(props: { context: PluginContext; model: DomModel }
                 <Breadcrumbs model={model} />
               </div>
             }
-            second={<Details session={session} model={model} />}
+            second={
+              <Details
+                session={session}
+                model={model}
+                collapsed={collapsed()}
+                onCollapse={collapse}
+              />
+            }
           />
         </Show>
       </div>

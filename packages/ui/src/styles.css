@@ -251,26 +251,28 @@ textarea {
 }
 
 @media (pointer: coarse) {
-  .icon-button {
-    min-width: 44px;
-  }
-
   .toolbar {
-    height: 44px;
+    height: 38px;
   }
 
   .filter,
   .select,
   .button {
-    height: 34px;
-    font-size: 16px;
+    height: 30px;
+    font-size: 13px;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    font-size: 16px !important;
   }
 
   input[type='checkbox'],
   input[type='radio'] {
     flex: none;
-    width: 24px;
-    height: 24px;
+    width: 18px;
+    height: 18px;
     margin: 0;
   }
 }
@@ -529,15 +531,11 @@ textarea {
 @media (pointer: coarse) {
   .grid th,
   .grid td {
-    padding: 8px 6px;
+    padding: 7px 6px;
   }
 
   .subtab {
-    padding: 10px 14px;
-  }
-
-  .section-title {
-    padding: 10px 8px;
+    padding: 8px 12px;
   }
 }
 

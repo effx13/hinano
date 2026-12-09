@@ -217,15 +217,6 @@ importers:
       '@hinano/devtools':
         specifier: workspace:*
         version: link:../packages/devtools
-      '@hinano/plugin-animations':
-        specifier: workspace:*
-        version: link:../plugins/animations
-      '@hinano/plugin-rendering':
-        specifier: workspace:*
-        version: link:../plugins/rendering
-      '@hinano/plugin-sensors':
-        specifier: workspace:*
-        version: link:../plugins/sensors
       vitepress:
         specifier: ^1.6.4
         version: 1.6.4(@algolia/client-search@5.65.1)(@types/node@26.6.6)(lightningcss@1.33.0)(postcss@8.5.33)(search-insights@2.17.3)(terser@5.51.4)(typescript@7.0.2)

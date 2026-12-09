@@ -25,7 +25,7 @@ import type { Accessor } from 'solid-js'
 import { createStore } from 'solid-js/store'
 import type { SetStoreFunction } from 'solid-js/store'
 import { isUrl, loadModule, loadScript } from '../utils/loader'
-import { isThemeSetting, loadSettings, saveSettings } from '../utils/storage'
+import { clampScale, isThemeSetting, loadSettings, saveSettings } from '../utils/storage'
 import type { Settings } from '../utils/storage'
 import { createViewport } from '../utils/viewport'
 import type { Viewport } from '../utils/viewport'
@@ -268,6 +268,10 @@ export function createKernel(options: KernelOptions): Kernel {
       themeSetting,
       setThemeSetting(value) {
         if (isThemeSetting(value)) setSettings('themeChoice', value)
+      },
+      scale: () => settings.scale,
+      setScale(value) {
+        if (Number.isFinite(value)) setSettings('scale', clampScale(value))
       },
       resetLauncher: () => setSettings('launcher', null),
       isOpen: () => settings.open,

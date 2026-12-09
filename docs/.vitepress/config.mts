@@ -1,3 +1,6 @@
+import { cpSync, createReadStream, existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 import type { DefaultTheme } from 'vitepress'
 
@@ -11,6 +14,10 @@ const tagline: Record<Locale, string> = {
   ja: 'モバイルウェブのためのインページ DevTools',
 }
 const ogLocale: Record<Locale, string> = { en: 'en_US', ko: 'ko_KR', ja: 'ja_JP' }
+
+// The playground runs the script-tag build, served next to the docs.
+const devtools = fileURLToPath(new URL('../../packages/devtools/dist/', import.meta.url))
+const isScript = (path: string) => /^(plugins\/)?[\w.-]+\.js$/.test(path)
 
 function localeOf(relativePath: string): Locale {
   if (relativePath.startsWith('ko/')) return 'ko'
@@ -110,6 +117,27 @@ export default defineConfig({
   cleanUrls: true,
   lastUpdated: true,
   sitemap: { hostname: site },
+  vite: {
+    plugins: [
+      {
+        name: 'hinano-playground',
+        configureServer(server) {
+          server.middlewares.use('/hinano/devtools', (request, response, next) => {
+            const path = (request.url ?? '').slice(1).replace(/\?.*$/, '')
+            if (!isScript(path) || !existsSync(join(devtools, path))) return next()
+            response.setHeader('content-type', 'text/javascript')
+            createReadStream(join(devtools, path)).pipe(response)
+          })
+        },
+      },
+    ],
+  },
+  buildEnd({ outDir }) {
+    cpSync(devtools, join(outDir, 'devtools'), {
+      recursive: true,
+      filter: (source) => !/\.(map|d\.ts)$/.test(source),
+    })
+  },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/hinano/logo.svg' }],
     ['link', { rel: 'apple-touch-icon', href: '/hinano/apple-touch-icon.png' }],

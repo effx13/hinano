@@ -1,4 +1,5 @@
 import type { BoxModel, CSSProperty, CSSRuleMatch, NodeId, Session } from '@hinano/protocol'
+import { ChevronDownIcon } from '@hinano/ui/icons'
 import { EmptyState, Tabs } from '@hinano/ui/layout'
 import { createEffect, createMemo, createSignal, For, Match, on, Show, Switch } from 'solid-js'
 import type { JSX } from 'solid-js'
@@ -328,7 +329,12 @@ function Layout(props: { session: Session; nodeId: NodeId; revision: number }) {
 }
 
 /** Styles, computed values and the box model of the selected element. */
-export function Details(props: { session: Session; model: DomModel }) {
+export function Details(props: {
+  session: Session
+  model: DomModel
+  collapsed: boolean
+  onCollapse: (collapsed: boolean) => void
+}) {
   const [tab, setTab] = createSignal<Tab>('styles')
   const element = createMemo(() => {
     const node = props.model.get(props.model.selected())
@@ -347,24 +353,44 @@ export function Details(props: { session: Session; model: DomModel }) {
 
   return (
     <div class="el-details">
-      <Tabs tabs={TABS} active={tab()} onChange={(id) => setTab(id as Tab)} />
-      <div class="el-details-body">
-        <Show when={element()} keyed fallback={<EmptyState title="Select an element" />}>
-          {(nodeId) => (
-            <Switch>
-              <Match when={tab() === 'styles'}>
-                <Styles session={props.session} nodeId={nodeId} revision={revision()} />
-              </Match>
-              <Match when={tab() === 'computed'}>
-                <Computed session={props.session} nodeId={nodeId} revision={revision()} />
-              </Match>
-              <Match when={tab() === 'layout'}>
-                <Layout session={props.session} nodeId={nodeId} revision={revision()} />
-              </Match>
-            </Switch>
-          )}
-        </Show>
+      <div class="el-details-head">
+        <Tabs
+          tabs={TABS}
+          active={tab()}
+          onChange={(id) => {
+            setTab(id as Tab)
+            props.onCollapse(false)
+          }}
+        />
+        <button
+          type="button"
+          class="icon-button"
+          aria-label={props.collapsed ? 'Expand styles' : 'Collapse styles'}
+          aria-expanded={!props.collapsed}
+          onClick={() => props.onCollapse(!props.collapsed)}
+        >
+          <ChevronDownIcon />
+        </button>
       </div>
+      <Show when={!props.collapsed}>
+        <div class="el-details-body">
+          <Show when={element()} keyed fallback={<EmptyState title="Select an element" />}>
+            {(nodeId) => (
+              <Switch>
+                <Match when={tab() === 'styles'}>
+                  <Styles session={props.session} nodeId={nodeId} revision={revision()} />
+                </Match>
+                <Match when={tab() === 'computed'}>
+                  <Computed session={props.session} nodeId={nodeId} revision={revision()} />
+                </Match>
+                <Match when={tab() === 'layout'}>
+                  <Layout session={props.session} nodeId={nodeId} revision={revision()} />
+                </Match>
+              </Switch>
+            )}
+          </Show>
+        </div>
+      </Show>
     </div>
   )
 }
