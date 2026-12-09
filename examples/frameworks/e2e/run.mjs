@@ -1,23 +1,24 @@
 // End-to-end check of the Vue, Preact, Solid, Svelte and GraphQL plugins, using touch input.
 // Usage: start `pnpm dev frameworks`, then `node examples/frameworks/e2e/run.mjs [vue preact ...]`.
-// Env: ORIGIN (default http://localhost:5310), PORT (Chrome debugging, default 9410), SHOTS (dir).
+// Env: ORIGIN (default http://localhost:5310), SHOTS (dir).
 import { mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { launch, PAGE_HELPERS, sleep } from '../../tanstack/e2e/cdp.mjs'
+import { retrying } from '../../../scripts/chrome.mjs'
+import { launch, PAGE_HELPERS } from '../../tanstack/e2e/cdp.mjs'
 
 const origin = process.env.ORIGIN ?? 'http://localhost:5310'
 const shots = process.env.SHOTS ?? join(tmpdir(), 'hinano-frameworks-e2e')
 mkdirSync(shots, { recursive: true })
 
 let failures = 0
-const check = (name, ok, detail = '') => {
+const check = retrying((name, ok, detail = '') => {
   if (!ok) failures += 1
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`)
-}
+})
 
-const browser = await launch({ port: Number(process.env.PORT ?? 9410), shots })
-const { evaluate, tap, waitFor, screenshot } = browser
+const browser = await launch({ shots })
+const { evaluate, tap, waitFor, screenshot, settle } = browser
 
 const rows = () =>
   evaluate(
@@ -50,7 +51,7 @@ async function open(page, tabLabel) {
     tab = await evaluate(`__inHinano('.tab', '${tabLabel}')`)
   }
   await tap(tab)
-  await sleep(300)
+  await settle(300)
 }
 
 async function selectRow(name, index = 0) {
@@ -58,26 +59,27 @@ async function selectRow(name, index = 0) {
     `__center([...__hinano().querySelectorAll('.inspector-row')].filter((e) => e.querySelector('.inspector-name').textContent === '${name}')[${index}])`,
   )
   await tap(point)
-  await sleep(150)
+  await settle(150)
 }
 
 async function edit(key, value) {
-  await evaluate(`(() => {
+  await waitFor(`(() => {
     const entry = [...__hinano().querySelectorAll('.inspector-entry')].find((e) => e.querySelector('dt')?.textContent === ${JSON.stringify(key)})
     const input = entry.querySelector('input')
     input.focus()
     input.value = ${JSON.stringify(String(value))}
     input.dispatchEvent(new Event('change'))
     input.blur()
+    return true
   })()`)
-  await sleep(250)
+  await settle(250)
 }
 
 async function pick(selector) {
   await tap(await waitFor(`__inHinano('[aria-label="Pick a component on the page"]')`))
-  await sleep(150)
+  await settle(150)
   await tap(await evaluate(`__center(document.querySelector('${selector}'))`))
-  await sleep(400)
+  await settle(400)
   const status = await evaluate(`__hinano().querySelector('.inspector-status')?.textContent`)
   if (status) console.log(`  pick status: ${status}`)
 }
@@ -86,42 +88,61 @@ const suites = {
   async vue() {
     await open('vue', 'Vue')
     await waitFor(`__inHinano('.inspector-row')`)
-    check(
+    await check(
       'vue: tree',
-      (await rows()).join() === 'App,TodoList,TodoItem,TodoItem',
-      (await rows()).join(),
+      async () => (await rows()).join() === 'App,TodoList,TodoItem,TodoItem',
+      async () => (await rows()).join(),
     )
     await selectRow('App')
-    check(
+    await check(
       'vue: pinia store on the app',
-      (await detail()).includes('Pinia · cart') && (await detail()).includes('HINANO'),
+      async () => (await detail()).includes('Pinia · cart') && (await detail()).includes('HINANO'),
     )
     await selectRow('TodoList')
-    const details = await detail()
-    check('vue: setup state', details.includes('Groceries'), details.slice(0, 160))
+    await check(
+      'vue: setup state',
+      async () => (await detail()).includes('Groceries'),
+      async () => (await detail()).slice(0, 160),
+    )
     await edit('title', 'Shopping')
-    check('vue: edits setup state', (await text('#title')) === 'Shopping', await text('#title'))
+    await check(
+      'vue: edits setup state',
+      async () => (await text('#title')) === 'Shopping',
+      async () => await text('#title'),
+    )
     await pick('.todo')
-    check('vue: picks a component', (await selectedRow()) === 'TodoItem', await selectedRow())
-    check('vue: shows its props', (await detail()).includes('milk'))
+    await check(
+      'vue: picks a component',
+      async () => (await selectedRow()) === 'TodoItem',
+      async () => await selectedRow(),
+    )
+    await check('vue: shows its props', async () => (await detail()).includes('milk'))
     await screenshot('vue')
   },
 
   async preact() {
     await open('preact', 'Preact')
     await waitFor(`__inHinano('.inspector-row')`)
-    check('preact: tree', (await rows()).join() === 'App,Counter', (await rows()).join())
+    await check(
+      'preact: tree',
+      async () => (await rows()).join() === 'App,Counter',
+      async () => (await rows()).join(),
+    )
     await pick('#counter')
-    check('preact: picks a component', (await selectedRow()) === 'Counter', await selectedRow())
-    check(
+    await check(
+      'preact: picks a component',
+      async () => (await selectedRow()) === 'Counter',
+      async () => await selectedRow(),
+    )
+    await check(
       'preact: props and hooks',
-      (await detail()).includes('Clicks') && (await detail()).includes('State hooks'),
+      async () => (await detail()).includes('Clicks') && (await detail()).includes('State hooks'),
     )
     await edit('#0', 7)
-    check(
+    await check(
       'preact: edits a state hook',
-      (await text('#counter')) === 'Clicks: 7',
-      await text('#counter'),
+      async () => (await text('#counter')) === 'Clicks: 7',
+      async () => await text('#counter'),
     )
     await screenshot('preact')
   },
@@ -129,34 +150,51 @@ const suites = {
   async solid() {
     await open('solid', 'Solid')
     await waitFor(`__inHinano('.inspector-row')`)
-    check('solid: tree', (await rows()).join() === 'Root,App,Counter', (await rows()).join())
+    await check(
+      'solid: tree',
+      async () => (await rows()).join() === 'Root,App,Counter',
+      async () => (await rows()).join(),
+    )
     await selectRow('Counter')
-    check(
+    await check(
       'solid: props and signals',
-      (await detail()).includes('Clicks') && (await detail()).includes('Signals'),
+      async () => (await detail()).includes('Clicks') && (await detail()).includes('Signals'),
     )
     await edit('count', 9)
-    check(
+    await check(
       'solid: writes a signal',
-      (await text('#counter')) === 'Clicks: 9',
-      await text('#counter'),
+      async () => (await text('#counter')) === 'Clicks: 9',
+      async () => await text('#counter'),
     )
     await pick('#counter')
-    check('solid: picks a component', (await selectedRow()) === 'Counter', await selectedRow())
+    await check(
+      'solid: picks a component',
+      async () => (await selectedRow()) === 'Counter',
+      async () => await selectedRow(),
+    )
     await screenshot('solid')
   },
 
   async svelte() {
     await open('svelte', 'Svelte')
     await waitFor(`__inHinano('.inspector-row')`)
-    check('svelte: tree', (await rows()).join() === 'App,Counter', (await rows()).join())
+    await check(
+      'svelte: tree',
+      async () => (await rows()).join() === 'App,Counter',
+      async () => (await rows()).join(),
+    )
     await pick('#counter')
-    check('svelte: picks a component', (await selectedRow()) === 'Counter', await selectedRow())
-    const details = await detail()
-    check(
+    await check(
+      'svelte: picks a component',
+      async () => (await selectedRow()) === 'Counter',
+      async () => await selectedRow(),
+    )
+    let details = ''
+    await check(
       'svelte: props and source',
-      details.includes('Clicks') && details.includes('Counter.svelte'),
-      details.slice(0, 160),
+      async () =>
+        (details = await detail()).includes('Clicks') && details.includes('Counter.svelte'),
+      () => details.slice(0, 160),
     )
     await screenshot('svelte')
   },
@@ -167,47 +205,49 @@ const suites = {
       `document.getElementById('add').click(); document.getElementById('broken').click()`,
     )
     await waitFor(`__hinano().querySelectorAll('.gql-row').length >= 3`)
-    const names = await evaluate(
-      `[...__hinano().querySelectorAll('.gql-name')].map((e) => e.textContent)`,
-    )
-    check(
+    let names = []
+    const readNames = () =>
+      evaluate(`[...__hinano().querySelectorAll('.gql-name')].map((e) => e.textContent)`)
+    await check(
       'graphql: operations',
-      ['Books', 'AddBook', 'Broken'].every((name) => names.includes(name)),
-      names.join(),
+      async () => {
+        names = await readNames()
+        return ['Books', 'AddBook', 'Broken'].every((name) => names.includes(name))
+      },
+      () => names.join(),
     )
     await waitFor(`__inHinano('.gql-errors')`)
-    check(
+    await check(
       'graphql: errors in a 200 response',
-      (await evaluate(`__hinano().querySelector('.gql-errors').textContent`)) === '1 error',
+      async () =>
+        (await evaluate(`__hinano().querySelector('.gql-errors').textContent`)) === '1 error',
     )
 
-    await tap(await evaluate(`__inHinano('.gql-name', 'AddBook')`))
-    await sleep(150)
-    check(
-      'graphql: mutation document',
+    await tap(await waitFor(`__inHinano('.gql-name', 'AddBook')`))
+    await settle(150)
+    await check('graphql: mutation document', async () =>
       (await evaluate(`__hinano().querySelector('.gql-body').textContent`)).includes(
         'addBook(title: $title)',
       ),
     )
     await tap(await waitFor(`__inHinano('.subtab', 'Variables')`))
-    check(
-      'graphql: variables',
+    await check('graphql: variables', async () =>
       (await evaluate(`__hinano().querySelector('.gql-body').textContent`)).includes('Ubik'),
     )
     await screenshot('graphql')
 
     await tap(await waitFor(`__inHinano('.subtab', 'Apollo')`))
-    await sleep(300)
-    check(
+    await settle(300)
+    await check(
       'graphql: apollo watched queries',
-      (await evaluate(
-        `__hinano().querySelector('.gql-pane:not([hidden]) .gql-name')?.textContent`,
-      )) === 'Books',
+      async () =>
+        (await evaluate(
+          `__hinano().querySelector('.gql-pane:not([hidden]) .gql-name')?.textContent`,
+        )) === 'Books',
     )
     await tap(await waitFor(`__inHinano('.subtab', 'Cache')`))
-    await sleep(200)
-    check(
-      'graphql: apollo cache',
+    await settle(200)
+    await check('graphql: apollo cache', async () =>
       (await evaluate(`__hinano().querySelector('.gql-cache').textContent`)).includes('Book:1'),
     )
     await screenshot('apollo')

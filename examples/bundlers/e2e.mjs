@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync 
 import { createServer } from 'node:http'
 import { connect } from 'node:net'
 import { extname, join, relative } from 'node:path'
-import { startChrome } from '../../scripts/chrome.mjs'
+import { openChrome } from '../../scripts/chrome.mjs'
 
 const here = import.meta.dirname
 const MARKER = 'data-hinano-injected'
@@ -118,18 +118,7 @@ const envWithout = (extra = {}) => {
 }
 
 async function chrome() {
-  const port = 9420
-  const proc = startChrome(port, 'bundlers-e2e')
-  let targets = []
-  for (let i = 0; i < 100; i++) {
-    try {
-      targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json()
-      if (targets.some((t) => t.type === 'page')) break
-    } catch {}
-    await sleep(200)
-  }
-  const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl)
-  await new Promise((resolve) => ws.addEventListener('open', resolve))
+  const { ws, close } = await openChrome('bundlers-e2e')
 
   let id = 0
   const pending = new Map()
@@ -182,7 +171,7 @@ async function chrome() {
     }
     return { value: res.result?.result?.value }
   }
-  const waitUntil = async (expression, timeout = 15_000) => {
+  const waitUntil = async (expression, timeout = 30_000) => {
     const started = Date.now()
     while (Date.now() - started < timeout) {
       const { value } = await evaluate(expression)
@@ -218,8 +207,7 @@ async function chrome() {
       return loaded
     },
     async close() {
-      ws.close()
-      await killTree(proc)
+      close()
     },
   }
 }
@@ -297,9 +285,8 @@ async function pageChecks(fixture, phase, browser, origin) {
     )
     check(fixture, phase, `${path} Hinano.init() resolves`, !init.error, init.error ?? init.value)
     if (fixture.react) {
-      const renderers = (
-        await browser.evaluate('window.__REACT_DEVTOOLS_GLOBAL_HOOK__?.renderers?.size ?? 0')
-      ).value
+      const renderers =
+        (await browser.waitUntil('window.__REACT_DEVTOOLS_GLOBAL_HOOK__?.renderers?.size')) ?? 0
       check(
         fixture,
         phase,

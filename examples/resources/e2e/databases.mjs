@@ -5,31 +5,33 @@ export async function testDatabases(page) {
   await page.showPanel('Resources')
   await tap('.rs .subtab', 'IndexedDB')
   await waitFor(`${root}.querySelector('.rs .rs-row')`)
-  check('lists databases', (await texts('.rs .rs-row')).includes('hinano-demo'))
+  await check('lists databases', async () => (await texts('.rs .rs-row')).includes('hinano-demo'))
 
   await tap('.rs .rs-row', 'hinano-demo')
   await waitFor(`${root}.querySelectorAll('.rs .rs-row').length === 2`)
   const stores = await texts('.rs .rs-row .rs-row-main > span:first-child')
-  check('lists object stores', stores.join(',') === 'settings,users', stores.join(','))
-  check('shows the database version', (await texts('.rs .rs-meta')).includes('Version 2'))
+  await check('lists object stores', stores.join(',') === 'settings,users', stores.join(','))
+  await check('shows the database version', async () =>
+    (await texts('.rs .rs-meta')).includes('Version 2'),
+  )
 
   await tap('.rs .rs-row .rs-row-main > span:first-child', 'users')
   await waitFor(`${root}.querySelectorAll('.rs .rs-entry').length > 0`)
-  check(
+  await check(
     'pages entries',
-    (await texts('.rs .rs-pager-label'))[0] === '1–50 of 120',
-    (await texts('.rs .rs-pager-label'))[0],
+    async () => (await texts('.rs .rs-pager-label'))[0] === '1–50 of 120',
+    async () => (await texts('.rs .rs-pager-label'))[0],
   )
-  check(
+  await check(
     'renders 50 rows',
-    (await evaluate(`${root}.querySelectorAll('.rs .rs-entry').length`)) === 50,
+    async () => (await evaluate(`${root}.querySelectorAll('.rs .rs-entry').length`)) === 50,
   )
 
   await tap('.rs .rs-entry .tree-label')
   const expanded = await waitFor(
     `[...${root}.querySelectorAll('.rs .rs-entry .tree-children .p-name')].map((node) => node.textContent).join(',')`,
   )
-  check(
+  await check(
     'expands a value as an object tree',
     /email/.test(expanded) && /roles/.test(expanded),
     expanded,
@@ -37,14 +39,15 @@ export async function testDatabases(page) {
   await screenshot('indexeddb')
 
   await tap('.rs .icon-button', 'Next page')
-  check(
+  await check(
     'next page',
-    !!(await waitFor(
-      `${root}.querySelector('.rs .rs-pager-label').textContent === '51–100 of 120'`,
-    )),
+    async () =>
+      !!(await waitFor(
+        `${root}.querySelector('.rs .rs-pager-label').textContent === '51–100 of 120'`,
+      )),
   )
   const firstKey = await evaluate(`${root}.querySelector('.rs .rs-entry-key').textContent`)
-  check('next page starts at key 51', firstKey === '51', firstKey)
+  await check('next page starts at key 51', firstKey === '51', firstKey)
 
   await evaluate(`(() => {
     const select = ${root}.querySelector('.rs .rs-subbar select')
@@ -54,29 +57,38 @@ export async function testDatabases(page) {
   const indexKey = await waitFor(
     `(() => { const text = ${root}.querySelector('.rs .rs-entry-key').textContent; return text.startsWith('"') && text })()`,
   )
-  check('reads through an index', /^"Ada \d+"→ \d+$/.test(indexKey.replace(/\s+→/, '→')), indexKey)
+  await check(
+    'reads through an index',
+    /^"Ada \d+"→ \d+$/.test(indexKey.replace(/\s+→/, '→')),
+    indexKey,
+  )
 
   await tap('.rs .rs-entry .icon-button', 'Delete entry')
-  check(
+  await check(
     'deletes an entry',
-    !!(await waitFor(`${root}.querySelector('.rs .rs-pager-label').textContent === '1–50 of 119'`)),
+    async () =>
+      !!(await waitFor(
+        `${root}.querySelector('.rs .rs-pager-label').textContent === '1–50 of 119'`,
+      )),
   )
 
   await tapPage(page)
   await tap('.rs .rs-crumbs .icon-button', 'Back')
   await tap('.rs .rs-row .rs-row-main > span:first-child', 'settings')
-  check(
+  await check(
     'page writes to IndexedDB show after refresh',
-    !!(await waitFor(
-      `[...${root}.querySelectorAll('.rs .rs-entry-key')].some((node) => node.textContent === '"last-click"')`,
-    )),
+    async () =>
+      !!(await waitFor(
+        `[...${root}.querySelectorAll('.rs .rs-entry-key')].some((node) => node.textContent === '"last-click"')`,
+      )),
   )
 
   await tap('.rs .rs-danger', 'Clear')
   await tap('.rs .rs-danger', 'Clear store?')
-  check(
+  await check(
     'clears a store',
-    !!(await waitFor(`${root}.querySelector('.rs .rs-pager-label').textContent === '0 entries'`)),
+    async () =>
+      !!(await waitFor(`${root}.querySelector('.rs .rs-pager-label').textContent === '0 entries'`)),
   )
 
   await tap('.rs .rs-crumbs .icon-button', 'Back')
@@ -85,71 +97,78 @@ export async function testDatabases(page) {
   )
   await tap('.rs .rs-danger', 'Delete database')
   await tap('.rs .rs-danger', 'Delete?')
-  check(
+  await check(
     'reports a delete blocked by an open connection',
-    !!(await waitFor(
-      `${root}.querySelector('.rs .rs-notice:not(.rs-notice-error)')?.textContent.includes('still has this database open')`,
-    )),
+    async () =>
+      !!(await waitFor(
+        `${root}.querySelector('.rs .rs-notice:not(.rs-notice-error)')?.textContent.includes('still has this database open')`,
+      )),
   )
   await evaluate(`window.heldDb.close()`)
   await tap('.rs .rs-crumbs .icon-button', 'Back')
-  check(
+  await check(
     'deletes the database',
-    !!(await waitFor(
-      `!(${root}.querySelector('.rs .rs-trail').textContent.includes('hinano-demo')) && ![...${root}.querySelectorAll('.rs .rs-row')].some((row) => row.textContent.includes('hinano-demo'))`,
-    )),
+    async () =>
+      !!(await waitFor(
+        `!(${root}.querySelector('.rs .rs-trail').textContent.includes('hinano-demo')) && ![...${root}.querySelectorAll('.rs .rs-row')].some((row) => row.textContent.includes('hinano-demo'))`,
+      )),
   )
-  check(
+  await check(
     'database is gone from the page',
-    (await evaluate(
-      `indexedDB.databases().then((list) => list.some((db) => db.name === 'hinano-demo'))`,
-    )) === false,
+    async () =>
+      (await evaluate(
+        `indexedDB.databases().then((list) => list.some((db) => db.name === 'hinano-demo'))`,
+      )) === false,
   )
 
   await tap('.rs .subtab', 'Cache')
   await waitFor(`${root}.querySelectorAll('.rs .rs-row').length >= 2`)
-  check('lists caches', (await texts('.rs .rs-row')).join(',') === 'demo-v1,images-v1')
+  await check(
+    'lists caches',
+    async () => (await texts('.rs .rs-row')).join(',') === 'demo-v1,images-v1',
+  )
   await tap('.rs .rs-row', 'demo-v1')
   await waitFor(`${root}.querySelectorAll('.rs .rs-entry').length === 2`)
   const urls = await texts('.rs .rs-url')
-  check(
+  await check(
     'lists cache entries',
     urls.includes('/api/profile.json') && urls.includes('/demo.css'),
     urls.join(','),
   )
-  check(
-    'shows response details',
+  await check('shows response details', async () =>
     (await texts('.rs .rs-row-sub')).some((text) => text.includes('application/json')),
   )
   await screenshot('cache')
   await tap('.rs .rs-entry .icon-button', 'Delete entry')
-  check(
+  await check(
     'deletes a cache entry',
-    !!(await waitFor(`${root}.querySelectorAll('.rs .rs-entry').length === 1`)),
+    async () => !!(await waitFor(`${root}.querySelectorAll('.rs .rs-entry').length === 1`)),
   )
   await tap('.rs .rs-danger', 'Delete cache')
   await tap('.rs .rs-danger', 'Delete?')
-  check(
+  await check(
     'deletes a cache',
-    !!(await waitFor(
-      `(${root}.querySelector('.rs .rs-trail').textContent === 'Cache Storage') && [...${root}.querySelectorAll('.rs .rs-row')].map((row) => row.textContent).join() === 'images-v1'`,
-    )),
+    async () =>
+      !!(await waitFor(
+        `(${root}.querySelector('.rs .rs-trail').textContent === 'Cache Storage') && [...${root}.querySelectorAll('.rs .rs-row')].map((row) => row.textContent).join() === 'images-v1'`,
+      )),
   )
 
   await tap('.rs .subtab', 'Workers')
   await waitFor(`${root}.querySelector('.rs .rs-url')`)
-  check(
-    'lists service workers',
+  await check('lists service workers', async () =>
     (await texts('.rs .rs-url')).includes(`${await evaluate('location.origin')}/`),
   )
-  check(
-    'shows storage usage',
+  await check('shows storage usage', async () =>
     (await texts('.rs .rs-meta')).some((text) => / of .* used/.test(text)),
   )
   await screenshot('workers')
   await tap('.rs .rs-danger', 'Unregister')
   await tap('.rs .rs-danger', 'Confirm?')
-  check('unregisters a service worker', !!(await waitFor(`!${root}.querySelector('.rs .rs-url')`)))
+  await check(
+    'unregisters a service worker',
+    async () => !!(await waitFor(`!${root}.querySelector('.rs .rs-url')`)),
+  )
 }
 
 async function tapPage(page) {

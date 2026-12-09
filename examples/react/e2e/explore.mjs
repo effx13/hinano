@@ -1,5 +1,5 @@
 // Loads the React plugin and prints an expression evaluated against the DevTools frame.
-import { launch, sleep } from './cdp.mjs'
+import { launch } from './cdp.mjs'
 
 const origin = process.argv[2] ?? 'http://localhost:5304'
 const out = process.argv[3] ?? '.'
@@ -14,7 +14,7 @@ console.log(
   await b.evaluate(`Hinano.get().load('react').then(() => 'ok', (e) => String(e))`),
 )
 await b.evaluate(`Hinano.get().show('react')`)
-await sleep(3000)
+await b.settle(3000)
 await b.screenshot(`${out}/explore.png`)
 
 const FRAME = `document.querySelector('hinano-devtools').shadowRoot.querySelector('iframe[title="React DevTools"]')`

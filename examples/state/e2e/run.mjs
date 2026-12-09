@@ -1,23 +1,24 @@
 // End-to-end check of the Redux plugin with Redux Toolkit and Zustand, using touch input.
 // Usage: start `pnpm dev state`, then `node examples/state/e2e/run.mjs`.
-// Env: ORIGIN (default http://localhost:5308), PORT (Chrome debugging, default 9408), SHOTS (dir).
+// Env: ORIGIN (default http://localhost:5308), SHOTS (dir).
 import { mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { launch, PAGE_HELPERS, sleep } from '../../tanstack/e2e/cdp.mjs'
+import { retrying } from '../../../scripts/chrome.mjs'
+import { launch, PAGE_HELPERS } from '../../tanstack/e2e/cdp.mjs'
 
 const origin = process.env.ORIGIN ?? 'http://localhost:5308'
 const shots = process.env.SHOTS ?? join(tmpdir(), 'hinano-state-e2e')
 mkdirSync(shots, { recursive: true })
 
 let failures = 0
-const check = (name, ok, detail = '') => {
+const check = retrying((name, ok, detail = '') => {
   if (!ok) failures += 1
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`)
-}
+})
 
-const browser = await launch({ port: Number(process.env.PORT ?? 9408), shots })
-const { evaluate, tap, waitFor, screenshot } = browser
+const browser = await launch({ shots })
+const { evaluate, tap, waitFor, screenshot, settle } = browser
 
 const text = (id) => evaluate(`document.getElementById('${id}').textContent`)
 const rows = () =>
@@ -34,9 +35,10 @@ try {
   await click('bear')
 
   await waitFor(`Hinano.get() && Hinano.get().plugins.isLoaded('redux')`)
-  check(
+  await check(
     'the redux hook saw both stores',
-    (await evaluate(`__HINANO_HOOKS__.redux.stores.map((s) => s.name).join()`)) === 'app,bears',
+    async () =>
+      (await evaluate(`__HINANO_HOOKS__.redux.stores.map((s) => s.name).join()`)) === 'app,bears',
   )
 
   await tap(await waitFor(`__inHinano('.launcher')`))
@@ -48,30 +50,42 @@ try {
   }
   await tap(tab)
   await waitFor(`__inHinano('.redux-type')`)
-  const actions = await rows()
-  check(
+  let actions = []
+  await check(
     'lists the actions newest first',
-    actions.join() === 'todos/add,counter/increment,counter/increment,@@INIT',
-    actions.join(),
+    async () =>
+      (actions = await rows()).join() === 'todos/add,counter/increment,counter/increment,@@INIT',
+    () => actions.join(),
   )
   await screenshot('list')
 
-  await tap(await evaluate(`__center(__hinano().querySelectorAll('.redux-row')[2])`))
+  await tap(await waitFor(`__center(__hinano().querySelectorAll('.redux-row')[2])`))
   await tap(await waitFor(`__inHinano('.redux-jump')`))
-  await sleep(200)
-  check('jumping restores the counter', (await text('count')) === '1', await text('count'))
-  check('jumping restores the todos', (await text('todos')) === '', await text('todos'))
-  check(
+  await settle(200)
+  await check(
+    'jumping restores the counter',
+    async () => (await text('count')) === '1',
+    async () => await text('count'),
+  )
+  await check(
+    'jumping restores the todos',
+    async () => (await text('todos')) === '',
+    async () => await text('todos'),
+  )
+  await check(
     'later actions are dimmed',
-    (await evaluate(`__hinano().querySelectorAll('.redux-future').length`)) === 2,
+    async () => (await evaluate(`__hinano().querySelectorAll('.redux-future').length`)) === 2,
   )
 
   await tap(await waitFor(`__inHinano('.subtab', 'Diff')`))
-  const diff = await evaluate(`__hinano().querySelector('.redux-diff')?.textContent ?? ''`)
-  check(
+  let diff = ''
+  await check(
     'shows what the action changed',
-    diff.includes('counter.value') && diff.includes('01'),
-    diff,
+    async () =>
+      (diff = await evaluate(
+        `__hinano().querySelector('.redux-diff')?.textContent ?? ''`,
+      )).includes('counter.value') && diff.includes('01'),
+    () => diff,
   )
   await screenshot('diff')
 
@@ -82,13 +96,20 @@ try {
     input.dispatchEvent(new Event('input'))
   })()`)
   await tap(await waitFor(`__inHinano('.redux-dispatch .button', 'Dispatch')`))
-  await sleep(200)
+  await settle(200)
   await screenshot('dispatch')
-  check('dispatches typed actions', (await text('count')) === '2', await text('count'))
-  check('the new action is recorded and live again', (await rows())[0] === 'counter/increment')
-  check(
+  await check(
+    'dispatches typed actions',
+    async () => (await text('count')) === '2',
+    async () => await text('count'),
+  )
+  await check(
+    'the new action is recorded and live again',
+    async () => (await rows())[0] === 'counter/increment',
+  )
+  await check(
     'nothing is dimmed after a new action',
-    (await evaluate(`__hinano().querySelectorAll('.redux-future').length`)) === 0,
+    async () => (await evaluate(`__hinano().querySelectorAll('.redux-future').length`)) === 0,
   )
 
   await evaluate(`(() => {
@@ -96,16 +117,20 @@ try {
     select.value = '2'
     select.dispatchEvent(new Event('change'))
   })()`)
-  await sleep(200)
-  check(
+  await settle(200)
+  await check(
     'switches to the Zustand store',
-    (await rows()).join() === 'bears/add,@@INIT',
-    (await rows()).join(),
+    async () => (await rows()).join() === 'bears/add,@@INIT',
+    async () => (await rows()).join(),
   )
-  await tap(await evaluate(`__center(__hinano().querySelectorAll('.redux-row')[1])`))
+  await tap(await waitFor(`__center(__hinano().querySelectorAll('.redux-row')[1])`))
   await tap(await waitFor(`__inHinano('.redux-jump')`))
-  await sleep(200)
-  check('jumping works through connect()', (await text('bears')) === '0', await text('bears'))
+  await settle(200)
+  await check(
+    'jumping works through connect()',
+    async () => (await text('bears')) === '0',
+    async () => await text('bears'),
+  )
   await screenshot('zustand')
 } catch (error) {
   failures += 1

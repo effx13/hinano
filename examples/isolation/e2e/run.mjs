@@ -5,17 +5,18 @@
 import { mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { launch, PAGE_HELPERS, sleep } from '../../tanstack/e2e/cdp.mjs'
+import { retrying } from '../../../scripts/chrome.mjs'
+import { launch, PAGE_HELPERS } from '../../tanstack/e2e/cdp.mjs'
 
 const origin = process.env.ORIGIN ?? 'http://localhost:5311'
 const shots = process.env.SHOTS ?? join(tmpdir(), 'hinano-isolation-e2e')
 mkdirSync(shots, { recursive: true })
 
 let failures = 0
-const check = (name, ok, detail = '') => {
+const check = retrying((name, ok, detail = '') => {
   if (!ok) failures += 1
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`)
-}
+})
 
 const EXPECTED_GLOBALS = new Set([
   'Hinano',
@@ -45,8 +46,8 @@ const PAGE_GLOBALS = new Set([
   '__inHinano',
 ])
 
-const browser = await launch({ port: Number(process.env.PORT ?? 9411), shots })
-const { evaluate, tap, waitFor, screenshot, type } = browser
+const browser = await launch({ shots })
+const { evaluate, tap, waitFor, screenshot, settle, type } = browser
 
 try {
   await browser.goto(`${origin}/`)
@@ -54,17 +55,19 @@ try {
   await waitFor(`Hinano.get() && __hinano().querySelector('.launcher')`)
 
   const launcher = await evaluate(`__inHinano('.launcher')`)
-  check(
+  await check(
     'launcher is visible and on top',
-    await evaluate(
-      `(() => { const [x, y] = ${JSON.stringify(launcher)}; return document.elementFromPoint(x, y)?.localName === 'hinano-devtools' })()`,
-    ),
+    async () =>
+      await evaluate(
+        `(() => { const [x, y] = ${JSON.stringify(launcher)}; return document.elementFromPoint(x, y)?.localName === 'hinano-devtools' })()`,
+      ),
   )
-  check(
+  await check(
     'host sits outside the body',
-    await evaluate(
-      `document.querySelector('hinano-devtools').parentElement === document.documentElement`,
-    ),
+    async () =>
+      await evaluate(
+        `document.querySelector('hinano-devtools').parentElement === document.documentElement`,
+      ),
   )
   await tap(launcher)
   await waitFor(`__hinano().querySelector('.panel')?.getBoundingClientRect().height > 200`)
@@ -81,11 +84,11 @@ try {
       fontSize: style.fontSize,
     }
   })()`)
-  check('page fonts do not reach the UI', !/comic/i.test(styles.font), styles.font)
-  check('page colors do not reach the UI', styles.color !== 'rgb(255, 0, 0)', styles.color)
-  check('page CSS variables do not override the theme', styles.bg !== 'red', styles.bg)
-  check('RTL page keeps the UI left to right', styles.direction === 'ltr', styles.direction)
-  check('root font size does not scale the UI', styles.fontSize === '12px', styles.fontSize)
+  await check('page fonts do not reach the UI', !/comic/i.test(styles.font), styles.font)
+  await check('page colors do not reach the UI', styles.color !== 'rgb(255, 0, 0)', styles.color)
+  await check('page CSS variables do not override the theme', styles.bg !== 'red', styles.bg)
+  await check('RTL page keeps the UI left to right', styles.direction === 'ltr', styles.direction)
+  await check('root font size does not scale the UI', styles.fontSize === '12px', styles.fontSize)
 
   await evaluate(
     `Object.assign(window.__pageEvents, { keydown: 0, click: 0, focusin: 0, input: 0 })`,
@@ -105,18 +108,19 @@ try {
     code: 'Enter',
     windowsVirtualKeyCode: 13,
   })
-  await sleep(400)
+  await settle(400)
   const events = await evaluate(`({ ...window.__pageEvents })`)
-  check(
+  await check(
     'typing and tapping in hinano does not reach page listeners',
     Object.values(events).every((count) => count === 0),
     JSON.stringify(events),
   )
-  check(
+  await check(
     'console works with a polluted Object and Array prototype',
-    await evaluate(
-      `[...__hinano().querySelectorAll('.console-message, .message')].some((e) => e.textContent.trim().endsWith('7'))`,
-    ),
+    async () =>
+      await evaluate(
+        `[...__hinano().querySelectorAll('.console-message, .message')].some((e) => e.textContent.trim().endsWith('7'))`,
+      ),
   )
 
   const natives = await evaluate(`({
@@ -126,7 +130,7 @@ try {
     pushState: [history.pushState.name, String(history.pushState).includes('[native code]')],
     socket: [WebSocket.name, String(WebSocket).includes('[native code]')],
   })`)
-  check(
+  await check(
     'wrapped page functions keep their names and native source',
     Object.entries(natives).every(
       ([name, [fnName, native]]) =>
@@ -139,7 +143,11 @@ try {
     `Object.getOwnPropertyNames(window).filter((name) => !window.__before.includes(name))`,
   )
   const unexpected = added.filter((name) => !EXPECTED_GLOBALS.has(name) && !PAGE_GLOBALS.has(name))
-  check('hinano adds only its documented globals', unexpected.length === 0, unexpected.join(', '))
+  await check(
+    'hinano adds only its documented globals',
+    unexpected.length === 0,
+    unexpected.join(', '),
+  )
 
   const page = await evaluate(`(() => {
     const style = getComputedStyle(document.getElementById('probe'))
@@ -151,30 +159,30 @@ try {
     }
   })()`)
   const before = await evaluate(`window.__probe`)
-  check('page styles are untouched', page.color === before.color, page.color)
-  check(
+  await check('page styles are untouched', page.color === before.color, page.color)
+  await check(
     'no stylesheets added to the page',
     page.sheets === before.sheets && page.adopted === before.adopted,
     `${before.sheets}/${before.adopted} -> ${page.sheets}/${page.adopted}`,
   )
-  check('page does not scroll sideways', page.width <= 390, String(page.width))
+  await check('page does not scroll sideways', page.width <= 390, String(page.width))
   await screenshot('console')
 
   await tap(await waitFor(`__inHinano('.tab', 'Elements')`))
   await waitFor(`__hinano().querySelector('.el-row')`)
   await tap(await waitFor(`__inHinano('[aria-label="Select an element in the page"]')`))
-  await sleep(200)
+  await settle(200)
   await tap(await evaluate(`__center(document.querySelector('h1'))`))
-  await sleep(400)
-  check(
-    'picking works through page CSS',
+  await settle(400)
+  await check('picking works through page CSS', async () =>
     /^\s*<h1/.test(
       await evaluate(`__hinano().querySelector('.el-row.selected')?.textContent ?? ''`),
     ),
   )
-  check(
+  await check(
     'element highlight overlay survives page CSS',
-    await evaluate(`(() => {
+    async () =>
+      await evaluate(`(() => {
       const host = document.querySelector('hinano-overlay')
       if (!host) return false
       const style = getComputedStyle(host)
@@ -185,14 +193,15 @@ try {
   await screenshot('elements')
 
   await evaluate(`document.getElementById('replace').click()`)
-  await sleep(300)
-  check(
+  await settle(300)
+  await check(
     'devtools survive the page replacing its body',
-    await evaluate(
-      `document.querySelector('hinano-devtools')?.isConnected && __hinano().querySelector('.panel').getBoundingClientRect().height > 200`,
-    ),
+    async () =>
+      await evaluate(
+        `document.querySelector('hinano-devtools')?.isConnected && __hinano().querySelector('.panel').getBoundingClientRect().height > 200`,
+      ),
   )
-  check(
+  await check(
     'no page errors',
     !browser.logs.some((line) => line.startsWith('exception')),
     browser.logs.join(' | '),

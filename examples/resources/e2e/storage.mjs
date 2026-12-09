@@ -20,26 +20,28 @@ export async function testStorage(page) {
   await tap('.rs .subtab', 'Local')
   await waitFor(`${root}.querySelectorAll('.rs .grid tbody tr').length >= 3`)
   const initial = await keys(page)
-  check(
+  await check(
     'local storage lists seeded keys',
     ['greeting', 'user', 'counter'].every((key) => initial.includes(key)),
     initial.join(','),
   )
 
   await tapPage('button', 'localStorage.setItem')
-  check(
+  await check(
     'page setItem updates the list live',
-    !!(await waitFor(
-      `${root}.querySelector('.rs .grid') && [...${root}.querySelectorAll('.rs .grid tbody tr')].some((tr) => tr.cells[0].textContent === 'counter' && tr.cells[1].textContent === '1')`,
-    )),
+    async () =>
+      !!(await waitFor(
+        `${root}.querySelector('.rs .grid') && [...${root}.querySelectorAll('.rs .grid tbody tr')].some((tr) => tr.cells[0].textContent === 'counter' && tr.cells[1].textContent === '1')`,
+      )),
   )
 
   await tapPage('button', 'localStorage.removeItem')
-  check(
+  await check(
     'page removeItem updates the list live',
-    !!(await waitFor(
-      `![...${root}.querySelectorAll('.rs .grid tbody tr')].some((tr) => tr.cells[0].textContent === 'greeting')`,
-    )),
+    async () =>
+      !!(await waitFor(
+        `![...${root}.querySelectorAll('.rs .grid tbody tr')].some((tr) => tr.cells[0].textContent === 'greeting')`,
+      )),
   )
 
   await evaluate(`new Promise((resolve) => {
@@ -49,54 +51,60 @@ export async function testStorage(page) {
     frame.onload = () => { frame.contentWindow.localStorage.setItem('from-other-context', 'yes'); resolve() }
     document.body.appendChild(frame)
   })`)
-  check(
+  await check(
     'storage event from another context shows up',
-    (await waitFor(
-      `[...${root}.querySelectorAll('.rs .grid tbody tr')].some((tr) => tr.cells[0].textContent === 'from-other-context')`,
-    )) === true,
+    async () =>
+      (await waitFor(
+        `[...${root}.querySelectorAll('.rs .grid tbody tr')].some((tr) => tr.cells[0].textContent === 'from-other-context')`,
+      )) === true,
   )
 
   await tap('.rs .icon-button', 'Add item')
   await fill(page, '.rs-editor input[name=key]', 'e2e-key')
   await fill(page, '.rs-editor textarea', '{"nested":{"ok":true},"list":[1,2]}')
   await tap('.rs-editor button[type=submit]')
-  check(
+  await check(
     'add item writes localStorage',
-    (await evaluate(`localStorage.getItem('e2e-key')`)) === '{"nested":{"ok":true},"list":[1,2]}',
+    async () =>
+      (await evaluate(`localStorage.getItem('e2e-key')`)) === '{"nested":{"ok":true},"list":[1,2]}',
   )
-  check(
+  await check(
     'added item appears once',
-    (await keys(page)).filter((key) => key === 'e2e-key').length === 1,
+    async () => (await keys(page)).filter((key) => key === 'e2e-key').length === 1,
   )
-  check(
+  await check(
     'JSON value renders as a tree',
-    !!(await waitFor(`${root}.querySelector('.rs-json .tree')`)),
+    async () => !!(await waitFor(`${root}.querySelector('.rs-json .tree')`)),
   )
   await screenshot('storage-json')
 
   await tap('.rs .grid td', 'user')
   await fill(page, '.rs-editor textarea', 'plain text')
   await tap('.rs-editor button[type=submit]')
-  check(
+  await check(
     'edit item updates localStorage',
-    (await evaluate(`localStorage.getItem('user')`)) === 'plain text',
+    async () => (await evaluate(`localStorage.getItem('user')`)) === 'plain text',
   )
-  check('edited value shows in the list', (await valueOf(page, 'user')) === 'plain text')
+  await check(
+    'edited value shows in the list',
+    async () => (await valueOf(page, 'user')) === 'plain text',
+  )
 
   await fill(page, '.rs-editor input[name=key]', 'user-renamed')
   await tap('.rs-editor button[type=submit]')
-  check(
+  await check(
     'rename moves the item',
-    (await evaluate(
-      `localStorage.getItem('user') === null && localStorage.getItem('user-renamed') === 'plain text'`,
-    )) === true,
+    async () =>
+      (await evaluate(
+        `localStorage.getItem('user') === null && localStorage.getItem('user-renamed') === 'plain text'`,
+      )) === true,
   )
 
   await tap('.rs-editor .rs-danger', 'Delete')
   await tap('.rs-editor .rs-danger', 'Tap to confirm')
-  check(
+  await check(
     'delete removes the item',
-    (await evaluate(`localStorage.getItem('user-renamed')`)) === null,
+    async () => (await evaluate(`localStorage.getItem('user-renamed')`)) === null,
   )
 
   await tap('.rs .subtab', 'Session')
@@ -104,51 +112,57 @@ export async function testStorage(page) {
     `[...${root}.querySelectorAll('.rs .grid tbody tr')].some((tr) => tr.cells[0].textContent === 'session-id')`,
   )
   await tapPage('button', 'sessionStorage.setItem')
-  check(
+  await check(
     'session storage updates live',
-    !!(await waitFor(
-      `[...${root}.querySelectorAll('.rs .grid tbody tr')].some((tr) => tr.cells[0].textContent === 'clicked-at')`,
-    )),
+    async () =>
+      !!(await waitFor(
+        `[...${root}.querySelectorAll('.rs .grid tbody tr')].some((tr) => tr.cells[0].textContent === 'clicked-at')`,
+      )),
   )
   await tap('.rs .rs-clear', 'Clear')
   await tap('.rs .rs-clear', 'Clear all?')
-  check('clear empties session storage', (await evaluate(`sessionStorage.length`)) === 0)
-  check(
+  await check(
+    'clear empties session storage',
+    async () => (await evaluate(`sessionStorage.length`)) === 0,
+  )
+  await check(
     'cleared list is empty',
-    !!(await waitFor(`${root}.querySelectorAll('.rs .grid tbody tr').length === 0`)),
+    async () => !!(await waitFor(`${root}.querySelectorAll('.rs .grid tbody tr').length === 0`)),
   )
 
   await tap('.rs .subtab', 'Cookies')
   await waitFor(`${root}.querySelectorAll('.rs .grid tbody tr').length >= 2`)
   const cookies = await keys(page)
-  check(
+  await check(
     'cookies list visible cookies',
     cookies.includes('theme') && cookies.includes('visits'),
     cookies.join(','),
   )
-  check('cookies on other paths stay hidden', !cookies.includes('scoped'))
+  await check('cookies on other paths stay hidden', !cookies.includes('scoped'))
 
   await tap('.rs .icon-button', 'Add cookie')
   await fill(page, '.rs-editor input[name=key]', 'e2e-cookie')
   await fill(page, '.rs-editor textarea', 'a b')
   await tap('.rs-editor button[type=submit]')
-  check(
-    'add cookie sets document.cookie',
+  await check('add cookie sets document.cookie', async () =>
     (await evaluate(`document.cookie`)).includes('e2e-cookie=a%20b'),
   )
 
   await tap('.rs .grid td', 'theme')
   await tap('.rs-editor .rs-danger', 'Delete')
   await tap('.rs-editor .rs-danger', 'Tap to confirm')
-  check('delete cookie removes it', !(await evaluate(`document.cookie`)).includes('theme='))
+  await check(
+    'delete cookie removes it',
+    async () => !(await evaluate(`document.cookie`)).includes('theme='),
+  )
 
   await tapPage('button', 'document.cookie')
-  check(
+  await check(
     'page cookie writes show up',
-    !!(await waitFor(
-      `[...${root}.querySelectorAll('.rs .grid tbody tr')].some((tr) => tr.cells[0].textContent === 'clicked')`,
-      4000,
-    )),
+    async () =>
+      !!(await waitFor(
+        `[...${root}.querySelectorAll('.rs .grid tbody tr')].some((tr) => tr.cells[0].textContent === 'clicked')`,
+      )),
   )
   await tap('.rs .grid td', 'visits')
   await screenshot('cookies')

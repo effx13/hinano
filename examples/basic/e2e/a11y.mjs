@@ -8,7 +8,8 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { launch, PAGE_HELPERS, sleep } from '../../tanstack/e2e/cdp.mjs'
+import { until } from '../../../scripts/chrome.mjs'
+import { launch, PAGE_HELPERS } from '../../tanstack/e2e/cdp.mjs'
 
 const require = createRequire(import.meta.url)
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')
@@ -84,9 +85,11 @@ const AUDIT = `(async () => {
   return { violations, small: [...new Set(small)], zoom: [...new Set(zoom)] }
 })()`
 
+const count = ({ violations, small, zoom }) => violations.length + small.length + zoom.length
+
 let failures = 0
-const browser = await launch({ port: Number(process.env.PORT ?? 9412), shots })
-const { evaluate, tap, waitFor, screenshot } = browser
+const browser = await launch({ shots })
+const { evaluate, tap, waitFor, screenshot, settle } = browser
 
 const findTab = (label) =>
   `__center([...__hinano().querySelectorAll('.tab')].find((e) => e.textContent.trim().startsWith('${label}')))`
@@ -99,7 +102,7 @@ async function openTab(label) {
     tab = await evaluate(findTab(label))
   }
   await tap(tab)
-  await sleep(700)
+  await settle(700)
 }
 
 try {
@@ -133,8 +136,11 @@ try {
       })
       for (const label of page.tabs) {
         await openTab(label)
-        const { violations, small, zoom } = await evaluate(AUDIT)
-        const problems = violations.length + small.length + zoom.length
+        // A panel that is still loading or fading in can look broken for a moment.
+        let audit
+        await until(async () => count((audit = await evaluate(AUDIT))) === 0, 5000)
+        const { violations, small, zoom } = audit
+        const problems = count(audit)
         failures += problems
         console.log(
           `${problems ? 'FAIL' : 'PASS'} ${label} (${theme}): ${violations.length} axe, ${small.length} small targets, ${zoom.length} zooming inputs`,

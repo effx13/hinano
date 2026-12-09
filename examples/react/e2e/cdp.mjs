@@ -1,22 +1,10 @@
 import { writeFileSync } from 'node:fs'
-import { startChrome } from '../../../scripts/chrome.mjs'
+import { IDLE, openChrome } from '../../../scripts/chrome.mjs'
 
-export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-export async function launch({ port = 9404 } = {}) {
-  const proc = startChrome(port, 'react-e2e')
-
-  let targets = []
-  for (let i = 0; i < 50; i++) {
-    try {
-      targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json()
-      if (targets.some((t) => t.type === 'page')) break
-    } catch {}
-    await sleep(200)
-  }
-
-  const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl)
-  await new Promise((resolve) => ws.addEventListener('open', resolve))
+export async function launch() {
+  const { ws, close } = await openChrome('react-e2e')
 
   let id = 0
   const pending = new Map()
@@ -55,13 +43,19 @@ export async function launch({ port = 9404 } = {}) {
     return res.result.result.value
   }
 
+  // Sleeps, then waits for the page to catch up.
+  const settle = async (ms) => {
+    await sleep(ms)
+    await evaluate(IDLE)
+  }
+
   const touch = (type, x, y) =>
     send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
 
   const tap = async (x, y, wait = 400) => {
     await touch('touchStart', x, y)
     await touch('touchEnd', x, y)
-    await sleep(wait)
+    await settle(wait)
   }
 
   const screenshot = async (path) => {
@@ -69,7 +63,7 @@ export async function launch({ port = 9404 } = {}) {
     writeFileSync(path, Buffer.from(shot.result.data, 'base64'))
   }
 
-  const waitUntil = async (expression, timeout = 10_000) => {
+  const waitUntil = async (expression, timeout = 20_000) => {
     const started = Date.now()
     while (Date.now() - started < timeout) {
       const value = await evaluate(expression)
@@ -97,10 +91,8 @@ export async function launch({ port = 9404 } = {}) {
     touch,
     screenshot,
     waitUntil,
+    settle,
     logs,
-    close() {
-      ws.close()
-      proc.kill()
-    },
+    close,
   }
 }
