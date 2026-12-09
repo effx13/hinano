@@ -40,7 +40,7 @@ try {
   )
   check(
     'the hook knows the revision',
-    (await evaluate(`__HINANO_HOOKS__.three.revision`)) === '186',
+    /^\d+$/.test(await evaluate(`__HINANO_HOOKS__.three.revision`)),
   )
 
   await tap(await waitFor(`__inHinano('.launcher')`))

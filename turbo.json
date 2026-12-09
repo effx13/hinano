@@ -22,7 +22,7 @@
       "outputs": []
     },
     "test": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "build:js"],
       "inputs": ["$TURBO_DEFAULT$", "!e2e/**", "!**/*.md"],
       "outputs": []
     },

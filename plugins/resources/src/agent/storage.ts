@@ -1,7 +1,7 @@
 import { defineDomain } from '@hinano/agent'
 import type { PageCookie, ServiceWorkerRegistrationInfo, SetPageCookie } from '@hinano/protocol'
 
-const EXPIRED = 'expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0'
+const EXPIRED = 'expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=-1'
 
 /** Parses `document.cookie` into name and value pairs. */
 export function parseCookies(text: string): PageCookie[] {
