@@ -72,7 +72,10 @@ export function elementsOf(vnode: VNode | null | undefined, depth = 0): Element[
 
 export function componentName(instance: Instance): string {
   const type = instance.type
-  const file = type.__file?.match(/([^/\\]+)\.\w+$/)?.[1]
+  const file = type.__file
+    ?.split(/[/\\]/)
+    .pop()
+    ?.replace(/\.\w+$/, '')
   return type.name || type.__name || file || (instance.parent ? 'Anonymous' : 'App')
 }
 

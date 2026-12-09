@@ -17,5 +17,11 @@ catalog:
   vite: ^8.3.8
   vite-plugin-solid: ^2.11.17
   vitest: ^5.1.2
+# Patched versions that the docs (VitePress) and the Nuxt fixture do not ask for yet.
+overrides:
+  '@mapbox/node-pre-gyp>tar': ^8.0.2
+  'readdir-glob>minimatch': ^11.0.8
+  'vitepress>vite': ^6.4.4
+
 allowBuilds:
   esbuild: true

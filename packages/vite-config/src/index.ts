@@ -183,7 +183,7 @@ export function sharedRuntimeProvider(): PluginOption {
 // A plugin bundle that imports a name hinano-ui.js does not share would get `undefined`.
 function sharedImportCheck(): PluginOption {
   const curated = Object.keys(sharedRuntime).filter((name) => sharedRuntime[name]!.names)
-  const escaped = curated.map((name) => name.replace(/[/.]/g, '\\$&')).join('|')
+  const escaped = curated.map((name) => name.replace(/[\\/.]/g, '\\$&')).join('|')
   const pattern = new RegExp(`import\\s*\\{([^}]*)\\}\\s*from\\s*["'](${escaped})["']`, 'g')
   return {
     name: 'hinano:shared-imports',
