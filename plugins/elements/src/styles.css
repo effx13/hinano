@@ -383,6 +383,7 @@
   flex-direction: column;
   max-height: 85%;
   overflow: auto;
+  overscroll-behavior: contain;
   border-top: 1px solid var(--hinano-border);
   border-radius: 10px 10px 0 0;
   background: var(--hinano-bg);
@@ -390,12 +391,23 @@
 }
 
 .el-sheet-title {
+  position: sticky;
+  top: 0;
+  flex: none;
+  background: var(--hinano-bg);
   padding: 10px 12px 6px;
   overflow: hidden;
   color: var(--hinano-muted);
   font-family: var(--hinano-font-mono);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.el-sheet-title,
+.el-sheet-item {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .el-sheet-item {
