@@ -49,7 +49,8 @@ export function renderEmbed<T>(container: HTMLElement, options: EmbedOptions<T>)
     const list = targets.list.get()
     const selected = targets.selected.get()
     bar.hidden = list.length < 2
-    select.replaceChildren(
+    select.textContent = ''
+    select.append(
       ...list.map((target) =>
         h('option', { value: String(target.id), selected: target === selected }, target.label),
       ),
@@ -62,7 +63,8 @@ export function renderEmbed<T>(container: HTMLElement, options: EmbedOptions<T>)
     body.hidden = true
     empty.hidden = false
     heading.textContent = 'The panel could not start'
-    hints.replaceChildren(h('p', null, reason))
+    hints.textContent = ''
+    hints.append(h('p', null, reason))
   }
 
   const mount = async (value: T) => {

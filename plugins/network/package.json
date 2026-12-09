@@ -26,11 +26,11 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "default": "./dist/index.js"
     },
     "./agent": {
       "types": "./dist/agent/index.d.ts",
-      "import": "./dist/agent.js"
+      "default": "./dist/agent.js"
     },
     "./package.json": "./package.json"
   },

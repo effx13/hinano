@@ -24,7 +24,7 @@
   "exports": {
     "./*": {
       "types": "./dist/*.d.ts",
-      "import": "./dist/*.js"
+      "default": "./dist/*.js"
     },
     "./package.json": "./package.json"
   },

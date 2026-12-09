@@ -20,6 +20,8 @@ Paste this as the first thing in `<head>`:
 
 Reload the page on your phone. A round button appears in the corner; tap it to open the devtools.
 
+hinano runs on Chrome 80, Safari and iOS 13, Firefox 78 and Samsung Internet 13 or later; see [Browser support](./browser-support) for what differs per platform.
+
 ## Keep it out of production
 
 hinano patches `console`, `fetch`, `XMLHttpRequest` and other page APIs to record what happens, and it lets anyone holding the phone run code in the page. Ship it only in development, on staging, or behind a flag you control.

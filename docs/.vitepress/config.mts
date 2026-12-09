@@ -16,6 +16,7 @@ function sidebar(prefix: string, ko: boolean): DefaultTheme.SidebarItem[] {
       items: [
         { text: t('Introduction', '소개'), link: `${prefix}/guide/intro` },
         { text: t('Installation', '설치'), link: `${prefix}/guide/installation` },
+        { text: t('Browser support', '브라우저 지원'), link: `${prefix}/guide/browser-support` },
         { text: t('Script tag (CDN)', '스크립트 태그 (CDN)'), link: `${prefix}/guide/script-tag` },
         { text: t('Bookmarklet', '북마클릿'), link: `${prefix}/guide/bookmarklet` },
         { text: t('npm package', 'npm 패키지'), link: `${prefix}/guide/npm` },
@@ -51,6 +52,7 @@ function sidebar(prefix: string, ko: boolean): DefaultTheme.SidebarItem[] {
           link: `${prefix}/guide/security`,
         },
         { text: 'FAQ', link: `${prefix}/guide/faq` },
+        { text: t('Contributing', '기여하기'), link: `${prefix}/guide/contributing` },
       ],
     },
   ]

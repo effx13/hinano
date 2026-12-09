@@ -2,7 +2,7 @@
 
 [English](./CONTRIBUTING.md) | 한국어
 
-버그 제보, 패널 아이디어, PR 모두 환영해요.
+버그 제보, 패널 아이디어, PR 모두 환영해요. 문서 사이트의 [기여하기](https://effx.github.io/hinano/ko/guide/contributing)에 이 문서의 요약본과 저장소 폴더 구조가 있어요.
 
 ## 준비
 
@@ -48,11 +48,11 @@ node examples/basic/e2e/a11y.mjs
 
 아키텍처와 코드 규칙은 [AGENTS.md](./AGENTS.md)에 더 자세히 있어요. 코딩 에이전트용 문서지만 사람이 읽기에도 좋은 개요예요.
 
-## 플러그인은 저장소 안에서 관리해요
+## 플러그인 추가하기
 
-프레임워크, 상태 관리 라이브러리, 프로토콜처럼 다른 사람에게도 쓸모 있는 플러그인을 만들었다면, 따로 배포하지 말고 `plugins/` 아래에 추가하는 PR을 보내 주세요. Linux 커널의 드라이버와 같은 방식이에요. 저장소 안의 플러그인은 나머지 패키지와 함께 릴리스되고, CI에서 테스트되고, 플러그인 API가 바뀌면 함께 수정돼요. 저장소 밖의 플러그인은 이런 변경을 직접 따라가야 해요.
+프레임워크, 상태 관리 라이브러리, 프로토콜처럼 다른 사람에게도 쓸모 있는 플러그인을 만들었다면 `plugins/` 아래에 추가하는 PR을 보내 주세요. 그러면 나머지 패키지와 함께 릴리스되고, CI에서 테스트되고, 플러그인 API가 바뀌면 함께 수정돼요.
 
-저장소에 들어가는 플러그인의 요건이에요.
+`plugins/`에 들어가는 플러그인의 요건이에요.
 
 - `plugins/<id>` 디렉터리의 `@hinano/plugin-<id>` 패키지. `plugins/redux` 같은 기존 추가 플러그인을 참고하세요.
 - `package.json`의 `"hinano": { "plugin": { id, name, description, bundle, hook? } }` 매니페스트와, `registerPlugin`을 호출하는 `src/register.ts`
@@ -62,7 +62,7 @@ node examples/basic/e2e/a11y.mjs
 - `docs/guide/plugins.md`와 `docs/ko/guide/plugins.md` 표의 항목
 - changeset
 
-사내 전용처럼 공개할 수 없는 플러그인은 지금처럼 저장소 밖에서 만들어 쓰면 돼요. 두 경우 모두 API는 [플러그인 만들기](https://effx.github.io/hinano/ko/reference/writing-plugins)에 있어요.
+사내 전용처럼 공개할 수 없는 플러그인은 저장소 밖에서 만들어 쓰면 돼요. 두 경우 모두 API는 [플러그인 만들기](https://effx.github.io/hinano/ko/reference/writing-plugins)에 있고, 매니페스트 예시는 [기여하기](https://effx.github.io/hinano/ko/guide/contributing#in-tree-plugins)에 있어요.
 
 ## AI를 활용한 기여
 

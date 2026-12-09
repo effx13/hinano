@@ -19,7 +19,7 @@ pnpm workspace (`pnpm-workspace.yaml`), Turborepo for tasks, Node 24 (`.nvmrc`),
   - `bundler-plugin`: Vite, webpack, Rspack, Rsbuild, Rollup, Next.js, Nuxt and Astro integrations.
   - `react`, `vue`, `svelte`, `solid`, `preact`: drop-in `<HinanoDevtools />` components.
   - `vite-config`: private shared Vite config (`library`, `bundle`, `sharedRuntimeProvider`).
-- `plugins/`: one package per panel, `@hinano/plugin-<id>`. Built-in panels (console, elements, network, resources, sources, info, settings) are dependencies of `@hinano/devtools`; optional ones (react, vue, preact, solid, svelte, angular, redux, tanstack-query, tanstack-router, graphql, three, performance, sensors, rendering, animations, issues) are devDependencies and ship as lazy bundles. `plugins/hello` is the private example plugin.
+- `plugins/`: one package per panel, `@hinano/plugin-<id>`. Built-in panels (console, elements, network, resources, sources, performance, issues, info, settings) are dependencies of `@hinano/devtools`; optional ones (react, vue, preact, solid, svelte, angular, redux, tanstack-query, tanstack-router, graphql, three, sensors, rendering, animations) are devDependencies and ship as lazy bundles. `plugins/hello` is the private example plugin.
 - `examples/`: Vite demo apps used for manual testing and end-to-end suites (`examples/*/e2e`). `examples/bundlers/*` are real fixtures for each bundler integration.
 - `docs/`: VitePress site (`@hinano/docs`), English at the root and Korean under `docs/ko/`. Keep both languages in sync.
 

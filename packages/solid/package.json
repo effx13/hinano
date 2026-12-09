@@ -26,11 +26,11 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "default": "./dist/index.js"
     },
     "./production": {
       "types": "./dist/production.d.ts",
-      "import": "./dist/production.js"
+      "default": "./dist/production.js"
     },
     "./package.json": "./package.json"
   },

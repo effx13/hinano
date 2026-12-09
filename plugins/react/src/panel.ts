@@ -49,7 +49,7 @@ export function renderPanel(container: HTMLElement, context: PluginContext): Cle
 
   const show = (value?: Notice) => {
     notice.hidden = !value
-    notice.replaceChildren()
+    notice.textContent = ''
     if (!value) return
 
     notice.append(h('p', null, value.text))

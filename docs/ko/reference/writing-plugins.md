@@ -208,32 +208,6 @@ hinano 자체에 필요한 CSP 설정은 [보안과 격리](../guide/security#co
 
 모든 export에 자세한 JSDoc이 있어서, 에디터에서 사용법과 예제를 확인할 수 있어요.
 
-## hinano에 플러그인 추가하기 {#in-tree-plugins}
+## hinano에 플러그인 추가하기
 
-프레임워크, 상태 관리 라이브러리, 프로토콜처럼 다른 사람에게도 쓸모 있는 플러그인을 만들었다면, 따로 배포하지 말고 `plugins/` 아래에 추가하는 PR을 보내 주세요. Linux가 드라이버를 커널 트리 안에서 관리하는 것과 같은 방식이에요. 저장소 안의 플러그인은 나머지 패키지와 함께 릴리스되고, CI에서 테스트되고, 플러그인 API가 바뀌면 함께 수정돼요. 사내 전용 플러그인처럼 공개할 수 없는 경우에는 지금처럼 저장소 밖에서 만들어 쓰면 돼요. 이 문서의 내용은 그런 플러그인에도 똑같이 적용돼요.
-
-저장소에 들어가는 플러그인의 요건이에요.
-
-- `plugins/<id>` 디렉터리의 `@hinano/plugin-<id>` 패키지. `plugins/redux`를 참고하세요.
-- `package.json`의 `hinano.plugin` 매니페스트. `bundle`은 `registerPlugin`을 호출하는 단독 스크립트(`src/register.ts`의 빌드 결과)의 경로예요. `hook`은 선택 항목으로, 해당 초기 훅이 프레임워크를 감지하면 Settings에서 이 플러그인을 먼저 표시해요.
-
-  ```json
-  {
-    "hinano": {
-      "plugin": {
-        "id": "redux",
-        "name": "Redux",
-        "description": "Redux actions, state, diffs and time travel",
-        "bundle": "dist/redux.js",
-        "hook": "redux"
-      }
-    }
-  }
-  ```
-
-- `@hinano/devtools`의 `devDependencies`에 추가. 빌드가 번들을 `dist/plugins/<id>.js`로 복사하고, SRI 해시를 계산하고, **Settings › Integrations**에 표시해요.
-- 작은 번들. `hinano.js`에 이미 들어 있는 모듈(`@hinano/agent`, `@hinano/protocol`, `@hinano/hooks`)은 번들에 복사하지 말고 공유 런타임에서 가져오세요. 번들 빌드 설정의 `shared: true`가 이 역할을 해요.
-- 단위 테스트(`vitest`), `README.md`, 그리고 `docs/guide/plugins.md`와 `docs/ko/guide/plugins.md` 표의 항목
-- changeset
-
-PR을 보내기 전에 [CONTRIBUTING](https://github.com/eFFx/hinano/blob/main/CONTRIBUTING-ko_KR.md)의 확인 항목을 점검하세요.
+다른 사람에게도 쓸모 있는 플러그인이라면 `plugins/` 아래에 추가하는 PR을 보내 주세요. 요건은 [기여하기](../guide/contributing#in-tree-plugins)에 있어요.

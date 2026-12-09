@@ -2,7 +2,7 @@
 
 English | [한국어](./CONTRIBUTING-ko_KR.md)
 
-Bug reports, panel ideas and pull requests are welcome.
+Bug reports, panel ideas and pull requests are welcome. The docs site has a shorter version of this page, with a map of the repository: [Contributing](https://effx.github.io/hinano/guide/contributing).
 
 ## Setup
 
@@ -48,11 +48,11 @@ The header comment of each file lists the servers it needs and its flags.
 
 [AGENTS.md](./AGENTS.md) describes the architecture and the code rules in more detail. It is written for coding agents, and is a good overview for people too.
 
-## Plugins belong in the tree
+## Adding a plugin
 
-If you build a plugin that other people would find useful (a framework, a state library, a protocol), send a pull request that adds it under `plugins/` instead of publishing it separately. This works like drivers in the Linux kernel: a plugin in the tree is released with the other packages, tested in CI, and updated together with the plugin API when it changes. A plugin maintained elsewhere has to follow those changes by itself.
+If you build a plugin that other people would find useful (a framework, a state library, a protocol), send a pull request that adds it under `plugins/`. It is then released with the other packages, tested in CI, and updated together with the plugin API when it changes.
 
-An in-tree plugin needs:
+A plugin in `plugins/` needs:
 
 - A package in `plugins/<id>` named `@hinano/plugin-<id>`. Use an existing optional plugin such as `plugins/redux` as a reference.
 - A `"hinano": { "plugin": { id, name, description, bundle, hook? } }` manifest in its `package.json`, and a `src/register.ts` that calls `registerPlugin`.
@@ -62,7 +62,7 @@ An in-tree plugin needs:
 - A row in the tables in `docs/guide/plugins.md` and `docs/ko/guide/plugins.md`.
 - A changeset.
 
-External plugins remain supported for private or company-specific needs. [Writing a plugin](https://effx.github.io/hinano/reference/writing-plugins) covers the API for both.
+Plugins that can't be public, such as company-internal ones, can stay outside the repository. [Writing a plugin](https://effx.github.io/hinano/reference/writing-plugins) covers the API for both, and [Contributing](https://effx.github.io/hinano/guide/contributing#in-tree-plugins) shows the manifest in detail.
 
 ## AI-assisted contributions
 

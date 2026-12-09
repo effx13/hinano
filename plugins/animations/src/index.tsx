@@ -26,7 +26,7 @@ const objects = /* @__PURE__ */ createObjectAccess()
  * panel. Animations on a `ScrollTimeline` or `ViewTimeline` are listed with their progress
  * in percent, and cannot be scrubbed or replayed, since scrolling sets their time.
  *
- * Needs `document.getAnimations()`: Chrome 84, Firefox 75, Safari 13.1 (iOS 13.4). The panel
+ * Needs `document.getAnimations()`: Chrome 84, Firefox 75, Safari 14 (iOS 14). The panel
  * says so in older browsers.
  *
  * @example
