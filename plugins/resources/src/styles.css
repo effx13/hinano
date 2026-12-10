@@ -1,13 +1,20 @@
 .rs,
-.rs-view {
+.rs-view,
+.rs-editor,
+.rs-field,
+.rs-row-main {
   display: flex;
   flex-direction: column;
+}
+
+.rs,
+.rs-view {
   height: 100%;
-  min-height: 0;
 }
 
 .rs-content,
-.rs-body {
+.rs-body,
+.rs-scroll {
   flex: 1;
   min-height: 0;
 }
@@ -16,11 +23,51 @@
   overflow: hidden;
 }
 
-.rs-clear {
-  flex: none;
+.rs-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.rs-editor-head,
+.rs-entry-head,
+.rs-entry-row,
+.rs-row,
+.rs-check,
+.rs-pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rs-trail,
+.rs-row-sub,
+.rs-url,
+.rs-entry-key {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-url,
+.rs-input,
+.rs-json,
+.rs-entry {
+  font-family: var(--hinano-font-mono);
+}
+
+.rs-field,
+.rs-hint,
+.rs-pager-label,
+.rs-row .icon,
+.rs-row-sub,
+.rs-meta,
+.rs-entry-index {
+  color: var(--hinano-muted);
 }
 
 .rs-danger {
+  flex: none;
   color: var(--hinano-error-text);
   white-space: nowrap;
 }
@@ -38,7 +85,6 @@
 }
 
 .rs-notice {
-  flex: none;
   padding: 4px 8px;
   border-bottom: 1px solid var(--hinano-border);
   color: var(--hinano-muted);
@@ -48,57 +94,43 @@
 .rs-notice-error {
   color: var(--hinano-error-text);
   background: var(--hinano-error-bg);
-  border-bottom-color: var(--hinano-error-border);
+  border-color: var(--hinano-error-border);
+}
+
+.rs-entry {
+  padding: 4px 4px 6px 8px;
 }
 
 .rs-editor {
-  display: flex;
-  flex-direction: column;
   gap: 8px;
   padding: 8px;
 }
 
 .rs-editor-head {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
 }
 
-.rs-editor-title {
+.rs-trail {
+  padding-left: 4px;
   font-weight: 600;
 }
 
-.rs-editor-head .icon-button {
-  height: 28px;
-}
-
 .rs-field {
-  display: flex;
-  flex-direction: column;
   gap: 2px;
-  color: var(--hinano-muted);
 }
 
 .rs-input {
   width: 100%;
-  min-height: 28px;
+  min-height: 32px;
   padding: 4px 6px;
   border: 1px solid var(--hinano-border);
   border-radius: 4px;
   background: var(--hinano-bg);
   color: var(--hinano-text);
-  font-family: var(--hinano-font-mono);
 }
 
-.rs-textarea {
-  resize: vertical;
-  min-height: 72px;
-}
-
-.rs-check {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.rs-editor textarea {
+  height: 96px;
 }
 
 .rs-cookie-fields {
@@ -107,14 +139,13 @@
   gap: 8px;
 }
 
-.rs-cookie-fields .rs-check,
 .rs-cookie-fields .rs-hint {
   grid-column: 1 / -1;
 }
 
 .rs-hint {
   margin: 0;
-  color: var(--hinano-muted);
+  overflow-wrap: anywhere;
 }
 
 .rs-actions {
@@ -126,40 +157,17 @@
   padding: 6px;
   border-radius: 4px;
   background: var(--hinano-bg-alt);
-  font-family: var(--hinano-font-mono);
   overflow: auto;
+  overflow-wrap: anywhere;
 }
 
-.rs-crumbs {
-  overflow: hidden;
-}
-
-.rs-trail {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 500;
-  padding-left: 4px;
-}
-
-.rs-crumbs .button,
-.rs-subbar .button {
-  flex: none;
-}
-
-.rs-subbar {
-  gap: 8px;
+.rs-image {
+  max-width: 100%;
 }
 
 .rs-pager {
-  display: flex;
   flex: none;
-  align-items: center;
-}
-
-.rs-pager .icon-button {
-  height: 100%;
+  gap: 0;
 }
 
 .rs-pager .icon-button:disabled {
@@ -170,123 +178,62 @@
 .rs-pager-label {
   min-width: 7em;
   text-align: center;
-  color: var(--hinano-muted);
   white-space: nowrap;
 }
 
-.rs-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-}
-
-.rs-loading {
-  opacity: 0.6;
-}
-
-.rs-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 32px;
-  padding: 6px 4px 6px 10px;
+.rs-row,
+.rs-open {
+  min-height: 36px;
+  padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--hinano-bg-alt);
   background: none;
   color: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.rs-row:hover {
-  background: var(--hinano-bg-hover);
+.rs-row {
+  width: 100%;
+  padding: 6px 4px 6px 10px;
 }
 
-.rs-row .icon {
-  color: var(--hinano-muted);
+.rs-row,
+.rs-entry {
+  border-bottom: 1px solid var(--hinano-bg-alt);
 }
 
 .rs-row-main {
-  display: flex;
   flex: 1;
-  flex-direction: column;
   min-width: 0;
   gap: 2px;
 }
 
 .rs-row-sub {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--hinano-muted);
   font-size: 11px;
-}
-
-.rs-url {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--hinano-font-mono);
 }
 
 .rs-meta {
   padding: 6px 10px;
   margin: 0;
-  color: var(--hinano-muted);
-}
-
-.rs-manual {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 8px 10px;
-}
-
-.rs-manual .rs-input {
-  flex: 1;
-  min-width: 10em;
-}
-
-.rs-entry {
-  padding: 4px 4px 6px 8px;
-  border-bottom: 1px solid var(--hinano-bg-alt);
-  font-family: var(--hinano-font-mono);
 }
 
 .rs-entry-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   font-family: inherit;
 }
 
-.rs-entry-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 28px;
-}
-
 .rs-entry-index {
-  flex: none;
   min-width: 2.5em;
-  color: var(--hinano-muted);
   text-align: right;
 }
 
 .rs-entry-key {
   flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
+.rs-editor-head .icon-button,
+.rs-pager .icon-button,
 .rs-entry-head .icon-button {
-  height: 28px;
+  height: 34px;
 }
 
 .rs-entry-value {
@@ -294,59 +241,15 @@
   overflow-x: auto;
 }
 
-.rs-block {
-  padding: 4px 0 8px;
-  border-bottom: 1px solid var(--hinano-bg-alt);
-}
-
-.rs-heading {
-  margin: 0;
-  padding: 8px 10px 4px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--hinano-muted);
-}
-
-.rs-block .rs-hint {
-  padding: 4px 10px;
-}
-
 .rs-meter {
-  height: 8px;
-  margin: 6px 10px 0;
-  overflow: hidden;
-  border-radius: 4px;
-  background: var(--hinano-bg-alt);
-}
-
-.rs-meter span {
   display: block;
-  height: 100%;
-  min-width: 2px;
-  background: var(--hinano-accent);
+  width: calc(100% - 20px);
+  margin: 10px 10px 0;
+  accent-color: var(--hinano-accent);
 }
 
 @media (pointer: coarse) {
-  .rs-input {
-    min-height: 32px;
-    font-size: 13px;
-  }
-
-  .rs-row {
-    min-height: 36px;
-  }
-
-  .rs-entry-head,
-  .rs-editor-head .icon-button,
-  .rs-entry-head .icon-button {
-    min-height: 34px;
-    height: 34px;
-  }
-
   .rs-actions .button,
-  .rs-manual .button,
   .rs-danger {
     height: 36px;
     min-width: 80px;
