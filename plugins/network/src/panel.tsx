@@ -40,7 +40,7 @@ export function NetworkPanel(props: { store: NetworkStore }) {
   const store = props.store
   const [filter, setFilter] = createSignal('')
   const [category, setCategory] = createSignal<Category>('all')
-  const [selectedId, setSelectedId] = createSignal<string>()
+  const { selected: selectedId, select: setSelectedId } = store
   const [width, setWidth] = createSignal(1000)
   let root!: HTMLDivElement
 
