@@ -77,6 +77,7 @@
     "@hinano/plugin-animations": "workspace:*",
     "@hinano/plugin-graphql": "workspace:*",
     "@hinano/plugin-preact": "workspace:*",
+    "@hinano/plugin-prefetch": "workspace:*",
     "@hinano/plugin-react": "workspace:*",
     "@hinano/plugin-redux": "workspace:*",
     "@hinano/plugin-rendering": "workspace:*",
