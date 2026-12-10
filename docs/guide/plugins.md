@@ -52,7 +52,7 @@ These panels mirror tools from Chrome DevTools' **More tools** menu.
 | ------------ | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `sensors`    | `@hinano/plugin-sensors`    | Override geolocation (preset cities, custom coordinates, or errors) and device orientation; shows the time zone and locale the page sees. |
 | `rendering`  | `@hinano/plugin-rendering`  | Show touches, highlight layout shift regions, outline elements, and emulate `prefers-color-scheme` and `prefers-reduced-motion`.          |
-| `animations` | `@hinano/plugin-animations` | List CSS animations, transitions and Web Animations; pause, slow to 25% or 10%, scrub and replay them.                                    |
+| `animations` | `@hinano/plugin-animations` | List CSS animations, transitions and Web Animations; pause, slow to 25% or 10%, scrub and replay them, see keyframes and edit timing.     |
 
 A few notes:
 

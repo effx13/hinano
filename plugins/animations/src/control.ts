@@ -76,7 +76,41 @@ export function seekAnimation(animation: Animation, time: number): boolean {
   }
 }
 
-const START_EVENTS = ['animationstart', 'transitionrun', 'transitionstart']
+/**
+ * Changes the duration or delay of a time-based animation, like dragging it in Chrome's
+ * Animations panel.
+ *
+ * @param animation - The animation to change.
+ * @param timing - New `duration` (zero or more) or `delay`, in milliseconds.
+ * @returns `false` when the values are not valid or the animation cannot be changed, such as
+ * scroll and view driven ones.
+ *
+ * @remarks
+ * A CSS animation or transition changed this way ignores later changes to the same CSS
+ * timing properties. New runs of it use the CSS values.
+ *
+ * @example
+ * setTiming(animation, { duration: 2000 })
+ */
+export function setTiming(
+  animation: Animation,
+  timing: { duration?: number; delay?: number },
+): boolean {
+  const { duration = 0, delay = 0 } = timing
+  if (scrollDriven(animation) || !(duration >= 0) || !Number.isFinite(duration + delay)) {
+    return false
+  }
+  try {
+    if (!animation.effect) return false
+    animation.effect.updateTiming(timing)
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Events that tell a CSS animation or transition has started. */
+export const START_EVENTS = ['animationstart', 'transitionrun', 'transitionstart']
 const PRUNE_AT = 200
 
 /**

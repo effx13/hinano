@@ -48,11 +48,11 @@ React, TanStack Query, TanStack Router 패널은 공식 devtools UI를 iframe �
 
 Chrome DevTools의 **More tools** 메뉴에 있는 도구를 옮겨 온 것입니다.
 
-| id           | 패키지                      | 기능                                                                                                          |
-| ------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `sensors`    | `@hinano/plugin-sensors`    | 위치(도시 프리셋, 직접 입력한 좌표, 에러)와 기기 방향 오버라이드. 페이지에 보이는 시간대와 로캘 표시          |
-| `rendering`  | `@hinano/plugin-rendering`  | 터치 표시, 레이아웃 시프트 영역 표시, 요소 외곽선, `prefers-color-scheme`·`prefers-reduced-motion` 에뮬레이션 |
-| `animations` | `@hinano/plugin-animations` | CSS 애니메이션, 트랜지션, Web Animations 목록. 일시정지, 25%·10% 속도, 스크러빙, 다시 재생                    |
+| id           | 패키지                      | 기능                                                                                                                           |
+| ------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `sensors`    | `@hinano/plugin-sensors`    | 위치(도시 프리셋, 직접 입력한 좌표, 에러)와 기기 방향 오버라이드. 페이지에 보이는 시간대와 로캘 표시                           |
+| `rendering`  | `@hinano/plugin-rendering`  | 터치 표시, 레이아웃 시프트 영역 표시, 요소 외곽선, `prefers-color-scheme`·`prefers-reduced-motion` 에뮬레이션                  |
+| `animations` | `@hinano/plugin-animations` | CSS 애니메이션, 트랜지션, Web Animations 목록. 일시정지, 25%·10% 속도, 스크러빙, 다시 재생, 키프레임 확인, 재생 시간·지연 편집 |
 
 참고 사항:
 
