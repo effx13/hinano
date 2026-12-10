@@ -1,140 +1,96 @@
 import type { CodeLanguage } from '@hinano/ui/code-highlight'
 
-const REGEX_BEFORE = new Set([
-  '',
-  '(',
-  ',',
-  '=',
-  ':',
-  '[',
-  '!',
-  '&',
-  '|',
-  '?',
-  '{',
-  '}',
-  ';',
-  '+',
-  '-',
-  '*',
-  '%',
-  '<',
-  '>',
-  '~',
-  '^',
-])
+const COMMENT = /\/\*[^]*?(?:\*\/|$)|\/\/.*/y
+const REGEX = /\/(?:\\.|\[(?:\\.|[^\]\\\n])*]|[^/\\[\n])+\/\w*/y
+const BEFORE_REGEX =
+  /(?:^|[(,=:[!&|?{};+\-*%<>~^]|\b(?:return|typeof|case|in|of|else|do|void|throw|yield|await))\s*$/
+const JOINED = /^[ \t]*(?:[,;.)\]]|else\b|catch\b|finally\b)/
 
 function skipString(code: string, start: number): number {
   const quote = code[start]
   let index = start + 1
-  while (index < code.length && code[index] !== quote) {
+  for (; index < code.length && code[index] !== quote; index++) {
     if (code[index] === '\\') index++
-    else if (quote !== '`' && code[index] === '\n') return index
-    index++
+    else if (quote !== '`') {
+      if (code[index] === '\n') return index
+    } else if (code[index] === '$' && code[index + 1] === '{') {
+      for (let depth = 0; index < code.length; index++) {
+        const char = code[index]!
+        if ('"\'`'.includes(char)) index = skipString(code, index) - 1
+        else if (char === '{') depth++
+        else if (char === '}' && !--depth) break
+      }
+    }
   }
   return index + 1
 }
 
-function skipRegex(code: string, start: number): number {
-  let index = start + 1
-  let inClass = false
-  while (index < code.length) {
-    const char = code[index]
-    if (char === '\\') index++
-    else if (char === '[') inClass = true
-    else if (char === ']') inClass = false
-    else if (char === '/' && !inClass) break
-    else if (char === '\n') return index
-    index++
-  }
-  index++
-  while (index < code.length && /[a-z]/i.test(code[index]!)) index++
-  return index
+function skip(pattern: RegExp, code: string, index: number): number {
+  pattern.lastIndex = index
+  return pattern.test(code) ? pattern.lastIndex : 0
 }
 
 /**
- * Re-indents minified JavaScript or CSS: a line break after `{`, `}` and `;`, with two-space
- * indentation. Strings, comments and regular expressions are copied as they are.
+ * Re-indents minified JavaScript or CSS: a line break after `{`, `}` and `;`, and after `,` in
+ * JavaScript outside parentheses and brackets, with two-space indentation. Strings, comments and
+ * regular expressions are copied as they are.
  */
 export function prettyCode(code: string, language: 'js' | 'css'): string {
+  const js = language === 'js'
   const out: string[] = []
+  const blocks: number[] = []
   let line = ''
-  let indent = 0
   let parens = 0
-  let last = ''
   let index = 0
 
-  const newline = () => {
+  const newline = (extra = parens ? 1 : 0) => {
     const trimmed = line.trimEnd()
-    if (trimmed.trim()) out.push(trimmed)
-    line = '  '.repeat(Math.max(0, indent))
+    if (trimmed) out.push(trimmed)
+    line = '  '.repeat(blocks.length + extra)
   }
 
   while (index < code.length) {
     const char = code[index]!
-    const next = code[index + 1]
-
-    if (char === '"' || char === "'" || (char === '`' && language === 'js')) {
-      const end = skipString(code, index)
-      line += code.slice(index, end)
-      index = end
-      last = char
-      continue
+    let end = 0
+    if (char === '"' || char === "'" || (js && char === '`')) end = skipString(code, index)
+    else if (char === '/') {
+      end =
+        (js || !parens ? skip(COMMENT, code, index) : 0) ||
+        (js && BEFORE_REGEX.test(line.slice(-12)) ? skip(REGEX, code, index) : 0)
     }
-    if (char === '/' && next === '*') {
-      const close = code.indexOf('*/', index + 2)
-      const end = close < 0 ? code.length : close + 2
+    if (end) {
       line += code.slice(index, end)
       index = end
-      continue
-    }
-    if (language === 'js' && char === '/' && next === '/') {
-      const close = code.indexOf('\n', index)
-      const end = close < 0 ? code.length : close
-      line += code.slice(index, end)
-      index = end
-      continue
-    }
-    if (language === 'js' && char === '/' && REGEX_BEFORE.has(last)) {
-      const end = skipRegex(code, index)
-      line += code.slice(index, end)
-      index = end
-      last = '/'
       continue
     }
 
+    index++
     if (/\s/.test(char)) {
-      let end = index
-      while (end < code.length && /\s/.test(code[end]!)) end++
-      if (code.slice(index, end).includes('\n') && parens === 0) newline()
-      else if (line.trim() && !line.endsWith(' ')) line += ' '
-      index = end
-      continue
-    }
-
-    if (char === '(' || char === '[') parens++
-    if ((char === ')' || char === ']') && parens > 0) parens--
-
-    if (char === '{') {
-      line += line.trim() && !line.endsWith(' ') ? ' {' : '{'
-      indent++
+      const from = index - 1
+      while (/\s/.test(code[index] ?? '')) index++
+      if (code.slice(from, index).includes('\n'))
+        newline(/[)\]]/.test(code[index]!) ? 0 : undefined)
+      else if (/\S/.test(line)) line += ' '
+    } else if (char === '{') {
+      line = /\S/.test(line) ? `${line.trimEnd()} {` : `${line}{`
+      blocks.push(parens)
+      parens = 0
       newline()
     } else if (char === '}') {
-      indent--
+      parens = 0
+      const outer = blocks.pop() ?? 0
       newline()
-      line += '}'
-      let peek = index + 1
-      while (peek < code.length && /[ \t]/.test(code[peek]!)) peek++
-      if (!/[,;)\]]/.test(code[peek] ?? '')) newline()
-    } else if (char === ';') {
-      line += ';'
-      if (parens === 0) newline()
+      parens = outer
+      line += char
+      const joined = js && JOINED.exec(code.slice(index, index + 20))
+      if (!joined) newline()
+      else if (/\w/.test(code[index]!)) line += ' '
     } else {
       line += char
+      if (char === '(' || char === '[') parens++
+      else if (char === ')' || char === ']') parens = Math.max(0, parens - 1)
+      else if (!parens && (char === ';' || (js && char === ','))) newline()
     }
-
-    last = char
-    index++
   }
 
   newline()
@@ -145,9 +101,10 @@ export function prettyCode(code: string, language: 'js' | 'css'): string {
  * Formats minified code for reading. This is the `{}` button in the Sources viewer.
  *
  * JSON is parsed and printed with two-space indentation. JavaScript and CSS get a line break
- * after `{`, `}` and `;` with two-space indentation; strings, comments, template literals and
- * regular expressions are copied as they are. It is a fast re-indenter, not a full formatter,
- * so the output is meant for reading, not for running.
+ * after `{`, `}` and `;`, JavaScript also after `,` outside parentheses and brackets, with
+ * two-space indentation; strings, comments, template literals and regular expressions are copied
+ * as they are. It is a fast re-indenter, not a full formatter, so the output is meant for
+ * reading, not for running.
  *
  * @param code - The source text.
  * @param language - `json`, `js` or `css`. Other languages are returned unchanged.
