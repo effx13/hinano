@@ -53,9 +53,11 @@ These panels mirror tools from Chrome DevTools' **More tools** menu.
 | `sensors`    | `@hinano/plugin-sensors`    | Override geolocation (preset cities, custom coordinates, or errors) and device orientation; shows the time zone and locale the page sees. |
 | `rendering`  | `@hinano/plugin-rendering`  | Show touches, highlight layout shift regions, outline elements, and emulate `prefers-color-scheme` and `prefers-reduced-motion`.          |
 | `animations` | `@hinano/plugin-animations` | List CSS animations, transitions and Web Animations; pause, slow to 25% or 10%, scrub and replay them.                                    |
+| `changes`    | `@hinano/plugin-changes`    | Review, copy as CSS and revert the styles, CSS rules, attributes, text, HTML and storage you edited in hinano                             |
 
 A few notes:
 
 - **Sensors** overrides are saved and reapplied on the next load until you turn them off. Switching the location override on or off keeps the page's `watchPosition` ids valid, so running watches simply continue with the new source. The time zone and locale are shown for reference only and can't be overridden. On iOS, real orientation events need a permission prompt over HTTPS; the panel has a button for it.
 - **Animations** reveals an animation's target in the Elements panel when you tap it. While a slower speed or pause-all is set, it wraps `Element.prototype.animate` so new animations are slowed too, and restores it at normal speed.
 - **Rendering** settings are saved and reapplied on the next load. Media emulation rewrites `@media` rules in same-origin stylesheets and patches `matchMedia`, so cross-origin stylesheets and styles inside shadow roots keep their real values. Layout shift regions are Chromium-only.
+- **Changes**: The Changes panel lists edits made after it loads, so turn it on at startup to catch them all. It does not list changes the page makes or cookie, IndexedDB and Cache Storage edits, and the list is empty again after a reload.

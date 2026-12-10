@@ -75,6 +75,7 @@
   "devDependencies": {
     "@hinano/plugin-angular": "workspace:*",
     "@hinano/plugin-animations": "workspace:*",
+    "@hinano/plugin-changes": "workspace:*",
     "@hinano/plugin-graphql": "workspace:*",
     "@hinano/plugin-preact": "workspace:*",
     "@hinano/plugin-react": "workspace:*",

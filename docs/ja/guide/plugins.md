@@ -53,9 +53,11 @@ React、TanStack Query、TanStack Router のパネルは、公式の DevTools UI
 | `sensors`    | `@hinano/plugin-sensors`    | 位置情報 (プリセットの都市、任意の座標、またはエラー) と端末の向きを上書き。ページから見えるタイムゾーンとロケールも表示。                      |
 | `rendering`  | `@hinano/plugin-rendering`  | タッチの表示、レイアウトシフト領域のハイライト、要素のアウトライン表示、`prefers-color-scheme` と `prefers-reduced-motion` のエミュレーション。 |
 | `animations` | `@hinano/plugin-animations` | CSS アニメーション、トランジション、Web Animations を一覧表示。一時停止、25% または 10% へのスロー再生、スクラブ、リプレイが可能。              |
+| `changes`    | `@hinano/plugin-changes`    | hinano で編集したスタイル、CSS ルール、属性、テキスト、HTML、ストレージを確認し、CSS としてコピーしたり元に戻したりします                       |
 
 いくつか補足します。
 
 - **Sensors** の上書きは保存され、オフにするまで次回以降の読み込みでも再適用されます。位置情報の上書きをオン・オフしてもページの `watchPosition` の id は有効なままなので、実行中のウォッチは新しいソースでそのまま継続します。タイムゾーンとロケールは参考として表示されるだけで、上書きはできません。iOS では、実際の向きのイベントを受け取るには HTTPS 上での権限プロンプトが必要です。パネルにはそのためのボタンがあります。
 - **Animations** は、アニメーションをタップすると、そのターゲットを Elements パネルで表示します。スロー再生またはすべて一時停止が設定されている間は、新しいアニメーションも遅くなるよう `Element.prototype.animate` をラップし、通常速度に戻すと元に戻します。
 - **Rendering** の設定は保存され、次回の読み込みで再適用されます。メディアのエミュレーションは、同一オリジンのスタイルシートにある `@media` ルールを書き換え、`matchMedia` にパッチを当てます。そのため、クロスオリジンのスタイルシートや shadow root 内のスタイルは実際の値のままになります。レイアウトシフト領域は Chromium のみです。
+- **Changes** パネルには読み込み後の編集だけが表示されるため、すべて記録するには起動時から有効にしてください。ページ自身による変更と、Cookie、IndexedDB、Cache Storage の編集は表示されません。再読み込みすると一覧は空になります。
