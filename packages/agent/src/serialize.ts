@@ -13,6 +13,7 @@ const MAX_PREVIEW_INDICES = 100
 const MAX_PROPERTIES = 1000
 
 const toString = Object.prototype.toString
+const TAGS = /^(RegExp|Date|(Weak)?(Map|Set)|Promise|ArrayBuffer|Error)$/
 
 function attempt<T>(fn: () => T, fallback: T): T {
   try {
@@ -53,26 +54,7 @@ export function subtypeOf(value: unknown): RemoteObjectSubtype | undefined {
   if (value instanceof Error) return 'error'
   if (ArrayBuffer.isView(value)) return value instanceof DataView ? 'dataview' : 'typedarray'
   const tag = attempt(() => toString.call(value).slice(8, -1), 'Object')
-  switch (tag) {
-    case 'RegExp':
-      return 'regexp'
-    case 'Date':
-      return 'date'
-    case 'Map':
-      return 'map'
-    case 'Set':
-      return 'set'
-    case 'WeakMap':
-      return 'weakmap'
-    case 'WeakSet':
-      return 'weakset'
-    case 'Promise':
-      return 'promise'
-    case 'ArrayBuffer':
-      return 'arraybuffer'
-    case 'Error':
-      return 'error'
-  }
+  if (TAGS.test(tag)) return tag.toLowerCase() as RemoteObjectSubtype
   return tag.endsWith('Iterator') ? 'iterator' : undefined
 }
 
@@ -110,32 +92,27 @@ function describeFunction(fn: Function): string {
   )
 }
 
-function sizeOf(value: { size: number }): number {
-  return attempt(() => value.size, 0)
-}
-
-export function describeObject(value: object, subtype: RemoteObjectSubtype | undefined): string {
-  const className = classNameOf(value)
+function describe(value: object, subtype: RemoteObjectSubtype | undefined, className: string) {
   switch (subtype) {
     case 'array':
-      return `${className}(${(value as unknown[]).length})`
     case 'typedarray':
-      return `${className}(${(value as Uint8Array).length})`
     case 'arraybuffer':
-      return `ArrayBuffer(${(value as ArrayBuffer).byteLength})`
     case 'map':
-    case 'set':
-      return `${className}(${sizeOf(value as Map<unknown, unknown>)})`
+    case 'set': {
+      const { length, size, byteLength } = value as Record<string, unknown>
+      return `${className}(${length ?? size ?? byteLength})`
+    }
     case 'node':
       return describeNode(value as Node)
     case 'regexp':
-      return String(value)
     case 'date':
-      return attempt(() => (value as Date).toString(), 'Invalid Date')
+      return String(value)
     case 'error': {
-      const error = value as Error
+      const { message, stack, cause } = value as Error & { cause?: unknown }
+      // Only V8 puts the message in the stack.
+      const text = stack?.includes(message) ? stack : `${value}\n${stack ?? ''}`.trim()
       return truncate(
-        attempt(() => error.stack || `${error.name}: ${error.message}`, 'Error'),
+        cause instanceof Error ? `${text}\nCaused by: ${describeObject(cause, 'error')}` : text,
         4000,
       )
     }
@@ -143,13 +120,16 @@ export function describeObject(value: object, subtype: RemoteObjectSubtype | und
   return className
 }
 
+export function describeObject(value: object, subtype: RemoteObjectSubtype | undefined): string {
+  const className = classNameOf(value)
+  // Built-in getters throw on prototypes such as Map.prototype.
+  return attempt(() => describe(value, subtype, className), className)
+}
+
 function unserializable(value: number | bigint): string | undefined {
   if (typeof value === 'bigint') return `${value}n`
-  if (Number.isNaN(value)) return 'NaN'
-  if (value === Infinity) return 'Infinity'
-  if (value === -Infinity) return '-Infinity'
   if (Object.is(value, -0)) return '-0'
-  return undefined
+  return Number.isFinite(value) ? undefined : String(value)
 }
 
 function previewValue(value: unknown): PropertyPreview['value'] {
@@ -189,12 +169,22 @@ export function createPreview(
   const isList = subtype === 'array' || subtype === 'typedarray'
   const limit = isList ? MAX_PREVIEW_INDICES : MAX_PREVIEW_PROPS
   let overflow = false
+  const isFull = () => (overflow = properties.length >= limit)
+  if (subtype === 'map' || subtype === 'set') {
+    attempt(() => {
+      for (const item of value as Iterable<unknown[]>) {
+        if (isFull()) break
+        properties.push(
+          subtype === 'map'
+            ? previewEntry(previewValue(item[0])!, item[1])
+            : previewEntry('', item),
+        )
+      }
+    }, undefined)
+  }
   const keys = attempt(() => Object.keys(value), [] as string[])
   for (const key of keys) {
-    if (properties.length >= limit) {
-      overflow = true
-      break
-    }
+    if (isFull()) break
     const descriptor = attempt(() => Object.getOwnPropertyDescriptor(value, key), undefined)
     if (!descriptor) continue
     if ('value' in descriptor) properties.push(previewEntry(key, descriptor.value))
