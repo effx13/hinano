@@ -24,25 +24,28 @@ init({ plugins: [reactPlugin] })
 
 ## Framework and library panels
 
-| Id                | Package                          | What it shows                                                                       |
-| ----------------- | -------------------------------- | ----------------------------------------------------------------------------------- |
-| `react`           | `@hinano/plugin-react`           | Component tree, props, hooks and profiler.                                          |
-| `vue`             | `@hinano/plugin-vue`             | Component tree and state, Pinia stores and the router.                              |
-| `preact`          | `@hinano/plugin-preact`          | Component tree and state.                                                           |
-| `solid`           | `@hinano/plugin-solid`           | Owner tree, signals and stores.                                                     |
-| `svelte`          | `@hinano/plugin-svelte`          | Component tree and state.                                                           |
-| `angular`         | `@hinano/plugin-angular`         | Component tree and change detection.                                                |
-| `redux`           | `@hinano/plugin-redux`           | Actions, state, diffs and time travel. Also Zustand and other Redux DevTools users. |
-| `tanstack-query`  | `@hinano/plugin-tanstack-query`  | The official TanStack Query devtools for your `QueryClient`.                        |
-| `tanstack-router` | `@hinano/plugin-tanstack-router` | Routes, matches and router state.                                                   |
-| `graphql`         | `@hinano/plugin-graphql`         | GraphQL operations from any client, plus the Apollo cache.                          |
-| `three`           | `@hinano/plugin-three`           | three.js scenes, objects, materials and renderer info.                              |
+| Id                | Package                          | What it shows                                                                                                                                      |
+| ----------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `react`           | `@hinano/plugin-react`           | Component tree, props, hooks and profiler.                                                                                                         |
+| `vue`             | `@hinano/plugin-vue`             | Component tree and state, Pinia stores and the router.                                                                                             |
+| `preact`          | `@hinano/plugin-preact`          | Component tree and state.                                                                                                                          |
+| `solid`           | `@hinano/plugin-solid`           | Owner tree, signals and stores.                                                                                                                    |
+| `svelte`          | `@hinano/plugin-svelte`          | Component tree and state.                                                                                                                          |
+| `angular`         | `@hinano/plugin-angular`         | Component tree and change detection.                                                                                                               |
+| `redux`           | `@hinano/plugin-redux`           | Actions, state, diffs and time travel. Also Zustand and other Redux DevTools users.                                                                |
+| `tanstack-query`  | `@hinano/plugin-tanstack-query`  | The official TanStack Query devtools for your `QueryClient`.                                                                                       |
+| `tanstack-router` | `@hinano/plugin-tanstack-router` | Routes, matches and router state.                                                                                                                  |
+| `graphql`         | `@hinano/plugin-graphql`         | GraphQL operations from any client, plus the Apollo cache.                                                                                         |
+| `three`           | `@hinano/plugin-three`           | three.js scenes, objects, materials and renderer info.                                                                                             |
+| `tanstack-form`   | `@hinano/plugin-tanstack-form`   | Every TanStack Form on the page: values, status, fields with their errors, and submissions; reset or force-submit a form. Development builds only. |
 
 React, Vue, Preact, Solid, Svelte, Redux and three.js rely on a small hook that hinano installs before the framework loads. If a panel says it can't find your app, make sure hinano runs first: put the script tag at the top of `<head>`, or use the bundler plugin. A hook that gets in your app's way can be turned off under **Settings › Early hooks**; the change applies on the next reload.
 
 TanStack Query and Router find clients and routers registered on the globals their own devtools use (`window.__TANSTACK_QUERY_CLIENT__` and `window.__TSR_ROUTER__`). With npm you can pass them directly: `tanstackQueryPlugin({ client })` and `tanstackRouterPlugin({ router })`.
 
 The React, TanStack Query and TanStack Router panels run the official devtools UI in an iframe and start it with an inline script. On a page whose CSP doesn't allow inline scripts, they need a [nonce](./security#content-security-policy).
+
+TanStack Form v1 reports its forms only in development builds, and only if hinano loads before the first form mounts or at most a few seconds after. Forms show up about 3 seconds after the first one mounts, which leaves TanStack Devtools time to connect first. A forced submit still runs the validators.
 
 ## Tools
 

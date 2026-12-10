@@ -71,11 +71,11 @@ hinano/
 
 ### `plugins/`
 
-| Plugins                                                                                                                                                                                 | Kind                                                |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `console`, `elements`, `network`, `resources`, `sources`, `info`, `settings`                                                                                                            | Built-in panels, dependencies of `@hinano/devtools` |
-| `react`, `vue`, `preact`, `solid`, `svelte`, `angular`, `redux`, `tanstack-query`, `tanstack-router`, `graphql`, `three`, `performance`, `sensors`, `rendering`, `animations`, `issues` | Optional plugins, shipped as lazy bundles           |
-| `hello`                                                                                                                                                                                 | Private example plugin                              |
+| Plugins                                                                                                                                                                                                  | Kind                                                |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `console`, `elements`, `network`, `resources`, `sources`, `info`, `settings`                                                                                                                             | Built-in panels, dependencies of `@hinano/devtools` |
+| `react`, `vue`, `preact`, `solid`, `svelte`, `angular`, `redux`, `tanstack-query`, `tanstack-router`, `graphql`, `three`, `performance`, `sensors`, `rendering`, `animations`, `tanstack-form`, `issues` | Optional plugins, shipped as lazy bundles           |
+| `hello`                                                                                                                                                                                                  | Private example plugin                              |
 
 ### `examples/`
 

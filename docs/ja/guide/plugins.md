@@ -24,25 +24,28 @@ init({ plugins: [reactPlugin] })
 
 ## フレームワーク・ライブラリ用パネル {#framework-and-library-panels}
 
-| Id                | パッケージ                       | 表示内容                                                                                            |
-| ----------------- | -------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `react`           | `@hinano/plugin-react`           | コンポーネントツリー、props、hooks、プロファイラー。                                                |
-| `vue`             | `@hinano/plugin-vue`             | コンポーネントツリーと状態、Pinia ストア、ルーター。                                                |
-| `preact`          | `@hinano/plugin-preact`          | コンポーネントツリーと状態。                                                                        |
-| `solid`           | `@hinano/plugin-solid`           | オーナーツリー、シグナル、ストア。                                                                  |
-| `svelte`          | `@hinano/plugin-svelte`          | コンポーネントツリーと状態。                                                                        |
-| `angular`         | `@hinano/plugin-angular`         | コンポーネントツリーと変更検知。                                                                    |
-| `redux`           | `@hinano/plugin-redux`           | アクション、状態、差分、タイムトラベル。Zustand など、Redux DevTools を利用するライブラリにも対応。 |
-| `tanstack-query`  | `@hinano/plugin-tanstack-query`  | あなたの `QueryClient` に対する公式の TanStack Query DevTools。                                     |
-| `tanstack-router` | `@hinano/plugin-tanstack-router` | ルート、マッチ、ルーターの状態。                                                                    |
-| `graphql`         | `@hinano/plugin-graphql`         | あらゆるクライアントからの GraphQL オペレーションと、Apollo のキャッシュ。                          |
-| `three`           | `@hinano/plugin-three`           | three.js のシーン、オブジェクト、マテリアル、レンダラー情報。                                       |
+| Id                | パッケージ                       | 表示内容                                                                                                                                |
+| ----------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `react`           | `@hinano/plugin-react`           | コンポーネントツリー、props、hooks、プロファイラー。                                                                                    |
+| `vue`             | `@hinano/plugin-vue`             | コンポーネントツリーと状態、Pinia ストア、ルーター。                                                                                    |
+| `preact`          | `@hinano/plugin-preact`          | コンポーネントツリーと状態。                                                                                                            |
+| `solid`           | `@hinano/plugin-solid`           | オーナーツリー、シグナル、ストア。                                                                                                      |
+| `svelte`          | `@hinano/plugin-svelte`          | コンポーネントツリーと状態。                                                                                                            |
+| `angular`         | `@hinano/plugin-angular`         | コンポーネントツリーと変更検知。                                                                                                        |
+| `redux`           | `@hinano/plugin-redux`           | アクション、状態、差分、タイムトラベル。Zustand など、Redux DevTools を利用するライブラリにも対応。                                     |
+| `tanstack-query`  | `@hinano/plugin-tanstack-query`  | あなたの `QueryClient` に対する公式の TanStack Query DevTools。                                                                         |
+| `tanstack-router` | `@hinano/plugin-tanstack-router` | ルート、マッチ、ルーターの状態。                                                                                                        |
+| `graphql`         | `@hinano/plugin-graphql`         | あらゆるクライアントからの GraphQL オペレーションと、Apollo のキャッシュ。                                                              |
+| `three`           | `@hinano/plugin-three`           | three.js のシーン、オブジェクト、マテリアル、レンダラー情報。                                                                           |
+| `tanstack-form`   | `@hinano/plugin-tanstack-form`   | ページ内のすべての TanStack Form の値、状態、フィールドごとのエラー、送信履歴。フォームのリセットと強制送信もできます。開発ビルドのみ。 |
 
 React、Vue、Preact、Solid、Svelte、Redux、three.js は、フレームワークが読み込まれる前に Hinano が設置する小さなフックに依存しています。パネルに「アプリが見つからない」と表示される場合は、Hinano が先に実行されるようにしてください。script タグを `<head>` の先頭に置くか、バンドラープラグインを使います。アプリの邪魔になるフックは **Settings › Early hooks** でオフにでき、変更は次回の再読み込みで反映されます。
 
 TanStack Query と TanStack Router は、それぞれの公式 DevTools が使用するグローバル (`window.__TANSTACK_QUERY_CLIENT__` と `window.__TSR_ROUTER__`) に登録されたクライアントやルーターを見つけます。npm の場合は、`tanstackQueryPlugin({ client })` や `tanstackRouterPlugin({ router })` のように直接渡すこともできます。
 
 React、TanStack Query、TanStack Router のパネルは、公式の DevTools UI を iframe 内で実行し、インラインスクリプトで起動します。CSP でインラインスクリプトを許可していないページでは、[nonce](./security#content-security-policy) が必要です。
+
+TanStack Form v1 がフォームの情報を通知するのは開発ビルドだけで、hinano は最初のフォームより前、遅くとも数秒以内に読み込まれている必要があります。TanStack Devtools が先に接続できるよう、フォームは最初のマウントから約 3 秒後に表示されます。強制送信でもバリデーションは実行されます。
 
 ## ツール {#tools}
 
