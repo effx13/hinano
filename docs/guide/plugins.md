@@ -48,14 +48,16 @@ The React, TanStack Query and TanStack Router panels run the official devtools U
 
 These panels mirror tools from Chrome DevTools' **More tools** menu.
 
-| Id           | Package                     | What it does                                                                                                                              |
-| ------------ | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `sensors`    | `@hinano/plugin-sensors`    | Override geolocation (preset cities, custom coordinates, or errors) and device orientation; shows the time zone and locale the page sees. |
-| `rendering`  | `@hinano/plugin-rendering`  | Show touches, highlight layout shift regions, outline elements, and emulate `prefers-color-scheme` and `prefers-reduced-motion`.          |
-| `animations` | `@hinano/plugin-animations` | List CSS animations, transitions and Web Animations; pause, slow to 25% or 10%, scrub and replay them.                                    |
+| Id                    | Package                              | What it does                                                                                                                                                               |
+| --------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sensors`             | `@hinano/plugin-sensors`             | Override geolocation (preset cities, custom coordinates, or errors) and device orientation; shows the time zone and locale the page sees.                                  |
+| `rendering`           | `@hinano/plugin-rendering`           | Show touches, highlight layout shift regions, outline elements, and emulate `prefers-color-scheme` and `prefers-reduced-motion`.                                           |
+| `animations`          | `@hinano/plugin-animations`          | List CSS animations, transitions and Web Animations; pause, slow to 25% or 10%, scrub and replay them.                                                                     |
+| `performance-monitor` | `@hinano/plugin-performance-monitor` | Live graphs of frame rate, main-thread load, JS heap, DOM elements, requests and layout shifts, with an optional mini graph that stays on the page while hinano is closed. |
 
 A few notes:
 
 - **Sensors** overrides are saved and reapplied on the next load until you turn them off. Switching the location override on or off keeps the page's `watchPosition` ids valid, so running watches simply continue with the new source. The time zone and locale are shown for reference only and can't be overridden. On iOS, real orientation events need a permission prompt over HTTPS; the panel has a button for it.
 - **Animations** reveals an animation's target in the Elements panel when you tap it. While a slower speed or pause-all is set, it wraps `Element.prototype.animate` so new animations are slowed too, and restores it at normal speed.
 - **Rendering** settings are saved and reapplied on the next load. Media emulation rewrites `@media` rules in same-origin stylesheets and patches `matchMedia`, so cross-origin stylesheets and styles inside shadow roots keep their real values. Layout shift regions are Chromium-only.
+- **Performance monitor**: Main-thread load counts tasks over 50 ms in Chromium; Safari and Firefox do not report them, so there it is estimated from late timers. JS heap and layout shifts are Chromium-only.

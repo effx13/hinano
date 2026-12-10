@@ -48,14 +48,16 @@ React, TanStack Query, TanStack Router 패널은 공식 devtools UI를 iframe �
 
 Chrome DevTools의 **More tools** 메뉴에 있는 도구를 옮겨 온 것입니다.
 
-| id           | 패키지                      | 기능                                                                                                          |
-| ------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `sensors`    | `@hinano/plugin-sensors`    | 위치(도시 프리셋, 직접 입력한 좌표, 에러)와 기기 방향 오버라이드. 페이지에 보이는 시간대와 로캘 표시          |
-| `rendering`  | `@hinano/plugin-rendering`  | 터치 표시, 레이아웃 시프트 영역 표시, 요소 외곽선, `prefers-color-scheme`·`prefers-reduced-motion` 에뮬레이션 |
-| `animations` | `@hinano/plugin-animations` | CSS 애니메이션, 트랜지션, Web Animations 목록. 일시정지, 25%·10% 속도, 스크러빙, 다시 재생                    |
+| id                    | 패키지                               | 기능                                                                                                                                                             |
+| --------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sensors`             | `@hinano/plugin-sensors`             | 위치(도시 프리셋, 직접 입력한 좌표, 에러)와 기기 방향 오버라이드. 페이지에 보이는 시간대와 로캘 표시                                                             |
+| `rendering`           | `@hinano/plugin-rendering`           | 터치 표시, 레이아웃 시프트 영역 표시, 요소 외곽선, `prefers-color-scheme`·`prefers-reduced-motion` 에뮬레이션                                                    |
+| `animations`          | `@hinano/plugin-animations`          | CSS 애니메이션, 트랜지션, Web Animations 목록. 일시정지, 25%·10% 속도, 스크러빙, 다시 재생                                                                       |
+| `performance-monitor` | `@hinano/plugin-performance-monitor` | 프레임 속도, 메인 스레드 부하, JS 힙, DOM 요소 수, 요청, 레이아웃 이동을 실시간 그래프로 표시합니다. hinano를 닫아도 페이지에 남는 작은 그래프를 켤 수 있습니다. |
 
 참고 사항:
 
 - **Sensors**: 오버라이드는 저장되어, 끄기 전까지 다음 로드에서도 다시 적용됩니다. 위치 오버라이드를 켜거나 꺼도 페이지가 가진 `watchPosition` id는 유효하며, 진행 중인 watch는 바뀐 위치 소스로 이어집니다. 시간대와 로캘은 표시만 될 뿐 오버라이드할 수 없습니다. iOS에서 실제 방향 이벤트를 받으려면 HTTPS에서 권한을 요청해야 하는데, 패널에 권한 요청 버튼이 있습니다.
 - **Animations**: 애니메이션의 대상을 누르면 Elements 패널에서 해당 요소가 열립니다. 속도 조절이나 전체 일시정지가 켜져 있는 동안에는 새로 시작하는 애니메이션에도 적용되도록 `Element.prototype.animate`를 패치하고, 정상 속도로 돌아오면 복원합니다.
 - **Rendering**: 설정은 저장되어 다음 로드에서 다시 적용됩니다. 미디어 에뮬레이션은 같은 origin 스타일시트의 `@media` 규칙을 수정하고 `matchMedia`를 패치하는 방식이라, 다른 origin의 스타일시트와 shadow root 안의 스타일에는 적용되지 않습니다. 레이아웃 시프트 영역은 Chromium에서만 표시됩니다.
+- **Performance monitor**: 메인 스레드 부하는 Chromium에서 50ms가 넘는 작업을 집계한 값입니다. Safari와 Firefox는 이 정보를 제공하지 않으므로 지연된 타이머로 추정합니다. JS 힙과 레이아웃 이동은 Chromium에서만 지원합니다.
