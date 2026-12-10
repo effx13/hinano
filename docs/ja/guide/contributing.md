@@ -71,11 +71,11 @@ hinano/
 
 ### `plugins/` {#plugins}
 
-| プラグイン                                                                                                                                                                              | 種類                                               |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `console`、`elements`、`network`、`resources`、`sources`、`info`、`settings`                                                                                                            | 組み込みパネル。`@hinano/devtools` の dependencies |
-| `react`、`vue`、`preact`、`solid`、`svelte`、`angular`、`redux`、`tanstack-query`、`tanstack-router`、`graphql`、`three`、`performance`、`sensors`、`rendering`、`animations`、`issues` | オプションプラグイン。遅延バンドルとして配布       |
-| `hello`                                                                                                                                                                                 | 非公開のサンプルプラグイン                         |
+| プラグイン                                                                                                                                                                                          | 種類                                               |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `console`、`elements`、`network`、`resources`、`sources`、`info`、`settings`                                                                                                                        | 組み込みパネル。`@hinano/devtools` の dependencies |
+| `react`、`vue`、`preact`、`solid`、`svelte`、`angular`、`redux`、`tanstack-query`、`tanstack-router`、`graphql`、`three`、`performance`、`sensors`、`rendering`、`animations`、`webaudio`、`issues` | オプションプラグイン。遅延バンドルとして配布       |
+| `hello`                                                                                                                                                                                             | 非公開のサンプルプラグイン                         |
 
 ### `examples/` {#examples}
 
