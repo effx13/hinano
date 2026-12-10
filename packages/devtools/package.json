@@ -78,6 +78,7 @@
     "@hinano/plugin-graphql": "workspace:*",
     "@hinano/plugin-preact": "workspace:*",
     "@hinano/plugin-react": "workspace:*",
+    "@hinano/plugin-recorder": "workspace:*",
     "@hinano/plugin-redux": "workspace:*",
     "@hinano/plugin-rendering": "workspace:*",
     "@hinano/plugin-sensors": "workspace:*",
