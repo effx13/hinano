@@ -3,7 +3,7 @@ import { KeyValueList } from '@hinano/ui/layout'
 import { createSignal, For, onCleanup, Show } from 'solid-js'
 import type { JSX } from 'solid-js'
 import type { Sensors } from './controller'
-import { PLACES } from './geolocation'
+import { parseCoordinates, PLACES } from './geolocation'
 import type { GeoOverride } from './geolocation'
 import { localeInfo } from './locale'
 import { ORIENTATIONS } from './orientation'
@@ -25,7 +25,7 @@ function choiceOf(value: GeoOverride | undefined): string {
   const index = PLACES.findIndex(
     (place) => place.latitude === value.latitude && place.longitude === value.longitude,
   )
-  return index < 0 ? 'custom' : String(index)
+  return index < 0 ? 'other' : String(index)
 }
 
 function sameAngles(a: Orientation, b: Orientation) {
@@ -39,10 +39,15 @@ function Location(props: { sensors: Sensors }) {
     return value?.kind === 'position' ? value : undefined
   }
 
+  // Keeps "Other…" picked while its coordinates still equal a preset's.
+  const [other, setOther] = createSignal(false)
+  const shown = () => (position() && other() ? 'other' : choiceOf(s.geolocation()))
+
   const choose = (choice: string) => {
+    setOther(choice === 'other')
     if (choice === 'none') return s.setGeolocation()
     if (choice === 'unavailable' || choice === 'denied') return s.setGeolocation({ kind: choice })
-    const place = PLACES[Number(choice)] ?? position() ?? PLACES[0]!
+    const place = PLACES[Number(choice)] ?? position() ?? { latitude: 0, longitude: 0 }
     s.setGeolocation({
       kind: 'position',
       latitude: place.latitude,
@@ -60,6 +65,14 @@ function Location(props: { sensors: Sensors }) {
     s.setGeolocation({ ...current, [key]: Math.max(low, Math.min(limit, number)) })
   }
 
+  const paste = (event: ClipboardEvent) => {
+    const current = position()
+    const place = parseCoordinates(event.clipboardData?.getData('text') ?? '')
+    if (!current || !place) return
+    event.preventDefault()
+    s.setGeolocation({ ...current, ...place })
+  }
+
   return (
     <section class="sensors-section" aria-labelledby="sensors-location">
       <h2 id="sensors-location">Location</h2>
@@ -68,21 +81,21 @@ function Location(props: { sensors: Sensors }) {
         fallback={<p class="sensors-note">This page has no navigator.geolocation.</p>}
       >
         <label class="sensors-field">
-          <span>Override</span>
+          <span>Location</span>
           <select
             class="sensors-input"
-            value={choiceOf(s.geolocation())}
+            value={shown()}
             onChange={(event) => choose(event.currentTarget.value)}
           >
             <option value="none">No override</option>
-            <optgroup label="Presets">
+            <optgroup label="Overrides">
               <For each={PLACES}>
                 {(place, index) => <option value={String(index())}>{place.name}</option>}
               </For>
             </optgroup>
-            <option value="custom">Custom location</option>
-            <optgroup label="Errors">
-              <option value="unavailable">Position unavailable</option>
+            <option value="other">Other…</option>
+            <optgroup label="Error">
+              <option value="unavailable">Location unavailable</option>
               <option value="denied">Permission denied</option>
             </optgroup>
           </select>
@@ -108,6 +121,7 @@ function Location(props: { sensors: Sensors }) {
                       inputmode="decimal"
                       step="any"
                       value={number}
+                      onPaste={paste}
                       onChange={(event) => edit(key, event.currentTarget.value)}
                     />
                   </label>
@@ -115,6 +129,11 @@ function Location(props: { sensors: Sensors }) {
               </For>
             </div>
           )}
+        </Show>
+        <Show when={position()}>
+          <p class="sensors-note">
+            Paste “latitude, longitude” from a map into either field to fill in both.
+          </p>
         </Show>
         <p class="sensors-note">
           getCurrentPosition and watchPosition get this value. Watches the page started before the
@@ -164,7 +183,10 @@ function Motion(props: { sensors: Sensors; context: PluginContext }) {
     }
   }
 
+  const [custom, setCustom] = createSignal(false)
   const preset = () => {
+    if (!s.orientation()) return 'off'
+    if (custom()) return 'custom'
     const index = ORIENTATIONS.findIndex((item) => sameAngles(item.value, shown()))
     return index < 0 ? 'custom' : String(index)
   }
@@ -172,30 +194,25 @@ function Motion(props: { sensors: Sensors; context: PluginContext }) {
   return (
     <section class="sensors-section" aria-labelledby="sensors-orientation">
       <h2 id="sensors-orientation">Orientation</h2>
-      <label class="sensors-check">
-        <input
-          type="checkbox"
-          checked={!!s.orientation()}
-          onChange={(event) => s.setOrientation(event.currentTarget.checked ? draft() : undefined)}
-        />
-        <span>Override device orientation</span>
-      </label>
       <label class="sensors-field">
-        <span>Preset</span>
+        <span>Orientation</span>
         <select
           class="sensors-input"
           value={preset()}
           onChange={(event) => {
-            const item = ORIENTATIONS[Number(event.currentTarget.value)]
-            if (item) apply(item.value)
+            const value = event.currentTarget.value
+            setCustom(value === 'custom')
+            if (value === 'off') s.setOrientation()
+            else apply(ORIENTATIONS[Number(value)]?.value ?? shown())
           }}
         >
-          <option value="custom" disabled>
-            Custom
-          </option>
-          <For each={ORIENTATIONS}>
-            {(item, index) => <option value={String(index())}>{item.name}</option>}
-          </For>
+          <option value="off">Off</option>
+          <option value="custom">Custom orientation</option>
+          <optgroup label="Presets">
+            <For each={ORIENTATIONS}>
+              {(item, index) => <option value={String(index())}>{item.name}</option>}
+            </For>
+          </optgroup>
         </select>
       </label>
       <For each={AXES}>

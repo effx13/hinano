@@ -3,6 +3,7 @@ import {
   createPosition,
   createPositionError,
   overrideGeolocation,
+  parseCoordinates,
   parseOverride,
 } from '../src/geolocation'
 
@@ -119,5 +120,23 @@ describe('positions', () => {
       longitude: -180,
       accuracy: 150,
     })
+  })
+})
+
+describe('parseCoordinates', () => {
+  it('reads coordinates copied from a map', () => {
+    const seoul = { latitude: 37.5665, longitude: 126.978 }
+    expect(parseCoordinates('37.5665, 126.9780')).toEqual(seoul)
+    expect(parseCoordinates(' (37.5665 126.978)\n')).toEqual(seoul)
+    expect(parseCoordinates('-23.5505,-46.6333')).toEqual({
+      latitude: -23.5505,
+      longitude: -46.6333,
+    })
+  })
+
+  it('leaves single numbers, other text and out of range values alone', () => {
+    for (const text of ['', '37.5665', '126.978, 37.5665', 'Seoul, Korea', '1, 2, 3']) {
+      expect(parseCoordinates(text)).toBeUndefined()
+    }
   })
 })

@@ -9,13 +9,17 @@ export interface Place {
 
 /** Location presets, like Chrome's Sensors panel. */
 export const PLACES: readonly Place[] = [
-  { name: 'Seoul', latitude: 37.5665, longitude: 126.978 },
-  { name: 'Tokyo', latitude: 35.6762, longitude: 139.6503 },
-  { name: 'London', latitude: 51.5074, longitude: -0.1278 },
   { name: 'Berlin', latitude: 52.52, longitude: 13.405 },
-  { name: 'San Francisco', latitude: 37.7749, longitude: -122.4194 },
+  { name: 'London', latitude: 51.5074, longitude: -0.1278 },
+  { name: 'Moscow', latitude: 55.7558, longitude: 37.6173 },
+  { name: 'Mountain View', latitude: 37.3861, longitude: -122.0839 },
+  { name: 'Mumbai', latitude: 19.076, longitude: 72.8777 },
   { name: 'New York', latitude: 40.7128, longitude: -74.006 },
+  { name: 'San Francisco', latitude: 37.7749, longitude: -122.4194 },
   { name: 'São Paulo', latitude: -23.5505, longitude: -46.6333 },
+  { name: 'Seoul', latitude: 37.5665, longitude: 126.978 },
+  { name: 'Shanghai', latitude: 31.2304, longitude: 121.4737 },
+  { name: 'Tokyo', latitude: 35.6762, longitude: 139.6503 },
 ]
 
 /**
@@ -248,4 +252,27 @@ export function parseOverride(value: unknown): GeoOverride | undefined {
     longitude: Math.max(-180, Math.min(180, item.longitude)),
     accuracy: finite(item.accuracy) && item.accuracy >= 0 ? item.accuracy : 150,
   }
+}
+
+/**
+ * Reads coordinates copied from a map: two decimal numbers, latitude first, separated by a
+ * comma or space, optionally in parentheses.
+ *
+ * @param text - Text such as `37.5665, 126.9780`.
+ * @returns The coordinates, or `undefined` for anything else or out of range.
+ *
+ * @example
+ * parseCoordinates('(37.5665, 126.978)') // { latitude: 37.5665, longitude: 126.978 }
+ */
+export function parseCoordinates(
+  text: string,
+): { latitude: number; longitude: number } | undefined {
+  const match = /^\s*\(?\s*([+-]?\d+(?:\.\d+)?)(?:\s*,\s*|\s+)([+-]?\d+(?:\.\d+)?)\s*\)?\s*$/.exec(
+    text,
+  )
+  if (!match) return undefined
+  const latitude = Number(match[1])
+  const longitude = Number(match[2])
+  if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return undefined
+  return { latitude, longitude }
 }
