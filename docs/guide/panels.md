@@ -25,10 +25,10 @@ A live DOM tree, much like Chrome's.
 
 Every request the page makes from the first one: `fetch`, `XMLHttpRequest`, beacons, WebSockets, EventSource, and resources such as scripts, styles, images and fonts.
 
-- Filter by type (Fetch/XHR, Doc, CSS, JS, Img, Font, Media and more) or by text.
+- Filter by type (Fetch/XHR, Doc, CSS, JS, Img, Font, Media and more) or by text. As in Chrome, several terms can be combined, `-` excludes matches, `/…/` is a regular expression, and `domain:`, `method:`, `status-code:`, `mime-type:`, `larger-than:`, `has-response-header:` and `is:running` match properties.
 - Request details: headers, query string and payload, a preview of JSON, images and HTML, the raw response, initiator and timing. HTML previews are sandboxed: no scripts run and nothing is fetched.
 - WebSocket and EventSource messages.
-- Copy as cURL or as `fetch`, and replay a request.
+- Copy as cURL or as `fetch`, replay a request, and export the listed requests as a HAR file without `Authorization` headers.
 - **Preserve log** in Settings keeps entries across navigations.
 
 ## Resources

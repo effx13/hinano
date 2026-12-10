@@ -1,64 +1,57 @@
+import { formatDuration } from '@hinano/plugin-kit'
 import type { ResourceType } from '@hinano/protocol'
 import type { NetworkEntry } from './store'
 
 export type Category =
-  | 'all'
-  | 'fetch'
-  | 'js'
-  | 'css'
-  | 'img'
-  | 'media'
-  | 'font'
-  | 'doc'
-  | 'ws'
-  | 'other'
+  | 'All'
+  | 'Fetch/XHR'
+  | 'Doc'
+  | 'CSS'
+  | 'JS'
+  | 'Font'
+  | 'Img'
+  | 'Media'
+  | 'WS'
+  | 'Other'
 
-export const CATEGORIES: ReadonlyArray<{ id: Category; label: string }> = [
-  { id: 'all', label: 'All' },
-  { id: 'fetch', label: 'Fetch/XHR' },
-  { id: 'js', label: 'JS' },
-  { id: 'css', label: 'CSS' },
-  { id: 'img', label: 'Img' },
-  { id: 'media', label: 'Media' },
-  { id: 'font', label: 'Font' },
-  { id: 'doc', label: 'Doc' },
-  { id: 'ws', label: 'WS' },
-  { id: 'other', label: 'Other' },
+export const CATEGORIES: readonly Category[] = [
+  'All',
+  'Fetch/XHR',
+  'Doc',
+  'CSS',
+  'JS',
+  'Font',
+  'Img',
+  'Media',
+  'WS',
+  'Other',
 ]
 
 const TYPE_CATEGORY: Partial<Record<ResourceType, Category>> = {
-  Fetch: 'fetch',
-  XHR: 'fetch',
-  EventSource: 'fetch',
-  Script: 'js',
-  Stylesheet: 'css',
-  Image: 'img',
-  Media: 'media',
-  Font: 'font',
-  Document: 'doc',
-  WebSocket: 'ws',
+  Fetch: 'Fetch/XHR',
+  XHR: 'Fetch/XHR',
+  EventSource: 'Fetch/XHR',
+  Script: 'JS',
+  Stylesheet: 'CSS',
+  Image: 'Img',
+  Media: 'Media',
+  Font: 'Font',
+  Document: 'Doc',
+  WebSocket: 'WS',
 }
 
 const TYPE_LABEL: Partial<Record<ResourceType, string>> = {
-  Fetch: 'fetch',
-  XHR: 'xhr',
-  EventSource: 'eventsource',
-  Script: 'script',
   Stylesheet: 'css',
   Image: 'img',
-  Media: 'media',
-  Font: 'font',
-  Document: 'document',
-  WebSocket: 'websocket',
   Beacon: 'ping',
 }
 
 export function categoryOf(type: ResourceType): Category {
-  return TYPE_CATEGORY[type] ?? 'other'
+  return TYPE_CATEGORY[type] ?? 'Other'
 }
 
 export function typeLabel(type: ResourceType): string {
-  return TYPE_LABEL[type] ?? 'other'
+  return TYPE_LABEL[type] ?? type.toLowerCase()
 }
 
 // Last path segment plus query, like the Name column in Chrome.
@@ -89,6 +82,11 @@ export function duration(entry: NetworkEntry): number | undefined {
   return end === undefined ? undefined : end - entry.start
 }
 
+export function timeLabel(entry: NetworkEntry): string {
+  const ms = duration(entry)
+  return ms === undefined ? (entry.finished ? '–' : 'pending') : formatDuration(ms)
+}
+
 export function parseQuery(url: string): Array<[string, string]> {
   try {
     return Array.from(new URL(url).searchParams.entries())
@@ -117,23 +115,27 @@ export function parseJson(text: string): { value: unknown } | undefined {
 }
 
 function shellQuote(value: string): string {
-  if (!/[^\x20-\x7e]|'/.test(value)) return `'${value}'`
+  if (!/[^\x20-\x7e]|['!]/.test(value)) return `'${value}'`
   const escaped = value
     .replace(/\\/g, '\\\\')
     .replace(/'/g, "\\'")
     .replace(/\n/g, '\\n')
     .replace(/\r/g, '\\r')
-    .replace(/\t/g, '\\t')
+    .replace(
+      /[!\x7f-\x9f]|[^ -\uffff]/g,
+      (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`,
+    )
   return `$'${escaped}'`
 }
 
-const SKIPPED_HEADERS = new Set(['host', 'content-length', 'connection'])
+const SKIPPED_HEADERS = new Set(['host', 'content-length', 'connection', 'accept-encoding'])
 
 /**
  * Builds a bash `curl` command that repeats the request, like Chrome's "Copy as cURL (bash)".
  *
- * `-X` is added only when curl would not infer the method on its own, `Host`, `Content-Length`
- * and `Connection` headers are left out, and values with quotes or non-ASCII characters use
+ * `-X` is added only when curl would not infer the method on its own, `Host`, `Content-Length`,
+ * `Connection` and `Accept-Encoding` headers are left out, brackets and braces in the URL are
+ * escaped so curl does not expand them, and values with quotes, `!` or non-ASCII characters use
  * `$'...'` quoting. Lines are joined with ` \` continuations.
  *
  * @param entry - The request to convert. Only its URL, method, request headers and inlined
@@ -148,7 +150,7 @@ const SKIPPED_HEADERS = new Set(['host', 'content-length', 'connection'])
  * @see {@link toFetch}
  */
 export function toCurl(entry: NetworkEntry): string {
-  const parts = [`curl ${shellQuote(entry.url)}`]
+  const parts = [`curl ${shellQuote(entry.url).replace(/[[\]{}]/g, '\\$&')}`]
   const body = entry.postData
   const method = entry.method
 
@@ -157,7 +159,8 @@ export function toCurl(entry: NetworkEntry): string {
   }
   for (const [name, value] of Object.entries(entry.requestHeaders)) {
     if (!SKIPPED_HEADERS.has(name.toLowerCase()))
-      parts.push(`-H ${shellQuote(`${name}: ${value}`)}`)
+      // curl drops a header without a value unless it ends with a semicolon.
+      parts.push(`-H ${shellQuote(value.trim() ? `${name}: ${value}` : `${name};`)}`)
   }
   if (body !== undefined) parts.push(`--data-raw ${shellQuote(body)}`)
   return parts.join(' \\\n  ')
