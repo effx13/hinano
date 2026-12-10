@@ -45,13 +45,18 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  width: 100%;
   min-height: 30px;
   padding: 0 8px;
+  border: 0;
   border-bottom: 1px solid var(--hinano-bg-alt);
+  background: none;
+  color: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
-.gql-row[aria-selected='true'] {
+.gql-row[aria-pressed='true'] {
   background: var(--hinano-bg-hover);
 }
 

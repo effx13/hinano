@@ -1,19 +1,21 @@
+import { formatDuration } from '@hinano/plugin-kit'
 import type { PluginContext } from '@hinano/plugin-kit'
 import { ClearIcon } from '@hinano/ui/icons'
 import { JsonTree } from '@hinano/ui/json-tree'
 import { CodeView, EmptyState, Tabs } from '@hinano/ui/layout'
 import { SplitView } from '@hinano/ui/split-view'
 import { Toolbar, ToolbarButton, ToolbarDivider } from '@hinano/ui/toolbar'
-import { createMemo, createSignal, For, Match, onCleanup, Show, Switch } from 'solid-js'
-import type { NetworkEntry, NetworkService } from '@hinano/plugin-network'
+import { createMemo, createSignal, For, Index, Match, onCleanup, Show, Switch } from 'solid-js'
+import type { NetworkEntry, NetworkMessage, NetworkService } from '@hinano/plugin-network'
 import { createStore } from 'solid-js/store'
 import { apolloClients, cacheContents, watchedQueries } from './apollo'
-import type { GraphQLOperation } from './operations'
-import { parseRequest, responseErrors } from './operations'
+import type { GraphQLOperation, SocketFrame } from './operations'
+import { parseRequest, responseErrors, socketOperations } from './operations'
 
 const POLL_MS = 1000
 
 interface Entry {
+  key: string
   requestId: string
   url: string
   operations: GraphQLOperation[]
@@ -21,8 +23,34 @@ interface Entry {
   status?: number
   duration?: number
   failed?: string
-  response?: unknown
+  responses: unknown[]
+  loaded: boolean
   errors: number
+}
+
+const frames = new WeakMap<NetworkMessage, SocketFrame>()
+
+function parseFrame(message: NetworkMessage): SocketFrame {
+  let frame = frames.get(message)
+  if (!frame) {
+    frame = { sent: message.kind === 'sent', timestamp: message.timestamp, message: undefined }
+    try {
+      frame.message = JSON.parse(message.data) as SocketFrame['message']
+    } catch {}
+    frames.set(message, frame)
+  }
+  return frame
+}
+
+function Result(props: { value: unknown }) {
+  return (
+    <Show
+      when={typeof props.value === 'string'}
+      fallback={<JsonTree value={props.value} expandDepth={3} />}
+    >
+      <CodeView code={props.value as string} wrap />
+    </Show>
+  )
 }
 
 const TYPE_LABEL = { query: 'Q', mutation: 'M', subscription: 'S' } as const
@@ -31,6 +59,13 @@ function label(entry: Entry): string {
   return entry.operations
     .map((operation) => operation.name ?? `(anonymous ${operation.type})`)
     .join(' + ')
+}
+
+function meta(entry: Entry): string {
+  const time = entry.duration === undefined ? '' : ` · ${formatDuration(entry.duration)}`
+  if (entry.failed) return `failed${time}`
+  if (entry.key === entry.requestId) return `${entry.status ?? '…'}${time}`
+  return `${entry.responses.length} msg${time}`
 }
 
 function OperationsView(props: { context: PluginContext }) {
@@ -81,10 +116,13 @@ function OperationsView(props: { context: PluginContext }) {
     service
       .getResponseBody(id)
       .then(({ body, base64Encoded }) => {
-        const response = JSON.parse(base64Encoded ? atob(body) : body) as unknown
+        let response: unknown = base64Encoded ? atob(body) : body
+        try {
+          response = JSON.parse(response as string)
+        } catch {}
         setResponses(id, { body: response, errors: responseErrors(response) })
       })
-      .catch(() => undefined)
+      .catch(() => setResponses(id, { body: 'The response was not captured.', errors: 0 }))
   }
 
   const entries = createMemo<Entry[]>(() => {
@@ -93,11 +131,32 @@ function OperationsView(props: { context: PluginContext }) {
     if (!service) return []
     const result: Entry[] = []
     for (const item of service.list()) {
+      const protocol = item.responseHeaders?.['sec-websocket-protocol']
+      if (item.type === 'WebSocket' && protocol?.startsWith('graphql')) {
+        const operations = socketOperations(item.messages.map(parseFrame))
+        operations.forEach(({ operation, started, ended = item.end, results }, index) => {
+          if (started <= clearedAt()) return
+          result.push({
+            key: `${item.id}/${index}/${started}`,
+            requestId: item.id,
+            url: item.url,
+            operations: [operation],
+            started,
+            duration: ended && ended - started,
+            responses: results,
+            loaded: ended !== undefined,
+            errors: responseErrors(results),
+          })
+        })
+        continue
+      }
       if ((item.type !== 'Fetch' && item.type !== 'XHR') || item.start <= clearedAt()) continue
       const operations = operationsOf(service, item)
       if (!operations) continue
       if (item.finished && !item.failed) loadResponse(service, item.id)
+      const response = responses[item.id]
       result.push({
+        key: item.id,
         requestId: item.id,
         url: item.url,
         operations,
@@ -105,11 +164,12 @@ function OperationsView(props: { context: PluginContext }) {
         status: item.status,
         duration: item.end === undefined ? undefined : item.end - item.start,
         failed: item.failed,
-        response: responses[item.id]?.body,
-        errors: responses[item.id]?.errors ?? 0,
+        responses: response ? [response.body] : [],
+        loaded: !!response,
+        errors: response?.errors ?? 0,
       })
     }
-    return result
+    return result.sort((a, b) => a.started - b.started)
   })
 
   const rows = createMemo(() => {
@@ -118,7 +178,7 @@ function OperationsView(props: { context: PluginContext }) {
       .filter((entry) => !query || label(entry).toLowerCase().includes(query))
       .reverse()
   })
-  const current = () => entries().find((entry) => entry.requestId === selected())
+  const current = () => entries().find((entry) => entry.key === selected())
 
   return (
     <div class="gql-view">
@@ -154,32 +214,36 @@ function OperationsView(props: { context: PluginContext }) {
         <SplitView
           first={
             <ol class="gql-list" aria-label="Operations">
-              <For each={rows()}>
+              <Index each={rows()}>
                 {(entry) => (
-                  <li
-                    class="gql-row"
-                    aria-selected={entry.requestId === selected()}
-                    onClick={() => setSelected(entry.requestId)}
-                  >
-                    <span class={`gql-type gql-${entry.operations[0]!.type}`}>
-                      {TYPE_LABEL[entry.operations[0]!.type]}
-                    </span>
-                    <span class="gql-name">{label(entry)}</span>
-                    <Show when={entry.errors}>
-                      <span class="gql-errors">
-                        {entry.errors} error{entry.errors > 1 ? 's' : ''}
-                      </span>
-                    </Show>
-                    <span
-                      class="gql-meta"
-                      classList={{ 'gql-failed': !!entry.failed || (entry.status ?? 200) >= 400 }}
+                  <li>
+                    <button
+                      type="button"
+                      class="gql-row"
+                      aria-pressed={entry().key === selected()}
+                      onClick={() => setSelected(entry().key)}
                     >
-                      {entry.failed ? 'failed' : (entry.status ?? '…')}
-                      {entry.duration !== undefined ? ` · ${Math.round(entry.duration)} ms` : ''}
-                    </span>
+                      <span class={`gql-type gql-${entry().operations[0]!.type}`}>
+                        {TYPE_LABEL[entry().operations[0]!.type]}
+                      </span>
+                      <span class="gql-name">{label(entry())}</span>
+                      <Show when={entry().errors}>
+                        <span class="gql-errors">
+                          {entry().errors} error{entry().errors > 1 ? 's' : ''}
+                        </span>
+                      </Show>
+                      <span
+                        class="gql-meta"
+                        classList={{
+                          'gql-failed': !!entry().failed || (entry().status ?? 200) >= 400,
+                        }}
+                      >
+                        {meta(entry())}
+                      </span>
+                    </button>
                   </li>
                 )}
-              </For>
+              </Index>
             </ol>
           }
           second={
@@ -196,7 +260,7 @@ function OperationsView(props: { context: PluginContext }) {
                       active={tab()}
                       onChange={(id) => setTab(id as 'query' | 'variables' | 'response')}
                     />
-                    <div class="gql-body">
+                    <div class="gql-body" tabindex="0">
                       <Switch>
                         <Match when={tab() === 'query'}>
                           <For each={entry().operations}>
@@ -212,6 +276,17 @@ function OperationsView(props: { context: PluginContext }) {
                             )}
                           </For>
                           <div class="gql-url">{entry().url}</div>
+                          <Show when={commandsOf(props.context).has(REVEAL)}>
+                            <button
+                              type="button"
+                              class="button"
+                              onClick={() =>
+                                void commandsOf(props.context).execute(REVEAL, entry().requestId)
+                              }
+                            >
+                              Reveal in Network panel
+                            </button>
+                          </Show>
                         </Match>
                         <Match when={tab() === 'variables'}>
                           <For each={entry().operations}>
@@ -221,15 +296,14 @@ function OperationsView(props: { context: PluginContext }) {
                           </For>
                         </Match>
                         <Match when={tab() === 'response'}>
-                          <Show
-                            when={entry().response !== undefined}
-                            fallback={
-                              <div class="gql-note">
-                                {entry().failed ?? 'Waiting for the response…'}
-                              </div>
-                            }
-                          >
-                            <JsonTree value={entry().response} expandDepth={3} />
+                          <For each={entry().responses}>{(value) => <Result value={value} />}</For>
+                          <Show when={!entry().responses.length}>
+                            <div class="gql-note">
+                              {entry().failed ??
+                                (entry().loaded
+                                  ? 'No results were received.'
+                                  : 'Waiting for the response…')}
+                            </div>
                           </Show>
                         </Match>
                       </Switch>
@@ -255,11 +329,13 @@ function ApolloView(props: { version: number }) {
   const client = () => clients()[Math.min(index(), clients().length - 1)]
   const queries = () => (props.version, client() ? watchedQueries(client()!) : [])
   const query = () => queries().find((item) => item.id === selected())
-  const cache = () => {
+  const cache = createMemo(() => {
     void props.version
-    const contents = client() ? cacheContents(client()!) : {}
+    return tab() === 'cache' && client() ? cacheContents(client()!) : {}
+  })
+  const cacheIds = () => {
     const needle = filter().trim().toLowerCase()
-    return Object.entries(contents).filter(([id]) => !needle || id.toLowerCase().includes(needle))
+    return Object.keys(cache()).filter((id) => id.toLowerCase().includes(needle))
   }
 
   return (
@@ -299,30 +375,37 @@ function ApolloView(props: { version: number }) {
           <SplitView
             first={
               <ol class="gql-list" aria-label="Watched queries">
-                <For
+                <Index
                   each={queries().filter(
                     (item) =>
                       !filter() || item.name.toLowerCase().includes(filter().trim().toLowerCase()),
                   )}
                 >
                   {(item) => (
-                    <li
-                      class="gql-row"
-                      aria-selected={item.id === selected()}
-                      onClick={() => setSelected(item.id)}
-                    >
-                      <span class="gql-type gql-query">Q</span>
-                      <span class="gql-name">{item.name}</span>
-                      <span class="gql-meta" classList={{ 'gql-failed': !!item.error }}>
-                        {item.error ? 'error' : item.loading ? 'loading' : (item.fetchPolicy ?? '')}
-                      </span>
+                    <li>
+                      <button
+                        type="button"
+                        class="gql-row"
+                        aria-pressed={item().id === selected()}
+                        onClick={() => setSelected(item().id)}
+                      >
+                        <span class="gql-type gql-query">Q</span>
+                        <span class="gql-name">{item().name}</span>
+                        <span class="gql-meta" classList={{ 'gql-failed': !!item().error }}>
+                          {item().error
+                            ? 'error'
+                            : item().loading
+                              ? 'loading'
+                              : (item().fetchPolicy ?? '')}
+                        </span>
+                      </button>
                     </li>
                   )}
-                </For>
+                </Index>
               </ol>
             }
             second={
-              <div class="gql-body">
+              <div class="gql-body" tabindex="0">
                 <Show when={query()} fallback={<div class="gql-note">Select a query.</div>}>
                   {(item) => (
                     <>
@@ -344,9 +427,9 @@ function ApolloView(props: { version: number }) {
           />
         </Match>
         <Match when={tab() === 'cache'}>
-          <div class="gql-body gql-cache">
-            <For each={cache()} fallback={<div class="gql-note">The cache is empty.</div>}>
-              {([id, value]) => <JsonTree name={id} value={value} expandDepth={0} />}
+          <div class="gql-body gql-cache" tabindex="0">
+            <For each={cacheIds()} fallback={<div class="gql-note">The cache is empty.</div>}>
+              {(id) => <JsonTree name={id} value={cache()[id]} expandDepth={0} />}
             </For>
           </div>
         </Match>
@@ -354,6 +437,16 @@ function ApolloView(props: { version: number }) {
     </div>
   )
 }
+
+const REVEAL = 'network.reveal'
+
+// Network panels without this command do not declare its type.
+interface OptionalCommands {
+  has(id: string): boolean
+  execute(id: string, ...args: unknown[]): Promise<unknown>
+}
+
+const commandsOf = (context: PluginContext) => context.commands as unknown as OptionalCommands
 
 export function GraphQLPanel(props: { context: PluginContext }) {
   const [view, setView] = createSignal<'operations' | 'apollo'>('operations')
