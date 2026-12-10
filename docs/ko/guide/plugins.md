@@ -24,25 +24,28 @@ init({ plugins: [reactPlugin] })
 
 ## 프레임워크·라이브러리 패널 {#framework-and-library-panels}
 
-| id                | 패키지                           | 표시하는 정보                                                                     |
-| ----------------- | -------------------------------- | --------------------------------------------------------------------------------- |
-| `react`           | `@hinano/plugin-react`           | 컴포넌트 트리, props, 훅, 프로파일러                                              |
-| `vue`             | `@hinano/plugin-vue`             | 컴포넌트 트리와 상태, Pinia 스토어, 라우터                                        |
-| `preact`          | `@hinano/plugin-preact`          | 컴포넌트 트리와 상태                                                              |
-| `solid`           | `@hinano/plugin-solid`           | owner 트리, 시그널, 스토어                                                        |
-| `svelte`          | `@hinano/plugin-svelte`          | 컴포넌트 트리와 상태                                                              |
-| `angular`         | `@hinano/plugin-angular`         | 컴포넌트 트리와 변경 감지                                                         |
-| `redux`           | `@hinano/plugin-redux`           | 액션, 상태, diff, 타임 트래블. Zustand 등 Redux DevTools를 쓰는 라이브러리도 지원 |
-| `tanstack-query`  | `@hinano/plugin-tanstack-query`  | `QueryClient`에 연결한 공식 TanStack Query devtools                               |
-| `tanstack-router` | `@hinano/plugin-tanstack-router` | 라우트, 매치, 라우터 상태                                                         |
-| `graphql`         | `@hinano/plugin-graphql`         | 클라이언트 종류와 무관한 GraphQL 요청, Apollo 캐시                                |
-| `three`           | `@hinano/plugin-three`           | three.js 씬, 오브젝트, 머티리얼, 렌더러 정보                                      |
+| id                | 패키지                           | 표시하는 정보                                                                            |
+| ----------------- | -------------------------------- | ---------------------------------------------------------------------------------------- |
+| `react`           | `@hinano/plugin-react`           | 컴포넌트 트리, props, 훅, 프로파일러                                                     |
+| `vue`             | `@hinano/plugin-vue`             | 컴포넌트 트리와 상태, Pinia 스토어, 라우터                                               |
+| `preact`          | `@hinano/plugin-preact`          | 컴포넌트 트리와 상태                                                                     |
+| `solid`           | `@hinano/plugin-solid`           | owner 트리, 시그널, 스토어                                                               |
+| `svelte`          | `@hinano/plugin-svelte`          | 컴포넌트 트리와 상태                                                                     |
+| `angular`         | `@hinano/plugin-angular`         | 컴포넌트 트리와 변경 감지                                                                |
+| `redux`           | `@hinano/plugin-redux`           | 액션, 상태, diff, 타임 트래블. Zustand 등 Redux DevTools를 쓰는 라이브러리도 지원        |
+| `tanstack-query`  | `@hinano/plugin-tanstack-query`  | `QueryClient`에 연결한 공식 TanStack Query devtools                                      |
+| `tanstack-router` | `@hinano/plugin-tanstack-router` | 라우트, 매치, 라우터 상태                                                                |
+| `graphql`         | `@hinano/plugin-graphql`         | 클라이언트 종류와 무관한 GraphQL 요청, Apollo 캐시                                       |
+| `three`           | `@hinano/plugin-three`           | three.js 씬, 오브젝트, 머티리얼, 렌더러 정보                                             |
+| `swr`             | `@hinano/plugin-swr`             | SWR 캐시 키의 상태, 데이터, 오류, 요청 기록을 보여 주고 키를 다시 검증하거나 삭제합니다. |
 
 React, Vue, Preact, Solid, Svelte, Redux, three.js 패널은 프레임워크가 로드되기 전에 Hinano가 설치하는 작은 훅에 의존합니다. 패널이 앱을 찾지 못하면 Hinano가 먼저 실행되는지 확인하세요. 스크립트 태그를 `<head>` 맨 앞에 두거나 번들러 플러그인을 쓰면 됩니다. 앱과 충돌하는 훅은 **Settings › Early hooks**에서 끌 수 있으며, 다음 새로고침부터 적용됩니다.
 
 TanStack Query와 Router는 공식 devtools가 쓰는 전역 변수(`window.__TANSTACK_QUERY_CLIENT__`, `window.__TSR_ROUTER__`)에 등록된 클라이언트와 라우터를 찾습니다. npm 패키지에서는 `tanstackQueryPlugin({ client })`, `tanstackRouterPlugin({ router })`로 직접 넘겨도 됩니다.
 
 React, TanStack Query, TanStack Router 패널은 공식 devtools UI를 iframe 안에서 실행하며 인라인 스크립트로 시작합니다. 따라서 CSP가 인라인 스크립트를 허용하지 않는 페이지에서는 [nonce](./security#content-security-policy)가 필요합니다.
+
+SWR 패널을 쓰려면 SWR 2가 필요하고, hinano가 SWR보다 먼저 실행되어야 합니다. 재검증은 마운트된 컴포넌트를 통해 이루어지므로, 어떤 컴포넌트도 가져오지 않는 키의 데이터는 바뀌지 않습니다. 요청 기록은 패널을 불러온 시점부터 남습니다.
 
 ## 도구
 

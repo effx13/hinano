@@ -37,12 +37,15 @@ init({ plugins: [reactPlugin] })
 | `tanstack-router` | `@hinano/plugin-tanstack-router` | ルート、マッチ、ルーターの状態。                                                                    |
 | `graphql`         | `@hinano/plugin-graphql`         | あらゆるクライアントからの GraphQL オペレーションと、Apollo のキャッシュ。                          |
 | `three`           | `@hinano/plugin-three`           | three.js のシーン、オブジェクト、マテリアル、レンダラー情報。                                       |
+| `swr`             | `@hinano/plugin-swr`             | SWR のキャッシュキーの状態、データ、エラー、リクエスト履歴を表示し、キーの再検証や削除ができます。  |
 
 React、Vue、Preact、Solid、Svelte、Redux、three.js は、フレームワークが読み込まれる前に Hinano が設置する小さなフックに依存しています。パネルに「アプリが見つからない」と表示される場合は、Hinano が先に実行されるようにしてください。script タグを `<head>` の先頭に置くか、バンドラープラグインを使います。アプリの邪魔になるフックは **Settings › Early hooks** でオフにでき、変更は次回の再読み込みで反映されます。
 
 TanStack Query と TanStack Router は、それぞれの公式 DevTools が使用するグローバル (`window.__TANSTACK_QUERY_CLIENT__` と `window.__TSR_ROUTER__`) に登録されたクライアントやルーターを見つけます。npm の場合は、`tanstackQueryPlugin({ client })` や `tanstackRouterPlugin({ router })` のように直接渡すこともできます。
 
 React、TanStack Query、TanStack Router のパネルは、公式の DevTools UI を iframe 内で実行し、インラインスクリプトで起動します。CSP でインラインスクリプトを許可していないページでは、[nonce](./security#content-security-policy) が必要です。
+
+SWR パネルには SWR 2 が必要で、hinano は SWR より先に実行されている必要があります。再検証はマウント中のコンポーネントを通じて行われるため、どのコンポーネントも取得していないキーのデータは変わりません。リクエスト履歴はパネルを読み込んだ時点から記録されます。
 
 ## ツール {#tools}
 
