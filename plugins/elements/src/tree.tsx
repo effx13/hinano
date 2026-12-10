@@ -105,16 +105,7 @@ function longPress(element: HTMLElement, onPress: () => void) {
   element.addEventListener('touchend', touchEnd)
   element.addEventListener('click', click, true)
   element.addEventListener('contextmenu', menu)
-  onCleanup(() => {
-    cancel()
-    element.removeEventListener('pointerdown', down)
-    element.removeEventListener('pointermove', move)
-    element.removeEventListener('pointerup', cancel)
-    element.removeEventListener('pointercancel', cancel)
-    element.removeEventListener('touchend', touchEnd)
-    element.removeEventListener('click', click, true)
-    element.removeEventListener('contextmenu', menu)
-  })
+  onCleanup(cancel)
 }
 
 function indent(depth: number) {

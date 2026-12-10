@@ -18,7 +18,7 @@ A live DOM tree, much like Chrome's.
 
 - Tap the picker, then tap anything on the page to select it. The selected node is highlighted on the page.
 - Edit attributes, text and whole nodes as HTML; add attributes, delete nodes, copy `outerHTML`, scroll into view, or store a node as a global variable for the Console.
-- **Styles** shows matched rules and the inline style, **Computed** the final values with a filter, and **Layout** the box model.
+- **Styles** shows the inline style, matched rules and inherited styles. Tap a declaration to edit it, clear its checkbox to switch it off, or tap **+** to add one. **Computed** shows the final values with a filter, and **Layout** the box model.
 - Find nodes by text or CSS selector.
 
 ## Network
