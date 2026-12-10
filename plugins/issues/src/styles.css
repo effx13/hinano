@@ -16,7 +16,6 @@
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
 }
 
 .issues-group h2 {
@@ -44,14 +43,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 28px;
+  min-height: 36px;
   padding: 2px 8px;
   cursor: pointer;
-  list-style: none;
-}
-
-.issue summary::-webkit-details-marker {
-  display: none;
 }
 
 .issue summary::before {
@@ -73,6 +67,11 @@
   white-space: nowrap;
 }
 
+[open] .issue-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .issue .badge {
   flex: none;
   margin: 0;
@@ -86,10 +85,4 @@
 
 .issue summary:hover {
   background: var(--hinano-bg-hover);
-}
-
-@media (pointer: coarse) {
-  .issue summary {
-    min-height: 36px;
-  }
 }
