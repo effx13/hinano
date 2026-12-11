@@ -62,6 +62,7 @@ React Hook Form は、アプリが読み取る `formState` の値だけを計算
 | `css-overview`        | `@hinano/plugin-css-overview`        | ページの色、コントラストの問題、フォント、効果のない宣言、メディアクエリを一覧表示します。CSS カバレッジを記録し、未使用のルールをコピーできます。                                                           |
 | `performance-monitor` | `@hinano/plugin-performance-monitor` | フレームレート、メインスレッドの負荷、JS ヒープ、DOM 要素数、リクエスト、レイアウトシフトをリアルタイムのグラフで表示します。hinano を閉じてもページに残る小さなグラフも使えます。                           |
 | `prefetch`            | `@hinano/plugin-prefetch`            | プリフェッチ、プリロード、投機ルール（speculation rules）のサイズと使用の有無を一覧にし、ページのリンクをプリフェッチの状態ごとに枠線で示します。                                                            |
+| `recorder`            | `@hinano/plugin-recorder`            | クリック、入力、キー操作、スクロール、ページ移動を記録して再生します。Chrome の Recorder の JSON、Playwright のテスト、Puppeteer のスクリプトとして書き出せます。                                            |
 | `request-conditions`  | `@hinano/plugin-request-conditions`  | ネットワークの速度制限 (Fast 4G からオフライン、カスタムまで) と、URL ごとの `fetch`・`XMLHttpRequest` のブロック、速度制限、遅延、失敗、モックレスポンス。                                                  |
 
 いくつか補足します。
@@ -76,3 +77,4 @@ React Hook Form は、アプリが読み取る `formState` の値だけを計算
 - **Changes** パネルには読み込み後の編集だけが表示されるため、すべて記録するには起動時から有効にしてください。ページ自身による変更と、Cookie、IndexedDB、Cache Storage の編集は表示されません。再読み込みすると一覧は空になります。
 - **CSS overview** は、CORS なしで配信されるクロスオリジンのスタイルシートを読み取れません。画像の上のテキストなど、背景を特定できない場合はコントラストを検査しません。カバレッジでは、ページに `a` があれば `a:hover` も使用済みとみなし、`@container` の条件は評価しません。サイズは解析後のルールから計算するため、ファイルのサイズとは異なります。JavaScript のカバレッジはページ内からは計測できません。
 - **Prefetch** パネルが示せるのはブラウザーが公開する情報だけです。別オリジンのサイズには `Timing-Allow-Origin` が必要で、`Speculation-Rules` ヘッダーで送られたルールは見えず、Safari は `rel=prefetch` を無視します。ページ全体の遷移後に使用されたかを確認するには、遷移先でもプラグインが読み込まれている必要があるため、**Load automatically** をオンにしてください。
+- **Recorder** はパスワード、ワンタイムコード、カード情報の入力値を記録せず、再生時に入力を求めます。ページを読み込み直しても続けるには、ページと一緒に読み込まれる必要があるため、**Load automatically** をオンにしてください。再生時のイベントはスクリプトが発生させるため、ファイルの選択、権限の許可、ポップアップの表示、`:hover` は再現できません。フレーム内の操作、ドラッグ、長押しは記録されません。

@@ -62,6 +62,7 @@ Chrome DevTools의 **More tools** 메뉴에 있는 도구를 옮겨 온 것입�
 | `css-overview`        | `@hinano/plugin-css-overview`        | 페이지의 색상, 대비 문제, 글꼴, 효과 없는 선언, 미디어 쿼리를 한눈에 보여 줍니다. CSS 커버리지를 기록하고 쓰이지 않는 규칙을 복사할 수 있습니다.                                                            |
 | `performance-monitor` | `@hinano/plugin-performance-monitor` | 프레임 속도, 메인 스레드 부하, JS 힙, DOM 요소 수, 요청, 레이아웃 이동을 실시간 그래프로 표시합니다. hinano를 닫아도 페이지에 남는 작은 그래프를 켤 수 있습니다.                                            |
 | `prefetch`            | `@hinano/plugin-prefetch`            | 프리페치, 프리로드, 추측 규칙(speculation rules)의 크기와 사용 여부를 보여 주고, 페이지의 링크에 프리페치 상태별로 윤곽선을 그립니다.                                                                       |
+| `recorder`            | `@hinano/plugin-recorder`            | 클릭, 입력, 키, 스크롤, 페이지 이동을 기록하고 재생합니다. Chrome Recorder JSON, Playwright 테스트, Puppeteer 스크립트로 내보낼 수 있습니다.                                                                |
 | `request-conditions`  | `@hinano/plugin-request-conditions`  | 네트워크 속도 제한(Fast 4G부터 오프라인, 직접 설정)과 URL별 `fetch`·`XMLHttpRequest` 요청 차단, 속도 제한, 지연, 실패, 모의 응답                                                                            |
 
 참고 사항:
@@ -76,3 +77,4 @@ Chrome DevTools의 **More tools** 메뉴에 있는 도구를 옮겨 온 것입�
 - **Changes** 패널은 로드된 뒤에 수정한 내용만 표시하므로, 모두 기록하려면 시작할 때부터 켜 두어야 합니다. 페이지가 직접 바꾼 내용과 쿠키, IndexedDB, Cache Storage 수정은 표시하지 않으며, 새로고침하면 목록이 비워집니다.
 - **CSS overview**는 CORS 없이 제공되는 교차 출처 스타일시트를 읽지 못하며, 이미지 위의 글자처럼 배경을 알 수 없는 경우에는 대비를 검사하지 않습니다. 커버리지는 페이지에 `a`가 있으면 `a:hover`도 쓰인 것으로 보고, `@container` 조건은 평가하지 않으며, 파싱된 규칙을 기준으로 크기를 재므로 파일 크기와 다릅니다. JavaScript 커버리지는 페이지 안에서 측정할 수 없습니다.
 - **Prefetch** 패널은 브라우저가 공개하는 정보만 표시합니다. 다른 출처의 크기를 보려면 `Timing-Allow-Origin`이 필요하고, `Speculation-Rules` 헤더로 보낸 규칙은 볼 수 없으며, Safari는 `rel=prefetch`를 무시합니다. 전체 페이지 이동 후의 사용 여부를 확인하려면 이동한 페이지에서도 플러그인이 로드되어야 하므로 **Load automatically**를 켜 주십시오.
+- **Recorder**는 비밀번호, 일회용 코드, 카드 입력란의 값을 기록하지 않으며 재생할 때 입력을 요청합니다. 페이지를 다시 불러온 뒤에도 이어서 기록하거나 재생하려면 페이지와 함께 로드되어야 하므로 **Load automatically**를 켜 주세요. 재생 이벤트는 스크립트가 만들기 때문에 파일 선택, 권한 요청 응답, 팝업 열기, `:hover`는 동작하지 않습니다. 프레임, 드래그, 길게 누르기는 기록하지 않습니다.
