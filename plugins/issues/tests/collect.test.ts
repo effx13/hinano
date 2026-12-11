@@ -80,7 +80,7 @@ describe('collectIssues', () => {
     const { issues, stop } = start()
     const reports = FakeReportingObserver.last!
     expect(reports.options).toEqual({
-      types: ['deprecation', 'intervention', 'csp-violation'],
+      types: ['deprecation', 'intervention', 'csp-violation', 'permissions-policy-violation'],
       buffered: true,
     })
     reports.callback([

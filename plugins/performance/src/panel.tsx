@@ -1,30 +1,28 @@
 import type { PluginContext } from '@hinano/plugin-kit'
 import { formatBytes, formatDuration } from '@hinano/plugin-kit'
 import { ClearIcon } from '@hinano/ui/icons'
+import { KeyValueList, Section } from '@hinano/ui/layout'
 import { Toolbar, ToolbarButton } from '@hinano/ui/toolbar'
-import { createSignal, For, onCleanup, Show } from 'solid-js'
-import type { Collector } from './collector'
+import type { JSX } from 'solid-js'
+import { createMemo, createSignal, For, onCleanup } from 'solid-js'
+import type { Collector, LogItem, LogName } from './collector'
 import { createSampler } from './sampler'
-import { pushSample, sparkline } from './sparkline'
-import type { VitalName } from './vitals'
-import { rate } from './vitals'
+import type { Rating, VitalName } from './vitals'
+import { rate, THRESHOLDS } from './vitals'
 
 const HISTORY = 60
-const WIDTH = 240
-const HEIGHT = 40
-
-type MetricId = 'fps' | 'heap' | 'nodes' | 'blocking'
 
 interface Metric {
-  id: MetricId
+  id: string
   label: string
   floor: number
   format: (value: number) => string
+  read: (fps: number) => number
+  values: number[]
 }
 
 interface Memory {
   usedJSHeapSize: number
-  totalJSHeapSize: number
 }
 
 const round = (value: number) => String(Math.round(value))
@@ -37,65 +35,95 @@ const VITALS: ReadonlyArray<readonly [VitalName, string]> = [
   ['TTFB', 'Time to First Byte'],
 ]
 
+const REVEAL = 'elements.revealObject'
+
 const RATINGS = { good: 'Good', 'needs-improvement': 'Needs improvement', poor: 'Poor' }
 
-function Chart(props: { metric: Metric; values: readonly number[]; label: string }) {
-  const max = () => Math.max(props.metric.floor, ...props.values)
+/** The part of the page agent's object store that hands elements to the Elements panel. */
+export interface ObjectStore {
+  register(value: unknown, group: string): string
+  release(objectId: string): void
+}
+
+const ms = (value: number) => (value < 1 ? '0 ms' : formatDuration(value))
+
+const formatVital = (name: VitalName, value: number, digits = 2) =>
+  name === 'CLS' ? value.toFixed(value && digits) : ms(value)
+
+function Item(props: {
+  label: string
+  value: string
+  rating?: Rating
+  open?: boolean
+  onToggle?: (open: boolean) => void
+  children: JSX.Element
+}) {
   return (
-    <figure class={`perf-chart perf-${props.metric.id}`}>
-      <figcaption class="perf-chart-caption">
-        <span>{props.metric.label}</span>
-        <span class="perf-muted">max {props.metric.format(max())}</span>
-      </figcaption>
-      <svg
-        class="perf-svg"
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        preserveAspectRatio="none"
-        role="img"
-        aria-label={`${props.metric.label} over the last minute, now ${props.label}`}
-      >
-        <path class="perf-area" d={sparkline(props.values, HISTORY, WIDTH, HEIGHT, max(), true)} />
-        <path class="perf-line" d={sparkline(props.values, HISTORY, WIDTH, HEIGHT, max())} />
-      </svg>
-    </figure>
+    <details
+      class="perf-item"
+      data-rating={props.rating}
+      open={props.open}
+      onToggle={(event) => props.onToggle?.(event.currentTarget.open)}
+    >
+      <summary>
+        <span class="perf-name">{props.label}</span>
+        <span class="perf-value">{props.value}</span>
+      </summary>
+      {props.children}
+    </details>
   )
 }
 
 const memory = () => (performance as { memory?: Memory }).memory
 
-export function PerformancePanel(props: { context: PluginContext; collector: Collector }) {
+export function PerformancePanel(props: {
+  context: PluginContext
+  collector: Collector
+  store?: ObjectStore
+}) {
   const { context, collector } = props
-  const metrics: Metric[] = [{ id: 'fps', label: 'Frames per second', floor: 60, format: round }]
-  if (memory()) metrics.push({ id: 'heap', label: 'JS heap used', floor: 1, format: formatBytes })
-  metrics.push({ id: 'nodes', label: 'DOM nodes', floor: 1, format: round })
-  if (collector.longTasks) {
-    metrics.push({ id: 'blocking', label: 'Blocking time / s', floor: 50, format: formatDuration })
+  // The command is declared by the Elements plugin, which this package does not depend on.
+  const commands = context.commands as unknown as {
+    has(id: string): boolean
+    execute(id: string, objectId: string): Promise<void>
+  }
+  let blocked = 0
+  const metrics: Metric[] = []
+  const add = (
+    id: string,
+    label: string,
+    floor: number,
+    format: Metric['format'],
+    read: Metric['read'],
+  ) => metrics.push({ id, label, floor, format, read, values: [] })
+
+  add('fps', 'Frames per second', 60, round, Math.round)
+  if (memory()) add('heap', 'JS heap used', 1, formatBytes, () => memory()!.usedJSHeapSize)
+  add('nodes', 'DOM nodes', 1, round, () => document.getElementsByTagName('*').length)
+  const { longTasks } = collector
+  if (longTasks) {
+    add('blocking', 'Blocking time / s', 50, ms, () => {
+      const before = blocked
+      blocked = longTasks.blocking
+      return blocked - before
+    })
   }
 
-  const history: Record<MetricId, number[]> = { fps: [], heap: [], nodes: [], blocking: [] }
   const [version, setVersion] = createSignal(0)
   const [vitals, setVitals] = createSignal(0)
-  const [hidden, setHidden] = createSignal(context.storage.get<MetricId[]>('hidden', []))
-  const [running, setRunning] = createSignal(false)
-  let blocked = 0
+  let hidden = context.storage.get<string[]>('hidden', [])
 
   const sampler = createSampler((fps) => {
-    const heap = memory()
-    const blocking = collector.longTasks?.blocking ?? 0
-    pushSample(history.fps, Math.round(fps), HISTORY)
-    if (heap) pushSample(history.heap, heap.usedJSHeapSize, HISTORY)
-    pushSample(history.nodes, document.getElementsByTagName('*').length, HISTORY)
-    pushSample(history.blocking, blocking - blocked, HISTORY)
-    blocked = blocking
+    for (const { values, read } of metrics) {
+      if (values.push(read(fps)) > HISTORY) values.shift()
+    }
     setVersion(version() + 1)
   })
   const update = () => {
-    const active = context.ui.isActive() && document.visibilityState === 'visible'
-    if (active && !running()) {
-      blocked = collector.longTasks?.blocking ?? 0
+    if (context.ui.isActive() && document.visibilityState === 'visible') {
+      blocked = longTasks?.blocking ?? 0
       sampler.start()
-    } else if (!active) sampler.stop()
-    setRunning(active)
+    } else sampler.stop()
   }
   update()
   document.addEventListener('visibilitychange', update)
@@ -106,24 +134,44 @@ export function PerformancePanel(props: { context: PluginContext; collector: Col
     sampler.stop()
   })
 
-  const latest = (id: MetricId) => (version(), history[id][history[id].length - 1])
-  const valueOf = (metric: Metric) => {
-    const value = latest(metric.id)
-    if (value === undefined) return '–'
-    const heap = metric.id === 'heap' && memory()
-    return heap
-      ? `${formatBytes(value)} of ${formatBytes(heap.totalJSHeapSize)}`
-      : metric.format(value)
-  }
-  const toggle = (id: MetricId, shown: boolean) => {
-    const next = hidden().filter((item) => item !== id)
-    if (!shown) next.push(id)
-    setHidden(next)
-    context.storage.set('hidden', next)
+  const toggle = (id: string, open: boolean) => {
+    hidden = hidden.filter((item) => item !== id)
+    if (!open) hidden.push(id)
+    context.storage.set('hidden', hidden)
   }
   const clear = () => {
-    for (const values of Object.values(history)) values.length = 0
+    for (const metric of metrics) metric.values.length = 0
     setVersion(version() + 1)
+  }
+
+  const reveal = async (node: Node) => {
+    const { store } = props
+    const id = store?.register(node, 'hinano-performance')
+    if (!id) return
+    await commands.execute(REVEAL, id).catch(() => undefined)
+    store!.release(id)
+  }
+  const rows = (item: LogItem, parts: LogItem['parts']): Array<[string, JSX.Element]> => [
+    ...item.nodes.map((ref): [string, JSX.Element] => [
+      'Element',
+      <button
+        type="button"
+        class="v-node-link"
+        title="Reveal in Elements panel"
+        disabled={!commands.has(REVEAL) || !ref.get()?.isConnected}
+        onClick={() => void reveal(ref.get()!)}
+      >
+        {ref.label}
+      </button>,
+    ]),
+    ...parts.map(([label, time]): [string, string] => [label, ms(time)]),
+  ]
+  const status = (name: VitalName) => {
+    const value = (vitals(), collector.vitals[name])
+    if (value !== undefined) return `${formatVital(name, value)} · ${RATINGS[rate(name, value)]}`
+    if (!collector.supports(name)) return 'Not supported in this browser'
+    if (name === 'INP') return 'Waiting for an interaction'
+    return collector.hidden ? 'Page was in the background' : 'Waiting for data'
   }
 
   return (
@@ -132,94 +180,86 @@ export function PerformancePanel(props: { context: PluginContext; collector: Col
         <ToolbarButton label="Clear history" onClick={clear}>
           <ClearIcon />
         </ToolbarButton>
-        <span class="perf-status" role="status">
-          {running() ? 'Sampling every second' : 'Paused while hidden'}
-        </span>
       </Toolbar>
       <div class="perf-body" tabindex="0" role="region" aria-label="Performance">
-        <section class="perf-section">
-          <h2 class="perf-title">Performance monitor</h2>
-          <ul class="perf-metrics">
-            <For each={metrics}>
-              {(metric) => (
-                <li>
-                  <label class={`perf-toggle perf-${metric.id}`}>
-                    <input
-                      type="checkbox"
-                      checked={!hidden().includes(metric.id)}
-                      onChange={(event) => toggle(metric.id, event.currentTarget.checked)}
-                    />
-                    <span class="perf-swatch" aria-hidden="true" />
-                    <span class="perf-name">{metric.label}</span>
-                    <span class="perf-value">{valueOf(metric)}</span>
-                  </label>
-                </li>
-              )}
-            </For>
-          </ul>
-          <Show when={collector.longTasks}>
-            <p class="perf-note">
-              {(vitals(), collector.longTasks!.count)} long tasks,{' '}
-              {formatDuration((vitals(), collector.longTasks!.blocking))} total blocking time since
-              page load
+        <Section title="Web Vitals">
+          <For each={VITALS}>
+            {([name, title]) => {
+              const value = () => (vitals(), collector.vitals[name])
+              const [good, poor] = THRESHOLDS[name]
+              return (
+                <Item
+                  label={`${name} ${title}`}
+                  value={status(name)}
+                  rating={value() === undefined ? undefined : rate(name, value()!)}
+                >
+                  <p class="muted">
+                    Good up to {formatVital(name, good)}, poor above {formatVital(name, poor)}
+                  </p>
+                  <For each={(vitals(), collector.logs[name as LogName]?.slice().reverse())}>
+                    {(item) => {
+                      const amount = () => (vitals(), item.value)
+                      const parts = createMemo(() => (vitals(), item.parts))
+                      return (
+                        <Item
+                          label={`${name === 'INP' && amount() === collector.vitals.INP ? 'INP: ' : ''}${item.label}`}
+                          value={formatVital(name, amount(), 4)}
+                          rating={rate(name, amount())}
+                        >
+                          <KeyValueList items={rows(item, parts())} />
+                        </Item>
+                      )
+                    }}
+                  </For>
+                </Item>
+              )
+            }}
+          </For>
+        </Section>
+        <Section title="Performance monitor">
+          <For each={metrics}>
+            {(metric) => {
+              const values = () => (version(), metric.values)
+              const max = () => Math.max(metric.floor, ...values())
+              const path = () => {
+                const list = values()
+                const start = HISTORY - list.length
+                const top = max()
+                const line = list.map((value, index) => `L${start + index} ${1 - value / top}`)
+                return list.length ? `M${start} 1${line.join('')}V1Z` : ''
+              }
+              const value = () => {
+                const list = values()
+                return list.length
+                  ? `${metric.format(list[list.length - 1]!)} (max ${metric.format(max())})`
+                  : '–'
+              }
+              return (
+                <Item
+                  label={metric.label}
+                  value={value()}
+                  open={!hidden.includes(metric.id)}
+                  onToggle={(open) => toggle(metric.id, open)}
+                >
+                  <svg
+                    class="perf-svg"
+                    viewBox={`0 0 ${HISTORY - 1} 1`}
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <path vector-effect="non-scaling-stroke" d={path()} />
+                  </svg>
+                </Item>
+              )
+            }}
+          </For>
+          {longTasks && (
+            <p class="muted">
+              Long tasks: {(vitals(), longTasks.count)}, total blocking time:{' '}
+              {ms((vitals(), longTasks.blocking))}
             </p>
-          </Show>
-          <div class="perf-charts">
-            <For each={metrics}>
-              {(metric) => (
-                <Show when={!hidden().includes(metric.id)}>
-                  <Chart
-                    metric={metric}
-                    values={(version(), history[metric.id])}
-                    label={valueOf(metric)}
-                  />
-                </Show>
-              )}
-            </For>
-          </div>
-        </section>
-        <section class="perf-section">
-          <h2 class="perf-title">Web Vitals</h2>
-          <ul class="perf-vitals">
-            <For each={VITALS}>
-              {([name, title]) => {
-                const value = () => (vitals(), collector.vitals[name])
-                const rating = () => {
-                  const current = value()
-                  return current === undefined ? undefined : rate(name, current)
-                }
-                return (
-                  <li class="perf-vital" data-rating={rating()}>
-                    <span class="perf-vital-name">{name}</span>
-                    <Show
-                      when={collector.supports(name)}
-                      fallback={<span class="perf-muted">Not supported in this browser</span>}
-                    >
-                      <Show
-                        when={rating()}
-                        fallback={
-                          <span class="perf-muted">
-                            {name === 'INP' ? 'Waiting for an interaction' : 'Waiting for data'}
-                          </span>
-                        }
-                      >
-                        {(current) => (
-                          <>
-                            <span class="perf-vital-value">
-                              {name === 'CLS' ? value()!.toFixed(3) : formatDuration(value()!)}
-                            </span>
-                            <span class="perf-vital-rating">{RATINGS[current()]}</span>
-                          </>
-                        )}
-                      </Show>
-                    </Show>
-                    <span class="perf-vital-title">{title}</span>
-                  </li>
-                )
-              }}
-            </For>
-          </ul>
-        </section>
+          )}
+        </Section>
       </div>
     </div>
   )

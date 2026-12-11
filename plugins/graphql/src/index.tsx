@@ -11,7 +11,10 @@ import css from './styles.css?inline'
  *
  * Operations are read from the `network` service of the Network panel, so they work with any
  * client (Apollo, urql, Relay, graphql-request or plain `fetch`) over `fetch` or XHR,
- * including batched requests, GET requests and requests sent before the panel opened.
+ * including batched requests, GET requests, file uploads and requests sent before the panel
+ * opened. Subscriptions over WebSocket are listed with the results received so far when the
+ * socket uses the `graphql-transport-ws` or `graphql-ws` protocol; the Network panel keeps the
+ * last 500 messages of a socket, so a subscription started before those is missing.
  * Clearing the Network panel or a navigation without "Preserve log" also clears this list,
  * and without the Network panel the list stays empty. Apollo Client is found through the handle it registers for
  * devtools in development (`connectToDevTools` in Apollo 3, `devtools.enabled` in 3.11+).
@@ -37,7 +40,7 @@ export const graphqlPlugin = definePlugin({
 
 export { apolloClients, cacheContents, watchedQueries } from './apollo'
 export type { ApolloClientLike, WatchedQuery } from './apollo'
-export { describeDocument, parseRequest, responseErrors } from './operations'
-export type { GraphQLOperation, OperationType } from './operations'
+export { describeDocument, parseRequest, responseErrors, socketOperations } from './operations'
+export type { GraphQLOperation, OperationType, SocketFrame, SocketOperation } from './operations'
 
 export default graphqlPlugin

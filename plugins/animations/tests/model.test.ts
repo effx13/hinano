@@ -1,13 +1,18 @@
 import { describe as suite, expect, it } from 'vitest'
 import {
   describe,
+  dropRepeats,
   formatMs,
   formatTime,
   groupByStart,
+  groupEnd,
   isInside,
+  keyframesOf,
   merge,
   selectorOf,
+  spanOf,
 } from '../src/model'
+import type { AnimationInfo } from '../src/model'
 
 function fake(
   props: Record<string, unknown>,
@@ -171,5 +176,94 @@ suite('merge', () => {
     const known = [1, 2]
     expect(merge(known, [2])).toBe(known)
     expect(merge(known, [3, 2, 4], 3)).toEqual([2, 3, 4])
+  })
+})
+
+const info = (value: Partial<AnimationInfo>) =>
+  ({
+    timeline: 'document',
+    iterations: 1,
+    delay: 0,
+    time: 0,
+    progress: 0,
+    ...value,
+  }) as AnimationInfo
+
+suite('spanOf', () => {
+  it('places animations on the scale of their group', () => {
+    const first = info({ duration: 500, end: 500, time: 250 })
+    const late = info({ delay: 500, duration: 500, end: 1000, time: 250 })
+    const total = groupEnd([first, late, info({ timeline: 'scroll', end: 9999 })])
+    expect(total).toBe(1000)
+    expect(spanOf(first, total)).toEqual({ left: 0, width: 0.5, progress: 0.5 })
+    expect(spanOf(late, total)).toEqual({ left: 0.5, width: 0.5, progress: 0 })
+  })
+
+  it('counts three iterations of infinite animations', () => {
+    const spin = info({ iterations: Infinity, duration: 100, end: 100, time: 50 })
+    expect(groupEnd([spin])).toBe(300)
+    expect(spanOf(spin, 300)).toEqual({ left: 0, width: 1, progress: 0.5 })
+    expect(spanOf(info({ end: 0 }), groupEnd([]))).toEqual({ left: 0, width: 1, progress: 0 })
+  })
+})
+
+suite('dropRepeats', () => {
+  it('keeps the newest run of a group, and older ones that still run', () => {
+    const groups = [
+      { start: 3, items: ['b2', 'a2'] },
+      { start: 2, items: ['a3'] },
+      { start: 1, items: ['a1', 'b1'] },
+      { start: 0, items: ['a0', 'b0'] },
+    ]
+    const starts = (live: string) =>
+      dropRepeats(
+        groups,
+        (item) => item[0]!,
+        (item) => item === live,
+      ).map((group) => group.start)
+    expect(starts('')).toEqual([3, 2])
+    expect(starts('a0')).toEqual([3, 2, 0])
+  })
+})
+
+suite('keyframes', () => {
+  const effect = {
+    getComputedTiming: () => ({ duration: 100, easing: 'linear' }),
+    getKeyframes: () => [
+      {
+        offset: null,
+        computedOffset: 0,
+        easing: 'ease-out',
+        composite: 'auto',
+        backgroundColor: 'red',
+        '--x': '1',
+        webkitTextStrokeWidth: '1px',
+      },
+      { offset: null, computedOffset: 1, easing: 'linear', composite: 'auto', cssOffset: '2px' },
+    ],
+  }
+
+  it('lists property names the way CSS writes them', () => {
+    expect(keyframesOf({ effect } as unknown as Animation)).toEqual([
+      {
+        offset: 0,
+        easing: 'ease-out',
+        properties: [
+          ['background-color', 'red'],
+          ['--x', '1'],
+          ['-webkit-text-stroke-width', '1px'],
+        ],
+      },
+      { offset: 1, easing: 'linear', properties: [['offset', '2px']] },
+    ])
+    expect(keyframesOf({ effect: null } as unknown as Animation)).toEqual([])
+  })
+
+  it('takes the easing of a CSS animation from its keyframes', () => {
+    const base = { effect, playState: 'running', playbackRate: 1, currentTime: 0 }
+    const easingOf = (extra: object) =>
+      describe({ ...base, ...extra } as unknown as Animation).easing
+    expect(easingOf({ animationName: 'spin' })).toBe('ease-out')
+    expect(easingOf({ id: 'web' })).toBe('linear')
   })
 })
