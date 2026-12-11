@@ -58,6 +58,20 @@ describe('fromViolation', () => {
 })
 
 describe('fromReport', () => {
+  it('reads permissions policy violations', () => {
+    const body = { featureId: 'geolocation', disposition: 'enforce', sourceFile: null }
+    const type = 'permissions-policy-violation'
+    expect(fromReport({ type, body })).toMatchObject({
+      kind: 'permissions',
+      title: 'geolocation',
+      id: 'geolocation',
+      disposition: 'enforce',
+    })
+    expect(fromReport({ type, body: { ...body, message: 'Not allowed.' } })?.title).toBe(
+      'Not allowed.',
+    )
+  })
+
   it('reads deprecations and interventions', () => {
     expect(
       fromReport({
@@ -91,6 +105,18 @@ describe('fromReport', () => {
 })
 
 describe('resources', () => {
+  it('names the HTTP status where the browser tells it', () => {
+    const image = document.createElement('img')
+    image.src = 'https://a.test/status.png'
+    const timings = vi.spyOn(performance, 'getEntriesByName')
+    const message = () => fromResourceError(image, true)?.message
+    timings.mockReturnValue([{ responseStatus: 404 }] as unknown as PerformanceEntryList)
+    expect(message()).toBe('The resource failed to load (HTTP status 404).')
+    timings.mockReturnValue([{ responseStatus: 0 }] as unknown as PerformanceEntryList)
+    expect(message()).toBe('The resource failed to load.')
+    timings.mockRestore()
+  })
+
   it('reads failed elements and flags http on https pages', () => {
     const image = document.createElement('img')
     image.src = 'http://cdn.test/a.png'

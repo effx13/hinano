@@ -75,6 +75,16 @@ export async function testSources(page) {
   await screenshot('sources-search')
 
   await page.selectAll()
+  await type(':42')
+  await check(
+    'goes to a line',
+    async () =>
+      (await evaluate(
+        `${root}.querySelector('.src-file .hl-current')?.closest('.hl-line').querySelector('.hl-gutter').textContent`,
+      )) === '42',
+  )
+
+  await page.selectAll()
   await type('return value')
   await waitFor(`${root}.querySelector('.src-count').textContent === '1/10000+'`)
   await page.key('Enter')

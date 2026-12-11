@@ -75,7 +75,7 @@ export interface PageCookie {
 export interface SetPageCookie {
   /** Cookie name. It cannot contain whitespace, `;`, `,` or `=`. */
   name: string
-  /** Value. Whitespace, `;`, `,`, `"` and `\` are percent-encoded. */
+  /** Value. Surrounding whitespace is trimmed; `;` and control characters that would end the cookie are percent-encoded. */
   value: string
   /**
    * Cookie path.

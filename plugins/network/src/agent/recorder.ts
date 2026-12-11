@@ -13,6 +13,7 @@ import type { StoredBody } from './body'
 export const MAX_REQUESTS = 500
 export const MAX_FRAMES = 500
 export const MAX_FRAME_PAYLOAD = 64 * 1024
+export const ABORTED = 'net::ERR_ABORTED'
 const BODY_BUDGET = 16 * 1024 * 1024
 
 type Event<E extends keyof ProtocolEvents> = AgentEvent<E>
@@ -69,6 +70,7 @@ export function createRecorder(emit: DomainContext['emit']) {
   const records = new Map<RequestId, RequestRecord>()
   let nextId = 0
   let bodyBytes = 0
+  let stopped = false
 
   const dropBody = (record: RequestRecord) => {
     bodyBytes -= sizeOf(record.body)
@@ -83,6 +85,8 @@ export function createRecorder(emit: DomainContext['emit']) {
   }
 
   const begin = (options: BeginOptions): RequestRecord => {
+    // Wrappers that could not be removed call the page's API when this throws.
+    if (stopped) throw new Error()
     const record: RequestRecord = {
       id: `n${++nextId}`,
       type: options.type,
@@ -125,10 +129,10 @@ export function createRecorder(emit: DomainContext['emit']) {
     emit('Network.loadingFinished', record.finished)
   }
 
-  const fail = (record: RequestRecord, errorText: string, canceled?: boolean) => {
+  const fail = (record: RequestRecord, errorText: string) => {
     if (record.failed || record.finished) return
     record.failed = { requestId: record.id, timestamp: now(), type: record.type, errorText }
-    if (canceled) record.failed.canceled = true
+    if (errorText === ABORTED) record.failed.canceled = true
     emit('Network.loadingFailed', record.failed)
   }
 
@@ -183,6 +187,11 @@ export function createRecorder(emit: DomainContext['emit']) {
     bodyBytes = 0
   }
 
+  const stop = () => {
+    stopped = true
+    clear()
+  }
+
   return {
     records,
     begin,
@@ -195,6 +204,7 @@ export function createRecorder(emit: DomainContext['emit']) {
     close,
     replay,
     clear,
+    stop,
     get: (id: RequestId) => records.get(id),
   }
 }
