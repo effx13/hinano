@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>hinano · styles</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="/hinano.js"></script>
+  </head>
+  <body>
+    <div id="box" class="box on">Styled</div>
+    <script>
+      const sheet = new CSSStyleSheet()
+      sheet.replaceSync('.box { width: 120px; max-width: 90%; }')
+      document.adoptedStyleSheets = [sheet]
+    </script>
+  </body>
+</html>

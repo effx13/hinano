@@ -1,4 +1,5 @@
 import { formatBytes } from '@hinano/plugin-kit'
+import type { ExtraRows } from './extra'
 import type { PageInfo, TimingPhase } from '@hinano/protocol'
 
 export type Row = readonly [string, string]
@@ -23,10 +24,10 @@ function defined(rows: Array<readonly [string, string | undefined]>): Row[] {
 }
 
 /** Groups page info into labelled rows, shared by the panel and the copied text. */
-export function infoGroups(info: PageInfo, version: string): Group[] {
+export function infoGroups(info: PageInfo, version: string, extra: ExtraRows = {}): Group[] {
   const { connection, memory, navigation } = info
 
-  return [
+  const groups: Group[] = [
     {
       title: 'Page',
       rows: defined([
@@ -103,6 +104,7 @@ export function infoGroups(info: PageInfo, version: string): Group[] {
     },
     { title: 'hinano', rows: [['Version', version]] },
   ]
+  return groups.map((group) => ({ ...group, rows: [...group.rows, ...(extra[group.title] ?? [])] }))
 }
 
 /** Plain text version of all groups, for the clipboard. */

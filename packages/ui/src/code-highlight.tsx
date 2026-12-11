@@ -509,7 +509,7 @@ export function CodeViewer(props: CodeViewerProps) {
   }
 
   return (
-    <div ref={scroller} class={props.class ? `hl-scroll ${props.class}` : 'hl-scroll'}>
+    <div ref={scroller} tabindex="0" class={props.class ? `hl-scroll ${props.class}` : 'hl-scroll'}>
       <span ref={probe} class="hl-probe" aria-hidden="true">
         0000000000
       </span>

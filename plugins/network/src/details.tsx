@@ -15,9 +15,12 @@ import {
   Show,
   Switch,
 } from 'solid-js'
-import { duration, parseForm, parseJson, parseQuery, toCurl, toFetch } from './format'
+import { parseForm, parseJson, parseQuery, timeLabel, toCurl, toFetch } from './format'
+import { phasesOf } from './har'
 import { previewDocument } from './preview'
 import type { NetworkEntry, NetworkStore, ResponseBody } from './store'
+
+const NO_DATA = 'This request has no response data available'
 
 type TabId = 'headers' | 'payload' | 'preview' | 'response' | 'messages' | 'timing' | 'initiator'
 
@@ -44,9 +47,9 @@ function HeadersTab(props: { entry: NetworkEntry }) {
         <KeyValueList
           items={[
             ['Request URL', entry().url],
-            ['Request Method', entry().method],
+            ['Request method', entry().method],
             [
-              'Status Code',
+              'Status code',
               <span
                 classList={{ 'status-error': (entry().status ?? 0) >= 400 || !!entry().failed }}
               >
@@ -54,11 +57,11 @@ function HeadersTab(props: { entry: NetworkEntry }) {
               </span>,
             ],
             ['Type', entry().type],
-            ['Content Type', entry().mimeType || undefined],
+            ['Content type', entry().mimeType || undefined],
           ]}
         />
       </Section>
-      <Section title={`Response Headers (${headerItems(entry().responseHeaders).length})`}>
+      <Section title={`Response headers (${headerItems(entry().responseHeaders).length})`}>
         <Show
           when={headerItems(entry().responseHeaders).length}
           fallback={<p class="muted pad">No response headers</p>}
@@ -66,13 +69,9 @@ function HeadersTab(props: { entry: NetworkEntry }) {
           <KeyValueList items={headerItems(entry().responseHeaders)} />
         </Show>
       </Section>
-      <Section title={`Request Headers (${headerItems(entry().requestHeaders).length})`}>
-        <Show
-          when={headerItems(entry().requestHeaders).length}
-          fallback={<p class="muted pad">Only headers set by the page are shown</p>}
-        >
-          <KeyValueList items={headerItems(entry().requestHeaders)} />
-        </Show>
+      <Section title={`Request headers (${headerItems(entry().requestHeaders).length})`}>
+        <p class="muted">Only headers set by the page are shown</p>
+        <KeyValueList items={headerItems(entry().requestHeaders)} />
       </Section>
     </div>
   )
@@ -90,12 +89,12 @@ function PayloadTab(props: { entry: NetworkEntry; store: NetworkStore }) {
   return (
     <div class="details-scroll">
       <Show when={query().length}>
-        <Section title="Query String Parameters">
+        <Section title={`Query string parameters (${query().length})`}>
           <KeyValueList items={query()} />
         </Section>
       </Show>
       <Show when={props.entry.hasPostData}>
-        <Section title="Request Payload">
+        <Section title={form() ? `Form data (${form()!.length})` : 'Request payload'}>
           <Switch fallback={<CodeView code={body() ?? ''} wrap />}>
             <Match when={json()}>
               <div class="pad">
@@ -114,17 +113,13 @@ function PayloadTab(props: { entry: NetworkEntry; store: NetworkStore }) {
 
 function PreviewTab(props: { entry: NetworkEntry; body: ResponseBody }) {
   const mime = () => props.entry.mimeType ?? ''
-  const text = createMemo(() => (props.body.base64Encoded ? '' : props.body.body))
-  const json = createMemo(() =>
-    /json/.test(mime()) || props.entry.type !== 'Document' ? parseJson(text()) : undefined,
-  )
+  const text = () => (props.body.base64Encoded ? '' : props.body.body)
+  const json = createMemo(() => parseJson(text()))
 
   const image = () => {
     if (!mime().startsWith('image/')) return undefined
-    if (props.body.base64Encoded) return `data:${mime()};base64,${props.body.body}`
-    if (mime().includes('svg'))
-      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text())}`
-    return undefined
+    const { base64Encoded, body } = props.body
+    return `data:${mime()}${base64Encoded ? `;base64,${body}` : `,${encodeURIComponent(body)}`}`
   }
 
   return (
@@ -155,41 +150,36 @@ function PreviewTab(props: { entry: NetworkEntry; body: ResponseBody }) {
 }
 
 function TimingTab(props: { entry: NetworkEntry }) {
-  const total = () => duration(props.entry)
   const phases = createMemo(() => {
-    const entry = props.entry
-    const timing = entry.timing
-    const rows: Array<[string, number]> = []
-    if (timing) {
-      const add = (label: string, value: number | undefined) =>
-        value !== undefined && value > 0 && rows.push([label, value])
-      add('Queueing', timing.queueing)
-      add('DNS Lookup', timing.dns)
-      add('Initial connection', timing.connect)
-      add('SSL', timing.ssl)
-      add('Waiting for server response', timing.waiting)
-      add('Content Download', timing.download)
-    } else {
-      if (entry.responseTime !== undefined)
-        rows.push(['Waiting for server response', entry.responseTime - entry.start])
-      if (entry.end !== undefined && entry.responseTime !== undefined && !isStream(entry)) {
-        rows.push(['Content Download', entry.end - entry.responseTime])
-      }
+    const timing = phasesOf(props.entry)
+    const rows: Array<[label: string, value: number, start: number]> = []
+    let start = 0
+    const add = (label: string, value = 0) => {
+      if (value > 0) rows.push([label, value, start])
+      start += value
     }
+    add('Queueing', timing.queueing)
+    add('DNS lookup', timing.dns)
+    add('Initial connection', timing.connect)
+    if (timing.ssl) rows.push(['SSL', timing.ssl, start - timing.ssl])
+    add('Waiting for server response', timing.waiting)
+    if (!isStream(props.entry)) add('Content download', timing.download)
     return rows
   })
-  const scale = () => Math.max(1, ...phases().map(([, value]) => value))
+  const scale = () => Math.max(...phases().map(([, value, start]) => start + value)) / 100
 
   return (
     <div class="details-scroll pad">
       <p class="muted">Started at {formatTime(props.entry.start)}</p>
       <div class="timing">
         <For each={phases()}>
-          {([label, value]) => (
+          {([label, value, start]) => (
             <div class="timing-row">
               <span class="timing-label">{label}</span>
               <span class="timing-bar">
-                <span style={{ width: `${Math.max(2, (value / scale()) * 100)}%` }} />
+                <span
+                  style={{ 'margin-left': `${start / scale()}%`, width: `${value / scale()}%` }}
+                />
               </span>
               <span class="timing-value">{formatDuration(value)}</span>
             </div>
@@ -197,7 +187,7 @@ function TimingTab(props: { entry: NetworkEntry }) {
         </For>
       </div>
       <p>
-        Total: <b>{total() === undefined ? 'pending' : formatDuration(total()!)}</b>
+        Total: <b>{timeLabel(props.entry)}</b>
       </p>
       <Show when={!props.entry.timing}>
         <p class="muted">
@@ -224,7 +214,7 @@ function MessagesTab(props: { entry: NetworkEntry }) {
                 </Show>
                 {message.data}
               </span>
-              <span class="frame-time">{formatTime(message.timestamp).slice(0, 8)}</span>
+              <span class="frame-time">{formatTime(message.timestamp)}</span>
             </div>
           )}
         </For>
@@ -243,12 +233,6 @@ function InitiatorTab(props: { entry: NetworkEntry }) {
   const frames = () => props.entry.initiator.stack?.callFrames ?? []
   return (
     <div class="details-scroll pad">
-      <p>
-        {props.entry.initiator.type === 'parser' ? 'Loaded by the page' : 'Requested by a script'}
-        <Show when={props.entry.initiator.url}>
-          <span class="muted"> · {props.entry.initiator.url}</span>
-        </Show>
-      </p>
       <For each={frames()}>
         {(frame) => (
           <div class="stack-frame">
@@ -292,7 +276,7 @@ export function Details(props: {
     return items
   })
 
-  const active = () => (tabs().some((item) => item.id === tab()) ? tab() : 'headers')
+  const active = createMemo(() => (tabs().some((item) => item.id === tab()) ? tab() : 'headers'))
   const wantsBody = () => {
     const current = entry()
     return (
@@ -318,6 +302,12 @@ export function Details(props: {
     }
   }
 
+  const withBody = async () => {
+    const current = entry()
+    if (!current.hasPostData || current.postData !== undefined) return current
+    return { ...current, postData: await props.store.getRequestPostData(current.id) }
+  }
+
   const responseText = () => props.store.getResponseBody(entry().id).then((result) => result.body)
 
   const replay = () =>
@@ -328,34 +318,54 @@ export function Details(props: {
 
   const actions: Array<[string, () => void]> = [
     ['Copy URL', () => void copy(entry().url)],
-    ['Copy as cURL', () => void copy(toCurl(entry()))],
-    ['Copy as fetch', () => void copy(toFetch(entry()))],
+    ['Copy as cURL', () => void copy(withBody().then(toCurl))],
+    ['Copy as fetch', () => void copy(withBody().then(toFetch))],
     ['Copy response', () => void copy(responseText())],
     ['Replay', () => void replay()],
   ]
 
+  const problem = (): string | undefined => {
+    const { finished, failed, method, status } = entry()
+    if (!finished) return 'Waiting for the response…'
+    if (method === 'HEAD' || status === 204 || status === 304) return NO_DATA
+    if (failed || body.error) return 'Failed to load response data'
+    return body()?.body === '' ? NO_DATA : undefined
+  }
+
   const bodyView = (render: (body: ResponseBody) => JSX.Element) => (
-    <Switch>
-      <Match when={!entry().finished}>
-        <EmptyState title="Waiting for the response…" />
-      </Match>
-      <Match when={entry().failed}>
-        <EmptyState title="Failed to load response data" description={entry().failed} />
-      </Match>
-      <Match when={body.error}>
-        <EmptyState
-          title="No response body available"
-          description="The body was not captured or is no longer kept."
-        />
-      </Match>
-      <Match when={body()}>
-        <Show when={body()!.truncated}>
-          <p class="truncated">Showing the first 1 MB of the body.</p>
-        </Show>
-        {render(body()!)}
-      </Match>
-    </Switch>
+    <Show
+      when={!problem()}
+      fallback={<EmptyState title={problem()!} description={entry().failed} />}
+    >
+      <Show when={body()?.truncated}>
+        <p class="truncated">
+          Showing the first {body()!.base64Encoded ? '256 KB' : '1 MB'} of the body.
+        </p>
+      </Show>
+      <Show when={body()}>{render(body()!)}</Show>
+    </Show>
   )
+
+  const views: Record<TabId, () => JSX.Element> = {
+    headers: () => <HeadersTab entry={entry()} />,
+    payload: () => <PayloadTab entry={entry()} store={props.store} />,
+    preview: () => bodyView((value) => <PreviewTab entry={entry()} body={value} />),
+    response: () =>
+      bodyView((value) => (
+        <CodeView
+          code={
+            value.base64Encoded
+              ? `(binary data, base64)
+${value.body}`
+              : value.body
+          }
+          wrap
+        />
+      )),
+    messages: () => <MessagesTab entry={entry()} />,
+    timing: () => <TimingTab entry={entry()} />,
+    initiator: () => <InitiatorTab entry={entry()} />,
+  }
 
   return (
     <div class="details" classList={{ 'details-full': props.narrow }}>
@@ -382,40 +392,7 @@ export function Details(props: {
         </For>
       </div>
       <Tabs tabs={tabs()} active={active()} onChange={(id) => setTab(id as TabId)} />
-      <div class="details-body">
-        <Switch>
-          <Match when={active() === 'headers'}>
-            <HeadersTab entry={entry()} />
-          </Match>
-          <Match when={active() === 'payload'}>
-            <PayloadTab entry={entry()} store={props.store} />
-          </Match>
-          <Match when={active() === 'preview'}>
-            {bodyView((value) => (
-              <PreviewTab entry={entry()} body={value} />
-            ))}
-          </Match>
-          <Match when={active() === 'response'}>
-            {bodyView((value) => (
-              <div class="details-scroll">
-                <CodeView
-                  code={value.base64Encoded ? `(binary data, base64)\n${value.body}` : value.body}
-                  wrap
-                />
-              </div>
-            ))}
-          </Match>
-          <Match when={active() === 'messages'}>
-            <MessagesTab entry={entry()} />
-          </Match>
-          <Match when={active() === 'timing'}>
-            <TimingTab entry={entry()} />
-          </Match>
-          <Match when={active() === 'initiator'}>
-            <InitiatorTab entry={entry()} />
-          </Match>
-        </Switch>
-      </div>
+      <div class="details-body">{views[active()]()}</div>
     </div>
   )
 }

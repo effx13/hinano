@@ -1,12 +1,12 @@
 import { defineDomain, serialize } from '@hinano/agent'
+import { loadPanel } from './load'
 import { parseAttributes, setAttribute } from './page/attributes'
-import { computedStyle, matchedRules, parseDeclarations } from './page/css'
-import { createNodeTracker, isIgnored } from './page/nodes'
+import { computedStyle, createStyles } from './page/css'
+import { createNodeTracker } from './page/nodes'
 import { boxModel, createOverlay } from './page/overlay'
 import type { Overlay } from './page/overlay'
 
 const OBJECT_GROUP = 'elements'
-const MAX_SEARCH_RESULTS = 1000
 const INSPECTED = '$0'
 
 function asElement(node: Node): Element {
@@ -25,54 +25,9 @@ function outerHTML(node: Node): string {
   return node.nodeValue ?? node.textContent ?? ''
 }
 
-function documentOrder(a: Node, b: Node): number {
-  if (a === b) return 0
-  return a.compareDocumentPosition(b) & 4 ? -1 : 1
-}
-
-function searchNodes(doc: Document, query: string): Node[] {
-  const results = new Set<Node>()
-  const text = query.trim().toLowerCase()
-  if (!text) return []
-
-  try {
-    doc.querySelectorAll(query).forEach((element) => results.add(element))
-  } catch {
-    // Not a valid selector, so only the text search applies.
-  }
-
-  const walker = doc.createTreeWalker(doc.documentElement ?? doc, 0x1 | 0x4 | 0x80)
-  for (let node: Node | null = walker.currentNode; node; node = walker.nextNode()) {
-    if (results.size >= MAX_SEARCH_RESULTS) break
-    if (node.nodeType === 1) {
-      const element = node as Element
-      if (isIgnored(element)) continue
-      if (element.localName.includes(text)) results.add(element)
-      else {
-        for (const attribute of Array.from(element.attributes)) {
-          if (
-            attribute.name.toLowerCase().includes(text) ||
-            attribute.value.toLowerCase().includes(text)
-          ) {
-            results.add(element)
-            break
-          }
-        }
-      }
-    } else if ((node.nodeValue ?? '').toLowerCase().includes(text) && /\S/.test(node.nodeValue!)) {
-      results.add(node)
-    }
-  }
-
-  const ordered = Array.from(results).filter(
-    (node) => !node.parentElement?.closest('hinano-devtools'),
-  )
-  return ordered.sort(documentOrder).slice(0, MAX_SEARCH_RESULTS)
-}
-
 /**
  * Page-side `DOM`, `CSS` and `Overlay` protocol domains behind the Elements panel. They give
- * page nodes stable ids, report mutations, read and edit nodes, attributes and inline styles,
+ * page nodes stable ids, report mutations, read and edit nodes, attributes and styles,
  * resolve matched CSS rules, and draw the highlight overlay and element picker.
  *
  * {@link elementsPlugin} already includes it as its `agent`. Use it directly only when
@@ -87,6 +42,7 @@ function searchNodes(doc: Document, query: string): Node[] {
 export const elementsDomain = defineDomain(({ target, store, emit }) => {
   const tracker = createNodeTracker(emit)
   const searches = new Map<string, Node[]>()
+  const styles = createStyles()
   let nextSearch = 1
   let inspected: Node | undefined
   let overlay: Overlay | undefined
@@ -106,10 +62,10 @@ export const elementsDomain = defineDomain(({ target, store, emit }) => {
     }))
 
   // Changes made through the panel are reported right away instead of after the throttle.
-  const edit = <T>(run: () => T): T => {
-    const result = run()
+  const edit = (run: () => unknown) => {
+    run()
     tracker.flush()
-    return result
+    return {}
   }
 
   function inspectedNode() {
@@ -135,8 +91,8 @@ export const elementsDomain = defineDomain(({ target, store, emit }) => {
   const dispose = () => {
     tracker.reset()
     searches.clear()
+    styles.clear()
     overlay?.dispose()
-    overlay = undefined
     removeInspected()
     store.releaseGroup(OBJECT_GROUP)
   }
@@ -145,10 +101,7 @@ export const elementsDomain = defineDomain(({ target, store, emit }) => {
     names: ['DOM', 'CSS', 'Overlay'],
     onDisable(name) {
       if (name === 'DOM') tracker.reset()
-      if (name === 'Overlay') {
-        overlay?.dispose()
-        overlay = undefined
-      }
+      if (name === 'Overlay') overlay?.dispose()
     },
     dispose,
     handlers: {
@@ -165,11 +118,12 @@ export const elementsDomain = defineDomain(({ target, store, emit }) => {
         const found = (tracker.node(nodeId) as ParentNode).querySelectorAll?.(selector) ?? []
         return {
           nodeIds: Array.from(found)
-            .slice(0, MAX_SEARCH_RESULTS)
+            .slice(0, 1000)
             .map((element) => tracker.push(element)),
         }
       },
-      'DOM.performSearch': ({ query }) => {
+      'DOM.performSearch': async ({ query }) => {
+        const { searchNodes } = await loadPanel()
         const searchId = String(nextSearch++)
         const results = searchNodes(doc(), query)
         searches.set(searchId, results)
@@ -196,12 +150,10 @@ export const elementsDomain = defineDomain(({ target, store, emit }) => {
       'DOM.setOuterHTML': ({ nodeId, outerHTML: html }) =>
         edit(() => {
           asElement(tracker.node(nodeId)).outerHTML = html
-          return {}
         }),
       'DOM.setAttributeValue': ({ nodeId, name, value }) =>
         edit(() => {
           setAttribute(asElement(tracker.node(nodeId)), name, value)
-          return {}
         }),
       'DOM.setAttributesAsText': ({ nodeId, text, name }) =>
         edit(() => {
@@ -209,24 +161,20 @@ export const elementsDomain = defineDomain(({ target, store, emit }) => {
           const parsed = parseAttributes(text)
           if (name && !parsed.some(([key]) => key === name)) element.removeAttribute(name)
           for (const [key, value] of parsed) setAttribute(element, key, value)
-          return {}
         }),
       'DOM.removeAttribute': ({ nodeId, name }) =>
         edit(() => {
           asElement(tracker.node(nodeId)).removeAttribute(name)
-          return {}
         }),
       'DOM.setNodeValue': ({ nodeId, value }) =>
         edit(() => {
           tracker.node(nodeId).nodeValue = value
-          return {}
         }),
       'DOM.removeNode': ({ nodeId }) =>
         edit(() => {
           const node = tracker.node(nodeId)
           if (node.nodeType === 9) throw new Error('Cannot remove the document')
           node.parentNode?.removeChild(node)
-          return {}
         }),
       'DOM.scrollIntoViewIfNeeded': ({ nodeId }) => {
         const node = tracker.node(nodeId)
@@ -265,20 +213,18 @@ export const elementsDomain = defineDomain(({ target, store, emit }) => {
       'CSS.getComputedStyleForNode': ({ nodeId }) => ({
         computedStyle: computedStyle(asElement(tracker.node(nodeId))),
       }),
-      'CSS.getMatchedStylesForNode': ({ nodeId }) => {
-        const element = asElement(tracker.node(nodeId))
-        const style = (element as HTMLElement).style
-        return {
-          inlineStyle: style ? parseDeclarations(style.cssText) : undefined,
-          matchedCSSRules: matchedRules(element),
-        }
+      'CSS.getMatchedStylesForNode': ({ nodeId }) =>
+        styles.matched(asElement(tracker.node(nodeId)), tracker.idOf),
+      'CSS.setStyleTexts': ({ edits }) => {
+        const result = styles.setTexts(edits)
+        tracker.flush()
+        return { styles: result }
       },
       'CSS.setInlineStyle': ({ nodeId, text }) =>
         edit(() => {
           const style = (asElement(tracker.node(nodeId)) as HTMLElement).style
           if (!style) throw new Error('Element has no inline style')
-          style.cssText = text
-          return {}
+          styles.write(style, text)
         }),
       'Overlay.highlightNode': ({ nodeId }) => {
         getOverlay().highlight(tracker.node(nodeId))

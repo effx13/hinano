@@ -5,49 +5,19 @@ export interface CompletionQuery {
   prefix: string
 }
 
-const KEYWORDS = [
-  'async',
-  'await',
-  'break',
-  'case',
-  'catch',
-  'class',
-  'const',
-  'continue',
-  'debugger',
-  'default',
-  'delete',
-  'do',
-  'else',
-  'false',
-  'finally',
-  'for',
-  'function',
-  'if',
-  'in',
-  'instanceof',
-  'let',
-  'new',
-  'null',
-  'return',
-  'switch',
-  'this',
-  'throw',
-  'true',
-  'try',
-  'typeof',
-  'undefined',
-  'var',
-  'void',
-  'while',
-  'yield',
-]
+const KEYWORDS =
+  'async await break case catch class const continue debugger default delete else false finally function instanceof null return switch this throw true typeof undefined void while yield'.split(
+    ' ',
+  )
 
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/
 const GROUP = 'completion'
 
-export function parseCompletionQuery(text: string): CompletionQuery | null {
-  const match = /([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*\.)?([A-Za-z_$][\w$]*)?$/.exec(text)
+export function parseCompletionQuery(typed: string): CompletionQuery | null {
+  const text = typed.replace(/\?\./g, '.')
+  const match = /([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*|\[\d+\])*\.)?([A-Za-z_$][\w$]*)?$/.exec(
+    text,
+  )
   if (!match || (!match[1] && !match[2])) return null
   if (/[\w$.'"`\])]$/.test(text.slice(0, match.index))) return null
   return { base: match[1] ? match[1].slice(0, -1) : '', prefix: match[2] ?? '' }

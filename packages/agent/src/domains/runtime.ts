@@ -19,7 +19,7 @@ const globalEval = eval
 
 function evaluateExpression(expression: string, replMode: boolean): unknown {
   if (!replMode) return globalEval(expression)
-  const source = expression.replace(/^\s*(?:let|const)\s+/, 'var ')
+  const source = expression.trim().replace(/^(?:let|const)\s/gm, 'var ')
   if (/^\s*\{/.test(source) && !/;\s*$/.test(source)) {
     try {
       return globalEval(`(${source}\n)`)
@@ -52,12 +52,7 @@ function byValue(value: unknown): RemoteObject {
 }
 
 function parseUnserializable(text: string): unknown {
-  if (text === 'NaN') return Number.NaN
-  if (text === 'Infinity') return Infinity
-  if (text === '-Infinity') return -Infinity
-  if (text === '-0') return -0
-  if (text.endsWith('n') && typeof BigInt === 'function') return BigInt(text.slice(0, -1))
-  return undefined
+  return text.endsWith('n') ? BigInt(text.slice(0, -1)) : Number(text)
 }
 
 /**
@@ -173,7 +168,7 @@ export const runtimeDomain = defineDomain(({ target, store, emit }) => {
       const cleanups: Array<() => void> = []
       if (target.console) {
         cleanups.push(
-          hookConsole(target.console, (type, args, method) => {
+          hookConsole(target.console, (type, args) => {
             if (type === 'clear') discard()
             record({
               method: 'Runtime.consoleAPICalled',
@@ -183,7 +178,7 @@ export const runtimeDomain = defineDomain(({ target, store, emit }) => {
                   serialize(arg, store, { group: CONSOLE_GROUP, preview: true }),
                 ),
                 timestamp: Date.now(),
-                stackTrace: method === 'trace' || method === 'error' ? captureStack(3) : undefined,
+                stackTrace: captureStack(3),
               },
             })
           }),
