@@ -1,4 +1,4 @@
-import { captureStack, disguise } from '@hinano/agent'
+import { captureStack, replaceProperty } from '@hinano/agent'
 import type { Headers as HeaderMap, Initiator, NetworkRequest } from '@hinano/protocol'
 import {
   bodyLimit,
@@ -13,7 +13,7 @@ import {
   textBody,
 } from './body'
 import type { StoredBody } from './body'
-import { now } from './recorder'
+import { ABORTED, now } from './recorder'
 import type { Recorder, RequestRecord } from './recorder'
 
 type Win = typeof globalThis
@@ -61,7 +61,11 @@ export function patchFetch(target: Win, recorder: Recorder): (() => void) | unde
   const original = target.fetch
   if (typeof original !== 'function') return undefined
 
-  const capture = (record: RequestRecord, response: Response) => {
+  const capture = (
+    record: RequestRecord,
+    response: Response,
+    onError: (error: unknown) => void,
+  ) => {
     const headers = headerMap(response.headers)
     const mimeType = mimeOf(headers)
     const length = lengthOf(headers)
@@ -79,27 +83,21 @@ export function patchFetch(target: Win, recorder: Recorder): (() => void) | unde
       return
     }
 
-    readStream(response.clone().body!, bodyLimit(mimeType)).then(
-      ({ bytes, size, truncated }) => {
-        recorder.store(record, bytesBody(bytes, mimeType, truncated))
-        recorder.finish(record, {
-          encodedDataLength: length ?? size,
-          decodedBodySize: size,
-          bodyTruncated: truncated || undefined,
-        })
-      },
-      (error: unknown) => {
-        const aborted = (error as Error)?.name === 'AbortError'
-        recorder.fail(record, aborted ? 'net::ERR_ABORTED' : String(error), aborted)
-      },
-    )
+    readStream(response.clone().body!, bodyLimit(mimeType)).then(({ bytes, size, truncated }) => {
+      recorder.store(record, bytesBody(bytes, mimeType, truncated))
+      recorder.finish(record, {
+        encodedDataLength: length ?? size,
+        decodedBodySize: size,
+        bodyTruncated: truncated || undefined,
+      })
+    }, onError)
   }
 
   const begin = (input: unknown, init: RequestInit | undefined): RequestRecord => {
     const request = typeof Request === 'function' && input instanceof Request ? input : undefined
     const url = absoluteUrl(target, request ? request.url : String(input))
     const method = (init?.method ?? request?.method ?? 'GET').toUpperCase()
-    const headers = { ...headerMap(request?.headers), ...headerMap(init?.headers) }
+    const headers = headerMap(init?.headers ?? request?.headers)
 
     const info: NetworkRequest = { url, method, headers }
     const record = recorder.begin({ type: 'Fetch', request: info, initiator: scriptInitiator(2) })
@@ -142,27 +140,30 @@ export function patchFetch(target: Win, recorder: Recorder): (() => void) | unde
 
     // Chained, so a rejection the page leaves unhandled still reaches `unhandledrejection`.
     const active = record
+    const onError = (error: unknown) => {
+      const signal = args[1]?.signal ?? (args[0] as Partial<Request> | null)?.signal
+      recorder.fail(
+        active,
+        signal?.aborted || (error as Error)?.name === 'AbortError' ? ABORTED : String(error),
+      )
+    }
     return promise.then(
       (response) => {
         try {
-          capture(active, response)
+          capture(active, response, onError)
         } catch {}
         return response
       },
       (error: unknown) => {
         try {
-          const aborted = (error as Error)?.name === 'AbortError'
-          recorder.fail(active, aborted ? 'net::ERR_ABORTED' : String(error), aborted)
+          onError(error)
         } catch {}
         throw error
       },
     )
   }
 
-  target.fetch = disguise(wrapped, original) as typeof fetch
-  return () => {
-    if (target.fetch === wrapped) target.fetch = original
-  }
+  return replaceProperty(target, 'fetch', wrapped)
 }
 
 interface XhrState {
@@ -222,7 +223,7 @@ export function patchXhr(target: Win, recorder: Recorder): (() => void) | undefi
   const { open, send, setRequestHeader } = proto
   const states = new WeakMap<XMLHttpRequest, XhrState>()
 
-  proto.open = function (this: XMLHttpRequest, method: string, url: string | URL) {
+  const wrappedOpen = function (this: XMLHttpRequest, method: string, url: string | URL) {
     try {
       states.set(this, {
         method: String(method).toUpperCase(),
@@ -231,11 +232,9 @@ export function patchXhr(target: Win, recorder: Recorder): (() => void) | undefi
       })
     } catch {}
     return (open as (...args: unknown[]) => void).apply(this, Array.from(arguments))
-  } as typeof proto.open
+  }
 
-  disguise(proto.open, open)
-
-  proto.setRequestHeader = function (this: XMLHttpRequest, name: string, value: string) {
+  const wrappedSetHeader = function (this: XMLHttpRequest, name: string, value: string) {
     const state = states.get(this)
     if (state) {
       const key = String(name).toLowerCase()
@@ -244,9 +243,10 @@ export function patchXhr(target: Win, recorder: Recorder): (() => void) | undefi
     return setRequestHeader.call(this, name, value)
   }
 
-  disguise(proto.setRequestHeader, setRequestHeader)
-
-  proto.send = function (this: XMLHttpRequest, body?: Document | XMLHttpRequestBodyInit | null) {
+  const wrappedSend = function (
+    this: XMLHttpRequest,
+    body?: Document | XMLHttpRequestBodyInit | null,
+  ) {
     const state = states.get(this)
     if (state) {
       try {
@@ -255,7 +255,6 @@ export function patchXhr(target: Win, recorder: Recorder): (() => void) | undefi
     }
     return send.call(this, body)
   }
-  disguise(proto.send, send)
 
   const track = (xhr: XMLHttpRequest, state: XhrState, body: unknown) => {
     const { method, url, headers } = state
@@ -271,6 +270,7 @@ export function patchXhr(target: Win, recorder: Recorder): (() => void) | undefi
     record.replay = () => {
       const next = new target.XMLHttpRequest()
       next.open(method, url)
+      next.withCredentials = xhr.withCredentials
       Object.entries(headers).forEach(([key, value]) => next.setRequestHeader(key, value))
       next.send(replayBody as XMLHttpRequestBodyInit | null)
     }
@@ -289,25 +289,19 @@ export function patchXhr(target: Win, recorder: Recorder): (() => void) | undefi
       })
     }
 
-    const onState = () => respond()
     const onFailure = (event: Event) => (outcome = event.type as typeof outcome)
 
     const onEnd = () => {
-      xhr.removeEventListener('readystatechange', onState)
-      xhr.removeEventListener('error', onFailure)
-      xhr.removeEventListener('abort', onFailure)
-      xhr.removeEventListener('timeout', onFailure)
-      xhr.removeEventListener('loadend', onEnd)
+      listeners.forEach(([type, listener]) => xhr.removeEventListener(type, listener))
       if (state.record !== record) return
 
       if (outcome || xhr.status === 0) {
-        const text =
+        recorder.fail(
+          record,
           outcome === 'abort'
-            ? 'net::ERR_ABORTED'
-            : outcome === 'timeout'
-              ? 'net::ERR_TIMED_OUT'
-              : 'net::ERR_FAILED'
-        recorder.fail(record, text, outcome === 'abort')
+            ? ABORTED
+            : `net::ERR_${outcome === 'timeout' ? 'TIMED_OUT' : 'FAILED'}`,
+        )
         return
       }
 
@@ -317,7 +311,7 @@ export function patchXhr(target: Win, recorder: Recorder): (() => void) | undefi
         if (stored) recorder.store(record, stored)
         const length = Number(xhr.getResponseHeader('content-length'))
         recorder.finish(record, {
-          encodedDataLength: Number.isFinite(length) && length > 0 ? length : (stored?.size ?? 0),
+          encodedDataLength: length || stored?.size || 0,
           decodedBodySize: stored?.size,
           bodyTruncated: stored?.truncated || undefined,
         })
@@ -326,18 +320,22 @@ export function patchXhr(target: Win, recorder: Recorder): (() => void) | undefi
       }
     }
 
-    xhr.addEventListener('readystatechange', onState)
-    xhr.addEventListener('error', onFailure)
-    xhr.addEventListener('abort', onFailure)
-    xhr.addEventListener('timeout', onFailure)
-    xhr.addEventListener('loadend', onEnd)
+    const listeners: Array<[string, (event: Event) => void]> = [
+      ['readystatechange', respond],
+      ['error', onFailure],
+      ['abort', onFailure],
+      ['timeout', onFailure],
+      ['loadend', onEnd],
+    ]
+    listeners.forEach(([type, listener]) => xhr.addEventListener(type, listener))
   }
 
-  return () => {
-    proto.open = open
-    proto.send = send
-    proto.setRequestHeader = setRequestHeader
-  }
+  const restores = [
+    replaceProperty(proto, 'open', wrappedOpen),
+    replaceProperty(proto, 'setRequestHeader', wrappedSetHeader),
+    replaceProperty(proto, 'send', wrappedSend),
+  ]
+  return () => restores.forEach((restore) => restore())
 }
 
 export function patchBeacon(target: Win, recorder: Recorder): (() => void) | undefined {
@@ -360,8 +358,5 @@ export function patchBeacon(target: Win, recorder: Recorder): (() => void) | und
     return queued
   }
 
-  navigator.sendBeacon = disguise(wrapped, original)
-  return () => {
-    if (navigator.sendBeacon === wrapped) delete (navigator as Partial<Navigator>).sendBeacon
-  }
+  return replaceProperty(navigator, 'sendBeacon', wrapped)
 }

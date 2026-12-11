@@ -1,0 +1,68 @@
+{
+  "name": "@hinano/plugin-css-overview",
+  "version": "1.0.1",
+  "description": "CSS overview panel for hinano",
+  "keywords": [
+    "debug",
+    "devtools",
+    "hinano",
+    "mobile"
+  ],
+  "homepage": "https://effx13.github.io/hinano/",
+  "bugs": "https://github.com/effx13/hinano/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/effx13/hinano.git",
+    "directory": "plugins/css-overview"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/css-overview.js"
+  ],
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./bundle": "./dist/css-overview.js",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build:js": "vite build && vite build --mode bundle",
+    "build:types": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hinano/agent": "workspace:*",
+    "@hinano/plugin-kit": "workspace:*",
+    "@hinano/ui": "workspace:*",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@hinano/vite-config": "workspace:*",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-solid": "catalog:",
+    "vitest": "catalog:"
+  },
+  "hinano": {
+    "plugin": {
+      "id": "css-overview",
+      "name": "CSS overview",
+      "description": "Colors, fonts, contrast, media queries and unused CSS on the page",
+      "bundle": "dist/css-overview.js"
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "name": "@hinano/plugin-react-hook-form",
+  "version": "1.0.1",
+  "description": "React Hook Form panel for hinano",
+  "keywords": [
+    "debug",
+    "devtools",
+    "hinano",
+    "mobile"
+  ],
+  "homepage": "https://effx13.github.io/hinano/",
+  "bugs": "https://github.com/effx13/hinano/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/effx13/hinano.git",
+    "directory": "plugins/react-hook-form"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/react-hook-form.js"
+  ],
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./bundle": "./dist/react-hook-form.js",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build:js": "vite build && vite build --mode bundle",
+    "build:types": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hinano/hooks": "workspace:*",
+    "@hinano/plugin-kit": "workspace:*",
+    "@hinano/ui": "workspace:*",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@hinano/vite-config": "workspace:*",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-solid": "catalog:",
+    "vitest": "catalog:"
+  },
+  "hinano": {
+    "plugin": {
+      "id": "react-hook-form",
+      "name": "React Hook Form",
+      "description": "React Hook Form values, errors and field state",
+      "bundle": "dist/react-hook-form.js",
+      "hook": "react"
+    }
+  }
+}
