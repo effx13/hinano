@@ -32,6 +32,15 @@ const getRequestPostData = vi.fn<(id: string) => Promise<string>>(async (id) => 
 })
 
 describe('HAR', () => {
+  it('does not download requests made before it ran', async () => {
+    getResponseBody.mockClear()
+    await toHar([{ ...base, initiator: { type: 'parser' } }], {
+      getResponseBody,
+      getRequestPostData,
+    })
+    expect(getResponseBody).not.toHaveBeenCalled()
+  })
+
   it('describes requests without the Authorization header', async () => {
     const { log } = await toHar([base], { getResponseBody, getRequestPostData })
     expect(log.version).toBe('1.2')

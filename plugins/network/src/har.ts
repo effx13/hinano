@@ -36,8 +36,8 @@ const headerPairs = (headers: Record<string, string>) =>
  * @returns A HAR 1.2 document.
  *
  * @remarks
- * Only bodies of `fetch` and XHR requests are included. Other bodies would have to be downloaded
- * again.
+ * Only bodies of `fetch` and XHR requests made while hinano was running are included. Other
+ * bodies would have to be downloaded again.
  */
 export async function toHar(
   entries: readonly NetworkEntry[],
@@ -60,7 +60,7 @@ export async function toHar(
           const { status = 0, statusText = '', responseHeaders = {}, size = 0, cached } = entry
           const post = await store.getRequestPostData(entry.id).catch(nothing)
           const body =
-            categoryOf(entry.type) === 'Fetch/XHR'
+            categoryOf(entry.type) === 'Fetch/XHR' && entry.initiator.type !== 'parser'
               ? await store.getResponseBody(entry.id).catch(nothing)
               : undefined
           return {
