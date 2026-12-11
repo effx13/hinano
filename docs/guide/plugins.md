@@ -39,6 +39,7 @@ init({ plugins: [reactPlugin] })
 | `three`           | `@hinano/plugin-three`           | three.js scenes, objects, materials and renderer info.                                                                                                    |
 | `react-hook-form` | `@hinano/plugin-react-hook-form` | Every mounted React Hook Form form with its state, and each field’s value, error and dirty or touched flags. Validate, reset or show a field in the page. |
 | `swr`             | `@hinano/plugin-swr`             | SWR cache keys with their state, data, errors and request history, and buttons to revalidate or delete a key.                                             |
+| `tanstack-form`   | `@hinano/plugin-tanstack-form`   | Every TanStack Form on the page: values, status, fields with their errors, and submissions; reset or force-submit a form. Development builds only.        |
 
 React, Vue, Preact, Solid, Svelte, Redux and three.js rely on a small hook that hinano installs before the framework loads. If a panel says it can't find your app, make sure hinano runs first: put the script tag at the top of `<head>`, or use the bundler plugin. A hook that gets in your app's way can be turned off under **Settings › Early hooks**; the change applies on the next reload.
 
@@ -48,6 +49,7 @@ The React, TanStack Query and TanStack Router panels run the official devtools U
 
 React Hook Form computes parts of `formState` only when the app reads them, and the panel does not turn them on. `isValid` shows as "not tracked" until the app reads it, and dirty flags the app does not read are worked out from the default values.
 The SWR panel needs SWR 2, and hinano has to run before SWR is imported. Revalidating goes through a mounted component, so a key that no component fetches keeps its data. Request history starts when the panel loads.
+TanStack Form v1 reports its forms only in development builds, and only if hinano loads before the first form mounts or at most a few seconds after. Forms show up about 3 seconds after the first one mounts, which leaves TanStack Devtools time to connect first. A forced submit still runs the validators.
 
 ## Tools
 

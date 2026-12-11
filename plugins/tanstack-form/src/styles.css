@@ -1,0 +1,138 @@
+.tsform {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.tsform-picker {
+  flex: 1;
+}
+
+.tsform .button {
+  flex: none;
+}
+
+.tsform-summary {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 8px 0;
+}
+
+.tsform-chip {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid var(--hinano-border);
+  border-radius: 8px;
+  color: var(--hinano-muted);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.tsform-good {
+  border-color: currentcolor;
+  color: var(--hinano-success-text);
+}
+
+.tsform-bad {
+  border-color: currentcolor;
+  color: var(--hinano-error-text);
+}
+
+.tsform-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.tsform-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tsform-item {
+  border-bottom: 1px solid var(--hinano-bg-alt);
+}
+
+.tsform-row,
+.tsform-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.tsform-row {
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tsform-row::before {
+  content: '';
+  flex: none;
+  border-style: solid;
+  border-width: 4px 0 4px 6px;
+  border-color: transparent transparent transparent var(--hinano-muted);
+}
+
+.tsform-row[aria-expanded='true'] {
+  background: var(--hinano-bg-hover);
+}
+
+.tsform-row[aria-expanded='true']::before {
+  transform: rotate(90deg);
+}
+
+.tsform-name {
+  flex: 0 1 auto;
+  max-width: 50%;
+  overflow: hidden;
+  color: var(--hinano-name);
+  font-family: var(--hinano-font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tsform-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--hinano-font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tsform-errors {
+  padding: 0 8px 6px 20px;
+}
+
+.tsform-error {
+  color: var(--hinano-error-text);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.tsform-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px 8px 20px;
+  overflow-wrap: anywhere;
+}
+
+.tsform-attempt {
+  padding: 6px 8px;
+}
+
+@media (pointer: coarse) {
+  .tsform-row {
+    min-height: 36px;
+  }
+}
