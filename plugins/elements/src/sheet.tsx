@@ -103,7 +103,8 @@ export function EditorSheet(props: { request: EditorRequest; onClose(): void }) 
           spellcheck={false}
           aria-label={props.request.title}
           onKeyDown={(event) => {
-            if (event.key === 'Enter' && !props.request.multiline) void save(event)
+            if (event.key === 'Enter' && !event.isComposing && !props.request.multiline)
+              void save(event)
           }}
         />
         <Show when={error()}>

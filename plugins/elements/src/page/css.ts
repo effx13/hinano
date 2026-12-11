@@ -1,4 +1,5 @@
 import type { CSSProperty, CSSRuleMatch } from '@hinano/protocol'
+import { isInherited } from '../cascade'
 import type { InheritedStyles, MatchedStyles, RuleStyle, StyleEdit } from '../protocol'
 
 const MAX_RULES = 500
@@ -63,7 +64,9 @@ export function specificity(selector: string): number {
   }
 
   let text = selector
+    .replace(/\\./g, '_')
     .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '')
+    .replace(/:where\((?:[^()]|\([^()]*\))*\)/g, ' ')
     .replace(/\[[^\]]*\]/g, add(100))
   for (let before = ''; before !== text;) {
     before = text
@@ -228,6 +231,7 @@ export function createStyles() {
     const emulated = (win as MediaHost | null)?.__HINANO_MEDIA__
     const matchMedia = emulated?.matchMedia ?? win?.matchMedia
     const found: Found[] = []
+    let own = 0
 
     const add = (
       rule: RuleLike,
@@ -236,6 +240,7 @@ export function createStyles() {
       shown: string,
     ) => {
       const push = (owner: Element, matching: string[], pseudoType?: string) => {
+        if (owner === element) own++
         const match: CSSRuleMatch = {
           selector: shown,
           matchingSelectors: matching,
@@ -256,13 +261,12 @@ export function createStyles() {
       }
 
       const parts = splitTopLevel(selector, ',').map((part) => part.trim())
-      let owner: Element | null = element
-      while ((owner = closest(owner, selector))) {
+      const owner = closest(element, selector)
+      if (owner === element || (owner && Array.from(rule.style!).some(isInherited))) {
         push(
           owner,
           parts.filter((part) => closest(owner, part) === owner),
         )
-        owner = owner.parentElement
       }
       for (const part of parts) {
         const [, base = '', pseudo] = PSEUDO.exec(part) ?? []
@@ -275,7 +279,7 @@ export function createStyles() {
 
     const walk = (rules: CSSRuleList, scope: Scope) => {
       for (const rule of Array.from(rules) as unknown as RuleLike[]) {
-        if (found.length >= MAX_RULES) return
+        if (own >= MAX_RULES) return
         const kind = /^CSS(\w+?)(?:Block)?Rule$/.exec(rule.constructor.name)?.[1]
         const { selectorText } = rule
 

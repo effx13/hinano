@@ -74,6 +74,7 @@ export function isOverridden(
 
 /** Longhand properties a declaration sets, such as `margin-top` for `margin`. */
 export function longhandsOf({ name, value }: CSSProperty): string[] {
+  if (name.startsWith('--')) return [name]
   const { style } = document.createElement('div')
   style.setProperty(name, value)
   return style.length ? Array.from(style) : [name]

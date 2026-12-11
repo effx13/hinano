@@ -42,6 +42,8 @@ describe('specificity', () => {
     expect(specificity('a:not(.b .c)')).toBe(specificity('a .b .c'))
     expect(specificity(':where(.a) :nth-child(2n+1)')).toBe(100)
     expect(specificity('p::before')).toBe(2)
+    expect(specificity(':where(:not(.a))')).toBe(0)
+    expect(specificity('.a :where(p):not(:where([class~="x"],[class~="x"] *))')).toBe(100)
   })
 })
 
