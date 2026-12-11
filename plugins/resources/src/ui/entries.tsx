@@ -213,7 +213,7 @@ export function EntriesView(props: EntriesViewProps) {
   const save = async (entry: Entry) => {
     await props.onSave(entry, adding() ? undefined : current())
     setAdding(false)
-    setSelected(entry.key)
+    if (current()?.key !== entry.key) setSelected(entry.key)
   }
 
   const remove = async () => {

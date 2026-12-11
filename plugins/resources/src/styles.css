@@ -172,7 +172,6 @@
 
 .rs-pager .icon-button:disabled {
   opacity: 0.35;
-  cursor: default;
 }
 
 .rs-pager-label {

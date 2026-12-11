@@ -27,14 +27,13 @@ const describe = (registration: ServiceWorkerRegistration) => ({
 
 /** Storage usage, the button that clears site data, and the service workers of the origin. */
 export function StorageView(props: { session: Session; active: () => boolean }) {
-  const container: ServiceWorkerContainer | undefined = navigator.serviceWorker
   const [usage, setUsage] = createSignal<Usage>()
   const [workers, setWorkers] = createSignal<Array<ReturnType<typeof describe>>>([])
   const [notice, setNotice] = createSignal('')
   const [error, run] = createTask()
 
   const loadWorkers = async () => {
-    const registrations = (await container?.getRegistrations()) ?? []
+    const registrations = (await navigator.serviceWorker?.getRegistrations()) ?? []
     const next = registrations.map(describe)
     if (JSON.stringify(next) !== JSON.stringify(workers())) setWorkers(next)
   }
@@ -66,7 +65,7 @@ export function StorageView(props: { session: Session; active: () => boolean }) 
 
   const update = (scope: string) =>
     act(async () => {
-      const registration = await container!.getRegistration(scope)
+      const registration = await navigator.serviceWorker.getRegistration(scope)
       await registration?.update()
       return registration?.installing || registration?.waiting ? '' : 'No new version.'
     })
@@ -114,10 +113,7 @@ export function StorageView(props: { session: Session; active: () => boolean }) 
             each={workers()}
             fallback={
               <EmptyState
-                title={container ? 'No service workers' : 'Service workers are unavailable'}
-                description={
-                  container ? undefined : 'They need a secure context (https or localhost).'
-                }
+                title={isSecureContext ? 'No service workers' : 'No service workers without https'}
               />
             }
           >
