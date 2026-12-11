@@ -82,7 +82,7 @@ const isStyle = (node: Node | null) =>
 const mayHoldStyles = (node: Node) => isStyle(node) || !!(node as Element).firstElementChild
 
 function rewriteType(query: string, wanted: string): string {
-  return query.replace(/[^,(]*(?:\([^)]*\)[^,(]*)*/g, (part) => {
+  return query.replace(/[^,(]*(?:\([^)]*\)?[^,(]*)*/g, (part) => {
     const match = TYPE.exec(part)
     if (!match) return part
     const negated = match[1]?.toLowerCase() === 'not'
