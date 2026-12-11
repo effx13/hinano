@@ -1,6 +1,7 @@
 {
   "name": "@hinano/core",
   "version": "1.1.0",
+  "private": true,
   "description": "Plugin host for hinano: registry, services and the mobile-first devtools shell",
   "keywords": [
     "debug",
@@ -29,10 +30,6 @@
       "default": "./dist/index.js"
     },
     "./package.json": "./package.json"
-  },
-  "publishConfig": {
-    "access": "public",
-    "provenance": true
   },
   "scripts": {
     "build:js": "vite build",

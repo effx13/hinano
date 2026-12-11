@@ -50,13 +50,14 @@ node examples/basic/e2e/a11y.mjs
 
 ## 플러그인 추가하기
 
-프레임워크, 상태 관리 라이브러리, 프로토콜처럼 다른 사람에게도 쓸모 있는 플러그인을 만들었다면 `plugins/` 아래에 추가하는 PR을 보내 주세요. 저장소에 들어온 플러그인은 나머지 패키지와 함께 릴리스되고 CI에서 테스트되며, 플러그인 API가 바뀌면 함께 수정됩니다.
+프레임워크, 상태 관리 라이브러리, 프로토콜처럼 다른 사람에게도 쓸모 있는 플러그인을 만들었다면 `plugins/` 아래에 추가하는 PR을 보내 주세요. 저장소에 들어온 플러그인은 `@hinano/devtools`에 포함되어 릴리스되고 CI에서 테스트되며, 플러그인 API가 바뀌면 함께 수정됩니다.
 
 `plugins/`에 넣을 플러그인은 다음 요건을 갖춰야 합니다.
 
-- `plugins/<id>` 디렉터리의 `@hinano/plugin-<id>` 패키지(`plugins/redux` 같은 기존 추가 플러그인 참고)
+- `plugins/<id>` 디렉터리의 `@hinano/plugin-<id>` 패키지. `@hinano/devtools`에 포함되어 배포되므로 `"private": true`로 설정합니다(`plugins/redux` 같은 기존 추가 플러그인 참고)
 - `package.json`의 `"hinano": { "plugin": { id, name, description, bundle, hook? } }` 매니페스트와, `registerPlugin`을 호출하는 `src/register.ts`
 - `@hinano/devtools`의 `devDependencies` 등록(빌드 시 `dist/plugins/<id>.js` 지연 번들로 포함되고 Settings › Integrations에 표시됨)
+- `@hinano/devtools`의 `exports`에 `"./<id>"` 항목 추가(npm에서 `@hinano/devtools/<id>`로 import)
 - 공유 런타임의 모듈을 중복해서 담지 않은 작은 번들
 - 단위 테스트와 `README.md`
 - `docs/guide/plugins.md`, `docs/ko/guide/plugins.md`, `docs/ja/guide/plugins.md` 표의 항목
@@ -84,7 +85,7 @@ AI 도구로 작성한 변경도 환영합니다. 다만 작성자는 PR을 보�
 pnpm changeset
 ```
 
-패키지와 버전 종류를 고르고, 변경 로그에 들어갈 요약을 사용자 관점에서 한 줄로 작성하세요. 비공개 패키지(`@hinano/vite-config`, `@hinano/plugin-hello`, 예제, 문서)에는 필요하지 않습니다.
+패키지와 버전 종류를 고르고, 변경 로그에 들어갈 요약을 사용자 관점에서 한 줄로 작성하세요. npm에는 `devtools`, `plugin-kit`, `bundler-plugin`, `react`, `vue`, `svelte`, `solid`, `preact` 8개만 배포하고, 나머지 비공개 패키지는 그 안에 포함됩니다. 배포하는 패키지만 고르세요. 패널이나 내부 패키지를 바꿨다면 `@hinano/devtools`를, `agent`나 `protocol`을 바꿨다면 `@hinano/plugin-kit`을 고릅니다. `@hinano/vite-config`, `@hinano/plugin-hello`, 예제, 문서에는 필요하지 않습니다.
 
 ## PR
 

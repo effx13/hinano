@@ -15,7 +15,7 @@ import css from './styles.css?inline'
  * @remarks
  * The stand-in is the `redux` early hook, so hinano has to run before the store is created:
  * the script tag first in `<head>`, the bundler plugin, or `installHooks()` from
- * `@hinano/hooks` at the top of the entry. When the real extension is installed, the hook
+ * `@hinano/devtools/hooks` at the top of the entry. When the real extension is installed, the hook
  * steps aside and the extension gets the stores instead.
  *
  * Time travel replaces the store's state without recording a new action. `connect()`
@@ -23,7 +23,7 @@ import css from './styles.css?inline'
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { reduxPlugin } from '@hinano/plugin-redux'
+ * import { reduxPlugin } from '@hinano/devtools/redux'
  *
  * init({ plugins: [reduxPlugin] })
  *

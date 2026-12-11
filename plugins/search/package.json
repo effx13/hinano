@@ -1,6 +1,7 @@
 {
   "name": "@hinano/plugin-search",
   "version": "1.1.0",
+  "private": true,
   "description": "Search panel for hinano",
   "keywords": [
     "debug",
@@ -32,10 +33,6 @@
     },
     "./bundle": "./dist/search.js",
     "./package.json": "./package.json"
-  },
-  "publishConfig": {
-    "access": "public",
-    "provenance": true
   },
   "scripts": {
     "build:js": "vite build && vite build --mode bundle",

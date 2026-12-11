@@ -84,7 +84,7 @@ function isQueryClient(value: unknown): value is QueryClient {
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { tanstackQueryPlugin } from '@hinano/plugin-tanstack-query'
+ * import { tanstackQueryPlugin } from '@hinano/devtools/tanstack-query'
  * import { QueryClient, onlineManager } from '@tanstack/react-query'
  *
  * export const queryClient = new QueryClient()

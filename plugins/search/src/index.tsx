@@ -34,7 +34,7 @@ const objects = createObjectAccess()
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { searchPlugin } from '@hinano/plugin-search'
+ * import { searchPlugin } from '@hinano/devtools/search'
  *
  * init({ plugins: [searchPlugin] })
  *

@@ -32,7 +32,7 @@ let sensors: Sensors | undefined
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { sensorsPlugin } from '@hinano/plugin-sensors'
+ * import { sensorsPlugin } from '@hinano/devtools/sensors'
  *
  * init({ plugins: [sensorsPlugin] })
  */

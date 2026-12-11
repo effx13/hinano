@@ -50,7 +50,7 @@ export function defaultPlugins(): HinanoPlugin[] {
  * @returns Domain factories, `Runtime` first.
  *
  * @example
- * import { createAgent } from '@hinano/agent'
+ * import { createAgent } from '@hinano/plugin-kit/agent'
  * import { agentDomains, defaultPlugins, init } from '@hinano/devtools'
  *
  * const plugins = defaultPlugins()

@@ -1,6 +1,6 @@
 import { appendFileSync, existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import type { PluginOption, UserConfig } from 'vite'
+import type { Plugin, PluginOption, UserConfig } from 'vite'
 
 export const browserTarget = ['es2019', 'safari13', 'chrome80', 'firefox78']
 
@@ -11,6 +11,7 @@ export interface PackageJson {
   dependencies?: Record<string, string>
   devDependencies?: Record<string, string>
   peerDependencies?: Record<string, string>
+  exports?: Record<string, string | { types: string; default: string }>
   hinano?: {
     plugin?: { id: string; name: string; bundle: string; description?: string; hook?: string }
   }
@@ -23,6 +24,65 @@ export function readPackage(dir = process.cwd()): PackageJson {
 function externals(pkg: PackageJson) {
   const names = Object.keys({ ...pkg.dependencies, ...pkg.peerDependencies })
   return (id: string) => names.some((name) => id === name || id.startsWith(`${name}/`))
+}
+
+/** Private packages that are published as part of `@hinano/plugin-kit`, and the names they go by there. */
+export const publicNames: Record<string, string> = {
+  '@hinano/agent': '@hinano/plugin-kit/agent',
+  '@hinano/protocol': '@hinano/plugin-kit/protocol',
+}
+
+/**
+ * Finds the workspace packages a published package contains: every subpath export whose name is
+ * a private package in its devDependencies. `./swr` of `@hinano/devtools` is `@hinano/plugin-swr`,
+ * `./hooks` is `@hinano/hooks` and `./hooks/auto` is `@hinano/hooks/auto`.
+ *
+ * @param dir - Directory of the published package.
+ * @returns For each output path in `dist`, without extension, the package it is built from, the
+ * package's directory, and its JavaScript and type entries.
+ */
+export function bundledEntries(dir = process.cwd()) {
+  const { exports = {}, devDependencies = {} } = readPackage(dir)
+  return Object.entries(exports).flatMap(([subpath, target]) => {
+    if (subpath === '.' || typeof target === 'string') return []
+    const path = subpath.slice(2)
+    const [id = '', ...rest] = path.split('/')
+    const name = [`@hinano/plugin-${id}`, `@hinano/${id}`].find((item) => item in devDependencies)
+    if (!name) throw new Error(`${subpath} is in exports but no devDependency provides it`)
+    const source = realpathSync(resolve(dir, 'node_modules', name))
+    const entry = readPackage(source).exports?.[['.', ...rest].join('/')]
+    if (!entry || typeof entry === 'string') throw new Error(`${name} does not export ${subpath}`)
+    return [
+      {
+        path,
+        name,
+        dir: source,
+        js: resolve(source, entry.default),
+        types: resolve(source, entry.types),
+      },
+    ]
+  })
+}
+
+/** Makes a published package import `@hinano/plugin-kit/agent` where the sources name `@hinano/agent`. */
+export function usePublicNames(): Plugin {
+  return {
+    name: 'hinano:public-names',
+    enforce: 'pre',
+    resolveId: (id) => (id in publicNames ? { id: publicNames[id]!, external: true } : undefined),
+  }
+}
+
+// The reverse for self-contained bundles, so that they hold one copy of each module.
+function usePrivateNames(): Plugin {
+  return {
+    name: 'hinano:private-names',
+    enforce: 'pre',
+    resolveId(id, importer) {
+      const name = Object.keys(publicNames).find((key) => publicNames[key] === id)
+      return name && this.resolve(name, importer)
+    },
+  }
 }
 
 interface CommonOptions {
@@ -249,6 +309,7 @@ export function bundle(
   return {
     plugins: [
       ...(options.plugins ?? []),
+      usePrivateNames(),
       ownExportsOnly(),
       ...(options.shared === true ? [sharedImportCheck()] : []),
     ],

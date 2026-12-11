@@ -109,7 +109,7 @@ function loadUi(): Promise<UiModule> {
  * used for everything hinano injects.
  *
  * `hinano-ui.js` and the plugins always load from the exact version of this build, even when
- * the script tag names a range such as `@hinano/devtools@1`, because their integrity hashes
+ * the script tag names a range such as `@hinano/devtools@2`, because their integrity hashes
  * are fixed at build time. Scripts are loaded through a Trusted Types policy named `hinano`;
  * pages that restrict policy names need `trusted-types hinano` in their CSP.
  *
@@ -120,7 +120,7 @@ function loadUi(): Promise<UiModule> {
  * different version than `hinano.js`; a later call tries again.
  *
  * @example
- * <script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js" data-auto="false"></script>
+ * <script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@2/dist/hinano.js" data-auto="false"></script>
  * <script>
  *   if (location.search.includes('debug')) Hinano.init({ defaultOpen: true })
  * </script>

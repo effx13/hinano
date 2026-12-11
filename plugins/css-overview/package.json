@@ -1,6 +1,7 @@
 {
   "name": "@hinano/plugin-css-overview",
   "version": "1.1.0",
+  "private": true,
   "description": "CSS overview panel for hinano",
   "keywords": [
     "debug",
@@ -32,10 +33,6 @@
     },
     "./bundle": "./dist/css-overview.js",
     "./package.json": "./package.json"
-  },
-  "publishConfig": {
-    "access": "public",
-    "provenance": true
   },
   "scripts": {
     "build:js": "vite build && vite build --mode bundle",

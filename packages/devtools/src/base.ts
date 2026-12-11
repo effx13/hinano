@@ -8,7 +8,7 @@ const BARE = /^([a-z]+:\/\/[^/]+(?:\/npm)?\/@hinano\/devtools)(?:\/(.*))?$/i
  *
  * The lazy files are verified against integrity hashes fixed at build time, so they must
  * come from exactly this build. A CDN URL with a version range, such as
- * `https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js`, can resolve to a newer
+ * `https://cdn.jsdelivr.net/npm/@hinano/devtools@2/dist/hinano.js`, can resolve to a newer
  * release between two requests, so the range is replaced with the exact version. A package
  * URL without a path, such as `https://unpkg.com/@hinano/devtools`, resolves to `dist/`.
  *

@@ -143,8 +143,8 @@ function errorMessage(error: unknown): string {
  *
  * @example
  * ```ts
- * import { createAgent, defaultDomains } from '@hinano/agent'
- * import { createMemoryTransportPair, createSession } from '@hinano/protocol'
+ * import { createAgent, defaultDomains } from '@hinano/plugin-kit/agent'
+ * import { createMemoryTransportPair, createSession } from '@hinano/plugin-kit/protocol'
  *
  * const agent = createAgent({ domains: [...defaultDomains, todoDomain] })
  * const [clientEnd, agentEnd] = createMemoryTransportPair()

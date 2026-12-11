@@ -37,7 +37,7 @@ let rendering: Rendering | undefined
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { renderingPlugin } from '@hinano/plugin-rendering'
+ * import { renderingPlugin } from '@hinano/devtools/rendering'
  *
  * init({ plugins: [renderingPlugin] })
  */

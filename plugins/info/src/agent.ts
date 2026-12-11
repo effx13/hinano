@@ -171,7 +171,7 @@ export function collectPageInfo(win: Window): PageInfo {
  * {@link infoPlugin} already includes it as its `agent`. Use it directly only when assembling a
  * custom agent with `createAgent`. It only adds these two handlers and emits no events, so it
  * can sit next to other domains that handle `Page` methods, such as `sourcesDomain` from
- * `@hinano/plugin-sources`.
+ * `@hinano/devtools/sources`.
  */
 export const infoDomain = defineDomain(({ target }) => ({
   names: [],

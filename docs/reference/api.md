@@ -34,10 +34,10 @@ Creates fresh instances of the default panels: Console, Elements, Network, Resou
 
 ### `agentDomains(plugins)`
 
-Collects the page-side protocol domains of the given plugins plus the `Runtime` domain. Pass the result to `createAgent` from `@hinano/agent` to start capturing before the UI exists:
+Collects the page-side protocol domains of the given plugins plus the `Runtime` domain. Pass the result to `createAgent` from `@hinano/plugin-kit/agent` to start capturing before the UI exists:
 
 ```ts
-import { createAgent } from '@hinano/agent'
+import { createAgent } from '@hinano/plugin-kit/agent'
 import { agentDomains, defaultPlugins, init } from '@hinano/devtools'
 
 const plugins = defaultPlugins()
@@ -121,4 +121,5 @@ The script-tag build exposes `Hinano.init`, `Hinano.get`, `Hinano.destroy`, `Hin
 
 - `@hinano/bundler-plugin`: see [Bundler plugin](../guide/bundlers#options) for its options.
 - `@hinano/react`, `@hinano/vue`, `@hinano/svelte`, `@hinano/solid`, `@hinano/preact`: see [Framework components](../guide/frameworks).
-- `@hinano/plugin-kit`: see [Writing a plugin](./writing-plugins).
+- `@hinano/plugin-kit`: see [Writing a plugin](./writing-plugins). `@hinano/plugin-kit/agent` and `@hinano/plugin-kit/protocol` are the page agent and the protocol behind it.
+- `@hinano/devtools/hooks`: `installHooks`, to install chosen early hooks. Importing `@hinano/devtools/hooks/auto` installs all of them.

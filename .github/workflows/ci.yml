@@ -96,6 +96,8 @@ jobs:
       - run: pnpm build
       - name: publint and Are the Types Wrong
         run: pnpm check:packages
+      - name: Install the packed packages in an empty project
+        run: pnpm check:install
 
   changeset:
     name: changeset

@@ -20,7 +20,7 @@ import { vueAdapter } from './adapter'
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { vuePlugin } from '@hinano/plugin-vue'
+ * import { vuePlugin } from '@hinano/devtools/vue'
  *
  * init({ plugins: [vuePlugin] })
  *

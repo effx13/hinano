@@ -10,7 +10,7 @@ export interface HinanoDevtoolsProps {
   defaultOpen?: boolean
   /** Default theme, used until the user picks one in Settings. The user's choice wins. */
   theme?: InitOptions['theme']
-  /** Extra plugins to add, for example your own or `@hinano/plugin-*` integrations. */
+  /** Extra plugins to add, for example your own or `@hinano/devtools/*` integrations. */
   plugins?: InitOptions['plugins']
   /** CSP nonce for the scripts and styles hinano adds. */
   nonce?: string

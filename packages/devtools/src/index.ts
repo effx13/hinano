@@ -53,7 +53,7 @@ export interface InitOptions extends HinanoOptions {
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { tanstackQueryPlugin } from '@hinano/plugin-tanstack-query'
+ * import { tanstackQueryPlugin } from '@hinano/devtools/tanstack-query'
  *
  * const hinano = init({
  *   plugins: [tanstackQueryPlugin({ client: queryClient })],

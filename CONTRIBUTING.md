@@ -50,13 +50,14 @@ The header comment of each file lists the servers it needs and its flags.
 
 ## Adding a plugin
 
-If you build a plugin that other people would find useful (a framework, a state library, a protocol), send a pull request that adds it under `plugins/`. It is then released with the other packages, tested in CI, and updated together with the plugin API when it changes.
+If you build a plugin that other people would find useful (a framework, a state library, a protocol), send a pull request that adds it under `plugins/`. It is then released as part of `@hinano/devtools`, tested in CI, and updated together with the plugin API when it changes.
 
 A plugin in `plugins/` needs:
 
-- A package in `plugins/<id>` named `@hinano/plugin-<id>`. Use an existing optional plugin such as `plugins/redux` as a reference.
+- A package in `plugins/<id>` named `@hinano/plugin-<id>`, with `"private": true`: it ships inside `@hinano/devtools`. Use an existing optional plugin such as `plugins/redux` as a reference.
 - A `"hinano": { "plugin": { id, name, description, bundle, hook? } }` manifest in its `package.json`, and a `src/register.ts` that calls `registerPlugin`.
 - An entry in the `devDependencies` of `@hinano/devtools`, so the build ships it as a lazy bundle at `dist/plugins/<id>.js` and lists it under Settings › Integrations.
+- A `"./<id>"` entry in the `exports` of `@hinano/devtools`, so that npm users can import it from `@hinano/devtools/<id>`.
 - A small bundle that doesn't duplicate modules from the shared runtime.
 - Unit tests and a `README.md`.
 - A row in the tables in `docs/guide/plugins.md`, `docs/ko/guide/plugins.md` and `docs/ja/guide/plugins.md`.
@@ -78,13 +79,13 @@ Don't open pull requests with generated code you haven't reviewed, generated wal
 
 ## Changesets
 
-Every pull request that changes a published package needs a changeset:
+npm gets 8 packages: `devtools`, `plugin-kit`, `bundler-plugin`, `react`, `vue`, `svelte`, `solid` and `preact`. The others are private and ship inside them. Every pull request that changes either kind needs a changeset:
 
 ```sh
 pnpm changeset
 ```
 
-Pick the packages and the bump type, and write a one-line, user-facing summary for the changelog. Private packages (`@hinano/vite-config`, `@hinano/plugin-hello`, the examples and the docs) don't need one.
+Pick the packages and the bump type, and write a one-line, user-facing summary for the changelog. Pick only published packages: `@hinano/devtools` for a panel or an internal package, `@hinano/plugin-kit` for `agent` and `protocol`. `@hinano/vite-config`, `@hinano/plugin-hello`, the examples and the docs don't need one.
 
 ## Pull requests
 

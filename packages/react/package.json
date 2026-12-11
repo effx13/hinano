@@ -51,9 +51,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@hinano/devtools": "workspace:*",
-    "@hinano/hooks": "workspace:*",
-    "@hinano/plugin-react": "workspace:*"
+    "@hinano/devtools": "workspace:*"
   },
   "devDependencies": {
     "@hinano/vite-config": "workspace:*",

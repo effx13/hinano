@@ -131,8 +131,8 @@ interface Pending {
  *
  * @example
  * ```ts
- * import { createAgent } from '@hinano/agent'
- * import { createMemoryTransportPair, createSession } from '@hinano/protocol'
+ * import { createAgent } from '@hinano/plugin-kit/agent'
+ * import { createMemoryTransportPair, createSession } from '@hinano/plugin-kit/protocol'
  *
  * const [clientEnd, agentEnd] = createMemoryTransportPair()
  * createAgent().connect(agentEnd)

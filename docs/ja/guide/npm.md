@@ -57,12 +57,12 @@ if (new URLSearchParams(location.search).has('debug')) {
 
 ## プラグインを追加する {#adding-plugins}
 
-フレームワークやライブラリ向けのインテグレーションは別パッケージです。必要なものをインポートして `init` に渡してください。
+フレームワークやライブラリ向けのインテグレーションは、`@hinano/devtools` のサブパスとして提供されます。必要なものをインポートして `init` に渡してください。それ以外はバンドルに含まれません。
 
 ```ts
 import { init } from '@hinano/devtools'
-import { reactPlugin } from '@hinano/plugin-react'
-import { tanstackQueryPlugin } from '@hinano/plugin-tanstack-query'
+import { reactPlugin } from '@hinano/devtools/react'
+import { tanstackQueryPlugin } from '@hinano/devtools/tanstack-query'
 import { queryClient } from './query'
 
 init({
@@ -70,7 +70,7 @@ init({
 })
 ```
 
-script タグ用のビルドとは異なり、npm ビルドでは同梱インテグレーションが Settings に一覧表示されません。インポートしない限り、そのコードはアプリに含まれないためです。すべてのパッケージ名は[オプションプラグイン](./plugins)を参照してください。
+script タグ用のビルドとは異なり、npm ビルドでは同梱インテグレーションが Settings に一覧表示されません。インポートしない限り、そのコードはアプリに含まれないためです。すべてのインポートパスは[オプションプラグイン](./plugins)を参照してください。
 
 ## 早期フック {#early-hooks}
 

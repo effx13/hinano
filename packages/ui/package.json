@@ -1,6 +1,7 @@
 {
   "name": "@hinano/ui",
   "version": "1.1.0",
+  "private": true,
   "description": "Solid components and theme shared by hinano panels",
   "keywords": [
     "debug",
@@ -27,10 +28,6 @@
       "default": "./dist/*.js"
     },
     "./package.json": "./package.json"
-  },
-  "publishConfig": {
-    "access": "public",
-    "provenance": true
   },
   "scripts": {
     "build:js": "vite build",

@@ -67,7 +67,7 @@ function isRouter(value: unknown): value is AnyRouter {
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { tanstackRouterPlugin } from '@hinano/plugin-tanstack-router'
+ * import { tanstackRouterPlugin } from '@hinano/devtools/tanstack-router'
  * import { createRouter } from '@tanstack/react-router'
  * import { routeTree } from './routeTree.gen'
  *

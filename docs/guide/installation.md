@@ -15,7 +15,7 @@ hinano can be loaded in several ways. Pick the one that matches who needs it and
 Paste this as the first thing in `<head>`:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@2/dist/hinano.js"></script>
 ```
 
 Reload the page on your phone. A round button appears in the corner; tap it to open the devtools.

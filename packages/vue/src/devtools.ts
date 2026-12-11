@@ -43,7 +43,7 @@ export const HinanoDevtools = /*#__PURE__*/ defineComponent({
     defaultOpen: { type: Boolean, default: undefined },
     /** Default theme, used until the user picks one in Settings. The user's choice wins. */
     theme: { type: String as PropType<HinanoVueOptions['theme']>, default: undefined },
-    /** Extra plugins to add, for example your own or `@hinano/plugin-*` integrations. */
+    /** Extra plugins to add, for example your own or `@hinano/devtools/*` integrations. */
     plugins: { type: Array as PropType<HinanoVueOptions['plugins']>, default: undefined },
     /** CSP nonce for the scripts and styles hinano adds. */
     nonce: { type: String, default: undefined },

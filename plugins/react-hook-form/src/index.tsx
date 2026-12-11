@@ -71,7 +71,7 @@ function namedForms(form: ReactHookFormPluginOptions['form']): Array<[string, Fo
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { reactHookFormPlugin } from '@hinano/plugin-react-hook-form'
+ * import { reactHookFormPlugin } from '@hinano/devtools/react-hook-form'
  *
  * init({ plugins: [reactHookFormPlugin()] })
  *

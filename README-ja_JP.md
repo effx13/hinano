@@ -17,13 +17,13 @@ Hinano は、[eruda](https://github.com/liriliri/eruda) にインスパイアさ
 **script タグ。** `<head>` の先頭に置いてください。
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@2/dist/hinano.js"></script>
 ```
 
 **ブックマークレット。** これをブックマークのアドレスとして保存し、デバッグしたいページでそのブックマークをタップしてください。自分が管理していないページでも使えます。iOS Safari ではアドレスバーに貼り付けても実行されず、GitHub のように CSP が厳しいサイトではブロックされます ([設定方法](https://effx13.github.io/hinano/ja/guide/bookmarklet))。
 
 ```text
-javascript:(function(){if(window.Hinano){Hinano.init().then(function(h){h.show()});return}var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js';s.setAttribute('data-open','true');document.documentElement.appendChild(s)})()
+javascript:(function(){if(window.Hinano){Hinano.init().then(function(h){h.show()});return}var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@hinano/devtools@2/dist/hinano.js';s.setAttribute('data-open','true');document.documentElement.appendChild(s)})()
 ```
 
 **npm。** エントリーファイルから、開発時にだけ起動してください。

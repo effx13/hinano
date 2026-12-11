@@ -13,7 +13,7 @@ import { angularAdapter } from './adapter'
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { angularPlugin } from '@hinano/plugin-angular'
+ * import { angularPlugin } from '@hinano/devtools/angular'
  *
  * init({ plugins: [angularPlugin] })
  */

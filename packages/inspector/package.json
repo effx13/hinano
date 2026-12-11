@@ -1,6 +1,7 @@
 {
   "name": "@hinano/inspector",
   "version": "1.1.0",
+  "private": true,
   "description": "Component tree and inspector panel shared by hinano's framework plugins",
   "keywords": [
     "debug",
@@ -29,10 +30,6 @@
       "default": "./dist/index.js"
     },
     "./package.json": "./package.json"
-  },
-  "publishConfig": {
-    "access": "public",
-    "provenance": true
   },
   "scripts": {
     "build:js": "vite build",

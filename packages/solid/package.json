@@ -45,8 +45,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@hinano/devtools": "workspace:*",
-    "@hinano/hooks": "workspace:*"
+    "@hinano/devtools": "workspace:*"
   },
   "devDependencies": {
     "@hinano/vite-config": "workspace:*",

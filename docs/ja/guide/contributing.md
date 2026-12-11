@@ -46,7 +46,7 @@ node examples/basic/e2e/a11y.mjs
 
 ```text
 hinano/
-├─ packages/   @hinano/<name> として公開されるライブラリ
+├─ packages/   ライブラリ、@hinano/<name>
 ├─ plugins/    パネルごとに 1 パッケージ、@hinano/plugin-<id>
 ├─ examples/   手動テストと E2E スイート用のデモアプリ
 ├─ docs/       このサイト (ルートが英語、docs/ko/ が韓国語、docs/ja/ が日本語)
@@ -83,11 +83,11 @@ hinano/
 
 ## プラグインを追加する {#in-tree-plugins}
 
-作ったプラグインが他の人にも役立ちそうなもの (フレームワーク、状態管理ライブラリ、プロトコルなど) であれば、`plugins/` に追加するプルリクエストを送ってください。そうすると、他のパッケージと一緒にリリースされ、CI でテストされ、プラグイン API が変わったときには一緒に更新されます。社内専用のものなど公開できないプラグインは、リポジトリの外に置いたままで構いません。どちらの場合の API も[プラグインを作る](../reference/writing-plugins)で説明しています。
+作ったプラグインが他の人にも役立ちそうなもの (フレームワーク、状態管理ライブラリ、プロトコルなど) であれば、`plugins/` に追加するプルリクエストを送ってください。そうすると、`@hinano/devtools` の一部としてリリースされ、CI でテストされ、プラグイン API が変わったときには一緒に更新されます。社内専用のものなど公開できないプラグインは、リポジトリの外に置いたままで構いません。どちらの場合の API も[プラグインを作る](../reference/writing-plugins)で説明しています。
 
 `plugins/` に置くプラグインには、次のものが必要です。
 
-- `plugins/<id>` に置かれた `@hinano/plugin-<id>` という名前のパッケージ。`plugins/redux` を参考にしてください。
+- `plugins/<id>` に置かれた `@hinano/plugin-<id>` という名前のパッケージ。`@hinano/devtools` に含めて公開するため、`"private": true` にします。`plugins/redux` を参考にしてください。
 - `package.json` の `hinano.plugin` マニフェスト。`bundle` は、`registerPlugin` を呼び出すスタンドアロンのスクリプト (`src/register.ts` からビルドされます) のパスです。`hook` は省略可能です。指定した早期フックがフレームワークを検出すると、Settings でそのプラグインが先頭に表示されます。
 
   ```json
@@ -105,6 +105,7 @@ hinano/
   ```
 
 - `@hinano/devtools` の `devDependencies` へのエントリー。ビルドがバンドルを `dist/plugins/<id>.js` にコピーし、SRI ハッシュを計算して、**Settings › Integrations** に一覧表示します。
+- `@hinano/devtools` の `exports` への `"./<id>"` の追加。npm から `@hinano/devtools/<id>` としてインポートできるようになります。
 - `packages/devtools/vite.config.ts` の `PLUGIN_GROUPS` への id の追加。一覧でのグループと順序はここで決まります。
 - 小さなバンドル。`hinano.js` にすでに含まれているモジュール (`@hinano/agent`、`@hinano/protocol`、`@hinano/hooks`) をコピーして含めないでください。共有ランタイムから読み取るようにします。バンドルのビルド設定の `shared: true` がこれを行います。
 - ユニットテスト (`vitest`) と `README.md`。
@@ -131,7 +132,7 @@ AI ツールを使って書いた変更も歓迎します。ただし、作者�
 pnpm changeset
 ```
 
-パッケージとバージョンの上げ方 (bump type) を選び、変更履歴に載せるユーザー向けの要約を 1 行で書いてください。非公開パッケージ (`@hinano/vite-config`、`@hinano/plugin-hello`、サンプル、ドキュメント) には不要です。
+パッケージとバージョンの上げ方 (bump type) を選び、変更履歴に載せるユーザー向けの要約を 1 行で書いてください。npm に公開するのは `devtools`、`plugin-kit`、`bundler-plugin`、`react`、`vue`、`svelte`、`solid`、`preact` の 8 つだけで、それ以外の非公開パッケージはこれらに含まれます。選ぶのは公開パッケージだけです。パネルや内部パッケージの変更なら `@hinano/devtools`、`agent` や `protocol` の変更なら `@hinano/plugin-kit` を選びます。`@hinano/vite-config`、`@hinano/plugin-hello`、サンプル、ドキュメントには不要です。
 
 ## プルリクエスト {#pull-requests}
 

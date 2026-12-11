@@ -35,7 +35,7 @@ let tracker: AudioTracker | undefined
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { webaudioPlugin } from '@hinano/plugin-webaudio'
+ * import { webaudioPlugin } from '@hinano/devtools/webaudio'
  *
  * init({ plugins: [webaudioPlugin] })
  *

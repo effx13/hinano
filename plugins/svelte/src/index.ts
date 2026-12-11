@@ -18,7 +18,7 @@ import { svelteAdapter } from './adapter'
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { sveltePlugin } from '@hinano/plugin-svelte'
+ * import { sveltePlugin } from '@hinano/devtools/svelte'
  *
  * init({ plugins: [sveltePlugin] })
  */

@@ -32,7 +32,7 @@ const scanPage = async () => runAudit(await loadAxe(), document)
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { accessibilityPlugin } from '@hinano/plugin-accessibility'
+ * import { accessibilityPlugin } from '@hinano/devtools/accessibility'
  *
  * init({ plugins: [accessibilityPlugin] })
  *

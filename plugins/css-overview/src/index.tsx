@@ -34,7 +34,7 @@ const objects = /* @__PURE__ */ createObjectAccess()
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { cssOverviewPlugin } from '@hinano/plugin-css-overview'
+ * import { cssOverviewPlugin } from '@hinano/devtools/css-overview'
  *
  * init({ plugins: [cssOverviewPlugin] })
  *

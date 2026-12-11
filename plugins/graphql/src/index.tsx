@@ -21,7 +21,7 @@ import css from './styles.css?inline'
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { graphqlPlugin } from '@hinano/plugin-graphql'
+ * import { graphqlPlugin } from '@hinano/devtools/graphql'
  *
  * init({ plugins: [graphqlPlugin] })
  */

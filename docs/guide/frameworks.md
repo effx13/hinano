@@ -15,7 +15,7 @@ Every component takes the same props: all the [`init` options](../reference/api#
 | ---------------------------- | ------------------------------------------------------------------------------------------------ |
 | `defaultOpen`                | Opens the window right away instead of showing only the launcher button.                         |
 | `theme`                      | Default theme: `'light'`, `'dark'` or `'system'`. A theme picked in Settings wins.               |
-| `plugins`                    | Extra plugins, such as `@hinano/plugin-*` integrations or your own.                              |
+| `plugins`                    | Extra plugins, such as `@hinano/devtools/<id>` integrations or your own.                         |
 | `nonce`                      | CSP nonce for the scripts and styles hinano adds.                                                |
 | `container`                  | Element the devtools host is appended to. Defaults to `<html>`.                                  |
 | `hooks`                      | Set to `false` to skip installing the early framework hooks.                                     |
@@ -135,7 +135,7 @@ render(
 
 ## Framework panels
 
-Apart from React, the components don't add a framework panel on their own. Pass it through `plugins`, for example `plugins={[vuePlugin]}` with `vuePlugin` from `@hinano/plugin-vue`. Framework panels see the most when hinano's hooks are installed before the framework loads, so if a tree looks empty, add the [bundler plugin](./bundlers) or the [script tag](./script-tag), which run first. See [Optional plugins](./plugins).
+Apart from React, the components don't add a framework panel on their own. Pass it through `plugins`, for example `plugins={[vuePlugin]}` with `vuePlugin` from `@hinano/devtools/vue`. Framework panels see the most when hinano's hooks are installed before the framework loads, so if a tree looks empty, add the [bundler plugin](./bundlers) or the [script tag](./script-tag), which run first. See [Optional plugins](./plugins).
 
 ## Strict Mode and hot reload
 

@@ -1,4 +1,4 @@
-import { disguise } from '@hinano/agent'
+import { disguise } from '@hinano/plugin-kit/agent'
 
 type AnyRecord = Record<PropertyKey, unknown>
 

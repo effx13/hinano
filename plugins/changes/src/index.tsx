@@ -32,7 +32,7 @@ let journal: Journal | undefined
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { changesPlugin } from '@hinano/plugin-changes'
+ * import { changesPlugin } from '@hinano/devtools/changes'
  *
  * init({ plugins: [changesPlugin] })
  *
