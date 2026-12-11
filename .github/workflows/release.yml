@@ -59,4 +59,4 @@ jobs:
       contents: read
       pages: write # deploy to GitHub Pages
       id-token: write # prove the deployment comes from this workflow
-    uses: ./.github/workflows/docs.yml
+    uses: $/.github/workflows/docs.yml
