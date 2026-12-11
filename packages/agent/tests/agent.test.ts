@@ -64,6 +64,74 @@ describe('agent', () => {
     expect(props.map((p) => p.name)).toEqual(['[[Entries]]', '[[Prototype]]'])
   })
 
+  it.each(['document.body', 'new Map()', 'new ArrayBuffer(8)', '/x/g', 'new Error("x")'])(
+    'lists the prototypes of %s',
+    async (expression) => {
+      const session = setup()
+      const { result } = await session.send('Runtime.evaluate', { expression })
+      let { objectId } = result
+      let depth = 0
+      while (objectId) {
+        const { result: properties } = await session.send('Runtime.getProperties', { objectId })
+        objectId = properties.find(({ name }) => name === '[[Prototype]]')?.value?.objectId
+        depth++
+      }
+      expect(depth).toBeGreaterThan(2)
+    },
+  )
+
+  it('previews the entries of maps and sets', async () => {
+    const session = setup()
+    const preview = async (expression: string) =>
+      (await session.send('Runtime.evaluate', { expression, generatePreview: true })).result.preview
+    expect(await preview('new Map([["k", 1], [2, {}]])')).toMatchObject({
+      overflow: false,
+      properties: [
+        { name: 'k', type: 'number', value: '1' },
+        { name: '2', type: 'object', value: 'Object' },
+      ],
+    })
+    const set = await preview('new Set([1, 2, 3, 4, 5, 6])')
+    expect(set?.overflow).toBe(true)
+    expect(set?.properties.map((property) => property.value)).toEqual(['1', '2', '3', '4', '5'])
+  })
+
+  it('describes errors whose stack has no message, and their cause', async () => {
+    const session = setup()
+    const { result } = await session.send('Runtime.evaluate', {
+      expression: `(() => {
+        const error = new TypeError('boom')
+        error.stack = 'f@https://x.dev/app.js:1:2'
+        error.cause = new Error('why')
+        error.cause.stack = undefined
+        return error
+      })()`,
+    })
+    expect(result.description).toBe(
+      'TypeError: boom\nf@https://x.dev/app.js:1:2\nCaused by: Error: why',
+    )
+  })
+
+  it('keeps let and const from every line in repl mode', async () => {
+    const session = setup()
+    await session.send('Runtime.evaluate', {
+      expression: 'const replA = 1\nlet replB = 2',
+      replMode: true,
+    })
+    const { result } = await session.send('Runtime.evaluate', { expression: 'replA + replB' })
+    expect(result.value).toBe(3)
+  })
+
+  it('reports where console methods were called', async () => {
+    const session = setup()
+    const events: ConsoleAPICalledEvent[] = []
+    session.on('Runtime.consoleAPICalled', (event) => events.push(event))
+    await session.send('Runtime.enable', {})
+    console.log('here')
+    await Promise.resolve()
+    expect(events[events.length - 1]?.stackTrace?.callFrames[0]?.url).toContain('agent.test.ts')
+  })
+
   it('serializes special numbers', async () => {
     const session = setup()
     const { result } = await session.send('Runtime.evaluate', { expression: '-0' })

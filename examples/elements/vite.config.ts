@@ -9,6 +9,7 @@ export default defineConfig({
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
         csp: resolve(import.meta.dirname, 'csp.html'),
+        styles: resolve(import.meta.dirname, 'styles.html'),
         frame: resolve(import.meta.dirname, 'frame.html'),
       },
     },

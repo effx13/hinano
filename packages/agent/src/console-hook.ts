@@ -71,7 +71,9 @@ export function hookConsole(target: Console, onCall: ConsoleCall): () => void {
         onCall(type, [`${key}: ${now() - start}ms`], name)
       })
     } else {
-      wrap(name, (...args) => onCall(type, args, name))
+      wrap(name, (...args) => {
+        onCall(type, args, name)
+      })
     }
   }
 

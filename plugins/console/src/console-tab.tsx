@@ -1,17 +1,21 @@
 import type { RemoteObject, Session } from '@hinano/protocol'
+import { copyText } from '@hinano/plugin-kit'
 import { createEffect, createMemo, createSignal, For, on } from 'solid-js'
-import { ClearIcon } from '@hinano/ui/icons'
+import { ClearIcon, CopyIcon } from '@hinano/ui/icons'
+import { FilterInput, Toolbar, ToolbarButton, ToolbarSelect } from '@hinano/ui/toolbar'
 import { ConsoleMessage } from './message'
 import { Prompt } from './prompt'
 import { NodeLinkContext, SessionContext } from '@hinano/ui/remote-object'
-import { entryText } from './store'
-import type { ConsoleStore, Level } from './store'
+import { createFilter, entryText } from './store'
+import type { ConsoleEntry, ConsoleStore, Level } from './store'
 
-const LEVEL_FILTERS: Array<{ value: string; label: string; levels: Level[] }> = [
-  { value: 'default', label: 'Default levels', levels: ['info', 'warning', 'error'] },
-  { value: 'all', label: 'All levels', levels: ['verbose', 'info', 'warning', 'error'] },
-  { value: 'warning', label: 'Warnings', levels: ['warning', 'error'] },
-  { value: 'error', label: 'Errors', levels: ['error'] },
+const LEVELS: Level[] = ['verbose', 'info', 'warning', 'error']
+
+const LEVEL_FILTERS: Array<{ value: Level; label: string }> = [
+  { value: 'info', label: 'Default levels' },
+  { value: 'verbose', label: 'All levels' },
+  { value: 'warning', label: 'Warnings' },
+  { value: 'error', label: 'Errors' },
 ]
 
 const STICK_THRESHOLD = 24
@@ -23,19 +27,24 @@ export function ConsoleTab(props: {
 }) {
   const store = props.store
   const [filter, setFilter] = createSignal('')
-  const [levelFilter, setLevelFilter] = createSignal('default')
+  const [levelFilter, setLevelFilter] = createSignal<Level>('info')
   let list!: HTMLDivElement
   let stick = true
 
   const visible = createMemo(() => {
-    const levels = (LEVEL_FILTERS.find((item) => item.value === levelFilter()) ?? LEVEL_FILTERS[0]!)
-      .levels
-    const text = filter().toLowerCase()
-    return store.entries().filter((entry) => {
-      if (entry.kind === 'command' || entry.kind === 'result') return !text
-      if (!levels.includes(entry.level)) return false
-      return !text || entryText(entry).toLowerCase().includes(text)
-    })
+    const level = LEVELS.indexOf(levelFilter())
+    const passes = createFilter(filter())
+    const isShown = (group?: ConsoleEntry): boolean =>
+      !group || (group.open[0]() && isShown(group.parent))
+    return store
+      .entries()
+      .filter(
+        (entry) =>
+          isShown(entry.parent) &&
+          (entry.kind === 'command' ||
+            entry.kind === 'result' ||
+            (LEVELS.indexOf(entry.level) >= level && passes(entryText(entry)))),
+      )
   })
 
   createEffect(
@@ -53,34 +62,24 @@ export function ConsoleTab(props: {
     <SessionContext.Provider value={props.session}>
       <NodeLinkContext.Provider value={props.onRevealNode}>
         <div class="console">
-          <div class="toolbar">
-            <button
-              type="button"
-              class="icon-button"
-              aria-label="Clear console"
-              onClick={store.clear}
-            >
+          <Toolbar>
+            <ToolbarButton label="Clear console" onClick={store.clear}>
               <ClearIcon />
-            </button>
-            <input
-              class="filter"
-              type="search"
-              placeholder="Filter"
-              aria-label="Filter messages"
-              value={filter()}
-              onInput={(event) => setFilter(event.currentTarget.value)}
-            />
-            <select
-              class="select"
-              aria-label="Log levels"
-              value={levelFilter()}
-              onChange={(event) => setLevelFilter(event.currentTarget.value)}
+            </ToolbarButton>
+            <ToolbarButton
+              label="Copy visible messages"
+              onClick={() => void copyText(list.innerText)}
             >
-              <For each={LEVEL_FILTERS}>
-                {(item) => <option value={item.value}>{item.label}</option>}
-              </For>
-            </select>
-          </div>
+              <CopyIcon />
+            </ToolbarButton>
+            <FilterInput label="Filter messages" value={filter()} onInput={setFilter} />
+            <ToolbarSelect
+              label="Log levels"
+              value={levelFilter()}
+              options={LEVEL_FILTERS}
+              onChange={setLevelFilter}
+            />
+          </Toolbar>
           <div
             class="messages"
             ref={list}

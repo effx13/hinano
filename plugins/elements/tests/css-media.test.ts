@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { matchedRules } from '../src/page/css'
+import { createStyles } from '../src/page/css'
+
+const matchedRules = (element: Element) => createStyles().matched(element, () => 0).matchedCSSRules
 
 const KEY = '__HINANO_MEDIA__'
 const host = window as unknown as Record<string, unknown>

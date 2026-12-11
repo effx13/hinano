@@ -36,6 +36,10 @@ export interface AnimationInfo {
   endDelay: number
   /** Iteration count, `Infinity` for `infinite`. */
   iterations: number
+  /**
+   * Easing of the whole effect, or of the first keyframe for CSS animations, which is where
+   * `animation-timing-function` ends up.
+   */
   easing: string
   direction: string
   fill: string
@@ -88,6 +92,14 @@ export function timelineOf(animation: Animation): TimelineKind {
   return 'subject' in timeline ? 'view' : 'scroll'
 }
 
+const easings = new WeakMap<object, string>()
+
+function keyframeEasing(effect: KeyframeEffect | null): string | undefined {
+  if (typeof effect?.getKeyframes !== 'function') return undefined
+  if (!easings.has(effect)) easings.set(effect, effect.getKeyframes()[0]?.easing ?? 'linear')
+  return easings.get(effect)
+}
+
 const clamp = (value: number) => Math.min(1, Math.max(0, value))
 
 /**
@@ -130,7 +142,8 @@ export function describe(animation: Animation): AnimationInfo {
     delay,
     endDelay: ms(timing.endDelay) ?? 0,
     iterations,
-    easing: timing.easing ?? 'linear',
+    easing:
+      (kind === 'css-animation' ? keyframeEasing(effect) : undefined) ?? timing.easing ?? 'linear',
     direction: timing.direction ?? 'normal',
     fill: timing.fill ?? 'auto',
     playState: animation.playState,
@@ -255,4 +268,114 @@ export function merge<T>(known: readonly T[], current: readonly T[], limit = 200
   if (!added.length) return known
   const next = known.concat(added)
   return next.length > limit ? next.slice(next.length - limit) : next
+}
+
+/** One keyframe of an animation, as {@link keyframesOf} returns it. */
+export interface KeyframeInfo {
+  /** Position in the iteration, from `0` to `1`. */
+  offset: number
+  /** Easing from this keyframe to the next. */
+  easing: string
+  /** CSS property names and values. */
+  properties: Array<[name: string, value: string]>
+}
+
+const NOT_PROPERTIES = new Set(['offset', 'computedOffset', 'easing', 'composite'])
+
+function propertyName(key: string): string {
+  if (key.startsWith('--')) return key
+  if (key === 'cssOffset' || key === 'cssFloat') return key.slice(3).toLowerCase()
+  const name = key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+  return /^(?:webkit|moz|ms)-/.test(name) ? `-${name}` : name
+}
+
+/**
+ * Reads the keyframes of an animation.
+ *
+ * @param animation - Any animation.
+ * @returns Its keyframes in order, or an empty list for effects without any.
+ *
+ * @example
+ * keyframesOf(document.getAnimations()[0])[0].properties // [['opacity', '0']]
+ */
+export function keyframesOf(animation: Animation): KeyframeInfo[] {
+  const effect = animation.effect as KeyframeEffect | null
+  if (typeof effect?.getKeyframes !== 'function') return []
+  return effect.getKeyframes().map((frame) => ({
+    offset: frame.computedOffset,
+    easing: frame.easing,
+    properties: Object.keys(frame)
+      .filter((key) => !NOT_PROPERTIES.has(key) && frame[key] != null)
+      .map((key) => [propertyName(key), String(frame[key])]),
+  }))
+}
+
+/**
+ * How long a group of animations takes, for drawing them on one scale. Infinite animations
+ * count for three iterations, as in Chrome.
+ *
+ * @param infos - Snapshots of the group. Scroll and view driven animations are skipped.
+ * @returns Milliseconds, `0` for none.
+ */
+export function groupEnd(infos: readonly AnimationInfo[]): number {
+  return Math.max(
+    0,
+    ...infos
+      .filter((info) => info.timeline === 'document')
+      .map((info) =>
+        Number.isFinite(info.iterations) ? info.end : info.delay + info.duration * 3,
+      ),
+  )
+}
+
+/** Where an animation lies on its group's time scale, in fractions of the whole. */
+export interface AnimationSpan {
+  left: number
+  width: number
+  /** How far it has got, `0` to `1`, in the current iteration for infinite animations. */
+  progress: number
+}
+
+/**
+ * Places an animation on the time scale of its group.
+ *
+ * @param info - The animation.
+ * @param total - Length of the scale from {@link groupEnd}.
+ * @returns Its span. Scroll and view driven animations fill the whole scale.
+ */
+export function spanOf(info: AnimationInfo, total: number): AnimationSpan {
+  if (info.timeline !== 'document' || !(total > 0)) {
+    return { left: 0, width: 1, progress: info.progress }
+  }
+  const end = Number.isFinite(info.iterations) ? info.end : total
+  const left = clamp(info.delay / total)
+  const active = info.end - info.delay
+  return {
+    left,
+    width: clamp(end / total) - left,
+    progress: active > 0 ? clamp((info.time - info.delay) / active) : info.progress,
+  }
+}
+
+/**
+ * Drops groups that a newer one repeats, such as a hover transition that ran again, like
+ * Chrome's Animations panel. Groups with an animation that still runs are kept.
+ *
+ * @param groups - Groups, newest first.
+ * @param keyOf - Names what an animation animates, such as its element and property.
+ * @param isLive - Whether an animation still runs or affects the page.
+ * @returns The groups left, in the same order.
+ */
+export function dropRepeats<T>(
+  groups: readonly AnimationGroup<T>[],
+  keyOf: (item: T) => string,
+  isLive: (item: T) => boolean,
+): AnimationGroup<T>[] {
+  const seen = new Set<string>()
+  return groups.filter(({ items }) => {
+    const key = items.map(keyOf).sort().join('\n')
+    const repeated = seen.has(key)
+    seen.add(key)
+    return !repeated || items.some(isLive)
+  })
 }
