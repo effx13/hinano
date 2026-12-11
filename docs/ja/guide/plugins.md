@@ -58,6 +58,7 @@ React、TanStack Query、TanStack Router のパネルは、公式の DevTools UI
 | `changes`             | `@hinano/plugin-changes`             | hinano で編集したスタイル、CSS ルール、属性、テキスト、HTML、ストレージを確認し、CSS としてコピーしたり元に戻したりします                                                                                    |
 | `css-overview`        | `@hinano/plugin-css-overview`        | ページの色、コントラストの問題、フォント、効果のない宣言、メディアクエリを一覧表示します。CSS カバレッジを記録し、未使用のルールをコピーできます。                                                           |
 | `performance-monitor` | `@hinano/plugin-performance-monitor` | フレームレート、メインスレッドの負荷、JS ヒープ、DOM 要素数、リクエスト、レイアウトシフトをリアルタイムのグラフで表示します。hinano を閉じてもページに残る小さなグラフも使えます。                           |
+| `prefetch`            | `@hinano/plugin-prefetch`            | プリフェッチ、プリロード、投機ルール（speculation rules）のサイズと使用の有無を一覧にし、ページのリンクをプリフェッチの状態ごとに枠線で示します。                                                            |
 | `request-conditions`  | `@hinano/plugin-request-conditions`  | ネットワークの速度制限 (Fast 4G からオフライン、カスタムまで) と、URL ごとの `fetch`・`XMLHttpRequest` のブロック、速度制限、遅延、失敗、モックレスポンス。                                                  |
 
 いくつか補足します。
@@ -71,3 +72,4 @@ React、TanStack Query、TanStack Router のパネルは、公式の DevTools UI
 - **Accessibility** パネルは最上位のドキュメントと open の shadow root を検査し、iframe と closed の shadow root の中は検査しません。検査はメインスレッドで実行されるため、大きなページでは一時的に操作できなくなることがあります。自動検査で見つかるのはアクセシビリティの問題の一部だけです。
 - **Changes** パネルには読み込み後の編集だけが表示されるため、すべて記録するには起動時から有効にしてください。ページ自身による変更と、Cookie、IndexedDB、Cache Storage の編集は表示されません。再読み込みすると一覧は空になります。
 - **CSS overview** は、CORS なしで配信されるクロスオリジンのスタイルシートを読み取れません。画像の上のテキストなど、背景を特定できない場合はコントラストを検査しません。カバレッジでは、ページに `a` があれば `a:hover` も使用済みとみなし、`@container` の条件は評価しません。サイズは解析後のルールから計算するため、ファイルのサイズとは異なります。JavaScript のカバレッジはページ内からは計測できません。
+- **Prefetch** パネルが示せるのはブラウザーが公開する情報だけです。別オリジンのサイズには `Timing-Allow-Origin` が必要で、`Speculation-Rules` ヘッダーで送られたルールは見えず、Safari は `rel=prefetch` を無視します。ページ全体の遷移後に使用されたかを確認するには、遷移先でもプラグインが読み込まれている必要があるため、**Load automatically** をオンにしてください。
