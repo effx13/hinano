@@ -6,6 +6,7 @@ import { CodeView, EmptyState, Tabs } from '@hinano/ui/layout'
 import { SplitView } from '@hinano/ui/split-view'
 import { Toolbar, ToolbarButton, ToolbarDivider } from '@hinano/ui/toolbar'
 import { createMemo, createSignal, For, Index, Match, onCleanup, Show, Switch } from 'solid-js'
+import type { ComponentProps } from 'solid-js'
 import type { NetworkEntry, NetworkMessage, NetworkService } from '@hinano/plugin-network'
 import { createStore } from 'solid-js/store'
 import { apolloClients, cacheContents, watchedQueries } from './apollo'
@@ -40,6 +41,14 @@ function parseFrame(message: NetworkMessage): SocketFrame {
     frames.set(message, frame)
   }
   return frame
+}
+
+const NO_VARIABLES = {}
+
+// Nested rows collapse when the tree re-reads a value that has not changed.
+function StableTree(props: ComponentProps<typeof JsonTree>) {
+  const value = createMemo(() => props.value)
+  return <JsonTree name={props.name} value={value()} expandDepth={props.expandDepth} />
 }
 
 function Result(props: { value: unknown }) {
@@ -134,10 +143,10 @@ function OperationsView(props: { context: PluginContext }) {
       const protocol = item.responseHeaders?.['sec-websocket-protocol']
       if (item.type === 'WebSocket' && protocol?.startsWith('graphql')) {
         const operations = socketOperations(item.messages.map(parseFrame))
-        operations.forEach(({ operation, started, ended = item.end, results }, index) => {
+        operations.forEach(({ id, operation, started, ended = item.end, results }) => {
           if (started <= clearedAt()) return
           result.push({
-            key: `${item.id}/${index}/${started}`,
+            key: `${item.id}/${id}/${started}`,
             requestId: item.id,
             url: item.url,
             operations: [operation],
@@ -289,11 +298,14 @@ function OperationsView(props: { context: PluginContext }) {
                           </Show>
                         </Match>
                         <Match when={tab() === 'variables'}>
-                          <For each={entry().operations}>
+                          <Index each={entry().operations}>
                             {(operation) => (
-                              <JsonTree value={operation.variables ?? {}} expandDepth={2} />
+                              <StableTree
+                                value={operation().variables ?? NO_VARIABLES}
+                                expandDepth={2}
+                              />
                             )}
-                          </For>
+                          </Index>
                         </Match>
                         <Match when={tab() === 'response'}>
                           <For each={entry().responses}>{(value) => <Result value={value} />}</For>
@@ -410,9 +422,9 @@ function ApolloView(props: { version: number }) {
                   {(item) => (
                     <>
                       <h2 class="gql-heading">Variables</h2>
-                      <JsonTree value={item().variables ?? {}} expandDepth={2} />
+                      <StableTree value={item().variables ?? NO_VARIABLES} expandDepth={2} />
                       <h2 class="gql-heading">Data</h2>
-                      <JsonTree value={item().data ?? null} expandDepth={2} />
+                      <StableTree value={item().data ?? null} expandDepth={2} />
                       <Show when={item().error}>
                         <h2 class="gql-heading">Error</h2>
                         <JsonTree value={String(item().error)} />
@@ -429,7 +441,7 @@ function ApolloView(props: { version: number }) {
         <Match when={tab() === 'cache'}>
           <div class="gql-body gql-cache" tabindex="0">
             <For each={cacheIds()} fallback={<div class="gql-note">The cache is empty.</div>}>
-              {(id) => <JsonTree name={id} value={cache()[id]} expandDepth={0} />}
+              {(id) => <StableTree name={id} value={cache()[id]} expandDepth={0} />}
             </For>
           </div>
         </Match>

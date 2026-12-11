@@ -132,6 +132,8 @@ export interface SocketFrame {
 
 /** An operation run over a WebSocket, usually a subscription. */
 export interface SocketOperation {
+  /** The id the client gave it, unique among those running on the socket. */
+  id: string | undefined
   operation: GraphQLOperation
   started: number
   /** When either side completed it, or it failed. `undefined` while it is running. */
@@ -153,7 +155,7 @@ export function socketOperations(frames: readonly SocketFrame[]): SocketOperatio
     if (sent && (type === 'subscribe' || type === 'start')) {
       const operation = fromPayload(payload as Payload)
       if (!operation) continue
-      const item: SocketOperation = { operation, started: timestamp, results: [] }
+      const item: SocketOperation = { id, operation, started: timestamp, results: [] }
       operations.push(item)
       active.set(id, item)
       continue
