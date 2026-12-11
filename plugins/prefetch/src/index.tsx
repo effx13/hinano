@@ -44,7 +44,7 @@ interface NetworkRegistry {
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { prefetchPlugin } from '@hinano/plugin-prefetch'
+ * import { prefetchPlugin } from '@hinano/devtools/prefetch'
  *
  * init({ plugins: [prefetchPlugin] })
  *

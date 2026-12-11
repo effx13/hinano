@@ -35,7 +35,7 @@ let controller: Controller | undefined
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { performanceMonitorPlugin } from '@hinano/plugin-performance-monitor'
+ * import { performanceMonitorPlugin } from '@hinano/devtools/performance-monitor'
  *
  * init({ plugins: [performanceMonitorPlugin] })
  *

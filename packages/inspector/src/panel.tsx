@@ -113,7 +113,7 @@ function SectionView(props: { section: InspectorSection; version: number }) {
  * @param props.adapter - Describes the framework's component tree.
  * @param props.context - The plugin context the panel was rendered with.
  * @param props.objects - Access to the agent's object store, from `createObjectAccess()` of
- * `@hinano/agent`, with its `domain` listed in your plugin's `agent`. Picking, highlighting
+ * `@hinano/plugin-kit/agent`, with its `domain` listed in your plugin's `agent`. Picking, highlighting
  * and "Show in Elements" hand elements to the page agent through it; without it they do
  * nothing.
  *

@@ -34,10 +34,10 @@ UI를 제거하고, 모든 플러그인의 정리 함수를 실행한 뒤 세션
 
 ### `agentDomains(plugins)`
 
-전달한 플러그인의 페이지 쪽 프로토콜 도메인을 모으고 `Runtime` 도메인을 더해 반환합니다. 결과를 `@hinano/agent`의 `createAgent`에 넘기면 UI가 생기기 전부터 기록을 시작할 수 있습니다.
+전달한 플러그인의 페이지 쪽 프로토콜 도메인을 모으고 `Runtime` 도메인을 더해 반환합니다. 결과를 `@hinano/plugin-kit/agent`의 `createAgent`에 넘기면 UI가 생기기 전부터 기록을 시작할 수 있습니다.
 
 ```ts
-import { createAgent } from '@hinano/agent'
+import { createAgent } from '@hinano/plugin-kit/agent'
 import { agentDomains, defaultPlugins, init } from '@hinano/devtools'
 
 const plugins = defaultPlugins()
@@ -121,4 +121,5 @@ init({ defaults: false, plugins, agent })
 
 - `@hinano/bundler-plugin`: 옵션은 [번들러 플러그인](../guide/bundlers#options) 참고
 - `@hinano/react`, `@hinano/vue`, `@hinano/svelte`, `@hinano/solid`, `@hinano/preact`: [프레임워크 컴포넌트](../guide/frameworks) 참고
-- `@hinano/plugin-kit`: [플러그인 만들기](./writing-plugins) 참고
+- `@hinano/plugin-kit`: [플러그인 만들기](./writing-plugins) 참고. 페이지 에이전트와 프로토콜은 `@hinano/plugin-kit/agent`와 `@hinano/plugin-kit/protocol`에 있습니다.
+- `@hinano/devtools/hooks`: 초기 훅을 골라서 설치하는 `installHooks`를 제공합니다. `@hinano/devtools/hooks/auto`를 import하면 모두 설치됩니다.

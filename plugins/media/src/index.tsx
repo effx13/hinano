@@ -98,7 +98,7 @@ function createMediaPlugin(): HinanoPlugin {
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { mediaPlugin } from '@hinano/plugin-media'
+ * import { mediaPlugin } from '@hinano/devtools/media'
  *
  * init({ plugins: [mediaPlugin] })
  *

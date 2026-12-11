@@ -7,10 +7,10 @@
 아래 한 줄을 전부 복사하세요. jsDelivr에서 Hinano를 불러와서 열고, 페이지에 이미 있으면 열기만 합니다.
 
 ```text
-javascript:(function(){if(window.Hinano){Hinano.init().then(function(h){h.show()});return}var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js';s.setAttribute('data-open','true');document.documentElement.appendChild(s)})()
+javascript:(function(){if(window.Hinano){Hinano.init().then(function(h){h.show()});return}var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@hinano/devtools@2/dist/hinano.js';s.setAttribute('data-open','true');document.documentElement.appendChild(s)})()
 ```
 
-데스크톱 브라우저에서는 이 링크를 북마크바로 끌어다 놓아도 됩니다: <a href="javascript:(function(){if(window.Hinano){Hinano.init().then(function(h){h.show()});return}var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js';s.setAttribute('data-open','true');document.documentElement.appendChild(s)})()">hinano</a>
+데스크톱 브라우저에서는 이 링크를 북마크바로 끌어다 놓아도 됩니다: <a href="javascript:(function(){if(window.Hinano){Hinano.init().then(function(h){h.show()});return}var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@hinano/devtools@2/dist/hinano.js';s.setAttribute('data-open','true');document.documentElement.appendChild(s)})()">hinano</a>
 
 ## iOS Safari에 추가하기
 

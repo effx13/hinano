@@ -39,7 +39,7 @@ let conditions: Conditions | undefined
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { requestConditionsPlugin } from '@hinano/plugin-request-conditions'
+ * import { requestConditionsPlugin } from '@hinano/devtools/request-conditions'
  *
  * init({ plugins: [requestConditionsPlugin] })
  */

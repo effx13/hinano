@@ -29,7 +29,7 @@ export type { NetworkEntry, NetworkMessage, ResponseBody } from './store'
  *
  * @example
  * import { definePlugin } from '@hinano/plugin-kit'
- * import type {} from '@hinano/plugin-network'
+ * import type {} from '@hinano/devtools/network'
  *
  * export const slowRequests = definePlugin({
  *   id: 'slow-requests',

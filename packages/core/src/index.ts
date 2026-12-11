@@ -175,8 +175,8 @@ function whenReady(callback: () => void): void {
  * startup to capture activity from before the UI is created.
  *
  * @example
- * import { createHinano } from '@hinano/core'
- * import { consolePlugin } from '@hinano/plugin-console'
+ * import { createHinano } from '@hinano/devtools'
+ * import { consolePlugin } from '@hinano/devtools/console'
  *
  * const hinano = createHinano('custom', { plugins: [consolePlugin()], defaultOpen: true })
  */

@@ -57,12 +57,12 @@ if (new URLSearchParams(location.search).has('debug')) {
 
 ## 플러그인 추가하기
 
-프레임워크·라이브러리 연동은 별도 패키지로 제공됩니다. 필요한 것만 import해서 `init`에 넘기세요.
+프레임워크·라이브러리 연동은 `@hinano/devtools`의 하위 경로로 제공됩니다. 필요한 것만 import해서 `init`에 넘기세요. 나머지는 앱 번들에 들어가지 않습니다.
 
 ```ts
 import { init } from '@hinano/devtools'
-import { reactPlugin } from '@hinano/plugin-react'
-import { tanstackQueryPlugin } from '@hinano/plugin-tanstack-query'
+import { reactPlugin } from '@hinano/devtools/react'
+import { tanstackQueryPlugin } from '@hinano/devtools/tanstack-query'
 import { queryClient } from './query'
 
 init({
@@ -70,7 +70,7 @@ init({
 })
 ```
 
-npm 빌드에서는 import하지 않은 연동의 코드가 앱에 포함되지 않으므로, 스크립트 태그 빌드와 달리 Settings에 연동 목록이 표시되지 않습니다. 전체 패키지 이름은 [추가 플러그인](./plugins)에서 확인하세요.
+npm 빌드에서는 import하지 않은 연동의 코드가 앱에 포함되지 않으므로, 스크립트 태그 빌드와 달리 Settings에 연동 목록이 표시되지 않습니다. 전체 import 경로는 [추가 플러그인](./plugins)에서 확인하세요.
 
 ## 초기 훅
 

@@ -592,6 +592,19 @@ importers:
 
   packages/devtools:
     dependencies:
+      '@hinano/plugin-kit':
+        specifier: workspace:*
+        version: link:../plugin-kit
+      '@tanstack/query-core':
+        specifier: ^5.0.0
+        version: 5.107.1
+      '@tanstack/router-core':
+        specifier: ^1.0.0
+        version: 1.171.39
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
       '@hinano/agent':
         specifier: workspace:*
         version: link:../agent
@@ -601,46 +614,6 @@ importers:
       '@hinano/hooks':
         specifier: workspace:*
         version: link:../hooks
-      '@hinano/plugin-console':
-        specifier: workspace:*
-        version: link:../../plugins/console
-      '@hinano/plugin-elements':
-        specifier: workspace:*
-        version: link:../../plugins/elements
-      '@hinano/plugin-info':
-        specifier: workspace:*
-        version: link:../../plugins/info
-      '@hinano/plugin-issues':
-        specifier: workspace:*
-        version: link:../../plugins/issues
-      '@hinano/plugin-kit':
-        specifier: workspace:*
-        version: link:../plugin-kit
-      '@hinano/plugin-network':
-        specifier: workspace:*
-        version: link:../../plugins/network
-      '@hinano/plugin-performance':
-        specifier: workspace:*
-        version: link:../../plugins/performance
-      '@hinano/plugin-resources':
-        specifier: workspace:*
-        version: link:../../plugins/resources
-      '@hinano/plugin-settings':
-        specifier: workspace:*
-        version: link:../../plugins/settings
-      '@hinano/plugin-sources':
-        specifier: workspace:*
-        version: link:../../plugins/sources
-      '@hinano/protocol':
-        specifier: workspace:*
-        version: link:../protocol
-      '@hinano/ui':
-        specifier: workspace:*
-        version: link:../ui
-      solid-js:
-        specifier: 'catalog:'
-        version: 1.9.19
-    devDependencies:
       '@hinano/plugin-accessibility':
         specifier: workspace:*
         version: link:../../plugins/accessibility
@@ -653,15 +626,33 @@ importers:
       '@hinano/plugin-changes':
         specifier: workspace:*
         version: link:../../plugins/changes
+      '@hinano/plugin-console':
+        specifier: workspace:*
+        version: link:../../plugins/console
       '@hinano/plugin-css-overview':
         specifier: workspace:*
         version: link:../../plugins/css-overview
+      '@hinano/plugin-elements':
+        specifier: workspace:*
+        version: link:../../plugins/elements
       '@hinano/plugin-graphql':
         specifier: workspace:*
         version: link:../../plugins/graphql
+      '@hinano/plugin-info':
+        specifier: workspace:*
+        version: link:../../plugins/info
+      '@hinano/plugin-issues':
+        specifier: workspace:*
+        version: link:../../plugins/issues
       '@hinano/plugin-media':
         specifier: workspace:*
         version: link:../../plugins/media
+      '@hinano/plugin-network':
+        specifier: workspace:*
+        version: link:../../plugins/network
+      '@hinano/plugin-performance':
+        specifier: workspace:*
+        version: link:../../plugins/performance
       '@hinano/plugin-performance-monitor':
         specifier: workspace:*
         version: link:../../plugins/performance-monitor
@@ -689,15 +680,24 @@ importers:
       '@hinano/plugin-request-conditions':
         specifier: workspace:*
         version: link:../../plugins/request-conditions
+      '@hinano/plugin-resources':
+        specifier: workspace:*
+        version: link:../../plugins/resources
       '@hinano/plugin-search':
         specifier: workspace:*
         version: link:../../plugins/search
       '@hinano/plugin-sensors':
         specifier: workspace:*
         version: link:../../plugins/sensors
+      '@hinano/plugin-settings':
+        specifier: workspace:*
+        version: link:../../plugins/settings
       '@hinano/plugin-solid':
         specifier: workspace:*
         version: link:../../plugins/solid
+      '@hinano/plugin-sources':
+        specifier: workspace:*
+        version: link:../../plugins/sources
       '@hinano/plugin-svelte':
         specifier: workspace:*
         version: link:../../plugins/svelte
@@ -722,6 +722,12 @@ importers:
       '@hinano/plugin-webaudio':
         specifier: workspace:*
         version: link:../../plugins/webaudio
+      '@hinano/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@hinano/ui':
+        specifier: workspace:*
+        version: link:../ui
       '@hinano/vite-config':
         specifier: workspace:*
         version: link:../vite-config
@@ -816,14 +822,13 @@ importers:
         version: 5.1.2(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/plugin-kit:
-    dependencies:
+    devDependencies:
       '@hinano/agent':
         specifier: workspace:*
         version: link:../agent
       '@hinano/protocol':
         specifier: workspace:*
         version: link:../protocol
-    devDependencies:
       '@hinano/vite-config':
         specifier: workspace:*
         version: link:../vite-config
@@ -882,12 +887,6 @@ importers:
       '@hinano/devtools':
         specifier: workspace:*
         version: link:../devtools
-      '@hinano/hooks':
-        specifier: workspace:*
-        version: link:../hooks
-      '@hinano/plugin-react':
-        specifier: workspace:*
-        version: link:../../plugins/react
     devDependencies:
       '@hinano/vite-config':
         specifier: workspace:*
@@ -922,9 +921,6 @@ importers:
       '@hinano/devtools':
         specifier: workspace:*
         version: link:../devtools
-      '@hinano/hooks':
-        specifier: workspace:*
-        version: link:../hooks
     devDependencies:
       '@hinano/vite-config':
         specifier: workspace:*

@@ -27,6 +27,7 @@
   "sideEffects": [
     "./dist/hinano.js",
     "./dist/hinano-ui.js",
+    "./dist/hooks/auto.js",
     "./dist/plugins/*"
   ],
   "module": "./dist/index.js",
@@ -38,10 +39,162 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./accessibility": {
+      "types": "./dist/accessibility.d.ts",
+      "default": "./dist/accessibility.js"
+    },
+    "./angular": {
+      "types": "./dist/angular.d.ts",
+      "default": "./dist/angular.js"
+    },
+    "./animations": {
+      "types": "./dist/animations.d.ts",
+      "default": "./dist/animations.js"
+    },
     "./bundle": "./dist/hinano.js",
-    "./plugins/*": "./dist/plugins/*",
+    "./changes": {
+      "types": "./dist/changes.d.ts",
+      "default": "./dist/changes.js"
+    },
+    "./console": {
+      "types": "./dist/console.d.ts",
+      "default": "./dist/console.js"
+    },
+    "./css-overview": {
+      "types": "./dist/css-overview.d.ts",
+      "default": "./dist/css-overview.js"
+    },
+    "./elements": {
+      "types": "./dist/elements.d.ts",
+      "default": "./dist/elements.js"
+    },
+    "./graphql": {
+      "types": "./dist/graphql.d.ts",
+      "default": "./dist/graphql.js"
+    },
+    "./hooks": {
+      "types": "./dist/hooks.d.ts",
+      "default": "./dist/hooks.js"
+    },
+    "./hooks/auto": {
+      "types": "./dist/hooks/auto.d.ts",
+      "default": "./dist/hooks/auto.js"
+    },
+    "./info": {
+      "types": "./dist/info.d.ts",
+      "default": "./dist/info.js"
+    },
+    "./issues": {
+      "types": "./dist/issues.d.ts",
+      "default": "./dist/issues.js"
+    },
+    "./media": {
+      "types": "./dist/media.d.ts",
+      "default": "./dist/media.js"
+    },
+    "./network": {
+      "types": "./dist/network.d.ts",
+      "default": "./dist/network.js"
+    },
     "./package.json": "./package.json",
-    "./ui": "./dist/hinano-ui.js"
+    "./performance": {
+      "types": "./dist/performance.d.ts",
+      "default": "./dist/performance.js"
+    },
+    "./performance-monitor": {
+      "types": "./dist/performance-monitor.d.ts",
+      "default": "./dist/performance-monitor.js"
+    },
+    "./plugins/*": "./dist/plugins/*",
+    "./preact": {
+      "types": "./dist/preact.d.ts",
+      "default": "./dist/preact.js"
+    },
+    "./prefetch": {
+      "types": "./dist/prefetch.d.ts",
+      "default": "./dist/prefetch.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./react-hook-form": {
+      "types": "./dist/react-hook-form.d.ts",
+      "default": "./dist/react-hook-form.js"
+    },
+    "./recorder": {
+      "types": "./dist/recorder.d.ts",
+      "default": "./dist/recorder.js"
+    },
+    "./redux": {
+      "types": "./dist/redux.d.ts",
+      "default": "./dist/redux.js"
+    },
+    "./rendering": {
+      "types": "./dist/rendering.d.ts",
+      "default": "./dist/rendering.js"
+    },
+    "./request-conditions": {
+      "types": "./dist/request-conditions.d.ts",
+      "default": "./dist/request-conditions.js"
+    },
+    "./resources": {
+      "types": "./dist/resources.d.ts",
+      "default": "./dist/resources.js"
+    },
+    "./search": {
+      "types": "./dist/search.d.ts",
+      "default": "./dist/search.js"
+    },
+    "./sensors": {
+      "types": "./dist/sensors.d.ts",
+      "default": "./dist/sensors.js"
+    },
+    "./settings": {
+      "types": "./dist/settings.d.ts",
+      "default": "./dist/settings.js"
+    },
+    "./solid": {
+      "types": "./dist/solid.d.ts",
+      "default": "./dist/solid.js"
+    },
+    "./sources": {
+      "types": "./dist/sources.d.ts",
+      "default": "./dist/sources.js"
+    },
+    "./svelte": {
+      "types": "./dist/svelte.d.ts",
+      "default": "./dist/svelte.js"
+    },
+    "./swr": {
+      "types": "./dist/swr.d.ts",
+      "default": "./dist/swr.js"
+    },
+    "./tanstack-form": {
+      "types": "./dist/tanstack-form.d.ts",
+      "default": "./dist/tanstack-form.js"
+    },
+    "./tanstack-query": {
+      "types": "./dist/tanstack-query.d.ts",
+      "default": "./dist/tanstack-query.js"
+    },
+    "./tanstack-router": {
+      "types": "./dist/tanstack-router.d.ts",
+      "default": "./dist/tanstack-router.js"
+    },
+    "./three": {
+      "types": "./dist/three.d.ts",
+      "default": "./dist/three.js"
+    },
+    "./ui": "./dist/hinano-ui.js",
+    "./vue": {
+      "types": "./dist/vue.d.ts",
+      "default": "./dist/vue.js"
+    },
+    "./webaudio": {
+      "types": "./dist/webaudio.d.ts",
+      "default": "./dist/webaudio.js"
+    }
   },
   "publishConfig": {
     "access": "public",
@@ -49,37 +202,32 @@
   },
   "scripts": {
     "build:js": "vite build && vite build --mode ui && vite build --mode bundle && node scripts/size.mjs",
-    "build:types": "tsc -p tsconfig.build.json",
+    "build:types": "tsc -p tsconfig.build.json && node ../vite-config/scripts/bundle-types.mjs",
     "typecheck": "tsc",
     "size": "node scripts/size.mjs",
     "test": "vitest run"
   },
   "dependencies": {
-    "@hinano/agent": "workspace:*",
-    "@hinano/core": "workspace:*",
-    "@hinano/hooks": "workspace:*",
-    "@hinano/plugin-console": "workspace:*",
-    "@hinano/plugin-elements": "workspace:*",
-    "@hinano/plugin-info": "workspace:*",
-    "@hinano/plugin-issues": "workspace:*",
     "@hinano/plugin-kit": "workspace:*",
-    "@hinano/plugin-network": "workspace:*",
-    "@hinano/plugin-performance": "workspace:*",
-    "@hinano/plugin-resources": "workspace:*",
-    "@hinano/plugin-settings": "workspace:*",
-    "@hinano/plugin-sources": "workspace:*",
-    "@hinano/protocol": "workspace:*",
-    "@hinano/ui": "workspace:*",
     "solid-js": "catalog:"
   },
   "devDependencies": {
+    "@hinano/agent": "workspace:*",
+    "@hinano/core": "workspace:*",
+    "@hinano/hooks": "workspace:*",
     "@hinano/plugin-accessibility": "workspace:*",
     "@hinano/plugin-angular": "workspace:*",
     "@hinano/plugin-animations": "workspace:*",
     "@hinano/plugin-changes": "workspace:*",
+    "@hinano/plugin-console": "workspace:*",
     "@hinano/plugin-css-overview": "workspace:*",
+    "@hinano/plugin-elements": "workspace:*",
     "@hinano/plugin-graphql": "workspace:*",
+    "@hinano/plugin-info": "workspace:*",
+    "@hinano/plugin-issues": "workspace:*",
     "@hinano/plugin-media": "workspace:*",
+    "@hinano/plugin-network": "workspace:*",
+    "@hinano/plugin-performance": "workspace:*",
     "@hinano/plugin-performance-monitor": "workspace:*",
     "@hinano/plugin-preact": "workspace:*",
     "@hinano/plugin-prefetch": "workspace:*",
@@ -89,9 +237,12 @@
     "@hinano/plugin-redux": "workspace:*",
     "@hinano/plugin-rendering": "workspace:*",
     "@hinano/plugin-request-conditions": "workspace:*",
+    "@hinano/plugin-resources": "workspace:*",
     "@hinano/plugin-search": "workspace:*",
     "@hinano/plugin-sensors": "workspace:*",
+    "@hinano/plugin-settings": "workspace:*",
     "@hinano/plugin-solid": "workspace:*",
+    "@hinano/plugin-sources": "workspace:*",
     "@hinano/plugin-svelte": "workspace:*",
     "@hinano/plugin-swr": "workspace:*",
     "@hinano/plugin-tanstack-form": "workspace:*",
@@ -100,11 +251,25 @@
     "@hinano/plugin-three": "workspace:*",
     "@hinano/plugin-vue": "workspace:*",
     "@hinano/plugin-webaudio": "workspace:*",
+    "@hinano/protocol": "workspace:*",
+    "@hinano/ui": "workspace:*",
     "@hinano/vite-config": "workspace:*",
     "@types/node": "catalog:",
     "happy-dom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "@tanstack/query-core": "^5.0.0",
+    "@tanstack/router-core": "^1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/query-core": {
+      "optional": true
+    },
+    "@tanstack/router-core": {
+      "optional": true
+    }
   }
 }

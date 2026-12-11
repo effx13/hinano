@@ -3,7 +3,7 @@
  * before your framework so integrations such as React can find the app later.
  *
  * @example
- * import '@hinano/hooks/auto'
+ * import '@hinano/devtools/hooks/auto'
  * import { createRoot } from 'react-dom/client'
  *
  * @module

@@ -1,6 +1,7 @@
 {
   "name": "@hinano/plugin-redux",
   "version": "1.1.0",
+  "private": true,
   "description": "Redux devtools for hinano",
   "keywords": [
     "debug",
@@ -32,10 +33,6 @@
     },
     "./bundle": "./dist/redux.js",
     "./package.json": "./package.json"
-  },
-  "publishConfig": {
-    "access": "public",
-    "provenance": true
   },
   "scripts": {
     "build:js": "vite build && vite build --mode bundle",

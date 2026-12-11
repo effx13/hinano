@@ -27,7 +27,7 @@ export type Empty = Record<string, never>
  *
  * @example
  * ```ts
- * declare module '@hinano/protocol' {
+ * declare module '@hinano/plugin-kit/protocol' {
  *   interface ProtocolMethods {
  *     'Todo.enable': { params: Empty; result: Empty }
  *     'Todo.list': { params: { done?: boolean }; result: { items: string[] } }
@@ -75,7 +75,7 @@ export interface ProtocolMethods {
  *
  * @example
  * ```ts
- * declare module '@hinano/protocol' {
+ * declare module '@hinano/plugin-kit/protocol' {
  *   interface ProtocolEvents {
  *     'Todo.added': { item: string }
  *   }

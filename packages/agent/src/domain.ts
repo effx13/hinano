@@ -130,10 +130,10 @@ export interface DomainFactory {
  *
  * @example
  * ```ts
- * import { defineDomain } from '@hinano/agent'
- * import type { AgentEvent } from '@hinano/agent'
+ * import { defineDomain } from '@hinano/plugin-kit/agent'
+ * import type { AgentEvent } from '@hinano/plugin-kit/agent'
  *
- * declare module '@hinano/protocol' {
+ * declare module '@hinano/plugin-kit/protocol' {
  *   interface ProtocolMethods {
  *     'Todo.enable': { params: Record<string, never>; result: Record<string, never> }
  *     'Todo.disable': { params: Record<string, never>; result: Record<string, never> }

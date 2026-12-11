@@ -15,7 +15,7 @@ Hinano を読み込む方法はいくつかあります。誰が、どこで使�
 次の 1 行を `<head>` の先頭に貼り付けてください。
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@2/dist/hinano.js"></script>
 ```
 
 スマートフォンでページを再読み込みすると、画面の隅に丸いボタンが表示されます。タップすると DevTools が開きます。

@@ -18,7 +18,7 @@ import { preactAdapter } from './adapter'
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { preactPlugin } from '@hinano/plugin-preact'
+ * import { preactPlugin } from '@hinano/devtools/preact'
  *
  * init({ plugins: [preactPlugin] })
  */

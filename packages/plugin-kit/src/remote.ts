@@ -1,4 +1,4 @@
-import type { CallArgument, RemoteObject, Session } from '@hinano/protocol'
+import type { CallArgument, RemoteObject, Session } from '@hinano/plugin-kit/protocol'
 
 /**
  * Thrown by {@link evaluateValue} and {@link callInPage} when the code running in the page

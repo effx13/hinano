@@ -57,12 +57,12 @@ The trade-off is timing: anything that happened before the chunk arrived is not 
 
 ## Adding plugins
 
-Framework and library integrations are separate packages. Import the ones you need and pass them to `init`:
+Framework and library integrations are subpaths of `@hinano/devtools`. Import the ones you need and pass them to `init`; the rest stay out of your bundle:
 
 ```ts
 import { init } from '@hinano/devtools'
-import { reactPlugin } from '@hinano/plugin-react'
-import { tanstackQueryPlugin } from '@hinano/plugin-tanstack-query'
+import { reactPlugin } from '@hinano/devtools/react'
+import { tanstackQueryPlugin } from '@hinano/devtools/tanstack-query'
 import { queryClient } from './query'
 
 init({
@@ -70,7 +70,7 @@ init({
 })
 ```
 
-Unlike the script-tag build, the npm build doesn't list bundled integrations in Settings, because their code isn't part of your app unless you import it. See [Optional plugins](./plugins) for every package name.
+Unlike the script-tag build, the npm build doesn't list bundled integrations in Settings, because their code isn't part of your app unless you import it. See [Optional plugins](./plugins) for every import path.
 
 ## Early hooks
 

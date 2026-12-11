@@ -40,7 +40,7 @@
   },
   "scripts": {
     "build:js": "vite build",
-    "build:types": "tsc -p tsconfig.build.json",
+    "build:types": "tsc -p tsconfig.build.json && node ../vite-config/scripts/bundle-types.mjs",
     "typecheck": "tsc",
     "test": "vitest run --passWithNoTests"
   },

@@ -15,12 +15,12 @@ import css from './styles.css?inline'
  *
  * @remarks
  * hinano has to run before three.js is evaluated: the script tag first in `<head>`, the
- * bundler plugin, or `installHooks()` from `@hinano/hooks` at the top of the entry. Scenes
+ * bundler plugin, or `installHooks()` from `@hinano/devtools/hooks` at the top of the entry. Scenes
  * created earlier are not found.
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { threePlugin } from '@hinano/plugin-three'
+ * import { threePlugin } from '@hinano/devtools/three'
  *
  * init({ plugins: [threePlugin] })
  *

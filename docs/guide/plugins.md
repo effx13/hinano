@@ -13,33 +13,33 @@ With the script tag, the bookmarklet or the bundler plugin, every integration be
 
 Each one is a separate file, `dist/plugins/<id>.js`, verified with Subresource Integrity when it loads.
 
-With the [npm package](./npm), install the plugin package and pass it to `init`:
+With the [npm package](./npm), import the plugin from its subpath and pass it to `init`:
 
 ```ts
 import { init } from '@hinano/devtools'
-import { reactPlugin } from '@hinano/plugin-react'
+import { reactPlugin } from '@hinano/devtools/react'
 
 init({ plugins: [reactPlugin] })
 ```
 
 ## Framework and library panels
 
-| Id                | Package                          | What it shows                                                                                                                                             |
-| ----------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `react`           | `@hinano/plugin-react`           | Component tree, props, hooks and profiler.                                                                                                                |
-| `vue`             | `@hinano/plugin-vue`             | Component tree and state, Pinia stores and the router.                                                                                                    |
-| `preact`          | `@hinano/plugin-preact`          | Component tree and state.                                                                                                                                 |
-| `solid`           | `@hinano/plugin-solid`           | Owner tree, signals and stores.                                                                                                                           |
-| `svelte`          | `@hinano/plugin-svelte`          | Component tree and state.                                                                                                                                 |
-| `angular`         | `@hinano/plugin-angular`         | Component tree and change detection.                                                                                                                      |
-| `redux`           | `@hinano/plugin-redux`           | Actions, state, diffs and time travel. Also Zustand and other Redux DevTools users.                                                                       |
-| `tanstack-query`  | `@hinano/plugin-tanstack-query`  | The official TanStack Query devtools for your `QueryClient`.                                                                                              |
-| `tanstack-router` | `@hinano/plugin-tanstack-router` | Routes, matches and router state.                                                                                                                         |
-| `graphql`         | `@hinano/plugin-graphql`         | GraphQL operations from any client, plus the Apollo cache.                                                                                                |
-| `three`           | `@hinano/plugin-three`           | three.js scenes, objects, materials and renderer info.                                                                                                    |
-| `react-hook-form` | `@hinano/plugin-react-hook-form` | Every mounted React Hook Form form with its state, and each field’s value, error and dirty or touched flags. Validate, reset or show a field in the page. |
-| `swr`             | `@hinano/plugin-swr`             | SWR cache keys with their state, data, errors and request history, and buttons to revalidate or delete a key.                                             |
-| `tanstack-form`   | `@hinano/plugin-tanstack-form`   | Every TanStack Form on the page: values, status, fields with their errors, and submissions; reset or force-submit a form. Development builds only.        |
+| Id                | Import                             | What it shows                                                                                                                                             |
+| ----------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `react`           | `@hinano/devtools/react`           | Component tree, props, hooks and profiler.                                                                                                                |
+| `vue`             | `@hinano/devtools/vue`             | Component tree and state, Pinia stores and the router.                                                                                                    |
+| `preact`          | `@hinano/devtools/preact`          | Component tree and state.                                                                                                                                 |
+| `solid`           | `@hinano/devtools/solid`           | Owner tree, signals and stores.                                                                                                                           |
+| `svelte`          | `@hinano/devtools/svelte`          | Component tree and state.                                                                                                                                 |
+| `angular`         | `@hinano/devtools/angular`         | Component tree and change detection.                                                                                                                      |
+| `redux`           | `@hinano/devtools/redux`           | Actions, state, diffs and time travel. Also Zustand and other Redux DevTools users.                                                                       |
+| `tanstack-query`  | `@hinano/devtools/tanstack-query`  | The official TanStack Query devtools for your `QueryClient`.                                                                                              |
+| `tanstack-router` | `@hinano/devtools/tanstack-router` | Routes, matches and router state.                                                                                                                         |
+| `graphql`         | `@hinano/devtools/graphql`         | GraphQL operations from any client, plus the Apollo cache.                                                                                                |
+| `three`           | `@hinano/devtools/three`           | three.js scenes, objects, materials and renderer info.                                                                                                    |
+| `react-hook-form` | `@hinano/devtools/react-hook-form` | Every mounted React Hook Form form with its state, and each field’s value, error and dirty or touched flags. Validate, reset or show a field in the page. |
+| `swr`             | `@hinano/devtools/swr`             | SWR cache keys with their state, data, errors and request history, and buttons to revalidate or delete a key.                                             |
+| `tanstack-form`   | `@hinano/devtools/tanstack-form`   | Every TanStack Form on the page: values, status, fields with their errors, and submissions; reset or force-submit a form. Development builds only.        |
 
 React, Vue, Preact, Solid, Svelte, Redux and three.js rely on a small hook that hinano installs before the framework loads. If a panel says it can't find your app, make sure hinano runs first: put the script tag at the top of `<head>`, or use the bundler plugin. A hook that gets in your app's way can be turned off under **Settings › Early hooks**; the change applies on the next reload.
 
@@ -55,21 +55,21 @@ TanStack Form v1 reports its forms only in development builds, and only if hinan
 
 These panels mirror tools from Chrome DevTools' **More tools** menu.
 
-| Id                    | Package                              | What it does                                                                                                                                                                                      |
-| --------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sensors`             | `@hinano/plugin-sensors`             | Override geolocation (preset cities, custom coordinates, or errors) and device orientation; shows the time zone and locale the page sees.                                                         |
-| `rendering`           | `@hinano/plugin-rendering`           | Show touches, highlight layout shift regions, outline elements, and emulate print, media features such as `prefers-color-scheme`, and vision deficiencies.                                        |
-| `media`               | `@hinano/plugin-media`               | List every audio and video element with its state, buffered ranges, dropped frames, events and errors; play, mute, seek and change the speed.                                                     |
-| `animations`          | `@hinano/plugin-animations`          | List CSS animations, transitions and Web Animations; pause, slow to 25% or 10%, scrub and replay them, see keyframes and edit timing.                                                             |
-| `accessibility`       | `@hinano/plugin-accessibility`       | Scan the page with axe-core for WCAG 2.2 A/AA and best-practice problems, highlight failing elements, see the heading outline, landmarks and tab order with accessible names, and copy a report   |
-| `changes`             | `@hinano/plugin-changes`             | Review, copy as CSS and revert the styles, CSS rules, attributes, text, HTML and storage you edited in hinano                                                                                     |
-| `css-overview`        | `@hinano/plugin-css-overview`        | Capture an overview of the page's colors, contrast issues, fonts, unused declarations and media queries; record CSS coverage and copy unused rules.                                               |
-| `performance-monitor` | `@hinano/plugin-performance-monitor` | Live graphs of frame rate, main-thread load, JS heap, DOM elements, requests and layout shifts, with an optional mini graph that stays on the page while hinano is closed.                        |
-| `prefetch`            | `@hinano/plugin-prefetch`            | List prefetches, preloads and speculation rules with their size and whether they were used, and outline the page's links by prefetch status.                                                      |
-| `recorder`            | `@hinano/plugin-recorder`            | Record clicks, typing, keys, scrolling and navigations, replay them, and export them as Chrome Recorder JSON, a Playwright test or a Puppeteer script.                                            |
-| `request-conditions`  | `@hinano/plugin-request-conditions`  | Throttle the network (Fast 4G to Offline, or custom), and block, throttle, delay, fail or mock `fetch` and `XMLHttpRequest` calls by URL.                                                         |
-| `search`              | `@hinano/plugin-search`              | Search the text of the page's HTML, scripts, stylesheets, requests and recorded responses, with match case and regular expressions.                                                               |
-| `webaudio`            | `@hinano/plugin-webaudio`            | Lists audio contexts with their state, clock and latency, resumes or suspends them, explains why one is silent, and shows the node graph with live parameter values and an optional output meter. |
+| Id                    | Import                                 | What it does                                                                                                                                                                                      |
+| --------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sensors`             | `@hinano/devtools/sensors`             | Override geolocation (preset cities, custom coordinates, or errors) and device orientation; shows the time zone and locale the page sees.                                                         |
+| `rendering`           | `@hinano/devtools/rendering`           | Show touches, highlight layout shift regions, outline elements, and emulate print, media features such as `prefers-color-scheme`, and vision deficiencies.                                        |
+| `media`               | `@hinano/devtools/media`               | List every audio and video element with its state, buffered ranges, dropped frames, events and errors; play, mute, seek and change the speed.                                                     |
+| `animations`          | `@hinano/devtools/animations`          | List CSS animations, transitions and Web Animations; pause, slow to 25% or 10%, scrub and replay them, see keyframes and edit timing.                                                             |
+| `accessibility`       | `@hinano/devtools/accessibility`       | Scan the page with axe-core for WCAG 2.2 A/AA and best-practice problems, highlight failing elements, see the heading outline, landmarks and tab order with accessible names, and copy a report   |
+| `changes`             | `@hinano/devtools/changes`             | Review, copy as CSS and revert the styles, CSS rules, attributes, text, HTML and storage you edited in hinano                                                                                     |
+| `css-overview`        | `@hinano/devtools/css-overview`        | Capture an overview of the page's colors, contrast issues, fonts, unused declarations and media queries; record CSS coverage and copy unused rules.                                               |
+| `performance-monitor` | `@hinano/devtools/performance-monitor` | Live graphs of frame rate, main-thread load, JS heap, DOM elements, requests and layout shifts, with an optional mini graph that stays on the page while hinano is closed.                        |
+| `prefetch`            | `@hinano/devtools/prefetch`            | List prefetches, preloads and speculation rules with their size and whether they were used, and outline the page's links by prefetch status.                                                      |
+| `recorder`            | `@hinano/devtools/recorder`            | Record clicks, typing, keys, scrolling and navigations, replay them, and export them as Chrome Recorder JSON, a Playwright test or a Puppeteer script.                                            |
+| `request-conditions`  | `@hinano/devtools/request-conditions`  | Throttle the network (Fast 4G to Offline, or custom), and block, throttle, delay, fail or mock `fetch` and `XMLHttpRequest` calls by URL.                                                         |
+| `search`              | `@hinano/devtools/search`              | Search the text of the page's HTML, scripts, stylesheets, requests and recorded responses, with match case and regular expressions.                                                               |
+| `webaudio`            | `@hinano/devtools/webaudio`            | Lists audio contexts with their state, clock and latency, resumes or suspends them, explains why one is silent, and shows the node graph with live parameter values and an optional output meter. |
 
 A few notes:
 

@@ -46,7 +46,7 @@ node examples/basic/e2e/a11y.mjs
 
 ```text
 hinano/
-├─ packages/   @hinano/<name>으로 배포하는 라이브러리
+├─ packages/   라이브러리, @hinano/<name>
 ├─ plugins/    패널마다 패키지 하나, @hinano/plugin-<id>
 ├─ examples/   수동 테스트와 E2E 테스트용 데모 앱
 ├─ docs/       이 사이트 (영어는 루트, 한국어는 docs/ko/, 일본어는 docs/ja/)
@@ -83,11 +83,11 @@ hinano/
 
 ## 플러그인 추가하기 {#in-tree-plugins}
 
-프레임워크, 상태 관리 라이브러리, 프로토콜처럼 다른 사람에게도 쓸모 있는 플러그인을 만들었다면 `plugins/` 아래에 추가하는 PR을 보내 주세요. 저장소에 들어온 플러그인은 나머지 패키지와 함께 릴리스되고 CI에서 테스트되며, 플러그인 API가 바뀌면 함께 수정됩니다. 사내 전용처럼 공개할 수 없는 플러그인은 저장소 밖에서 만들어 쓰면 됩니다. 어느 쪽이든 API는 [플러그인 만들기](../reference/writing-plugins)에 있습니다.
+프레임워크, 상태 관리 라이브러리, 프로토콜처럼 다른 사람에게도 쓸모 있는 플러그인을 만들었다면 `plugins/` 아래에 추가하는 PR을 보내 주세요. 저장소에 들어온 플러그인은 `@hinano/devtools`에 포함되어 릴리스되고 CI에서 테스트되며, 플러그인 API가 바뀌면 함께 수정됩니다. 사내 전용처럼 공개할 수 없는 플러그인은 저장소 밖에서 만들어 쓰면 됩니다. 어느 쪽이든 API는 [플러그인 만들기](../reference/writing-plugins)에 있습니다.
 
 `plugins/`에 넣을 플러그인은 다음 요건을 갖춰야 합니다.
 
-- `plugins/<id>` 디렉터리의 `@hinano/plugin-<id>` 패키지가 있어야 합니다. `plugins/redux`를 참고하세요.
+- `plugins/<id>` 디렉터리의 `@hinano/plugin-<id>` 패키지가 있어야 합니다. `@hinano/devtools`에 포함되어 배포되므로 `"private": true`로 설정합니다. `plugins/redux`를 참고하세요.
 - `package.json`에 `hinano.plugin` 매니페스트를 작성합니다. `bundle`은 `registerPlugin`을 호출하는 단독 스크립트(`src/register.ts`의 빌드 결과)의 경로입니다. `hook`은 선택 항목이며, 지정하면 해당 초기 훅이 프레임워크를 감지했을 때 Settings에서 이 플러그인이 먼저 표시됩니다.
 
   ```json
@@ -105,6 +105,7 @@ hinano/
   ```
 
 - `@hinano/devtools`의 `devDependencies`에 추가합니다. 그러면 빌드 과정에서 번들이 `dist/plugins/<id>.js`로 복사되고 SRI 해시가 계산되며, **Settings › Integrations**에 표시됩니다.
+- `@hinano/devtools`의 `exports`에 `"./<id>"`를 추가합니다. 그러면 npm에서 `@hinano/devtools/<id>`로 import할 수 있습니다.
 - `packages/devtools/vite.config.ts`의 `PLUGIN_GROUPS`에 id를 추가합니다. 목록에서의 그룹과 순서가 여기서 정해집니다.
 - 번들은 작아야 합니다. `hinano.js`에 이미 들어 있는 모듈(`@hinano/agent`, `@hinano/protocol`, `@hinano/hooks`)은 번들에 복사하지 말고 공유 런타임에서 가져오세요. 번들 빌드 설정에 `shared: true`를 지정하면 이렇게 처리됩니다.
 - 단위 테스트(`vitest`)와 `README.md`를 포함합니다.
@@ -131,7 +132,7 @@ AI 도구로 작성한 변경도 환영합니다. 다만 작성자는 PR을 보�
 pnpm changeset
 ```
 
-패키지와 버전 종류를 고르고, 변경 로그에 들어갈 요약을 사용자 관점에서 한 줄로 작성하세요. 비공개 패키지(`@hinano/vite-config`, `@hinano/plugin-hello`, 예제, 문서)에는 필요하지 않습니다.
+패키지와 버전 종류를 고르고, 변경 로그에 들어갈 요약을 사용자 관점에서 한 줄로 작성하세요. npm에는 `devtools`, `plugin-kit`, `bundler-plugin`, `react`, `vue`, `svelte`, `solid`, `preact` 8개만 배포하고, 나머지 비공개 패키지는 그 안에 포함됩니다. 배포하는 패키지만 고르세요. 패널이나 내부 패키지를 바꿨다면 `@hinano/devtools`를, `agent`나 `protocol`을 바꿨다면 `@hinano/plugin-kit`을 고릅니다. `@hinano/vite-config`, `@hinano/plugin-hello`, 예제, 문서에는 필요하지 않습니다.
 
 ## PR
 

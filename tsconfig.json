@@ -17,7 +17,11 @@
     "skipLibCheck": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
-    "types": []
+    "types": [],
+    "paths": {
+      "@hinano/plugin-kit/agent": ["./packages/agent/dist/index.d.ts"],
+      "@hinano/plugin-kit/protocol": ["./packages/protocol/dist/index.d.ts"]
+    }
   },
   "files": []
 }

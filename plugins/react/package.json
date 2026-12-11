@@ -1,6 +1,7 @@
 {
   "name": "@hinano/plugin-react",
   "version": "1.1.0",
+  "private": true,
   "description": "React devtools for hinano",
   "keywords": [
     "debug",
@@ -34,10 +35,6 @@
     },
     "./bundle": "./dist/react.js",
     "./package.json": "./package.json"
-  },
-  "publishConfig": {
-    "access": "public",
-    "provenance": true
   },
   "scripts": {
     "build:js": "vite build --mode frame && vite build && vite build --mode bundle",

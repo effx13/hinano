@@ -46,7 +46,7 @@ The header comment of each file lists the servers it needs and its flags. Run th
 
 ```text
 hinano/
-├─ packages/   libraries published as @hinano/<name>
+├─ packages/   libraries, @hinano/<name>
 ├─ plugins/    one package per panel, @hinano/plugin-<id>
 ├─ examples/   demo apps for manual testing and end-to-end suites
 ├─ docs/       this site (English at the root, Korean in docs/ko/, Japanese in docs/ja/)
@@ -83,11 +83,11 @@ Each example is a Vite app that `pnpm dev` serves, with its end-to-end suites in
 
 ## Adding a plugin {#in-tree-plugins}
 
-If your plugin would be useful to other people (a framework, a state library, a protocol), send a pull request that adds it under `plugins/`. It is then released with the other packages, tested in CI, and updated together with the plugin API when it changes. Plugins that can't be public, such as company-internal ones, can stay outside the repository. [Writing a plugin](../reference/writing-plugins) covers the API for both.
+If your plugin would be useful to other people (a framework, a state library, a protocol), send a pull request that adds it under `plugins/`. It is then released as part of `@hinano/devtools`, tested in CI, and updated together with the plugin API when it changes. Plugins that can't be public, such as company-internal ones, can stay outside the repository. [Writing a plugin](../reference/writing-plugins) covers the API for both.
 
 A plugin in `plugins/` needs:
 
-- A package in `plugins/<id>` named `@hinano/plugin-<id>`. Use `plugins/redux` as a reference.
+- A package in `plugins/<id>` named `@hinano/plugin-<id>`, with `"private": true`: it ships inside `@hinano/devtools`. Use `plugins/redux` as a reference.
 - A `hinano.plugin` manifest in `package.json`. `bundle` is the path of the standalone script that calls `registerPlugin` (built from `src/register.ts`). `hook` is optional: when that early hook detects its framework, Settings lists the plugin first.
 
   ```json
@@ -105,6 +105,7 @@ A plugin in `plugins/` needs:
   ```
 
 - An entry in the `devDependencies` of `@hinano/devtools`. The build copies the bundle to `dist/plugins/<id>.js`, computes its SRI hash and lists it under **Settings › Integrations**.
+- A `"./<id>"` entry in the `exports` of `@hinano/devtools`, so that npm users can import it from `@hinano/devtools/<id>`.
 - Its id in `PLUGIN_GROUPS` in `packages/devtools/vite.config.ts`, which sets the group and order there.
 - A small bundle. Don't copy modules that `hinano.js` already contains (`@hinano/agent`, `@hinano/protocol`, `@hinano/hooks`) into it; read them from the shared runtime, which `shared: true` in the bundle build config does.
 - Unit tests (`vitest`) and a `README.md`.
@@ -125,13 +126,13 @@ Don't open pull requests with generated code you haven't reviewed, generated wal
 
 ## Changesets
 
-Every pull request that changes a published package needs a changeset:
+npm gets 8 packages: `devtools`, `plugin-kit`, `bundler-plugin`, `react`, `vue`, `svelte`, `solid` and `preact`. The others are private and ship inside them. Every pull request that changes either kind needs a changeset:
 
 ```sh
 pnpm changeset
 ```
 
-Pick the packages and the bump type, and write a one-line, user-facing summary for the changelog. Private packages (`@hinano/vite-config`, `@hinano/plugin-hello`, the examples and the docs) don't need one.
+Pick the packages and the bump type, and write a one-line, user-facing summary for the changelog. Pick only published packages: `@hinano/devtools` for a panel or an internal package, `@hinano/plugin-kit` for `agent` and `protocol`. `@hinano/vite-config`, `@hinano/plugin-hello`, the examples and the docs don't need one.
 
 ## Pull requests
 

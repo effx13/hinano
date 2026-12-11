@@ -34,10 +34,10 @@ UI を取り除き、すべてのプラグインのクリーンアップを実�
 
 ### `agentDomains(plugins)` {#agentdomains-plugins}
 
-指定したプラグインのページ側プロトコルドメインと、`Runtime` ドメインを集めます。その結果を `@hinano/agent` の `createAgent` に渡すと、UI が存在する前からキャプチャを開始できます。
+指定したプラグインのページ側プロトコルドメインと、`Runtime` ドメインを集めます。その結果を `@hinano/plugin-kit/agent` の `createAgent` に渡すと、UI が存在する前からキャプチャを開始できます。
 
 ```ts
-import { createAgent } from '@hinano/agent'
+import { createAgent } from '@hinano/plugin-kit/agent'
 import { agentDomains, defaultPlugins, init } from '@hinano/devtools'
 
 const plugins = defaultPlugins()
@@ -121,4 +121,5 @@ script タグ用のビルドは、`Hinano.init`、`Hinano.get`、`Hinano.destroy
 
 - `@hinano/bundler-plugin`: オプションは[バンドラープラグイン](../guide/bundlers#options)を参照してください。
 - `@hinano/react`、`@hinano/vue`、`@hinano/svelte`、`@hinano/solid`、`@hinano/preact`: [フレームワークコンポーネント](../guide/frameworks)を参照してください。
-- `@hinano/plugin-kit`: [プラグインを作る](./writing-plugins)を参照してください。
+- `@hinano/plugin-kit`: [プラグインを作る](./writing-plugins)を参照してください。ページエージェントとプロトコルは `@hinano/plugin-kit/agent` と `@hinano/plugin-kit/protocol` にあります。
+- `@hinano/devtools/hooks`: 早期フックを選んで設置する `installHooks` を提供します。`@hinano/devtools/hooks/auto` をインポートすると、すべて設置されます。

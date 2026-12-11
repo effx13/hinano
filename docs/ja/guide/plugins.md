@@ -13,33 +13,33 @@ script タグ、ブックマークレット、バンドラープラグインの�
 
 それぞれが `dist/plugins/<id>.js` という独立したファイルで、読み込み時に Subresource Integrity で検証されます。
 
-[npm パッケージ](./npm)の場合は、プラグインのパッケージをインストールして `init` に渡してください。
+[npm パッケージ](./npm)の場合は、プラグインをサブパスからインポートして `init` に渡してください。
 
 ```ts
 import { init } from '@hinano/devtools'
-import { reactPlugin } from '@hinano/plugin-react'
+import { reactPlugin } from '@hinano/devtools/react'
 
 init({ plugins: [reactPlugin] })
 ```
 
 ## フレームワーク・ライブラリ用パネル {#framework-and-library-panels}
 
-| Id                | パッケージ                       | 表示内容                                                                                                                                                                   |
-| ----------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `react`           | `@hinano/plugin-react`           | コンポーネントツリー、props、hooks、プロファイラー。                                                                                                                       |
-| `vue`             | `@hinano/plugin-vue`             | コンポーネントツリーと状態、Pinia ストア、ルーター。                                                                                                                       |
-| `preact`          | `@hinano/plugin-preact`          | コンポーネントツリーと状態。                                                                                                                                               |
-| `solid`           | `@hinano/plugin-solid`           | オーナーツリー、シグナル、ストア。                                                                                                                                         |
-| `svelte`          | `@hinano/plugin-svelte`          | コンポーネントツリーと状態。                                                                                                                                               |
-| `angular`         | `@hinano/plugin-angular`         | コンポーネントツリーと変更検知。                                                                                                                                           |
-| `redux`           | `@hinano/plugin-redux`           | アクション、状態、差分、タイムトラベル。Zustand など、Redux DevTools を利用するライブラリにも対応。                                                                        |
-| `tanstack-query`  | `@hinano/plugin-tanstack-query`  | あなたの `QueryClient` に対する公式の TanStack Query DevTools。                                                                                                            |
-| `tanstack-router` | `@hinano/plugin-tanstack-router` | ルート、マッチ、ルーターの状態。                                                                                                                                           |
-| `graphql`         | `@hinano/plugin-graphql`         | あらゆるクライアントからの GraphQL オペレーションと、Apollo のキャッシュ。                                                                                                 |
-| `three`           | `@hinano/plugin-three`           | three.js のシーン、オブジェクト、マテリアル、レンダラー情報。                                                                                                              |
-| `react-hook-form` | `@hinano/plugin-react-hook-form` | 表示中の React Hook Form のフォームについて、状態と各フィールドの値、エラー、dirty・touched の有無を表示します。検証やリセットのほか、フィールドをページ上で確認できます。 |
-| `swr`             | `@hinano/plugin-swr`             | SWR のキャッシュキーの状態、データ、エラー、リクエスト履歴を表示し、キーの再検証や削除ができます。                                                                         |
-| `tanstack-form`   | `@hinano/plugin-tanstack-form`   | ページ内のすべての TanStack Form の値、状態、フィールドごとのエラー、送信履歴。フォームのリセットと強制送信もできます。開発ビルドのみ。                                    |
+| Id                | インポートパス                     | 表示内容                                                                                                                                                                   |
+| ----------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `react`           | `@hinano/devtools/react`           | コンポーネントツリー、props、hooks、プロファイラー。                                                                                                                       |
+| `vue`             | `@hinano/devtools/vue`             | コンポーネントツリーと状態、Pinia ストア、ルーター。                                                                                                                       |
+| `preact`          | `@hinano/devtools/preact`          | コンポーネントツリーと状態。                                                                                                                                               |
+| `solid`           | `@hinano/devtools/solid`           | オーナーツリー、シグナル、ストア。                                                                                                                                         |
+| `svelte`          | `@hinano/devtools/svelte`          | コンポーネントツリーと状態。                                                                                                                                               |
+| `angular`         | `@hinano/devtools/angular`         | コンポーネントツリーと変更検知。                                                                                                                                           |
+| `redux`           | `@hinano/devtools/redux`           | アクション、状態、差分、タイムトラベル。Zustand など、Redux DevTools を利用するライブラリにも対応。                                                                        |
+| `tanstack-query`  | `@hinano/devtools/tanstack-query`  | あなたの `QueryClient` に対する公式の TanStack Query DevTools。                                                                                                            |
+| `tanstack-router` | `@hinano/devtools/tanstack-router` | ルート、マッチ、ルーターの状態。                                                                                                                                           |
+| `graphql`         | `@hinano/devtools/graphql`         | あらゆるクライアントからの GraphQL オペレーションと、Apollo のキャッシュ。                                                                                                 |
+| `three`           | `@hinano/devtools/three`           | three.js のシーン、オブジェクト、マテリアル、レンダラー情報。                                                                                                              |
+| `react-hook-form` | `@hinano/devtools/react-hook-form` | 表示中の React Hook Form のフォームについて、状態と各フィールドの値、エラー、dirty・touched の有無を表示します。検証やリセットのほか、フィールドをページ上で確認できます。 |
+| `swr`             | `@hinano/devtools/swr`             | SWR のキャッシュキーの状態、データ、エラー、リクエスト履歴を表示し、キーの再検証や削除ができます。                                                                         |
+| `tanstack-form`   | `@hinano/devtools/tanstack-form`   | ページ内のすべての TanStack Form の値、状態、フィールドごとのエラー、送信履歴。フォームのリセットと強制送信もできます。開発ビルドのみ。                                    |
 
 React、Vue、Preact、Solid、Svelte、Redux、three.js は、フレームワークが読み込まれる前に Hinano が設置する小さなフックに依存しています。パネルに「アプリが見つからない」と表示される場合は、Hinano が先に実行されるようにしてください。script タグを `<head>` の先頭に置くか、バンドラープラグインを使います。アプリの邪魔になるフックは **Settings › Early hooks** でオフにでき、変更は次回の再読み込みで反映されます。
 
@@ -55,21 +55,21 @@ TanStack Form v1 がフォームの情報を通知するのは開発ビルドだ
 
 以下のパネルは、Chrome DevTools の **More tools** メニューにあるツールにならったものです。
 
-| Id                    | パッケージ                           | 機能                                                                                                                                                                                                         |
-| --------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `sensors`             | `@hinano/plugin-sensors`             | 位置情報 (プリセットの都市、任意の座標、またはエラー) と端末の向きを上書き。ページから見えるタイムゾーンとロケールも表示。                                                                                   |
-| `rendering`           | `@hinano/plugin-rendering`           | タッチの表示、レイアウトシフト領域のハイライト、要素のアウトライン表示、印刷メディア、`prefers-color-scheme` などのメディア特性、視覚障害のエミュレーション。                                                |
-| `media`               | `@hinano/plugin-media`               | すべての audio / video 要素の状態、バッファ範囲、ドロップフレーム、イベント、エラーを一覧表示。再生、ミュート、シーク、速度変更が可能。                                                                      |
-| `animations`          | `@hinano/plugin-animations`          | CSS アニメーション、トランジション、Web Animations を一覧表示。一時停止、25% または 10% へのスロー再生、スクラブ、リプレイに加え、キーフレームの確認と再生時間・遅延の編集が可能。                           |
-| `accessibility`       | `@hinano/plugin-accessibility`       | axe-core でページの WCAG 2.2 A/AA とベストプラクティスの問題を検査し、該当する要素をハイライトし、見出し構造、ランドマーク、アクセシブルな名前付きのタブ順序を表示します。結果はレポートとしてコピーできます |
-| `changes`             | `@hinano/plugin-changes`             | hinano で編集したスタイル、CSS ルール、属性、テキスト、HTML、ストレージを確認し、CSS としてコピーしたり元に戻したりします                                                                                    |
-| `css-overview`        | `@hinano/plugin-css-overview`        | ページの色、コントラストの問題、フォント、効果のない宣言、メディアクエリを一覧表示します。CSS カバレッジを記録し、未使用のルールをコピーできます。                                                           |
-| `performance-monitor` | `@hinano/plugin-performance-monitor` | フレームレート、メインスレッドの負荷、JS ヒープ、DOM 要素数、リクエスト、レイアウトシフトをリアルタイムのグラフで表示します。hinano を閉じてもページに残る小さなグラフも使えます。                           |
-| `prefetch`            | `@hinano/plugin-prefetch`            | プリフェッチ、プリロード、投機ルール（speculation rules）のサイズと使用の有無を一覧にし、ページのリンクをプリフェッチの状態ごとに枠線で示します。                                                            |
-| `recorder`            | `@hinano/plugin-recorder`            | クリック、入力、キー操作、スクロール、ページ移動を記録して再生します。Chrome の Recorder の JSON、Playwright のテスト、Puppeteer のスクリプトとして書き出せます。                                            |
-| `request-conditions`  | `@hinano/plugin-request-conditions`  | ネットワークの速度制限 (Fast 4G からオフライン、カスタムまで) と、URL ごとの `fetch`・`XMLHttpRequest` のブロック、速度制限、遅延、失敗、モックレスポンス。                                                  |
-| `search`              | `@hinano/plugin-search`              | ページの HTML、スクリプト、スタイルシート、リクエスト、記録されたレスポンスのテキストを検索。大文字と小文字の区別や正規表現にも対応。                                                                        |
-| `webaudio`            | `@hinano/plugin-webaudio`            | オーディオコンテキストの状態、時刻、レイテンシを一覧し、再開や一時停止ができます。音が出ない理由、ノードグラフとパラメーターの現在値、出力レベルも確認できます。                                             |
+| Id                    | インポートパス                         | 機能                                                                                                                                                                                                         |
+| --------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `sensors`             | `@hinano/devtools/sensors`             | 位置情報 (プリセットの都市、任意の座標、またはエラー) と端末の向きを上書き。ページから見えるタイムゾーンとロケールも表示。                                                                                   |
+| `rendering`           | `@hinano/devtools/rendering`           | タッチの表示、レイアウトシフト領域のハイライト、要素のアウトライン表示、印刷メディア、`prefers-color-scheme` などのメディア特性、視覚障害のエミュレーション。                                                |
+| `media`               | `@hinano/devtools/media`               | すべての audio / video 要素の状態、バッファ範囲、ドロップフレーム、イベント、エラーを一覧表示。再生、ミュート、シーク、速度変更が可能。                                                                      |
+| `animations`          | `@hinano/devtools/animations`          | CSS アニメーション、トランジション、Web Animations を一覧表示。一時停止、25% または 10% へのスロー再生、スクラブ、リプレイに加え、キーフレームの確認と再生時間・遅延の編集が可能。                           |
+| `accessibility`       | `@hinano/devtools/accessibility`       | axe-core でページの WCAG 2.2 A/AA とベストプラクティスの問題を検査し、該当する要素をハイライトし、見出し構造、ランドマーク、アクセシブルな名前付きのタブ順序を表示します。結果はレポートとしてコピーできます |
+| `changes`             | `@hinano/devtools/changes`             | hinano で編集したスタイル、CSS ルール、属性、テキスト、HTML、ストレージを確認し、CSS としてコピーしたり元に戻したりします                                                                                    |
+| `css-overview`        | `@hinano/devtools/css-overview`        | ページの色、コントラストの問題、フォント、効果のない宣言、メディアクエリを一覧表示します。CSS カバレッジを記録し、未使用のルールをコピーできます。                                                           |
+| `performance-monitor` | `@hinano/devtools/performance-monitor` | フレームレート、メインスレッドの負荷、JS ヒープ、DOM 要素数、リクエスト、レイアウトシフトをリアルタイムのグラフで表示します。hinano を閉じてもページに残る小さなグラフも使えます。                           |
+| `prefetch`            | `@hinano/devtools/prefetch`            | プリフェッチ、プリロード、投機ルール（speculation rules）のサイズと使用の有無を一覧にし、ページのリンクをプリフェッチの状態ごとに枠線で示します。                                                            |
+| `recorder`            | `@hinano/devtools/recorder`            | クリック、入力、キー操作、スクロール、ページ移動を記録して再生します。Chrome の Recorder の JSON、Playwright のテスト、Puppeteer のスクリプトとして書き出せます。                                            |
+| `request-conditions`  | `@hinano/devtools/request-conditions`  | ネットワークの速度制限 (Fast 4G からオフライン、カスタムまで) と、URL ごとの `fetch`・`XMLHttpRequest` のブロック、速度制限、遅延、失敗、モックレスポンス。                                                  |
+| `search`              | `@hinano/devtools/search`              | ページの HTML、スクリプト、スタイルシート、リクエスト、記録されたレスポンスのテキストを検索。大文字と小文字の区別や正規表現にも対応。                                                                        |
+| `webaudio`            | `@hinano/devtools/webaudio`            | オーディオコンテキストの状態、時刻、レイテンシを一覧し、再開や一時停止ができます。音が出ない理由、ノードグラフとパラメーターの現在値、出力レベルも確認できます。                                             |
 
 いくつか補足します。
 

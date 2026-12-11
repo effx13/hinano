@@ -18,7 +18,7 @@ let monitor: SwrMonitor | undefined
  * @remarks
  * It finds caches through the `swr` early hook, a middleware SWR reads when it is imported,
  * so hinano has to run before SWR: the script tag first in `<head>`, the bundler plugin, or
- * `installHooks()` from `@hinano/hooks` at the top of the entry. It needs SWR 2, and a cache
+ * `installHooks()` from `@hinano/devtools/hooks` at the top of the entry. It needs SWR 2, and a cache
  * shows up once a component has used it.
  *
  * While the plugin is loaded, `set` and `delete` of each cache are followed on the instance;
@@ -29,7 +29,7 @@ let monitor: SwrMonitor | undefined
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { swrPlugin } from '@hinano/plugin-swr'
+ * import { swrPlugin } from '@hinano/devtools/swr'
  *
  * init({ plugins: [swrPlugin] })
  *

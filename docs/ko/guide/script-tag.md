@@ -5,11 +5,11 @@
 ::: code-group
 
 ```html [jsDelivr]
-<script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@2/dist/hinano.js"></script>
 ```
 
 ```html [unpkg]
-<script src="https://unpkg.com/@hinano/devtools@1/dist/hinano.js"></script>
+<script src="https://unpkg.com/@hinano/devtools@2/dist/hinano.js"></script>
 ```
 
 :::
@@ -37,7 +37,7 @@
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js"
+  src="https://cdn.jsdelivr.net/npm/@hinano/devtools@2/dist/hinano.js"
   data-plugins="react,tanstack-query"
   data-theme="dark"
 ></script>
@@ -49,7 +49,7 @@
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js"
+  src="https://cdn.jsdelivr.net/npm/@hinano/devtools@2/dist/hinano.js"
   data-auto="false"
 ></script>
 <script>

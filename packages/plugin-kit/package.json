@@ -28,7 +28,15 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./package.json": "./package.json"
+    "./agent": {
+      "types": "./dist/agent.d.ts",
+      "default": "./dist/agent.js"
+    },
+    "./package.json": "./package.json",
+    "./protocol": {
+      "types": "./dist/protocol.d.ts",
+      "default": "./dist/protocol.js"
+    }
   },
   "publishConfig": {
     "access": "public",
@@ -36,15 +44,13 @@
   },
   "scripts": {
     "build:js": "vite build",
-    "build:types": "tsc -p tsconfig.build.json",
+    "build:types": "tsc -p tsconfig.build.json && node ../vite-config/scripts/bundle-types.mjs",
     "typecheck": "tsc",
     "test": "vitest run"
   },
-  "dependencies": {
-    "@hinano/agent": "workspace:*",
-    "@hinano/protocol": "workspace:*"
-  },
   "devDependencies": {
+    "@hinano/agent": "workspace:*",
+    "@hinano/protocol": "workspace:*",
     "@hinano/vite-config": "workspace:*",
     "happy-dom": "catalog:",
     "typescript": "catalog:",

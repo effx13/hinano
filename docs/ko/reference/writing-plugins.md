@@ -108,7 +108,7 @@ export const clockPlugin = definePlugin({
 
 `evaluateValue`와 `callInPage`는 소스 텍스트를 보내고 페이지 에이전트가 이를 `eval`로 실행하는 방식이라, CSP에 `'unsafe-eval'`이 없는 페이지에서는 차단됩니다. 반면 `agent` 도메인은 페이지에서 실행되는 일반 코드이므로 이 제약이 없습니다. 엄격한 CSP에서 동작해야 하는 코드나, 호출을 기록하려고 API를 패치하는 경우처럼 처음부터 실행해야 하는 코드는 `agent` 도메인으로 정의하세요. 예시는 `packages/agent`와 기본 플러그인에서 볼 수 있습니다.
 
-패널이 요소 같은 페이지 객체를 참조하고 있고 그 객체의 프로토콜 `objectId`가 필요하다면, `@hinano/agent`의 `createObjectAccess()`를 쓰고 그 `domain`을 플러그인의 `agent`에 추가하세요. 이렇게 하면 코드를 평가하지 않고 에이전트의 객체 저장소에 직접 접근합니다.
+패널이 요소 같은 페이지 객체를 참조하고 있고 그 객체의 프로토콜 `objectId`가 필요하다면, `@hinano/plugin-kit/agent`의 `createObjectAccess()`를 쓰고 그 `domain`을 플러그인의 `agent`에 추가하세요. 이렇게 하면 코드를 평가하지 않고 에이전트의 객체 저장소에 직접 접근합니다.
 
 ## 설정
 
@@ -148,7 +148,7 @@ export const myTool = definePlugin({
 플러그인을 앱과 함께 번들하지 않고 일반 스크립트에서 `registerPlugin`으로 등록해도 됩니다. Hinano가 실행 중이면 즉시 추가되고, 아니면 Hinano가 시작될 때까지 대기합니다.
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@2/dist/hinano.js"></script>
 <script>
   Hinano.registerPlugin(
     Hinano.definePlugin({

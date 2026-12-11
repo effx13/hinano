@@ -17,13 +17,13 @@ hinano is a devtools for mobile browsers, inspired by [eruda](https://github.com
 **Script tag.** Put this first in `<head>`:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@2/dist/hinano.js"></script>
 ```
 
 **Bookmarklet.** Save this as a bookmark and tap it on any page, even ones you don't own:
 
 ```text
-javascript:(function(){if(window.Hinano){Hinano.init().then(function(h){h.show()});return}var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js';s.setAttribute('data-open','true');document.documentElement.appendChild(s)})()
+javascript:(function(){if(window.Hinano){Hinano.init().then(function(h){h.show()});return}var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@hinano/devtools@2/dist/hinano.js';s.setAttribute('data-open','true');document.documentElement.appendChild(s)})()
 ```
 
 **npm.** Start it from your entry file, in development only:

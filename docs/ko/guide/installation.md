@@ -15,7 +15,7 @@ Hinano를 불러오는 방법은 여러 가지입니다. 누가 어디에서 쓸
 `<head>` 맨 앞에 아래 한 줄을 넣으세요.
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@2/dist/hinano.js"></script>
 ```
 
 휴대폰에서 페이지를 새로고침하면 화면 구석에 둥근 버튼이 나타나고, 이 버튼을 누르면 개발자 도구가 열립니다.

@@ -68,7 +68,7 @@ function registryOf(target: typeof globalThis): HookRegistry {
  * and roots until the React plugin takes over.
  *
  * Hooks only work when installed before the framework initializes, so run this first thing
- * on the page, or import `@hinano/hooks/auto` as your very first import. `init` from
+ * on the page, or import `@hinano/devtools/hooks/auto` as your very first import. `init` from
  * `@hinano/devtools` calls it for you, which is enough when `init` runs before the framework
  * is imported.
  *
@@ -85,7 +85,7 @@ function registryOf(target: typeof globalThis): HookRegistry {
  * detection.
  *
  * @example
- * import { installHooks } from '@hinano/hooks'
+ * import { installHooks } from '@hinano/devtools/hooks'
  *
  * installHooks({ include: ['react'] })
  * const { createRoot } = await import('react-dom/client')

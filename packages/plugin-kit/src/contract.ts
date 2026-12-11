@@ -1,5 +1,5 @@
-import type { DomainFactory } from '@hinano/agent'
-import type { Session } from '@hinano/protocol'
+import type { DomainFactory } from '@hinano/plugin-kit/agent'
+import type { Session } from '@hinano/plugin-kit/protocol'
 
 /**
  * Version of the plugin contract this package describes.
@@ -108,7 +108,7 @@ export interface HinanoCommands {
  * Map of service ids to service types for the {@link ServiceRegistry}.
  *
  * A service is a long-lived object one plugin publishes for others, such as the `network`
- * service from `@hinano/plugin-network`. Plugins add entries with declaration merging, the
+ * service from `@hinano/devtools/network`. Plugins add entries with declaration merging, the
  * same way as {@link HinanoEvents}. Consumers get the types by importing the providing
  * package, even with `import type {} from '...'`.
  *
@@ -589,7 +589,7 @@ export interface PluginsApi {
    *
    * @remarks
    * Honoured wherever hinano installs the hooks itself: the script-tag bundle, the bundler
-   * integrations and `installEarlyHooks`. Importing `@hinano/hooks/auto` or calling
+   * integrations and `installEarlyHooks`. Importing `@hinano/devtools/hooks/auto` or calling
    * `installHooks` directly ignores it.
    */
   setHookEnabled(id: string, enabled: boolean): void

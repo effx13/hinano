@@ -39,7 +39,7 @@ let recorder: Recorder | undefined
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { recorderPlugin } from '@hinano/plugin-recorder'
+ * import { recorderPlugin } from '@hinano/devtools/recorder'
  *
  * init({ plugins: [recorderPlugin] })
  */

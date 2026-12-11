@@ -35,7 +35,7 @@ const objects = /* @__PURE__ */ createObjectAccess()
  *
  * @example
  * import { init } from '@hinano/devtools'
- * import { animationsPlugin } from '@hinano/plugin-animations'
+ * import { animationsPlugin } from '@hinano/devtools/animations'
  *
  * init({ plugins: [animationsPlugin] })
  *

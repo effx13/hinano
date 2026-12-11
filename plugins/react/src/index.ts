@@ -33,7 +33,7 @@ import { renderPanel } from './panel'
  * the app entry:
  * ```ts
  * import { init } from '@hinano/devtools'
- * import { reactPlugin } from '@hinano/plugin-react'
+ * import { reactPlugin } from '@hinano/devtools/react'
  *
  * init({ plugins: [reactPlugin] })
  * ```

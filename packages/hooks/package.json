@@ -1,6 +1,7 @@
 {
   "name": "@hinano/hooks",
   "version": "1.1.0",
+  "private": true,
   "description": "Tiny early hooks that let hinano attach framework devtools after the page has loaded",
   "keywords": [
     "debug",
@@ -35,10 +36,6 @@
       "default": "./dist/auto.js"
     },
     "./package.json": "./package.json"
-  },
-  "publishConfig": {
-    "access": "public",
-    "provenance": true
   },
   "scripts": {
     "build:js": "vite build",

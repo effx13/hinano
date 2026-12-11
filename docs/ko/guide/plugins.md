@@ -13,33 +13,33 @@ Hinano에는 많이 쓰는 프레임워크·라이브러리 연동과 도구 몇
 
 각 연동은 `dist/plugins/<id>.js`라는 별도 파일이며, 불러올 때 SRI(Subresource Integrity)로 검증합니다.
 
-[npm 패키지](./npm)에서는 플러그인 패키지를 설치하고 `init`에 넘기세요.
+[npm 패키지](./npm)에서는 플러그인을 하위 경로에서 import해 `init`에 넘기세요.
 
 ```ts
 import { init } from '@hinano/devtools'
-import { reactPlugin } from '@hinano/plugin-react'
+import { reactPlugin } from '@hinano/devtools/react'
 
 init({ plugins: [reactPlugin] })
 ```
 
 ## 프레임워크·라이브러리 패널 {#framework-and-library-panels}
 
-| id                | 패키지                           | 표시하는 정보                                                                                                                                                   |
-| ----------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `react`           | `@hinano/plugin-react`           | 컴포넌트 트리, props, 훅, 프로파일러                                                                                                                            |
-| `vue`             | `@hinano/plugin-vue`             | 컴포넌트 트리와 상태, Pinia 스토어, 라우터                                                                                                                      |
-| `preact`          | `@hinano/plugin-preact`          | 컴포넌트 트리와 상태                                                                                                                                            |
-| `solid`           | `@hinano/plugin-solid`           | owner 트리, 시그널, 스토어                                                                                                                                      |
-| `svelte`          | `@hinano/plugin-svelte`          | 컴포넌트 트리와 상태                                                                                                                                            |
-| `angular`         | `@hinano/plugin-angular`         | 컴포넌트 트리와 변경 감지                                                                                                                                       |
-| `redux`           | `@hinano/plugin-redux`           | 액션, 상태, diff, 타임 트래블. Zustand 등 Redux DevTools를 쓰는 라이브러리도 지원                                                                               |
-| `tanstack-query`  | `@hinano/plugin-tanstack-query`  | `QueryClient`에 연결한 공식 TanStack Query devtools                                                                                                             |
-| `tanstack-router` | `@hinano/plugin-tanstack-router` | 라우트, 매치, 라우터 상태                                                                                                                                       |
-| `graphql`         | `@hinano/plugin-graphql`         | 클라이언트 종류와 무관한 GraphQL 요청, Apollo 캐시                                                                                                              |
-| `three`           | `@hinano/plugin-three`           | three.js 씬, 오브젝트, 머티리얼, 렌더러 정보                                                                                                                    |
-| `react-hook-form` | `@hinano/plugin-react-hook-form` | 화면에 있는 React Hook Form 폼의 상태와 필드별 값, 오류, dirty·touched 여부를 보여 줍니다. 검증하거나 초기화할 수 있고, 필드를 페이지에서 찾아 볼 수 있습니다.  |
-| `swr`             | `@hinano/plugin-swr`             | SWR 캐시 키의 상태, 데이터, 오류, 요청 기록을 보여 주고 키를 다시 검증하거나 삭제합니다.                                                                        |
-| `tanstack-form`   | `@hinano/plugin-tanstack-form`   | 페이지의 모든 TanStack Form을 보여 줍니다. 값, 상태, 필드별 오류, 제출 기록을 확인하고 폼을 초기화하거나 강제로 제출할 수 있습니다. 개발 빌드에서만 동작합니다. |
+| id                | import 경로                        | 표시하는 정보                                                                                                                                                   |
+| ----------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `react`           | `@hinano/devtools/react`           | 컴포넌트 트리, props, 훅, 프로파일러                                                                                                                            |
+| `vue`             | `@hinano/devtools/vue`             | 컴포넌트 트리와 상태, Pinia 스토어, 라우터                                                                                                                      |
+| `preact`          | `@hinano/devtools/preact`          | 컴포넌트 트리와 상태                                                                                                                                            |
+| `solid`           | `@hinano/devtools/solid`           | owner 트리, 시그널, 스토어                                                                                                                                      |
+| `svelte`          | `@hinano/devtools/svelte`          | 컴포넌트 트리와 상태                                                                                                                                            |
+| `angular`         | `@hinano/devtools/angular`         | 컴포넌트 트리와 변경 감지                                                                                                                                       |
+| `redux`           | `@hinano/devtools/redux`           | 액션, 상태, diff, 타임 트래블. Zustand 등 Redux DevTools를 쓰는 라이브러리도 지원                                                                               |
+| `tanstack-query`  | `@hinano/devtools/tanstack-query`  | `QueryClient`에 연결한 공식 TanStack Query devtools                                                                                                             |
+| `tanstack-router` | `@hinano/devtools/tanstack-router` | 라우트, 매치, 라우터 상태                                                                                                                                       |
+| `graphql`         | `@hinano/devtools/graphql`         | 클라이언트 종류와 무관한 GraphQL 요청, Apollo 캐시                                                                                                              |
+| `three`           | `@hinano/devtools/three`           | three.js 씬, 오브젝트, 머티리얼, 렌더러 정보                                                                                                                    |
+| `react-hook-form` | `@hinano/devtools/react-hook-form` | 화면에 있는 React Hook Form 폼의 상태와 필드별 값, 오류, dirty·touched 여부를 보여 줍니다. 검증하거나 초기화할 수 있고, 필드를 페이지에서 찾아 볼 수 있습니다.  |
+| `swr`             | `@hinano/devtools/swr`             | SWR 캐시 키의 상태, 데이터, 오류, 요청 기록을 보여 주고 키를 다시 검증하거나 삭제합니다.                                                                        |
+| `tanstack-form`   | `@hinano/devtools/tanstack-form`   | 페이지의 모든 TanStack Form을 보여 줍니다. 값, 상태, 필드별 오류, 제출 기록을 확인하고 폼을 초기화하거나 강제로 제출할 수 있습니다. 개발 빌드에서만 동작합니다. |
 
 React, Vue, Preact, Solid, Svelte, Redux, three.js 패널은 프레임워크가 로드되기 전에 Hinano가 설치하는 작은 훅에 의존합니다. 패널이 앱을 찾지 못하면 Hinano가 먼저 실행되는지 확인하세요. 스크립트 태그를 `<head>` 맨 앞에 두거나 번들러 플러그인을 쓰면 됩니다. 앱과 충돌하는 훅은 **Settings › Early hooks**에서 끌 수 있으며, 다음 새로고침부터 적용됩니다.
 
@@ -55,21 +55,21 @@ TanStack Form v1은 개발 빌드에서만 폼 정보를 알려 주며, hinano�
 
 Chrome DevTools의 **More tools** 메뉴에 있는 도구를 옮겨 온 것입니다.
 
-| id                    | 패키지                               | 기능                                                                                                                                                                                                        |
-| --------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sensors`             | `@hinano/plugin-sensors`             | 위치(도시 프리셋, 직접 입력한 좌표, 에러)와 기기 방향 오버라이드. 페이지에 보이는 시간대와 로캘 표시                                                                                                        |
-| `rendering`           | `@hinano/plugin-rendering`           | 터치 표시, 레이아웃 시프트 영역 표시, 요소 외곽선, 인쇄 미디어·`prefers-color-scheme` 등 미디어 기능·시각 이상 에뮬레이션                                                                                   |
-| `media`               | `@hinano/plugin-media`               | 모든 오디오·비디오 요소의 상태, 버퍼 구간, 드롭된 프레임, 이벤트, 오류 표시. 재생, 음소거, 탐색, 속도 조절                                                                                                  |
-| `animations`          | `@hinano/plugin-animations`          | CSS 애니메이션, 트랜지션, Web Animations 목록. 일시정지, 25%·10% 속도, 스크러빙, 다시 재생, 키프레임 확인, 재생 시간·지연 편집                                                                              |
-| `accessibility`       | `@hinano/plugin-accessibility`       | axe-core로 페이지의 WCAG 2.2 A/AA 및 모범 사례 문제를 검사하고, 문제가 있는 요소를 강조 표시하며, 제목 구조와 랜드마크, 접근 가능한 이름이 포함된 탭 순서를 보여 줍니다. 결과를 보고서로 복사할 수 있습니다 |
-| `changes`             | `@hinano/plugin-changes`             | hinano에서 수정한 스타일, CSS 규칙, 속성, 텍스트, HTML, 스토리지를 확인하고 CSS로 복사하거나 되돌립니다                                                                                                     |
-| `css-overview`        | `@hinano/plugin-css-overview`        | 페이지의 색상, 대비 문제, 글꼴, 효과 없는 선언, 미디어 쿼리를 한눈에 보여 줍니다. CSS 커버리지를 기록하고 쓰이지 않는 규칙을 복사할 수 있습니다.                                                            |
-| `performance-monitor` | `@hinano/plugin-performance-monitor` | 프레임 속도, 메인 스레드 부하, JS 힙, DOM 요소 수, 요청, 레이아웃 이동을 실시간 그래프로 표시합니다. hinano를 닫아도 페이지에 남는 작은 그래프를 켤 수 있습니다.                                            |
-| `prefetch`            | `@hinano/plugin-prefetch`            | 프리페치, 프리로드, 추측 규칙(speculation rules)의 크기와 사용 여부를 보여 주고, 페이지의 링크에 프리페치 상태별로 윤곽선을 그립니다.                                                                       |
-| `recorder`            | `@hinano/plugin-recorder`            | 클릭, 입력, 키, 스크롤, 페이지 이동을 기록하고 재생합니다. Chrome Recorder JSON, Playwright 테스트, Puppeteer 스크립트로 내보낼 수 있습니다.                                                                |
-| `request-conditions`  | `@hinano/plugin-request-conditions`  | 네트워크 속도 제한(Fast 4G부터 오프라인, 직접 설정)과 URL별 `fetch`·`XMLHttpRequest` 요청 차단, 속도 제한, 지연, 실패, 모의 응답                                                                            |
-| `search`              | `@hinano/plugin-search`              | 페이지의 HTML, 스크립트, 스타일시트, 요청과 기록된 응답에서 텍스트 검색. 대소문자 구분과 정규식 지원                                                                                                        |
-| `webaudio`            | `@hinano/plugin-webaudio`            | 오디오 컨텍스트의 상태, 시간, 지연을 보여 주고 재개하거나 일시 중단합니다. 소리가 나지 않는 이유, 노드 그래프와 실시간 파라미터 값, 출력 레벨도 확인할 수 있습니다.                                         |
+| id                    | import 경로                            | 기능                                                                                                                                                                                                        |
+| --------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sensors`             | `@hinano/devtools/sensors`             | 위치(도시 프리셋, 직접 입력한 좌표, 에러)와 기기 방향 오버라이드. 페이지에 보이는 시간대와 로캘 표시                                                                                                        |
+| `rendering`           | `@hinano/devtools/rendering`           | 터치 표시, 레이아웃 시프트 영역 표시, 요소 외곽선, 인쇄 미디어·`prefers-color-scheme` 등 미디어 기능·시각 이상 에뮬레이션                                                                                   |
+| `media`               | `@hinano/devtools/media`               | 모든 오디오·비디오 요소의 상태, 버퍼 구간, 드롭된 프레임, 이벤트, 오류 표시. 재생, 음소거, 탐색, 속도 조절                                                                                                  |
+| `animations`          | `@hinano/devtools/animations`          | CSS 애니메이션, 트랜지션, Web Animations 목록. 일시정지, 25%·10% 속도, 스크러빙, 다시 재생, 키프레임 확인, 재생 시간·지연 편집                                                                              |
+| `accessibility`       | `@hinano/devtools/accessibility`       | axe-core로 페이지의 WCAG 2.2 A/AA 및 모범 사례 문제를 검사하고, 문제가 있는 요소를 강조 표시하며, 제목 구조와 랜드마크, 접근 가능한 이름이 포함된 탭 순서를 보여 줍니다. 결과를 보고서로 복사할 수 있습니다 |
+| `changes`             | `@hinano/devtools/changes`             | hinano에서 수정한 스타일, CSS 규칙, 속성, 텍스트, HTML, 스토리지를 확인하고 CSS로 복사하거나 되돌립니다                                                                                                     |
+| `css-overview`        | `@hinano/devtools/css-overview`        | 페이지의 색상, 대비 문제, 글꼴, 효과 없는 선언, 미디어 쿼리를 한눈에 보여 줍니다. CSS 커버리지를 기록하고 쓰이지 않는 규칙을 복사할 수 있습니다.                                                            |
+| `performance-monitor` | `@hinano/devtools/performance-monitor` | 프레임 속도, 메인 스레드 부하, JS 힙, DOM 요소 수, 요청, 레이아웃 이동을 실시간 그래프로 표시합니다. hinano를 닫아도 페이지에 남는 작은 그래프를 켤 수 있습니다.                                            |
+| `prefetch`            | `@hinano/devtools/prefetch`            | 프리페치, 프리로드, 추측 규칙(speculation rules)의 크기와 사용 여부를 보여 주고, 페이지의 링크에 프리페치 상태별로 윤곽선을 그립니다.                                                                       |
+| `recorder`            | `@hinano/devtools/recorder`            | 클릭, 입력, 키, 스크롤, 페이지 이동을 기록하고 재생합니다. Chrome Recorder JSON, Playwright 테스트, Puppeteer 스크립트로 내보낼 수 있습니다.                                                                |
+| `request-conditions`  | `@hinano/devtools/request-conditions`  | 네트워크 속도 제한(Fast 4G부터 오프라인, 직접 설정)과 URL별 `fetch`·`XMLHttpRequest` 요청 차단, 속도 제한, 지연, 실패, 모의 응답                                                                            |
+| `search`              | `@hinano/devtools/search`              | 페이지의 HTML, 스크립트, 스타일시트, 요청과 기록된 응답에서 텍스트 검색. 대소문자 구분과 정규식 지원                                                                                                        |
+| `webaudio`            | `@hinano/devtools/webaudio`            | 오디오 컨텍스트의 상태, 시간, 지연을 보여 주고 재개하거나 일시 중단합니다. 소리가 나지 않는 이유, 노드 그래프와 실시간 파라미터 값, 출력 레벨도 확인할 수 있습니다.                                         |
 
 참고 사항:
 

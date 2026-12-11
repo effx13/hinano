@@ -30,7 +30,7 @@ export function HinanoDevtools(props: HinanoDevtoolsProps): null {
 
     void Promise.all([
       import('@hinano/devtools'),
-      react ? import('@hinano/plugin-react').then((module) => [module.reactPlugin]) : [],
+      react ? import('@hinano/devtools/react').then((module) => [module.reactPlugin]) : [],
     ]).then(([devtools, extra]) => {
       if (!cancelled) release = devtools.mount({ ...options, plugins: [...extra, ...plugins] })
     })

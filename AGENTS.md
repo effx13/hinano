@@ -2,7 +2,7 @@
 
 Guidance for AI coding agents working in this repository.
 
-hinano is an open-source, mobile-first in-page devtools that behaves like Chrome DevTools (an eruda successor). It is published to npm under the `@hinano/*` scope. It runs inside other people's pages, on phones, often injected at runtime, so size, isolation and touch usability are product requirements, not nice-to-haves.
+hinano is an open-source, mobile-first in-page devtools that behaves like Chrome DevTools (an eruda successor). It is published to npm as 8 packages: `@hinano/devtools`, `plugin-kit`, `bundler-plugin`, `react`, `vue`, `svelte`, `solid` and `preact`. Every other workspace package is private and ships inside those. It runs inside other people's pages, on phones, often injected at runtime, so size, isolation and touch usability are product requirements, not nice-to-haves.
 
 ## Layout
 
@@ -18,8 +18,8 @@ pnpm workspace (`pnpm-workspace.yaml`), Turborepo for tasks, Node 24 (`.nvmrc`),
   - `ui`: shared Solid components and theme. `inspector`: component tree shared by framework plugins.
   - `bundler-plugin`: Vite, webpack, Rspack, Rsbuild, Rollup, Next.js, Nuxt and Astro integrations.
   - `react`, `vue`, `svelte`, `solid`, `preact`: drop-in `<HinanoDevtools />` components.
-  - `vite-config`: private shared Vite config (`library`, `bundle`, `sharedRuntimeProvider`).
-- `plugins/`: one package per panel, `@hinano/plugin-<id>`. Built-in panels (console, elements, network, resources, sources, performance, issues, info, settings) are dependencies of `@hinano/devtools`; optional ones (react, vue, preact, solid, svelte, angular, redux, tanstack-query, tanstack-router, graphql, three, sensors, rendering, animations) are devDependencies and ship as lazy bundles. `plugins/hello` is the private example plugin.
+  - `vite-config`: private shared Vite config (`library`, `bundle`, `sharedRuntimeProvider`, `bundledEntries`).
+- `plugins/`: one package per panel, `@hinano/plugin-<id>`. Built-in panels (console, elements, network, resources, sources, performance, issues, info, settings) are always loaded; optional ones (react, vue, preact, solid, svelte, angular, redux, tanstack-query, tanstack-router, graphql, three, sensors, rendering, animations) ship as lazy bundles. All of them are private devDependencies of `@hinano/devtools`. `plugins/hello` is the private example plugin.
 - `examples/`: Vite demo apps used for manual testing and end-to-end suites (`examples/*/e2e`). `examples/bundlers/*` are real fixtures for each bundler integration.
 - `docs/`: VitePress site (`@hinano/docs`), English at the root, Korean under `docs/ko/` and Japanese under `docs/ja/`. Keep all three languages in sync. The site deploys with each release, or by running the Docs workflow by hand.
 
@@ -55,7 +55,8 @@ Run the suites that cover what you changed: `a11y` for any UI change, `isolation
 - **Two-stage loading.** `hinano.js` (budget 16 kB gzip) runs first: it installs the agent (`Runtime` + `Network` domains) and the early hooks so nothing from page startup is missed. On `init()` it loads `hinano-ui.js` from the same directory with an SRI hash and the script's nonce.
 - **Shared runtime.** `hinano.js` puts the modules it already contains on `globalThis.__HINANO_SHARED__` (agent, protocol, network agent, hooks). `hinano-ui.js` and lazy plugins import those from the global instead of bundling copies (`shared` in `packages/devtools/vite.config.ts`, `sharedRuntimeProvider` in `vite-config`). Never duplicate a shared module into a lazy bundle.
 - **Lazy built-in panels.** A built-in plugin keeps its tab shell in `src/index.tsx` and its panel in `src/lazy.tsx`, loaded with `import("./lazy.js")`. The devtools build rewrites that import to `__HINANO_SHARED__.loadPanel(id)` and emits `dist/plugins/<id>.panel.js` with an SRI hash.
-- **Optional plugins.** A package with `"hinano": { "plugin": { id, name, description, bundle, hook? } }` in `package.json`, listed as a devDependency of `@hinano/devtools`, is copied to `dist/plugins/<id>.js`, hashed, and listed in Settings › Integrations. Its `src/register.ts` calls `registerPlugin`. It loads only when picked, autoloaded, or named in `data-plugins` / the bundler `plugins` option.
+- **npm packages.** `@hinano/devtools` takes its private packages in: every subpath in its `exports` (`./swr`, `./hooks`) is one of them, built to one file per module, with the rest in `dist/internal`. `packages/vite-config/scripts/bundle-types.mjs` does the same for the `.d.ts` files. `@hinano/plugin-kit` takes in `agent` and `protocol` as `./agent` and `./protocol`; published code imports them from there, so there is one copy of each. Never add a private package to the `dependencies` of a published one. `pnpm check:install` installs the packed packages in an empty project to check all of this.
+- **Optional plugins.** A package with `"hinano": { "plugin": { id, name, description, bundle, hook? } }` in `package.json`, listed as a devDependency of `@hinano/devtools`, is copied to `dist/plugins/<id>.js`, hashed, and listed in Settings › Integrations. It also needs a `"./<id>"` entry in the `exports` of `@hinano/devtools` for npm users. Its `src/register.ts` calls `registerPlugin`. It loads only when picked, autoloaded, or named in `data-plugins` / the bundler `plugins` option.
 - **Isolation.** The UI mounts in an open shadow root on a `<hinano-devtools>` element appended to `<html>`. Styles go in with `injectStyle(root, css, nonce)`; the host is styled through the CSSOM (strict CSP). Pointer, touch, wheel and focus events are stopped at the host. Public global: `Hinano` only; internal state lives under `__HINANO_*__` keys.
 - **Plugin contract.** `packages/plugin-kit/src/contract.ts` is the public API (`HinanoPlugin`, `PluginContext`, `API_VERSION`). Changes there are API changes: keep them backward compatible or bump `API_VERSION` deliberately.
 
@@ -71,7 +72,7 @@ Run the suites that cover what you changed: `a11y` for any UI change, `isolation
 
 ## Releases
 
-Releases use Changesets. Any change to a published package needs a changeset: run `pnpm changeset`, pick the packages and bump type, and write a user-facing summary. Private packages (`@hinano/vite-config`, `@hinano/plugin-hello`, examples, docs) don't need one. Don't run `changeset version` or publish yourself.
+Releases use Changesets. Any change to a published package, or to a private one that ships inside it, needs a changeset: run `pnpm changeset`, pick the published packages (`@hinano/devtools` for a panel or an internal package, `@hinano/plugin-kit` for `agent` and `protocol`) and bump type, and write a user-facing summary. `@hinano/vite-config`, `@hinano/plugin-hello`, examples and docs don't need one. Don't run `changeset version` or publish yourself.
 
 ## Before you finish
 

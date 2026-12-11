@@ -88,6 +88,10 @@ function sidebar(prefix: string, locale: Locale): DefaultTheme.SidebarItem[] {
         },
         { text: 'FAQ', link: `${prefix}/guide/faq` },
         {
+          text: t('Migrating to 2.0', '2.0으로 옮기기', '2.0 への移行'),
+          link: `${prefix}/guide/migration`,
+        },
+        {
           text: t('Contributing', '기여하기', 'コントリビューション'),
           link: `${prefix}/guide/contributing`,
         },

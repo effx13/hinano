@@ -108,7 +108,7 @@ Use the `--hinano-*` CSS variables (for example `--hinano-muted` and `--hinano-f
 
 `evaluateValue` and `callInPage` send source text that the page agent runs with `eval`, so a page whose CSP has no `'unsafe-eval'` blocks them. An `agent` domain has no such limit: it is ordinary code that runs in the page. Define one for anything that must work under a strict CSP, or that has to run from the start, such as patching an API to record calls. See `packages/agent` and the built-in plugins for examples.
 
-When a panel holds a page object, such as an element, and needs a protocol `objectId` for it, use `createObjectAccess()` from `@hinano/agent` and list its `domain` in your plugin's `agent`. It reaches the agent's object store directly, without evaluating code.
+When a panel holds a page object, such as an element, and needs a protocol `objectId` for it, use `createObjectAccess()` from `@hinano/plugin-kit/agent` and list its `domain` in your plugin's `agent`. It reaches the agent's object store directly, without evaluating code.
 
 ## Settings
 
@@ -148,7 +148,7 @@ export const myTool = definePlugin({
 Plugins don't have to be bundled with your app. A classic script can register one with `registerPlugin`. If hinano is already running, the plugin is added right away; otherwise it waits until hinano starts:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@1/dist/hinano.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@2/dist/hinano.js"></script>
 <script>
   Hinano.registerPlugin(
     Hinano.definePlugin({

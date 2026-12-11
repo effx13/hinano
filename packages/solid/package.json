@@ -40,13 +40,12 @@
   },
   "scripts": {
     "build:js": "vite build",
-    "build:types": "tsc -p tsconfig.build.json",
+    "build:types": "tsc -p tsconfig.build.json && node ../vite-config/scripts/bundle-types.mjs",
     "typecheck": "tsc",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@hinano/devtools": "workspace:*",
-    "@hinano/hooks": "workspace:*"
+    "@hinano/devtools": "workspace:*"
   },
   "devDependencies": {
     "@hinano/vite-config": "workspace:*",
