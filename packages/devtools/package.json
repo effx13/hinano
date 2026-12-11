@@ -93,6 +93,7 @@
     "@hinano/plugin-sensors": "workspace:*",
     "@hinano/plugin-solid": "workspace:*",
     "@hinano/plugin-svelte": "workspace:*",
+    "@hinano/plugin-swr": "workspace:*",
     "@hinano/plugin-tanstack-query": "workspace:*",
     "@hinano/plugin-tanstack-router": "workspace:*",
     "@hinano/plugin-three": "workspace:*",

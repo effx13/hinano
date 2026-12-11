@@ -38,6 +38,7 @@ init({ plugins: [reactPlugin] })
 | `graphql`         | `@hinano/plugin-graphql`         | あらゆるクライアントからの GraphQL オペレーションと、Apollo のキャッシュ。                                                                                                 |
 | `three`           | `@hinano/plugin-three`           | three.js のシーン、オブジェクト、マテリアル、レンダラー情報。                                                                                                              |
 | `react-hook-form` | `@hinano/plugin-react-hook-form` | 表示中の React Hook Form のフォームについて、状態と各フィールドの値、エラー、dirty・touched の有無を表示します。検証やリセットのほか、フィールドをページ上で確認できます。 |
+| `swr`             | `@hinano/plugin-swr`             | SWR のキャッシュキーの状態、データ、エラー、リクエスト履歴を表示し、キーの再検証や削除ができます。                                                                         |
 
 React、Vue、Preact、Solid、Svelte、Redux、three.js は、フレームワークが読み込まれる前に Hinano が設置する小さなフックに依存しています。パネルに「アプリが見つからない」と表示される場合は、Hinano が先に実行されるようにしてください。script タグを `<head>` の先頭に置くか、バンドラープラグインを使います。アプリの邪魔になるフックは **Settings › Early hooks** でオフにでき、変更は次回の再読み込みで反映されます。
 
@@ -46,6 +47,7 @@ TanStack Query と TanStack Router は、それぞれの公式 DevTools が使�
 React、TanStack Query、TanStack Router のパネルは、公式の DevTools UI を iframe 内で実行し、インラインスクリプトで起動します。CSP でインラインスクリプトを許可していないページでは、[nonce](./security#content-security-policy) が必要です。
 
 React Hook Form は、アプリが読み取る `formState` の値だけを計算し、パネルがそれを有効にすることはありません。アプリが `isValid` を読み取らない場合は「not tracked」と表示され、読み取られない dirty は既定値との比較で求めます。
+SWR パネルには SWR 2 が必要で、hinano は SWR より先に実行されている必要があります。再検証はマウント中のコンポーネントを通じて行われるため、どのコンポーネントも取得していないキーのデータは変わりません。リクエスト履歴はパネルを読み込んだ時点から記録されます。
 
 ## ツール {#tools}
 

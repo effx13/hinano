@@ -38,6 +38,7 @@ init({ plugins: [reactPlugin] })
 | `graphql`         | `@hinano/plugin-graphql`         | GraphQL operations from any client, plus the Apollo cache.                                                                                                |
 | `three`           | `@hinano/plugin-three`           | three.js scenes, objects, materials and renderer info.                                                                                                    |
 | `react-hook-form` | `@hinano/plugin-react-hook-form` | Every mounted React Hook Form form with its state, and each field’s value, error and dirty or touched flags. Validate, reset or show a field in the page. |
+| `swr`             | `@hinano/plugin-swr`             | SWR cache keys with their state, data, errors and request history, and buttons to revalidate or delete a key.                                             |
 
 React, Vue, Preact, Solid, Svelte, Redux and three.js rely on a small hook that hinano installs before the framework loads. If a panel says it can't find your app, make sure hinano runs first: put the script tag at the top of `<head>`, or use the bundler plugin. A hook that gets in your app's way can be turned off under **Settings › Early hooks**; the change applies on the next reload.
 
@@ -46,6 +47,7 @@ TanStack Query and Router find clients and routers registered on the globals the
 The React, TanStack Query and TanStack Router panels run the official devtools UI in an iframe and start it with an inline script. On a page whose CSP doesn't allow inline scripts, they need a [nonce](./security#content-security-policy).
 
 React Hook Form computes parts of `formState` only when the app reads them, and the panel does not turn them on. `isValid` shows as "not tracked" until the app reads it, and dirty flags the app does not read are worked out from the default values.
+The SWR panel needs SWR 2, and hinano has to run before SWR is imported. Revalidating goes through a mounted component, so a key that no component fetches keeps its data. Request history starts when the panel loads.
 
 ## Tools
 

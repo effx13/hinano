@@ -38,6 +38,7 @@ init({ plugins: [reactPlugin] })
 | `graphql`         | `@hinano/plugin-graphql`         | 클라이언트 종류와 무관한 GraphQL 요청, Apollo 캐시                                                                                                             |
 | `three`           | `@hinano/plugin-three`           | three.js 씬, 오브젝트, 머티리얼, 렌더러 정보                                                                                                                   |
 | `react-hook-form` | `@hinano/plugin-react-hook-form` | 화면에 있는 React Hook Form 폼의 상태와 필드별 값, 오류, dirty·touched 여부를 보여 줍니다. 검증하거나 초기화할 수 있고, 필드를 페이지에서 찾아 볼 수 있습니다. |
+| `swr`             | `@hinano/plugin-swr`             | SWR 캐시 키의 상태, 데이터, 오류, 요청 기록을 보여 주고 키를 다시 검증하거나 삭제합니다.                                                                       |
 
 React, Vue, Preact, Solid, Svelte, Redux, three.js 패널은 프레임워크가 로드되기 전에 Hinano가 설치하는 작은 훅에 의존합니다. 패널이 앱을 찾지 못하면 Hinano가 먼저 실행되는지 확인하세요. 스크립트 태그를 `<head>` 맨 앞에 두거나 번들러 플러그인을 쓰면 됩니다. 앱과 충돌하는 훅은 **Settings › Early hooks**에서 끌 수 있으며, 다음 새로고침부터 적용됩니다.
 
@@ -46,6 +47,7 @@ TanStack Query와 Router는 공식 devtools가 쓰는 전역 변수(`window.__TA
 React, TanStack Query, TanStack Router 패널은 공식 devtools UI를 iframe 안에서 실행하며 인라인 스크립트로 시작합니다. 따라서 CSP가 인라인 스크립트를 허용하지 않는 페이지에서는 [nonce](./security#content-security-policy)가 필요합니다.
 
 React Hook Form은 앱이 읽는 `formState` 값만 계산하며, 패널이 이를 임의로 켜지 않습니다. 앱이 `isValid`를 읽지 않으면 "not tracked"로 표시되고, 앱이 읽지 않는 dirty 값은 기본값과 비교해 구합니다.
+SWR 패널을 쓰려면 SWR 2가 필요하고, hinano가 SWR보다 먼저 실행되어야 합니다. 재검증은 마운트된 컴포넌트를 통해 이루어지므로, 어떤 컴포넌트도 가져오지 않는 키의 데이터는 바뀌지 않습니다. 요청 기록은 패널을 불러온 시점부터 남습니다.
 
 ## 도구
 
