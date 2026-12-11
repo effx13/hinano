@@ -61,10 +61,11 @@ Sources 트리의 **Snippets** 영역에는 반복해서 실행할 코드 조각
 
 ## Performance
 
-Chrome의 성능 모니터를 본뜬 모니터와 페이지의 Web Vitals를 표시합니다.
+페이지의 Web Vitals와 Chrome의 성능 모니터를 본뜬 모니터를 표시합니다.
 
-- FPS, JS 힙, DOM 노드 수, long task 차단 시간을 최근 1분간의 실시간 차트로 표시합니다. 항목의 체크를 해제하면 해당 차트가 숨겨집니다.
-- LCP, INP, CLS, FCP, TTFB를 등급(좋음, 개선 필요, 나쁨)과 함께 표시합니다.
+- FPS, JS 힙, DOM 노드 수, long task 차단 시간을 최근 1분간의 실시간 차트로 표시합니다. 항목을 탭하면 차트를 접을 수 있습니다.
+- LCP, INP, CLS, FCP, TTFB를 등급(좋음, 개선 필요, 나쁨)과 함께 표시합니다. 항목을 펼치면 LCP 요소와 소요 시간의 내역, 최근 인터랙션, 최근 레이아웃 시프트를 볼 수 있습니다. 요소를 탭하면 Elements에서 보여 줍니다.
+- 뒤로/앞으로 캐시에서 복원된 페이지는 Chrome과 마찬가지로 처음부터 다시 측정합니다.
 - 탭을 열기 전에는 아무것도 측정하지 않으며, 차트는 패널이 화면에 보이는 동안에만 샘플링합니다. 브라우저가 기록을 보관하므로 늦게 열어도 로드 시점의 지표가 표시됩니다. 다만 INP는 예외입니다. 브라우저는 104ms 이상 걸린 인터랙션만 보관하므로, 그보다 빠른 인터랙션은 탭을 처음 연 시점부터 집계합니다.
 - Hinano 자체 UI에서 발생한 탭, 레이아웃 시프트, 페인트는 Web Vitals에서 제외합니다.
 - 표시되는 항목은 브라우저마다 다릅니다. JS 힙, CLS, long task는 Chromium에서만 표시됩니다.
@@ -73,10 +74,11 @@ Chrome의 성능 모니터를 본뜬 모니터와 페이지의 Web Vitals를 표
 
 에러로 드러나지 않는 페이지의 문제를 모아서 표시하며, Chrome의 Issues 패널과 비슷합니다.
 
-- CSP(Content Security Policy) 위반(차단과 report-only 모두), 혼합 콘텐츠, 로드에 실패한 요소, deprecated API, 브라우저 intervention을 표시합니다.
+- CSP(Content Security Policy) 위반(차단과 report-only 모두), 혼합 콘텐츠, 로드에 실패한 요소, 권한 정책(Permissions Policy) 위반, deprecated API, 브라우저 intervention을 표시합니다.
+- 쿼크 모드, `id`와 `name`이 모두 없는 폼 필드, 연결된 필드가 없는 label도 표시합니다. 이 항목은 패널을 열 때 검사합니다.
 - 스크립트 태그에서는 페이지 시작부터 기록합니다. 패널이 요청할 때까지 `hinano.js`가 CSP 위반과 로드 실패를 처음 100개까지 보관합니다. npm 패키지에서는 `init` 시점부터 기록합니다. 같은 문제는 횟수와 함께 하나로 묶습니다.
 - 패널을 열기 전에도 탭에 서로 다른 문제의 개수가 배지로 표시됩니다. 표시할 문제가 생기면 패널 파일을 백그라운드에서 불러옵니다.
-- deprecation과 intervention 리포트는 Chromium에서만 표시됩니다. CSP 위반, 로드 실패, 혼합 콘텐츠는 모든 브라우저에서 동작합니다. `http://localhost` 같은 루프백 주소의 리소스는 혼합 콘텐츠로 분류하지 않습니다.
+- deprecation, intervention, 권한 정책 리포트는 Chromium에서만 표시됩니다. 나머지는 모든 브라우저에서 동작합니다. `http://localhost` 같은 루프백 주소의 리소스는 혼합 콘텐츠로 분류하지 않습니다.
 
 ## Info
 
