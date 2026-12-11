@@ -58,7 +58,7 @@ describe('format', () => {
     )
     expect(curl).toBe(
       [
-        "curl 'https://example.com/?filter\\[name\\]=\\{a\\}'",
+        "curl -g 'https://example.com/?filter[name]={a}'",
         "-H 'x-empty;'",
         "-H $'x-bang: hi\\u0021\\u0007'",
       ].join(' \\\n  '),

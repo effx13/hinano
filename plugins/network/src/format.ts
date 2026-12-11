@@ -150,7 +150,8 @@ const SKIPPED_HEADERS = new Set(['host', 'content-length', 'connection', 'accept
  * @see {@link toFetch}
  */
 export function toCurl(entry: NetworkEntry): string {
-  const parts = [`curl ${shellQuote(entry.url).replace(/[[\]{}]/g, '\\$&')}`]
+  const glob = /[[\]{}]/.test(entry.url) ? '-g ' : ''
+  const parts = [`curl ${glob}${shellQuote(entry.url)}`]
   const body = entry.postData
   const method = entry.method
 
