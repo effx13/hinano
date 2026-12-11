@@ -113,10 +113,10 @@ export function throttleResponse(
 function mockResponse(target: Win, details: FetchDetails, reply: Reply): Response {
   const { status, contentType, body } = reply
   const empty = isBodyless(details.method, status)
-  const response = new target.Response(empty ? null : new TextEncoder().encode(body), {
-    status,
-    headers: contentType ? { 'content-type': contentType } : undefined,
-  })
+  const response = new target.Response(empty ? null : new TextEncoder().encode(body), { status })
+  try {
+    if (contentType) response.headers.set('content-type', contentType)
+  } catch {} // Not a valid header value.
   const sameOrigin = new URL(details.url).origin === target.location.origin
   return withIdentity(response, {
     url: details.url,
