@@ -3,7 +3,8 @@
 // Every package has the same version. The notes merge the changelog entries of all packages, without
 // the dependency bumps. Does nothing when the release already exists.
 import { spawnSync } from 'node:child_process'
-import { globSync, readFileSync } from 'node:fs'
+import { appendFileSync, globSync, readFileSync } from 'node:fs'
+import { EOL } from 'node:os'
 
 const dryRun = process.argv.includes('--dry-run')
 const { version } = JSON.parse(readFileSync('packages/devtools/package.json', 'utf8'))
@@ -47,4 +48,7 @@ const args = ['release', 'create', tag, '--title', `Hinano ${version}`, '--notes
 if (process.env.GITHUB_SHA) args.push('--target', process.env.GITHUB_SHA)
 if (version.includes('-')) args.push('--prerelease')
 const created = spawnSync('gh', args, { input: notes, stdio: ['pipe', 'inherit', 'inherit'] })
-process.exit(created.status ?? 1)
+if (created.status !== 0) process.exit(created.status ?? 1)
+
+// release.yml deploys the docs when this is set.
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `released=true${EOL}`)
