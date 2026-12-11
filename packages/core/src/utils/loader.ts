@@ -32,6 +32,7 @@ export function loadScript(url: string, options: ScriptOptions = {}): Promise<vo
     const script = document.createElement('script')
     script.src = trustedScriptUrl(url)
     script.async = true
+    script.charset = 'utf-8'
 
     if (nonce) script.setAttribute('nonce', nonce)
     if (integrity) {

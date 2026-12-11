@@ -6,8 +6,7 @@ import { fromReport, fromResourceEntry, fromResourceError, fromViolation } from 
  * Starts collecting page problems from a window and passes each one to `add`.
  *
  * Listens for `securitypolicyviolation` and resource `error` events in the capture phase,
- * observes `deprecation`, `intervention` and `csp-violation` reports (including ones made
- * before it started), and, on an `https:` page, resource timing entries with `http:` URLs.
+ * observes reports of the `REPORT_TYPES` (including ones made before it started), and, on an `https:` page, resource timing entries with `http:` URLs.
  * Each source is skipped where the browser lacks it.
  *
  * @param win - The window to watch.
