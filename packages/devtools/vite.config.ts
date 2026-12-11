@@ -74,6 +74,40 @@ const trustedTemplates: Plugin = {
   },
 }
 
+// Settings › Integrations lists the optional plugins in this order.
+const PLUGIN_GROUPS: Record<string, string[]> = {
+  'Developer tools': [
+    'rendering',
+    'sensors',
+    'request-conditions',
+    'search',
+    'changes',
+    'animations',
+    'css-overview',
+    'accessibility',
+    'performance-monitor',
+    'prefetch',
+    'recorder',
+    'media',
+    'webaudio',
+  ],
+  Frameworks: ['react', 'vue', 'angular', 'svelte', 'solid', 'preact'],
+  Libraries: [
+    'tanstack-query',
+    'swr',
+    'graphql',
+    'redux',
+    'tanstack-router',
+    'tanstack-form',
+    'react-hook-form',
+    'three',
+  ],
+}
+
+const pluginOrder = Object.entries(PLUGIN_GROUPS).flatMap(([group, ids]) =>
+  ids.map((id, index) => ({ id, group: index ? undefined : group })),
+)
+
 // Bundled-but-lazy plugins, with an SRI hash so the loader can verify what it fetches.
 const lazyPlugins = lazyPackages.flatMap((dir) => {
   const plugin = readPackage(dir).hinano?.plugin
@@ -95,13 +129,22 @@ const copyLazyPlugins: Plugin = {
   },
 }
 
-const manifests = lazyPlugins.map(({ id, name, description, hook, integrity }) => ({
-  id,
-  name,
-  description,
-  hook,
-  integrity,
-}))
+for (const { id } of lazyPlugins) {
+  if (!pluginOrder.some((item) => item.id === id)) throw new Error(`${id} is in no PLUGIN_GROUPS`)
+}
+
+const manifests = pluginOrder.flatMap(({ id, group }) =>
+  lazyPlugins
+    .filter((plugin) => plugin.id === id)
+    .map(({ name, description, hook, integrity }) => ({
+      id,
+      name,
+      group,
+      description,
+      hook,
+      integrity,
+    })),
+)
 
 // Modules hinano.js already contains; hinano-ui.js reads them from the global hinano.js sets.
 const shared: Record<string, string> = {

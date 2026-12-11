@@ -44,14 +44,7 @@ export function SettingsTab(props: { context: PluginContext }) {
 
   const isLoaded = (id: string) => loaded().some((plugin) => plugin.id === id)
 
-  const manifests = () => {
-    const found = detected()
-    const score = (hook?: string) => Number(!!hook && found.includes(hook))
-    return plugins
-      .manifests()
-      .slice()
-      .sort((a, b) => score(b.hook) - score(a.hook) || a.name.localeCompare(b.name))
-  }
+  const manifests = plugins.manifests()
 
   const load = async (target: string) => {
     setBusy(target)
@@ -111,42 +104,51 @@ export function SettingsTab(props: { context: PluginContext }) {
         </button>
       </section>
 
-      <Show when={plugins.manifests().length}>
+      <Show when={manifests.length}>
         <section>
           <h2>Integrations</h2>
-          <For each={manifests()}>
+          <For each={manifests}>
             {(manifest) => (
-              <div class="integration">
-                <div class="integration-text">
-                  <span class="integration-name">
-                    {manifest.name}
-                    <Show when={manifest.hook && detected().includes(manifest.hook)}>
-                      <span class="badge">detected</span>
+              <>
+                <Show when={manifest.group}>
+                  <h3>{manifest.group}</h3>
+                </Show>
+                <div class="integration">
+                  <div class="integration-text">
+                    <span class="integration-name">
+                      {manifest.name}
+                      <Show when={manifest.hook && detected().includes(manifest.hook)}>
+                        <span class="badge">detected</span>
+                      </Show>
+                    </span>
+                    <Show when={manifest.description}>
+                      <span class="muted">{manifest.description}</span>
                     </Show>
-                  </span>
-                  <Show when={manifest.description}>
-                    <span class="muted">{manifest.description}</span>
-                  </Show>
-                  <label class="check">
-                    <input
-                      type="checkbox"
-                      checked={autoload().includes(manifest.id)}
-                      onChange={(event) =>
-                        plugins.setAutoload(manifest.id, event.currentTarget.checked)
-                      }
-                    />
-                    Load automatically
-                  </label>
+                    <label class="check">
+                      <input
+                        type="checkbox"
+                        checked={autoload().includes(manifest.id)}
+                        onChange={(event) =>
+                          plugins.setAutoload(manifest.id, event.currentTarget.checked)
+                        }
+                      />
+                      Load automatically
+                    </label>
+                  </div>
+                  <button
+                    type="button"
+                    class="button"
+                    disabled={isLoaded(manifest.id) || busy() === manifest.id}
+                    onClick={() => void load(manifest.id)}
+                  >
+                    {isLoaded(manifest.id)
+                      ? 'Loaded'
+                      : busy() === manifest.id
+                        ? 'Loading…'
+                        : 'Load'}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  class="button"
-                  disabled={isLoaded(manifest.id) || busy() === manifest.id}
-                  onClick={() => void load(manifest.id)}
-                >
-                  {isLoaded(manifest.id) ? 'Loaded' : busy() === manifest.id ? 'Loading…' : 'Load'}
-                </button>
-              </div>
+              </>
             )}
           </For>
         </section>

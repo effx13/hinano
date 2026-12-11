@@ -105,6 +105,7 @@ hinano/
   ```
 
 - `@hinano/devtools` の `devDependencies` へのエントリー。ビルドがバンドルを `dist/plugins/<id>.js` にコピーし、SRI ハッシュを計算して、**Settings › Integrations** に一覧表示します。
+- `packages/devtools/vite.config.ts` の `PLUGIN_GROUPS` への id の追加。一覧でのグループと順序はここで決まります。
 - 小さなバンドル。`hinano.js` にすでに含まれているモジュール (`@hinano/agent`、`@hinano/protocol`、`@hinano/hooks`) をコピーして含めないでください。共有ランタイムから読み取るようにします。バンドルのビルド設定の `shared: true` がこれを行います。
 - ユニットテスト (`vitest`) と `README.md`。
 - `docs/guide/plugins.md`、`docs/ko/guide/plugins.md`、`docs/ja/guide/plugins.md` の表への行の追加。
