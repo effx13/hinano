@@ -22,18 +22,23 @@ export function preview(value: unknown, max = 80): string {
  * Text of validation errors, which are whatever the validator returned: strings, `Error`s,
  * Standard Schema issues, arrays of those, or objects of those keyed by field.
  */
-export function errorTexts(error: unknown): string[] {
+export function errorTexts(error: unknown, depth = 0): string[] {
   if (error === undefined || error === null || error === false) return []
   if (typeof error === 'string') return [error]
-  if (Array.isArray(error)) return error.flatMap(errorTexts)
+  // Errors can be anything, such as React elements, which lead to the whole tree.
+  if (depth > 4) return [preview(error)]
+  if (Array.isArray(error)) return error.flatMap((item) => errorTexts(item, depth + 1))
   if (typeof error === 'object') {
     const { message } = error as { message?: unknown }
     if (typeof message === 'string') return [message]
     const entries = Object.entries(error).filter(
-      ([, item]) => typeof item === 'object' || typeof item === 'string',
+      ([key, item]) =>
+        !key.startsWith('_') && (typeof item === 'object' || typeof item === 'string'),
     )
     if (entries.length) {
-      return entries.flatMap(([key, item]) => errorTexts(item).map((text) => `${key}: ${text}`))
+      return entries.flatMap(([key, item]) =>
+        errorTexts(item, depth + 1).map((text) => `${key}: ${text}`),
+      )
     }
   }
   return [preview(error)]
