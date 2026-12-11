@@ -6,9 +6,10 @@ const loadPanel = lazy(() => import('./lazy'))
 
 /**
  * Creates the Resources panel, with tabs for `localStorage`, `sessionStorage`, cookies,
- * IndexedDB, Cache Storage and service workers. Storage entries and cookies can be added,
- * edited and deleted; IndexedDB stores, caches and service worker registrations can be browsed,
- * cleared or removed.
+ * IndexedDB, Cache Storage, and storage usage with service workers. Storage entries and cookies
+ * can be added, edited and deleted; IndexedDB stores and caches can be browsed, with previews of
+ * cached responses, and cleared; service workers can be updated or unregistered; and **Clear
+ * site data** clears everything at once except hinano's own settings.
  *
  * It is one of the default panels, so `init()` already adds it. Call the factory yourself only
  * when starting with `init({ defaults: false })` or composing hinano with `createHinano`.
@@ -19,8 +20,9 @@ const loadPanel = lazy(() => import('./lazy'))
  * `hinano:plugin:resources:tab`).
  *
  * @remarks
- * Cookies are read and written through `document.cookie`, so `HttpOnly` cookies are not visible
- * and cookie attributes such as expiry are not shown. Listing IndexedDB databases needs
+ * Cookies are read and written through `document.cookie`, so `HttpOnly` cookies are not visible.
+ * Cookie attributes such as path and expiry are shown where the Cookie Store API reports them,
+ * which is Chromium on secure pages; elsewhere they are unknown. Listing IndexedDB databases needs
  * `indexedDB.databases()`, which older Firefox versions lack. hinano's own `localStorage` keys
  * (prefixed `hinano:`) appear in the Local tab like any other key.
  *

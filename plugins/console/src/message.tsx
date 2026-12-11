@@ -1,67 +1,72 @@
 import type { StackTrace } from '@hinano/protocol'
-import { For, Match, Show, Switch } from 'solid-js'
+import { createSignal, Show } from 'solid-js'
 import { formatArgs } from './format'
+import type { Part } from './format'
 import { Value } from '@hinano/ui/remote-object'
+import { isGroup } from './store'
 import type { ConsoleEntry } from './store'
 
-function StackView(props: { stack: StackTrace }) {
-  return (
-    <div class="stack">
-      <For each={props.stack.callFrames}>
-        {(frame) => (
-          <div>
-            {'at '}
-            {frame.functionName || '(anonymous)'}
-            <span class="stack-url">
-              {' '}
-              ({frame.url}:{frame.lineNumber + 1}:{frame.columnNumber + 1})
-            </span>
-          </div>
-        )}
-      </For>
-    </div>
-  )
-}
-
-function FormattedArgs(props: { entry: ConsoleEntry }) {
-  return (
-    <For each={formatArgs(props.entry.args)}>
-      {(part) =>
-        part.kind === 'text' ? (
-          <span class="v-text" style={part.style}>
-            {part.text}
-          </span>
-        ) : (
-          <Value value={part.value} quoted />
-        )
-      }
-    </For>
-  )
-}
+const stackText = (stack: StackTrace) =>
+  stack.callFrames
+    .map(
+      (frame) =>
+        `at ${frame.functionName || '(anonymous)'} (${frame.url}:${frame.lineNumber + 1}:${frame.columnNumber + 1})`,
+    )
+    .join('\n')
 
 export function ConsoleMessage(props: { entry: ConsoleEntry }) {
+  const entry = props.entry
+  const { kind, args, stackTrace } = entry
+  const group = isGroup(entry)
+  const className = `message level-${entry.level} kind-${kind}${group ? ' group' : ''}`
+  const [open, setOpen] = entry.open
+  const [stackOpen, setStackOpen] = createSignal(entry.type === 'trace')
+  const parts: Part[] =
+    kind === 'log' ? formatArgs(args) : args.map((value) => ({ kind: 'value', value }))
+  let indent = 8
+  for (let { parent } = entry; parent; parent = parent.parent) indent += 14
+
   return (
     <div
-      class={`message level-${props.entry.level} kind-${props.entry.kind}`}
-      style={{ 'padding-left': `${8 + props.entry.depth * 14}px` }}
+      class={className}
+      style={{ 'padding-left': `${indent}px` }}
+      onClick={() => group && setOpen(!open())}
     >
-      <Switch fallback={<FormattedArgs entry={props.entry} />}>
-        <Match when={props.entry.kind === 'command'}>
-          <span class="v-command">{props.entry.text}</span>
-        </Match>
-        <Match when={props.entry.kind === 'system'}>
-          <span class="v-system">{props.entry.text}</span>
-        </Match>
-        <Match when={props.entry.kind === 'result'}>
-          <For each={props.entry.args}>{(value) => <Value value={value} quoted />}</For>
-        </Match>
-        <Match when={props.entry.kind === 'exception'}>
-          <span class="v-error-label">{props.entry.text} </span>
-          <For each={props.entry.args}>{(value) => <Value value={value} quoted />}</For>
-        </Match>
-      </Switch>
-      <Show when={props.entry.type === 'trace' && props.entry.stackTrace}>
-        {(stack) => <StackView stack={stack()} />}
+      <Show when={entry.count[0]() > 1}>
+        <span class="count">{entry.count[0]()}</span>
+      </Show>
+      {entry.source && (
+        <button
+          type="button"
+          class="source"
+          aria-expanded={stackOpen()}
+          onClick={(event) => {
+            event.stopPropagation()
+            setStackOpen(!stackOpen())
+          }}
+        >
+          {entry.source}
+        </button>
+      )}
+      {group && (
+        <button
+          type="button"
+          class="tree-label expandable"
+          classList={{ open: open() }}
+          aria-label="Toggle group"
+          aria-expanded={open()}
+        />
+      )}
+      {entry.text && <span class={`v-${kind}`}>{entry.text} </span>}
+      {parts.map((part) =>
+        part.kind === 'text' ? (
+          <span style={part.style}>{part.text}</span>
+        ) : (
+          <Value value={part.value} quoted />
+        ),
+      )}
+      <Show when={stackOpen() && stackTrace}>
+        <div class="stack">{stackText(stackTrace!)}</div>
       </Show>
     </div>
   )

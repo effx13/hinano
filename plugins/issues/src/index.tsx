@@ -15,10 +15,13 @@ const loadPanel = lazy(() => import('./lazy'))
  *
  * - Content Security Policy violations, enforced and report-only, from
  *   `securitypolicyviolation` events and `csp-violation` reports.
- * - Deprecated API uses and browser interventions, from `ReportingObserver`.
+ * - Deprecated API uses, browser interventions and permissions policy violations, from
+ *   `ReportingObserver`.
  * - Mixed content: `http:` resources on an `https:` page, from resource timing entries and
  *   failed loads. Loopback addresses such as `http://localhost` are not mixed content.
- * - Elements whose `src` or `href` failed to load.
+ * - Elements whose `src` or `href` failed to load, with the HTTP status where known.
+ * - Quirks mode and form markup that keeps autofill or labels from working, checked each time
+ *   the tab is shown.
  *
  * It is one of the default panels, so `init()` already adds it. Call the factory yourself only
  * when starting with `init({ defaults: false })` or composing hinano with `createHinano`.
@@ -39,7 +42,7 @@ const loadPanel = lazy(() => import('./lazy'))
  * @returns A new plugin instance with id `issues`. Create one per hinano instance.
  *
  * @remarks
- * Deprecations and interventions need `ReportingObserver`, and in practice only Chromium
+ * Deprecations, interventions and permissions policy violations need `ReportingObserver`, and in practice only Chromium
  * browsers report them. Firefox and Safari (including iOS) show the other kinds. From npm,
  * without `hinano.js`, CSP violations and failed loads in those browsers are only seen after
  * the plugin was added.
@@ -90,6 +93,7 @@ export function issuesPlugin(): HinanoPlugin {
   })
 }
 
+export { auditDocument } from './audit'
 export { collectIssues } from './collect'
 export { createEarlyIssues, whenIssue } from './early'
 export type { EarlyIssues } from './early'

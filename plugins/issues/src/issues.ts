@@ -5,9 +5,19 @@
  * - `mixed-content`: `http:` resources requested by an `https:` page.
  * - `resource`: elements whose `src` or `href` failed to load.
  * - `deprecation`: uses of deprecated APIs reported by the browser.
+ * - `permissions`: uses of a feature the page's or frame's permissions policy forbids.
  * - `intervention`: requests the browser refused or changed, such as a blocked `alert()`.
+ * - `improvement`: markup that keeps features such as autofill from working, see
+ *   `auditDocument`.
  */
-export type IssueKind = 'csp' | 'mixed-content' | 'resource' | 'deprecation' | 'intervention'
+export type IssueKind =
+  | 'csp'
+  | 'mixed-content'
+  | 'resource'
+  | 'permissions'
+  | 'deprecation'
+  | 'intervention'
+  | 'improvement'
 
 /** One problem, before deduplication. Only `kind` and `title` are always set. */
 export interface Issue {
@@ -27,8 +37,10 @@ export interface Issue {
   disposition?: string
   /** The first characters of the blocked inline script or style. */
   sample?: string
-  /** Tag name of the element, for failed resources. */
+  /** Tag name of the element for failed resources, start tags for improvements. */
   element?: string
+  /** How many elements have the problem, where that is known at once. */
+  count?: number
   /** Browser report id of a deprecation or intervention. */
   id?: string
   /** When a deprecated API is expected to be removed. */
@@ -58,8 +70,10 @@ export const KIND_LABELS: Record<IssueKind, string> = {
   csp: 'Content Security Policy',
   'mixed-content': 'Mixed content',
   resource: 'Failed resources',
+  permissions: 'Permissions policy',
   deprecation: 'Deprecations',
   intervention: 'Interventions',
+  improvement: 'Improvements',
 }
 
 const MAX_TEXT = 1000
@@ -126,12 +140,12 @@ export interface CspViolation {
  * characters.
  */
 export function fromViolation(violation: CspViolation): Issue {
-  const directive = text(violation.effectiveDirective) ?? text(violation.violatedDirective)
-  const url = shortUrl(violation.blockedURI) ?? shortUrl(violation.blockedURL)
+  const directive = text(violation.effectiveDirective) || text(violation.violatedDirective)
+  const url = shortUrl(violation.blockedURI) || shortUrl(violation.blockedURL)
   const reportOnly = violation.disposition === 'report'
   return {
     kind: 'csp',
-    title: `${reportOnly ? '[Report only] ' : ''}${directive ?? 'CSP'} blocked ${url ?? 'a resource'}`,
+    title: `${reportOnly ? '[Report only] ' : ''}${directive || 'CSP'} blocked ${url || 'a resource'}`,
     url,
     directive,
     disposition: text(violation.disposition),
@@ -149,6 +163,7 @@ interface ReportLike {
 
 interface MessageBody {
   id?: string
+  featureId?: string
   message?: string
   sourceFile?: string | null
   lineNumber?: number | null
@@ -159,18 +174,22 @@ interface MessageBody {
 /**
  * Turns a `ReportingObserver` report into an issue.
  *
- * @returns `undefined` for report types other than `deprecation`, `intervention` and
- * `csp-violation`.
+ * @returns `undefined` for report types other than `deprecation`, `intervention`,
+ * `csp-violation` and `permissions-policy-violation`.
  */
 export function fromReport(report: ReportLike): Issue | undefined {
-  const body = (report.body ?? {}) as MessageBody & CspViolation
+  const body = (report.body || {}) as MessageBody & CspViolation
   if (report.type === 'csp-violation') return fromViolation(body)
-  if (report.type !== 'deprecation' && report.type !== 'intervention') return undefined
+  const { type } = report
+  const permissions = type === 'permissions-policy-violation'
+  if (!permissions && type !== 'deprecation' && type !== 'intervention') return undefined
   const removal = body.anticipatedRemoval
+  const id = text(body.id) || text(body.featureId)
   return {
-    kind: report.type,
-    title: text(body.message) ?? text(body.id) ?? report.type,
-    id: text(body.id),
+    kind: permissions ? 'permissions' : type,
+    title: text(body.message) || id || type,
+    id,
+    disposition: permissions ? text(body.disposition) : undefined,
     source: shortUrl(body.sourceFile),
     line: position(body.lineNumber),
     column: position(body.columnNumber),
@@ -182,7 +201,7 @@ export function fromReport(report: ReportLike): Issue | undefined {
  * Turns the target of a failed load (`error` event on an `<img>`, `<script>`, `<link>`,
  * `<video>`, `<source>`…) into an issue. On an `https:` page an `http:` URL counts as mixed
  * content, unless it is a loopback address (see {@link isInsecureUrl}). The URL is shortened
- * as in {@link shortUrl}.
+ * as in {@link shortUrl}. The message names the HTTP status where the browser tells it.
  *
  * @param target - The element the `error` event fired on.
  * @param secure - Whether the page is served over `https:`.
@@ -196,13 +215,15 @@ export function fromResourceError(target: Element, secure: boolean): Issue | und
   const url = shortUrl(full)
   if (!url) return undefined
   const tag = target.localName
+  const [entry] = performance.getEntriesByName(full!, 'resource').slice(-1)
+  const status = (entry as { responseStatus?: number } | undefined)?.responseStatus
   const mixed = secure && isInsecureUrl(url)
   return {
     kind: mixed ? 'mixed-content' : 'resource',
     title: `<${tag}> ${url}`,
     message: mixed
       ? 'This HTTPS page requested the resource over insecure HTTP, and it failed to load or was blocked.'
-      : 'The resource failed to load.',
+      : `The resource failed to load${status ? ` (HTTP status ${status})` : ''}.`,
     url,
     element: tag,
   }
@@ -248,7 +269,7 @@ export function keyOf(issue: Issue): string {
 export interface IssueStore {
   /**
    * Records an issue. An identical one already listed has its count and last-seen time
-   * updated instead.
+   * updated instead. An issue with a `count` of its own raises the entry's count to it.
    *
    * @param origin - Where the issue came from, such as `event` or `report`. The same problem
    * seen by two origins is counted once per occurrence (the larger of the counts), so a CSP
@@ -262,7 +283,8 @@ export interface IssueStore {
   list(): IssueEntry[]
   /** Number of distinct entries. */
   size(): number
-  clear(): void
+  /** Removes every entry, or only those of one kind. */
+  clear(kind?: IssueKind): void
 }
 
 /**
@@ -282,16 +304,19 @@ export function createIssueStore(limit = 300, now: () => number = Date.now): Iss
         entries.set(key, entry)
         if (entries.size > limit) entries.delete(entries.keys().next().value!)
       }
-      const seen = (entry.origins[origin] ?? 0) + 1
+      const seen = issue.count ?? (entry.origins[origin] ?? 0) + 1
       entry.origins[origin] = seen
       if (seen <= entry.count) return false
       entry.count = seen
       entry.last = time
+      entry.element = issue.element
       return true
     },
     list: () => Array.from(entries.values()),
     size: () => entries.size,
-    clear: () => entries.clear(),
+    clear(kind) {
+      entries.forEach((entry) => kind === (kind && entry.kind) && entries.delete(entry.key))
+    },
   }
 }
 

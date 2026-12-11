@@ -6,16 +6,20 @@ import { SplitView } from '@hinano/ui/split-view'
 import { Toolbar, ToolbarButton, ToolbarDivider, ToolbarSelect } from '@hinano/ui/toolbar'
 import type { JSX } from 'solid-js'
 import { batch, createMemo, createSignal, For, onCleanup, Show } from 'solid-js'
-import { replayAnimations, seekAnimation } from './control'
+import { replayAnimations, seekAnimation, setTiming, START_EVENTS } from './control'
 import type { AnimationControl } from './control'
 import type { AnimationGroup, AnimationInfo } from './model'
 import {
   describe,
+  dropRepeats,
   formatMs,
   formatTime,
   groupByStart,
+  groupEnd,
+  keyframesOf,
   merge,
   selectorOf,
+  spanOf,
   timelineOf,
 } from './model'
 
@@ -62,6 +66,60 @@ const fixed = (info: AnimationInfo) => info.timeline !== 'document'
 
 const time = (info: AnimationInfo, value: number) => formatTime(value, info.unit)
 
+const percent = (value: number) => `${Number((value * 100).toFixed(2))}%`
+
+function Timing(props: { animation: Animation; info: AnimationInfo; key: 'duration' | 'delay' }) {
+  const value = createMemo(() => Number(props.info[props.key].toFixed(2)))
+  return (
+    <span class="anim-timing">
+      <input
+        type="number"
+        inputmode="decimal"
+        step="any"
+        min={props.key === 'duration' ? 0 : undefined}
+        aria-label={`${props.key === 'duration' ? 'Duration' : 'Delay'} in milliseconds`}
+        value={value()}
+        onChange={(event) => {
+          const input = event.currentTarget
+          const next = input.valueAsNumber
+          if (!setTiming(props.animation, { [props.key]: next })) input.value = String(value())
+        }}
+      />
+      ms
+    </span>
+  )
+}
+
+function Keyframes(props: { animation: Animation }) {
+  const frames = createMemo(() => keyframesOf(props.animation))
+  return (
+    <Show when={frames().length}>
+      <h3 class="anim-subtitle">Keyframes</h3>
+      <ol class="anim-frames">
+        <For each={frames()}>
+          {(frame, index) => (
+            <li>
+              <div class="anim-frame-head">
+                <span>{percent(frame.offset)}</span>
+                <Show when={index() < frames().length - 1}>
+                  <span class="muted">{frame.easing}</span>
+                </Show>
+              </div>
+              <For each={frame.properties}>
+                {([name, value]) => (
+                  <div class="anim-decl">
+                    <span class="anim-prop">{name}</span>: {value}
+                  </div>
+                )}
+              </For>
+            </li>
+          )}
+        </For>
+      </ol>
+    </Show>
+  )
+}
+
 function Details(props: { animation: Animation; info: AnimationInfo }) {
   const info = () => props.info
   const playing = () => info().playState === 'running'
@@ -78,8 +136,18 @@ function Details(props: { animation: Animation; info: AnimationInfo }) {
     ['Type', <>{KINDS[info().kind]}</>],
     ['Target', <>{targetOf(info()) || '–'}</>],
     ['Timeline', <>{TIMELINES[info().timeline]}</>],
-    ['Duration', <>{time(info(), info().duration)}</>],
-    ['Delay', <>{time(info(), info().delay)}</>],
+    [
+      'Duration',
+      <Show when={!fixed(info())} fallback={time(info(), info().duration)}>
+        <Timing animation={props.animation} info={info()} key="duration" />
+      </Show>,
+    ],
+    [
+      'Delay',
+      <Show when={!fixed(info())} fallback={time(info(), info().delay)}>
+        <Timing animation={props.animation} info={info()} key="delay" />
+      </Show>,
+    ],
     ['End delay', <>{time(info(), info().endDelay)}</>],
     ['Iterations', <>{times(info().iterations)}</>],
     ['Direction', <>{info().direction}</>],
@@ -126,6 +194,7 @@ function Details(props: { animation: Animation; info: AnimationInfo }) {
         />
       </label>
       <KeyValueList items={rows} />
+      <Keyframes animation={props.animation} />
     </div>
   )
 }
@@ -165,11 +234,37 @@ export function AnimationsPanel(props: {
       setLive(current)
       setTick((value) => value + 1)
     })
+    forgetRepeats()
+  }
+
+  const targetIds = new WeakMap<Element, number>()
+  let targetId = 0
+  const keyOf = (animation: Animation) => {
+    const { kind, name, pseudo, target } = describe(animation)
+    if (target && !targetIds.has(target)) targetIds.set(target, ++targetId)
+    const properties =
+      kind === 'web' &&
+      keyframesOf(animation).flatMap((frame) => frame.properties.map(([key]) => key))
+    return [kind, target && targetIds.get(target), pseudo, name, properties].join('|')
   }
 
   const groups = createMemo<AnimationGroup<Animation>[]>((previous) =>
-    groupByStart(known(), (animation) => firstSeen.get(animation) ?? 0, 50, previous),
+    dropRepeats(
+      groupByStart(known(), (animation) => firstSeen.get(animation) ?? 0, 50, previous),
+      keyOf,
+      (animation) => live().includes(animation),
+    ),
   )
+
+  const forgetRepeats = () => {
+    const shown = groups().flatMap((group) => group.items)
+    if (shown.length === known().length) return
+    const current = selected()
+    setKnown((list) => list.filter((animation) => shown.includes(animation)))
+    if (!current || shown.includes(current)) return
+    const key = keyOf(current)
+    select(shown.find((animation) => keyOf(animation) === key))
+  }
   const infoOf = (animation: Animation) => (tick(), describe(animation))
 
   let overlay: Promise<unknown> | undefined
@@ -232,9 +327,29 @@ export function AnimationsPanel(props: {
     void highlight(animation && describe(animation).target)
   }
 
+  // Transitions shorter than the polling interval would be missed without these.
+  let frame = 0
+  const onStart = () => {
+    frame ||= requestAnimationFrame(() => {
+      frame = 0
+      refresh()
+    })
+  }
+  const listen = (active: boolean) => {
+    START_EVENTS.forEach((type) =>
+      active
+        ? doc.addEventListener(type, onStart, true)
+        : doc.removeEventListener(type, onStart, true),
+    )
+    if (active) return
+    cancelAnimationFrame(frame)
+    frame = 0
+  }
+
   let timer: ReturnType<typeof setInterval> | undefined
   const poll = (active: boolean) => {
     clearInterval(timer)
+    listen(active && supported)
     timer = active && supported ? setInterval(refresh, POLL_MS) : undefined
     if (active && supported) refresh()
     const current = selected()
@@ -242,7 +357,10 @@ export function AnimationsPanel(props: {
   }
   poll(true)
   onCleanup(context.ui.onVisibilityChange(poll))
-  onCleanup(() => clearInterval(timer))
+  onCleanup(() => {
+    clearInterval(timer)
+    listen(false)
+  })
 
   const togglePause = () => {
     if (paused()) control.resumeAll()
@@ -265,8 +383,9 @@ export function AnimationsPanel(props: {
 
   const count = () => live().length
 
-  const Row = (rowProps: { animation: Animation }) => {
+  const Row = (rowProps: { animation: Animation; total: number }) => {
     const info = createMemo(() => infoOf(rowProps.animation))
+    const span = () => spanOf(info(), rowProps.total)
     const isSelected = () => selected() === rowProps.animation
     return (
       <li class="anim-row" classList={{ 'anim-gone': !live().includes(rowProps.animation) }}>
@@ -288,7 +407,9 @@ export function AnimationsPanel(props: {
             {` · ${info().easing} · ${info().playState}`}
           </span>
           <span class="anim-bar" aria-hidden="true">
-            <span style={{ transform: `scaleX(${info().progress})` }} />
+            <span style={{ left: percent(span().left), width: percent(span().width) }}>
+              <span style={{ transform: `scaleX(${span().progress})` }} />
+            </span>
           </span>
         </button>
         <Show when={info().target}>
@@ -308,11 +429,89 @@ export function AnimationsPanel(props: {
     )
   }
 
+  const Group = (groupProps: { group: AnimationGroup<Animation> }) => {
+    const items = () => groupProps.group.items
+    const timed = () => items().filter((item) => timelineOf(item) === 'document')
+    const infos = createMemo(() => timed().map(infoOf))
+    const total = () => groupEnd(infos())
+    // Infinite animations report the time in the current iteration, which the scale counts several of.
+    const at = () => {
+      infos()
+      const times = timed().map((item) => Number(item.currentTime ?? 0))
+      return Math.min(total(), Math.max(0, ...times))
+    }
+    const playing = () => infos().some((info) => info.playState === 'running')
+    const pausedItems = () => timed().filter((item) => item.playState === 'paused')
+
+    const toggle = () => {
+      const wasPlaying = playing()
+      for (const item of timed()) {
+        try {
+          if (wasPlaying && item.playState === 'running') item.pause()
+          else if (!wasPlaying && item.playState === 'paused') item.play()
+        } catch {}
+      }
+      refresh()
+    }
+
+    return (
+      <section class="anim-group">
+        <div class="anim-group-head">
+          <h2>
+            {items().length === 1 ? '1 animation' : `${items().length} animations`}
+            <span class="muted"> at {formatMs(groupProps.group.start)}</span>
+          </h2>
+          <Show when={timed().length}>
+            <input
+              class="anim-group-scrub"
+              type="range"
+              min="0"
+              max={Math.max(1, Math.round(total()))}
+              step="1"
+              value={Math.round(at())}
+              aria-label="Current time of the group"
+              aria-valuetext={formatMs(at())}
+              onInput={(event) => {
+                const value = event.currentTarget.valueAsNumber
+                timed().forEach((item) => seekAnimation(item, value))
+              }}
+            />
+          </Show>
+          <ToolbarButton
+            label={
+              replayable(items())
+                ? 'Replay group'
+                : 'Replay group (scroll-driven animations cannot be replayed)'
+            }
+            disabled={!replayable(items())}
+            onClick={() => replayAnimations(items())}
+          >
+            <RefreshIcon />
+          </ToolbarButton>
+          <Show when={timed().length}>
+            <ToolbarButton
+              label={playing() ? 'Pause group' : 'Play group'}
+              disabled={(tick(), !playing() && !pausedItems().length)}
+              onClick={toggle}
+            >
+              <Show when={playing()} fallback={<PlayIcon />}>
+                <PauseIcon />
+              </Show>
+            </ToolbarButton>
+          </Show>
+        </div>
+        <ul class="anim-rows">
+          <For each={items()}>{(animation) => <Row animation={animation} total={total()} />}</For>
+        </ul>
+      </section>
+    )
+  }
+
   return (
     <div class="anim">
       <Toolbar>
         <ToolbarButton
-          label={paused() ? 'Resume all animations' : 'Pause all animations'}
+          label={paused() ? 'Resume all' : 'Pause all'}
           active={paused()}
           onClick={togglePause}
         >
@@ -350,34 +549,7 @@ export function AnimationsPanel(props: {
                   />
                 }
               >
-                <For each={groups()}>
-                  {(group) => (
-                    <section class="anim-group">
-                      <div class="anim-group-head">
-                        <h2>
-                          {group.items.length === 1
-                            ? '1 animation'
-                            : `${group.items.length} animations`}
-                          <span class="muted"> at {formatMs(group.start)}</span>
-                        </h2>
-                        <ToolbarButton
-                          label={
-                            replayable(group.items)
-                              ? 'Replay group'
-                              : 'Replay group (scroll-driven animations cannot be replayed)'
-                          }
-                          disabled={!replayable(group.items)}
-                          onClick={() => replayAnimations(group.items)}
-                        >
-                          <RefreshIcon />
-                        </ToolbarButton>
-                      </div>
-                      <ul class="anim-rows">
-                        <For each={group.items}>{(animation) => <Row animation={animation} />}</For>
-                      </ul>
-                    </section>
-                  )}
-                </For>
+                <For each={groups()}>{(group) => <Group group={group} />}</For>
               </Show>
             </div>
           }

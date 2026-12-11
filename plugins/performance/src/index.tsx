@@ -1,5 +1,7 @@
 import { definePlugin, lazy, mountLazy } from '@hinano/plugin-kit'
 import type { HinanoPlugin } from '@hinano/plugin-kit'
+import type { OwnActivity } from './collector'
+import type { ObjectStore } from './panel'
 
 const loadPanel = lazy(() => import('./lazy'))
 
@@ -18,9 +20,11 @@ const OWN_EVENTS = [
 const MAX_OWN_EVENTS = 200
 
 /**
- * Creates the Performance panel, after Chrome's Performance monitor: live charts of frames
- * per second, JS heap, DOM nodes and long-task blocking time over the last minute, and the
- * page's Web Vitals (LCP, INP, CLS, FCP and TTFB) rated good, needs improvement or poor.
+ * Creates the Performance panel, after the live metrics in Chrome's Performance panel: the
+ * page's Web Vitals (LCP, INP, CLS, FCP and TTFB) rated good, needs improvement or poor, the
+ * subparts of LCP, and a log of interactions and layout shifts whose elements open in the
+ * Elements panel. Below them are live charts of frames per second, JS heap, DOM nodes and
+ * long-task blocking time over the last minute.
  *
  * It is one of the default panels, so `init()` already adds it. Call the factory yourself only
  * when starting with `init({ defaults: false })` or composing hinano with `createHinano`.
@@ -30,6 +34,9 @@ const MAX_OWN_EVENTS = 200
  * when the tab is opened late. The live charts sample only while the panel is on screen and
  * the page is visible; no frame callback or timer runs otherwise. Until then the plugin only
  * notes when hinano's own UI was tapped or typed in, to keep that out of INP.
+ *
+ * As in Chrome, paints after the page first went to the background do not count towards FCP and
+ * LCP, and a page restored from the back/forward cache starts over.
  *
  * @returns A new plugin instance with id `performance`. Create one per hinano instance.
  *
@@ -52,13 +59,18 @@ const MAX_OWN_EVENTS = 200
  * init({ defaults: false, plugins: [consolePlugin(), performancePlugin()] })
  */
 export function performancePlugin(): HinanoPlugin {
-  const own = { since: Infinity, events: [] as number[] }
+  const own: OwnActivity & { events: number[]; count: number; store?: ObjectStore } = {
+    since: Infinity,
+    events: [],
+    count: 0,
+  }
   const opened = () => {
     own.since = Math.min(own.since, performance.now())
   }
   // Seen from the window, an event inside hinano's shadow root targets its host element.
   const record = (event: Event) => {
     if ((event.target as Element | null)?.localName !== 'hinano-devtools') return
+    if (event.type.endsWith('up')) own.count++
     if (own.events.push(event.timeStamp) > MAX_OWN_EVENTS) own.events.shift()
   }
 
@@ -66,6 +78,10 @@ export function performancePlugin(): HinanoPlugin {
     id: 'performance',
     name: 'Performance',
     order: 55,
+    agent: ({ store }: { store: ObjectStore }) => {
+      own.store = store
+      return { names: [], handlers: {} }
+    },
 
     setup(context) {
       if (context.ui.isOpen()) opened()
@@ -83,13 +99,30 @@ export function performancePlugin(): HinanoPlugin {
 }
 
 export { createCollector } from './collector'
-export type { Collector, LongTasks, OwnActivity } from './collector'
+export type { Collector, LogItem, LogName, LongTasks, NodeRef, OwnActivity } from './collector'
 export { isOwnNode, isOwnShift, isOwnSource } from './own'
 export type { ShiftSources } from './own'
 export { createSampler } from './sampler'
 export type { Sampler } from './sampler'
-export { pushSample, sparkline } from './sparkline'
-export { addInteraction, createCls, inp, MAX_INTERACTIONS, rate, THRESHOLDS } from './vitals'
-export type { Interaction, LayoutShift, Rating, VitalName } from './vitals'
+export {
+  addInteraction,
+  createCls,
+  inp,
+  interactionSubparts,
+  lcpSubparts,
+  MAX_INTERACTIONS,
+  mergeEvent,
+  rate,
+  THRESHOLDS,
+} from './vitals'
+export type {
+  EventTiming,
+  Interaction,
+  InteractionTiming,
+  LayoutShift,
+  LcpResource,
+  Rating,
+  VitalName,
+} from './vitals'
 
 export default performancePlugin

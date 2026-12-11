@@ -1,6 +1,48 @@
 import { describe, expect, it } from 'vitest'
 import type { Interaction } from '../src/vitals'
-import { addInteraction, createCls, inp, MAX_INTERACTIONS, rate } from '../src/vitals'
+import {
+  addInteraction,
+  createCls,
+  inp,
+  interactionSubparts,
+  lcpSubparts,
+  MAX_INTERACTIONS,
+  mergeEvent,
+  rate,
+} from '../src/vitals'
+
+describe('subparts', () => {
+  it('split LCP into parts that add up to it', () => {
+    expect(lcpSubparts(900, 200)).toEqual([
+      ['Time to first byte', 200],
+      ['Element render delay', 700],
+    ])
+    const values = (...args: Parameters<typeof lcpSubparts>) =>
+      lcpSubparts(...args).map(([, v]) => v)
+    const image = { startTime: 300, requestStart: 0, responseEnd: 800 }
+    expect(values(1000, 200, image)).toEqual([200, 100, 500, 200])
+    expect(values(1000, 200, image, 100)).toEqual([200, 0, 500, 300])
+    expect(values(500, 200, image)).toEqual([200, 100, 200, 0])
+    expect(values(1000, 200, { startTime: 50, requestStart: 60, responseEnd: 100 })).toEqual([
+      200, 0, 0, 800,
+    ])
+  })
+
+  it('split an interaction, whose slowest event counts', () => {
+    const event = (startTime: number, duration: number, start: number, end: number) => ({
+      startTime,
+      duration,
+      processingStart: start,
+      processingEnd: end,
+    })
+    const down = mergeEvent(undefined, event(0, 16, 1, 2))
+    const up = mergeEvent(down, event(100, 200, 110, 150))
+    expect(interactionSubparts(up).map(([, value]) => value)).toEqual([10, 40, 150])
+    expect(mergeEvent(up, event(400, 24, 401, 402))).toBe(up)
+    const click = mergeEvent(up, event(101, 200, 150, 280))
+    expect(interactionSubparts(click).map(([, value]) => value)).toEqual([10, 170, 21])
+  })
+})
 
 describe('rate', () => {
   it('uses the standard thresholds with inclusive bounds', () => {
