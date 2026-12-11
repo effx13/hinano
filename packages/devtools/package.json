@@ -89,6 +89,7 @@
     "@hinano/plugin-redux": "workspace:*",
     "@hinano/plugin-rendering": "workspace:*",
     "@hinano/plugin-request-conditions": "workspace:*",
+    "@hinano/plugin-search": "workspace:*",
     "@hinano/plugin-sensors": "workspace:*",
     "@hinano/plugin-solid": "workspace:*",
     "@hinano/plugin-svelte": "workspace:*",
