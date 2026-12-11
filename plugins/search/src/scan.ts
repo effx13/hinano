@@ -95,8 +95,21 @@ export function parseQuery(query: string): ParsedQuery {
 
 /** Whether a pattern repeats a group that itself repeats, the usual cause of endless matching. */
 export function isRisky(source: string): boolean {
-  const plain = source.replace(/\\.|\[(?:\\.|[^\]\\])*\]/g, 'x')
-  return /\((?:[^()]|\([^()]*\))*[+*}|](?:[^()]|\([^()]*\))*\)(?:[+*]|\{\d+,)/.test(plain)
+  const groups = [false]
+  let inClass = false
+  for (let index = 0; index < source.length; index++) {
+    const char = source[index]!
+    if (char === '\\') index++
+    else if (inClass) inClass = char !== ']'
+    else if (char === '[') inClass = true
+    else if (char === '(') groups.push(false)
+    else if (char === ')') {
+      const repeats = groups.pop()
+      if (repeats && /[+*{]/.test(source[index + 1] ?? '')) return true
+      groups[groups.length - 1] ||= !!repeats
+    } else if ('*+{|'.includes(char)) groups[groups.length - 1] = true
+  }
+  return false
 }
 
 /**

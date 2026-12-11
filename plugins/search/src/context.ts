@@ -18,7 +18,7 @@ const cut = (text: string) => (text.length > LONG ? `${text.slice(0, LONG)}…` 
 /** The lines around a match, with long ones cut. */
 export function contextLines(text: string, match: Match): ContextLine[] {
   const lineStart = match.offset - match.column
-  const stop = match.offset + match.length
+  const stop = match.offset + Math.min(match.length, AROUND)
 
   const above: ContextLine[] = []
   for (let end = lineStart - 1; end >= 0 && above.length < LINES;) {

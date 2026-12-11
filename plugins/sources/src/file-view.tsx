@@ -83,7 +83,7 @@ export function FileView(props: {
         setCurrent(0)
         if (isImage()) return
         if (props.resource.type === 'Font' || props.resource.type === 'Media') {
-          setError('This is a binary file, so there is no text to show.')
+          setError('This is a binary file.')
           return
         }
         try {

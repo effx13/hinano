@@ -295,7 +295,7 @@ export function SearchPanel(props: { context: PluginContext; objects: ObjectAcce
     }
     if (
       file.sourceId &&
-      column < SOURCE_LINE &&
+      column + length < SOURCE_LINE &&
       offset < SOURCE_FILE &&
       commands.has('sources.open')
     ) {

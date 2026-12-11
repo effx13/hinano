@@ -90,7 +90,7 @@ function workerScanner(options: SearchOptions): { scan: Scanner; stop(): void } 
 
   const fallback: Scanner = (text) => {
     if (isRisky(pattern.source)) return Promise.reject(new SlowPattern(RISKY))
-    return mainScanner(pattern, signal, { ...LIMITS, segment: 10_000 })(text)
+    return mainScanner(pattern, signal, { ...LIMITS, segment: 1000 })(text)
   }
 
   return {

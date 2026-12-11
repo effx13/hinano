@@ -87,10 +87,18 @@ describe('scan', () => {
 })
 
 describe('isRisky', () => {
-  it.each(['(a+)+$', '(\\w*)*x', '(a|aa)+', '(?:x{1,}y?)*', '((ab)*)+', '(a+){2,}'])(
-    'refuses %s',
-    (source) => expect(isRisky(source)).toBe(true),
-  )
+  it.each([
+    '((a+))+$',
+    '((a+)b?)+$',
+    '(a+){30}$',
+    '(((a+)))*',
+    '(a+)+$',
+    '(\\w*)*x',
+    '(a|aa)+',
+    '(?:x{1,}y?)*',
+    '((ab)*)+',
+    '(a+){2,}',
+  ])('refuses %s', (source) => expect(isRisky(source)).toBe(true))
   it.each(['a+b*', '(abc)+', '[(+]+', '\\(a+\\)+', 'foo(bar|baz)'])('allows %s', (source) =>
     expect(isRisky(source)).toBe(false),
   )
