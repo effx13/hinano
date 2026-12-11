@@ -1,6 +1,6 @@
 {
   "name": "@hinano/inspector",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Component tree and inspector panel shared by hinano's framework plugins",
   "keywords": [
     "debug",
