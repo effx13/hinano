@@ -641,30 +641,57 @@ importers:
         specifier: 'catalog:'
         version: 1.9.19
     devDependencies:
+      '@hinano/plugin-accessibility':
+        specifier: workspace:*
+        version: link:../../plugins/accessibility
       '@hinano/plugin-angular':
         specifier: workspace:*
         version: link:../../plugins/angular
       '@hinano/plugin-animations':
         specifier: workspace:*
         version: link:../../plugins/animations
+      '@hinano/plugin-changes':
+        specifier: workspace:*
+        version: link:../../plugins/changes
+      '@hinano/plugin-css-overview':
+        specifier: workspace:*
+        version: link:../../plugins/css-overview
       '@hinano/plugin-graphql':
         specifier: workspace:*
         version: link:../../plugins/graphql
       '@hinano/plugin-media':
         specifier: workspace:*
         version: link:../../plugins/media
+      '@hinano/plugin-performance-monitor':
+        specifier: workspace:*
+        version: link:../../plugins/performance-monitor
       '@hinano/plugin-preact':
         specifier: workspace:*
         version: link:../../plugins/preact
+      '@hinano/plugin-prefetch':
+        specifier: workspace:*
+        version: link:../../plugins/prefetch
       '@hinano/plugin-react':
         specifier: workspace:*
         version: link:../../plugins/react
+      '@hinano/plugin-react-hook-form':
+        specifier: workspace:*
+        version: link:../../plugins/react-hook-form
+      '@hinano/plugin-recorder':
+        specifier: workspace:*
+        version: link:../../plugins/recorder
       '@hinano/plugin-redux':
         specifier: workspace:*
         version: link:../../plugins/redux
       '@hinano/plugin-rendering':
         specifier: workspace:*
         version: link:../../plugins/rendering
+      '@hinano/plugin-request-conditions':
+        specifier: workspace:*
+        version: link:../../plugins/request-conditions
+      '@hinano/plugin-search':
+        specifier: workspace:*
+        version: link:../../plugins/search
       '@hinano/plugin-sensors':
         specifier: workspace:*
         version: link:../../plugins/sensors
@@ -674,6 +701,9 @@ importers:
       '@hinano/plugin-svelte':
         specifier: workspace:*
         version: link:../../plugins/svelte
+      '@hinano/plugin-swr':
+        specifier: workspace:*
+        version: link:../../plugins/swr
       '@hinano/plugin-tanstack-form':
         specifier: workspace:*
         version: link:../../plugins/tanstack-form
@@ -992,6 +1022,40 @@ importers:
         specifier: ^3.5.25
         version: 3.5.47(typescript@7.0.2)
 
+  plugins/accessibility:
+    dependencies:
+      '@hinano/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@hinano/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@hinano/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      axe-core:
+        specifier: 4.14.1
+        version: 4.14.1
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.17(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
   plugins/angular:
     dependencies:
       '@hinano/inspector':
@@ -1051,6 +1115,37 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
+  plugins/changes:
+    dependencies:
+      '@hinano/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@hinano/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@hinano/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.17(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
   plugins/console:
     dependencies:
       '@hinano/plugin-kit':
@@ -1084,6 +1179,40 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
+  plugins/css-overview:
+    dependencies:
+      '@hinano/agent':
+        specifier: workspace:*
+        version: link:../../packages/agent
+      '@hinano/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@hinano/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@hinano/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.17(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
   plugins/elements:
     dependencies:
@@ -1357,6 +1486,37 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
+  plugins/performance-monitor:
+    dependencies:
+      '@hinano/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@hinano/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@hinano/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.17(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
   plugins/preact:
     dependencies:
       '@hinano/hooks':
@@ -1387,6 +1547,40 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
+  plugins/prefetch:
+    dependencies:
+      '@hinano/agent':
+        specifier: workspace:*
+        version: link:../../packages/agent
+      '@hinano/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@hinano/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@hinano/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.17(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
   plugins/react:
     dependencies:
@@ -1427,6 +1621,71 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
+  plugins/react-hook-form:
+    dependencies:
+      '@hinano/hooks':
+        specifier: workspace:*
+        version: link:../../packages/hooks
+      '@hinano/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@hinano/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@hinano/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.17(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
+  plugins/recorder:
+    dependencies:
+      '@hinano/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@hinano/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@hinano/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.17(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
   plugins/redux:
     dependencies:
@@ -1493,6 +1752,40 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
+  plugins/request-conditions:
+    dependencies:
+      '@hinano/agent':
+        specifier: workspace:*
+        version: link:../../packages/agent
+      '@hinano/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@hinano/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@hinano/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.17(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
   plugins/resources:
     dependencies:
       '@hinano/agent':
@@ -1532,6 +1825,40 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
+  plugins/search:
+    dependencies:
+      '@hinano/agent':
+        specifier: workspace:*
+        version: link:../../packages/agent
+      '@hinano/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@hinano/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@hinano/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.17(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
   plugins/sensors:
     dependencies:
@@ -1699,6 +2026,40 @@ importers:
       vite:
         specifier: 'catalog:'
         version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
+  plugins/swr:
+    dependencies:
+      '@hinano/hooks':
+        specifier: workspace:*
+        version: link:../../packages/hooks
+      '@hinano/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@hinano/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@hinano/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.17(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))

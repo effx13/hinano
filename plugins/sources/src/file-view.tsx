@@ -6,6 +6,7 @@ import { ChevronDownIcon, ChevronLeftIcon, CopyIcon } from '@hinano/ui/icons'
 import { EmptyState } from '@hinano/ui/layout'
 import { ToolbarButton } from '@hinano/ui/toolbar'
 import { createEffect, createMemo, createSignal, on, onCleanup, Show } from 'solid-js'
+import type { Signal } from 'solid-js'
 import { prettyPrint } from './pretty'
 import { resourceLabel } from './tree'
 
@@ -15,6 +16,13 @@ const TYPE_LANGUAGE: Partial<Record<FrameResource['type'], CodeLanguage>> = {
   Script: 'js',
   Stylesheet: 'css',
   Document: 'html',
+}
+
+/** An occurrence of `text` to open, in the file with this id. */
+export interface SourceLocation {
+  id: string
+  text: string
+  offset: number
 }
 
 /** Start offsets of case-insensitive hits of `query` in `text`, or of line n for a `:n` query. */
@@ -42,6 +50,7 @@ export function findAll(text: string, query: string, limit = MAX_MATCHES): numbe
 export function FileView(props: {
   session: Session
   resource: FrameResource
+  location: Signal<SourceLocation | undefined>
   onBack?: () => void
 }) {
   const [content, setContent] = createSignal<string>()
@@ -74,7 +83,7 @@ export function FileView(props: {
         setCurrent(0)
         if (isImage()) return
         if (props.resource.type === 'Font' || props.resource.type === 'Media') {
-          setError('This is a binary file, so there is no text to show.')
+          setError('This is a binary file.')
           return
         }
         try {
@@ -106,6 +115,16 @@ export function FileView(props: {
     setCurrent(0)
   }, 150)
   onCleanup(() => search.cancel())
+
+  createEffect(() => {
+    const text = content()
+    const target = props.location[0]()
+    if (text === undefined || target?.id !== props.resource.id) return
+    props.location[1]()
+    setInput(target.text)
+    setQuery(target.text)
+    setCurrent(findAll(text.slice(0, target.offset), target.text).length)
+  })
 
   const step = (delta: number) => {
     const count = matches().length

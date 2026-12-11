@@ -1,0 +1,243 @@
+.search,
+.search-results,
+.search-viewer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.search-toggle {
+  font-family: var(--hinano-font-mono);
+  font-size: 12px;
+}
+
+.search-toggle.active {
+  background: var(--hinano-bg-hover);
+  color: var(--hinano-text);
+  box-shadow: inset 0 -2px 0 var(--hinano-accent);
+}
+
+.search-status {
+  flex: 1;
+  min-width: 0;
+  padding: 0 4px;
+  overflow: hidden;
+  color: var(--hinano-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-error {
+  flex: none;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--hinano-error-border);
+  background: var(--hinano-error-bg);
+  color: var(--hinano-text);
+  overflow-wrap: anywhere;
+}
+
+.search-list,
+.search-code {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.search-header,
+.search-row,
+.search-more {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 28px;
+  padding: 3px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.search-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid var(--hinano-border);
+  background: var(--hinano-bg-alt);
+}
+
+.search-caret {
+  flex: none;
+  border-style: solid;
+  border-width: 4px 0 4px 6px;
+  border-color: transparent transparent transparent var(--hinano-muted);
+}
+
+.search-header[aria-expanded='true'] .search-caret {
+  transform: rotate(90deg);
+}
+
+.search-badge {
+  flex: none;
+  min-width: 3.6em;
+  color: var(--hinano-muted);
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.search-badge-style {
+  color: var(--hinano-keyword);
+}
+
+.search-badge-html {
+  color: var(--hinano-name);
+}
+
+.search-file {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.search-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.search-path {
+  flex: 1 1000 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--hinano-muted);
+  text-overflow: ellipsis;
+}
+
+.search-count {
+  flex: none;
+  color: var(--hinano-muted);
+}
+
+.search-row {
+  padding-left: 0;
+  border-bottom: 1px solid var(--hinano-bg-alt);
+  font-family: var(--hinano-font-mono);
+}
+
+.search-row:hover {
+  background: var(--hinano-bg-hover);
+}
+
+.search-line {
+  flex: none;
+  min-width: 48px;
+  padding-left: 4px;
+  color: var(--hinano-muted);
+  text-align: right;
+}
+
+.search-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+.search-hit {
+  border-radius: 2px;
+  background: #ffe168;
+  color: #1f1f1f;
+}
+
+.search-more {
+  padding-left: 54px;
+  border-bottom: 1px solid var(--hinano-bg-alt);
+  color: var(--hinano-accent);
+}
+
+.search-note,
+.search-reason {
+  color: var(--hinano-muted);
+}
+
+.search-note {
+  padding: 6px 8px 6px 54px;
+}
+
+.search-skipped > summary {
+  padding: 6px 8px;
+  color: var(--hinano-muted);
+  cursor: pointer;
+}
+
+.search-skip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  padding: 4px 8px 4px 12px;
+  border-top: 1px solid var(--hinano-bg-alt);
+}
+
+.search-reason {
+  flex: 1 0 100%;
+}
+
+.search-up svg {
+  transform: rotate(180deg);
+}
+
+.search-code {
+  padding: 4px 0;
+  font-family: var(--hinano-font-mono);
+  line-height: 1.5;
+}
+
+.search-code-line {
+  display: flex;
+}
+
+.search-current {
+  background: var(--hinano-bg-hover);
+}
+
+.search-code-number {
+  flex: none;
+  min-width: 48px;
+  padding: 0 8px 0 4px;
+  color: var(--hinano-muted);
+  text-align: right;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.search-code-text {
+  flex: 1;
+  min-width: 0;
+  padding-right: 8px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+@media (pointer: coarse) {
+  .search-header,
+  .search-row,
+  .search-more {
+    min-height: 34px;
+  }
+}
+
+.search-list > .empty {
+  height: auto;
+}

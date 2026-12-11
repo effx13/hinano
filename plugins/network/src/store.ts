@@ -153,6 +153,7 @@ export function createNetworkStore(session: Session, options: NetworkStoreOption
     order: [],
   })
   const [recording, setRecording] = createSignal(true)
+  const [selected, select] = createSignal<RequestId>()
   const listeners = new Set<() => void>()
   const bodies = new Map<string, Promise<ResponseBody>>()
   let queue: Array<(draft: Draft) => void> = []
@@ -307,6 +308,8 @@ export function createNetworkStore(session: Session, options: NetworkStoreOption
     get: (id: RequestId): NetworkEntry | undefined => state.byId[id],
     recording,
     setRecording,
+    selected,
+    select,
     clear,
     getResponseBody,
     getRequestPostData: (id: RequestId) =>
