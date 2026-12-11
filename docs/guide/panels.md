@@ -61,10 +61,11 @@ The **Snippets** section of the Sources tree holds bits of code you want to run 
 
 ## Performance
 
-A performance monitor and the page's Web Vitals, after Chrome's.
+The page's Web Vitals and a performance monitor, after Chrome's.
 
-- Live charts of frames per second, JS heap, DOM nodes and long-task blocking time over the last minute. Tick a metric off to hide its chart.
-- LCP, INP, CLS, FCP and TTFB, each rated good, needs improvement or poor.
+- Live charts of frames per second, JS heap, DOM nodes and long-task blocking time over the last minute. Tap a metric to fold its chart.
+- LCP, INP, CLS, FCP and TTFB, each rated good, needs improvement or poor. Open one to see what it is made of: the LCP element and where its time went, the latest interactions, or the latest layout shifts. Tap an element to find it in Elements.
+- A page restored from the back/forward cache starts over, as in Chrome.
 - Nothing is measured until you open the tab, and the charts sample only while the panel is on screen. Load metrics are still there when you open it late, because the browser keeps them. INP is the exception: browsers only keep interactions of 104 ms and longer, so faster ones count from the moment you first open the tab.
 - Taps, layout shifts and paints of hinano's own UI are left out of the vitals.
 - What you see depends on the browser: the JS heap, CLS and long tasks are Chromium-only.
