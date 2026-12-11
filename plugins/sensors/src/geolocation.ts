@@ -267,12 +267,16 @@ export function parseOverride(value: unknown): GeoOverride | undefined {
 export function parseCoordinates(
   text: string,
 ): { latitude: number; longitude: number } | undefined {
-  const match = /^\s*\(?\s*([+-]?\d+(?:\.\d+)?)(?:\s*,\s*|\s+)([+-]?\d+(?:\.\d+)?)\s*\)?\s*$/.exec(
-    text,
-  )
-  if (!match) return undefined
-  const latitude = Number(match[1])
-  const longitude = Number(match[2])
+  const parts = text
+    .trim()
+    .replace(/^\(|\)$/g, '')
+    .trim()
+    .split(/\s+|,/)
+    .filter(Boolean)
+  // "52,5" is one number with a decimal comma.
+  if (parts.length !== 2 || !/[\s.]/.test(text.trim())) return undefined
+  if (!parts.every((part) => /^[+-]?\d+(?:\.\d+)?$/.test(part))) return undefined
+  const [latitude, longitude] = parts.map(Number) as [number, number]
   if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return undefined
   return { latitude, longitude }
 }

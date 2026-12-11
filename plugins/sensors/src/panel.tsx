@@ -121,7 +121,7 @@ function Location(props: { sensors: Sensors }) {
                       inputmode="decimal"
                       step="any"
                       value={number}
-                      onPaste={paste}
+                      onPaste={key === 'accuracy' ? undefined : paste}
                       onChange={(event) => edit(key, event.currentTarget.value)}
                     />
                   </label>
@@ -132,7 +132,7 @@ function Location(props: { sensors: Sensors }) {
         </Show>
         <Show when={position()}>
           <p class="sensors-note">
-            Paste “latitude, longitude” from a map into either field to fill in both.
+            Paste “latitude, longitude” from a map into latitude or longitude to fill in both.
           </p>
         </Show>
         <p class="sensors-note">

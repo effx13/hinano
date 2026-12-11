@@ -127,6 +127,7 @@ describe('parseCoordinates', () => {
   it('reads coordinates copied from a map', () => {
     const seoul = { latitude: 37.5665, longitude: 126.978 }
     expect(parseCoordinates('37.5665, 126.9780')).toEqual(seoul)
+    expect(parseCoordinates('52,5')).toBeUndefined()
     expect(parseCoordinates(' (37.5665 126.978)\n')).toEqual(seoul)
     expect(parseCoordinates('-23.5505,-46.6333')).toEqual({
       latitude: -23.5505,
