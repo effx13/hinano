@@ -40,7 +40,7 @@ function typesOf(specifier, dir) {
   const target = realpathSync(join(dir, 'node_modules', name))
   const { exports } = readPackage(target)
   const exact = exports[`.${subpath ?? ''}`]
-  const types = exact ? exact.types : exports['./*'].types.replace('*', subpath.slice(1))
+  const types = exact ? exact.types : exports['./*'].types.replaceAll('*', subpath.slice(1))
   return { file: resolve(target, types), dir: target }
 }
 
