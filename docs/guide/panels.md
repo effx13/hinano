@@ -46,7 +46,7 @@ Everything the page stores.
 
 Files loaded by the page: documents, scripts, styles, images and others.
 
-- View any file with line numbers, syntax highlighting and search.
+- View any file with line numbers, syntax highlighting and search. Type `:120` in the search field to go to line 120.
 - Pretty-print minified code.
 - Copy a file's contents.
 
