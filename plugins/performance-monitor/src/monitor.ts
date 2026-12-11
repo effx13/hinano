@@ -61,7 +61,12 @@ export function busyPercent(busy: number, elapsed: number): number {
  */
 export function countFrames(win: Pick<Window, 'length'>): number {
   let count = 1
-  for (let index = 0; index < win.length; index++) count += countFrames((win as Window)[index]!)
+  for (let index = 0; index < win.length; index++) {
+    const frame = (win as Window)[index]
+    // A page can replace `length` with a global of its own.
+    if (!frame) break
+    count += countFrames(frame)
+  }
   return count
 }
 
