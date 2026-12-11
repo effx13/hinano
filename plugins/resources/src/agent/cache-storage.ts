@@ -51,9 +51,17 @@ export const cacheStorageDomain = defineDomain(({ target }) => {
         return { caches: (await caches.keys()).sort() }
       },
 
-      'CacheStorage.requestEntries': async ({ cacheName, skipCount, pageSize }) => {
+      'CacheStorage.requestEntries': async (params) => {
+        const {
+          cacheName,
+          skipCount,
+          pageSize,
+          pathFilter = '',
+        } = params as typeof params & {
+          pathFilter?: string
+        }
         const cache = await existing(cacheName)
-        const requests = await cache.keys()
+        const requests = (await cache.keys()).filter(({ url }) => url.includes(pathFilter))
         const page = requests.slice(skipCount, skipCount + pageSize)
         const cacheDataEntries = await Promise.all(page.map((request) => describe(cache, request)))
         return { cacheDataEntries, returnCount: requests.length }

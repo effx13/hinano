@@ -73,7 +73,7 @@ export async function testDatabases(page) {
   )
 
   await tapPage(page)
-  await tap('.rs .rs-crumbs .icon-button', 'Back')
+  await tap('.rs .toolbar .icon-button', 'Back')
   await tap('.rs .rs-row .rs-row-main > span:first-child', 'settings')
   await check(
     'page writes to IndexedDB show after refresh',
@@ -91,7 +91,7 @@ export async function testDatabases(page) {
       !!(await waitFor(`${root}.querySelector('.rs .rs-pager-label').textContent === '0 entries'`)),
   )
 
-  await tap('.rs .rs-crumbs .icon-button', 'Back')
+  await tap('.rs .toolbar .icon-button', 'Back')
   await evaluate(
     `new Promise((resolve) => { const request = indexedDB.open('hinano-demo'); request.onsuccess = () => { window.heldDb = request.result; resolve(true) } })`,
   )
@@ -105,7 +105,7 @@ export async function testDatabases(page) {
       )),
   )
   await evaluate(`window.heldDb.close()`)
-  await tap('.rs .rs-crumbs .icon-button', 'Back')
+  await tap('.rs .toolbar .icon-button', 'Back')
   await check(
     'deletes the database',
     async () =>
@@ -139,6 +139,28 @@ export async function testDatabases(page) {
     (await texts('.rs .rs-row-sub')).some((text) => text.includes('application/json')),
   )
   await screenshot('cache')
+  await tap('.rs .rs-open')
+  await check(
+    'shows the cached body',
+    async () => !!(await waitFor(`${root}.querySelector('.rs .section .tree')`)),
+  )
+  await check('shows the cached headers', async () =>
+    (await texts('.rs .kv dt')).includes('content-type'),
+  )
+  await screenshot('cache-entry')
+  await tap('.rs .toolbar .icon-button', 'Back')
+  await tap('.rs .filter')
+  await page.type('css')
+  await check(
+    'filters cache entries by path',
+    async () =>
+      !!(await waitFor(
+        `[...${root}.querySelectorAll('.rs .rs-url')].map((node) => node.textContent).join() === '/demo.css'`,
+      )),
+  )
+  await page.selectAll()
+  await page.key('Backspace', 'Backspace', 8)
+  await waitFor(`${root}.querySelectorAll('.rs .rs-entry').length === 2`)
   await tap('.rs .rs-entry .icon-button', 'Delete entry')
   await check(
     'deletes a cache entry',
@@ -154,7 +176,7 @@ export async function testDatabases(page) {
       )),
   )
 
-  await tap('.rs .subtab', 'Workers')
+  await tap('.rs .subtab', 'Storage')
   await waitFor(`${root}.querySelector('.rs .rs-url')`)
   await check('lists service workers', async () =>
     (await texts('.rs .rs-url')).includes(`${await evaluate('location.origin')}/`),
@@ -163,11 +185,34 @@ export async function testDatabases(page) {
     (await texts('.rs .rs-meta')).some((text) => / of .* used/.test(text)),
   )
   await screenshot('workers')
+  await tap('.rs .button', 'Update')
+  await check(
+    'checks for a service worker update',
+    async () =>
+      !!(await waitFor(
+        `${root}.querySelector('.rs .rs-notice')?.textContent === 'No new version.'`,
+      )),
+  )
   await tap('.rs .rs-danger', 'Unregister')
   await tap('.rs .rs-danger', 'Confirm?')
   await check(
     'unregisters a service worker',
     async () => !!(await waitFor(`!${root}.querySelector('.rs .rs-url')`)),
+  )
+
+  await tap('.rs .rs-danger', 'Clear site data')
+  await tap('.rs .rs-danger', 'Clear all?')
+  await check(
+    'clears site data but keeps hinano settings',
+    async () =>
+      (await evaluate(`(async () =>
+        document.cookie === '' &&
+        sessionStorage.length === 0 &&
+        Object.keys(localStorage).every((key) => key.startsWith('hinano:')) &&
+        localStorage.getItem('hinano:plugin:resources:tab') !== null &&
+        (await caches.keys()).length === 0 &&
+        (await indexedDB.databases()).length === 0
+      )()`)) === true,
   )
 }
 

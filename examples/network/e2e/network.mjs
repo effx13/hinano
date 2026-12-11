@@ -99,7 +99,7 @@ await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints
 await send('Page.enable')
 await send('Runtime.enable')
 await send('Page.addScriptToEvaluateOnNewDocument', {
-  source: `window.__copied = []; navigator.clipboard.writeText = async (text) => { window.__copied.push(text) }`,
+  source: `window.__copied = []; const url = URL.createObjectURL; URL.createObjectURL = (blob) => { window.__har = blob; return url(blob) }; navigator.clipboard.writeText = async (text) => { window.__copied.push(text) }`,
 })
 await send('Page.navigate', { url: `${ORIGIN}/` })
 await until(() => ev(`document.readyState === 'complete' && !!Hinano.get()`))
@@ -354,6 +354,43 @@ await check(
   () => JSON.stringify(wsOnly),
 )
 await tap(byText('.chip', 'All'))
+
+const filterBy = (text) =>
+  ev(`(() => {
+    const input = ${root}.querySelector('[aria-label="Filter requests"]')
+    input.value = ${JSON.stringify(text)}
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })()`)
+let filtered = []
+await filterBy('method:POST echo -/source/')
+await check(
+  'the filter takes several terms, properties and regular expressions',
+  async () => {
+    filtered = await readNames()
+    return filtered.length > 0 && filtered.every((name) => name.endsWith('POSTecho'))
+  },
+  () => JSON.stringify(filtered),
+)
+await filterBy('')
+await settle(300)
+
+let har
+await tap(`${root}.querySelector('[aria-label^="Export HAR"]')`)
+await check(
+  'exports the requests as HAR with the bodies that were captured',
+  async () => {
+    har = JSON.parse((await ev(`window.__har?.text()`)) ?? '{}')
+    const entries = har.log?.entries ?? []
+    const echo = entries.find(({ request }) => request.url.endsWith('/api/echo?source=button'))
+    return (
+      entries.length === (await readNames()).length &&
+      echo?.request.postData.text.includes('query Users') &&
+      echo.response.content.text.includes('"method":"POST"') &&
+      echo.timings.wait > 0
+    )
+  },
+  () => `${har?.log?.entries.length} entries`,
+)
 
 const before = await ev(`${root}.querySelectorAll('.network .grid tbody tr').length`)
 await tap(`${root}.querySelector('[aria-label="Stop recording"]')`)

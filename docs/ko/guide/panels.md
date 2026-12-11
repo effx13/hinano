@@ -26,10 +26,10 @@ Chrome과 거의 같은 실시간 DOM 트리입니다.
 
 페이지의 모든 요청을 첫 요청부터 기록합니다. `fetch`, `XMLHttpRequest`, 비콘, WebSocket, EventSource와 스크립트·스타일·이미지·폰트 같은 리소스가 대상입니다.
 
-- 종류(Fetch/XHR, Doc, CSS, JS, Img, Font, Media 등)나 텍스트로 필터링할 수 있습니다.
+- 종류(Fetch/XHR, Doc, CSS, JS, Img, Font, Media 등)나 텍스트로 필터링할 수 있습니다. Chrome처럼 여러 검색어를 함께 쓸 수 있고, `-`는 제외, `/…/`는 정규식을 뜻하며, `domain:`, `method:`, `status-code:`, `mime-type:`, `larger-than:`, `has-response-header:`, `is:running`으로 속성을 지정합니다.
 - 요청 상세에는 헤더, 쿼리 문자열과 페이로드, JSON·이미지·HTML 미리보기, 원본 응답, initiator, 타이밍이 표시됩니다. HTML 미리보기는 샌드박스 안에서 렌더링하므로 스크립트가 실행되지 않고 리소스도 불러오지 않습니다.
 - WebSocket과 EventSource 메시지를 볼 수 있습니다.
-- 요청을 cURL이나 `fetch`로 복사하거나 다시 보낼 수 있습니다.
+- 요청을 cURL이나 `fetch`로 복사하거나 다시 보낼 수 있고, 목록의 요청을 `Authorization` 헤더를 뺀 HAR 파일로 내보낼 수 있습니다.
 - Settings의 **Preserve log**를 켜면 페이지를 이동해도 기록이 유지됩니다.
 
 ## Resources
@@ -37,16 +37,16 @@ Chrome과 거의 같은 실시간 DOM 트리입니다.
 페이지가 저장한 데이터를 표시합니다.
 
 - 로컬 스토리지와 세션 스토리지(편집 가능)
-- 스크립트에서 접근할 수 있는 쿠키
+- 스크립트에서 접근할 수 있는 쿠키(Cookie Store API를 지원하는 브라우저에서는 경로, 도메인, 만료 시각, SameSite, Secure 속성도 편집 가능)
 - IndexedDB 데이터베이스, 오브젝트 스토어, 인덱스(페이지 단위로 표시)
-- Cache Storage 항목과 서비스 워커(삭제, 등록 해제 가능)
-- 스토리지 사용량과 할당량
+- Cache Storage 항목(응답 미리 보기)과 서비스 워커(상태 확인, 업데이트, 등록 해제)
+- 스토리지 사용량과 할당량, 사이트 데이터 삭제
 
 ## Sources
 
 문서, 스크립트, 스타일, 이미지 등 페이지가 불러온 파일을 표시합니다.
 
-- 줄 번호, 구문 강조, 검색을 지원하는 파일 뷰어
+- 줄 번호, 구문 강조, 검색을 지원하는 파일 뷰어(검색창에 `:120`을 입력하면 120번째 줄로 이동)
 - 압축된 코드 pretty print
 - 파일 내용 복사
 

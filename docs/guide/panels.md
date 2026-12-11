@@ -26,10 +26,10 @@ A live DOM tree, much like Chrome's.
 
 Every request the page makes from the first one: `fetch`, `XMLHttpRequest`, beacons, WebSockets, EventSource, and resources such as scripts, styles, images and fonts.
 
-- Filter by type (Fetch/XHR, Doc, CSS, JS, Img, Font, Media and more) or by text.
+- Filter by type (Fetch/XHR, Doc, CSS, JS, Img, Font, Media and more) or by text. As in Chrome, several terms can be combined, `-` excludes matches, `/…/` is a regular expression, and `domain:`, `method:`, `status-code:`, `mime-type:`, `larger-than:`, `has-response-header:` and `is:running` match properties.
 - Request details: headers, query string and payload, a preview of JSON, images and HTML, the raw response, initiator and timing. HTML previews are sandboxed: no scripts run and nothing is fetched.
 - WebSocket and EventSource messages.
-- Copy as cURL or as `fetch`, and replay a request.
+- Copy as cURL or as `fetch`, replay a request, and export the listed requests as a HAR file without `Authorization` headers.
 - **Preserve log** in Settings keeps entries across navigations.
 
 ## Resources
@@ -37,16 +37,16 @@ Every request the page makes from the first one: `fetch`, `XMLHttpRequest`, beac
 Everything the page stores.
 
 - Local storage and session storage, with editing.
-- Cookies visible to scripts.
+- Cookies visible to scripts. Where the browser supports the Cookie Store API, you can also edit their path, domain, expiry, SameSite and Secure attributes.
 - IndexedDB databases, object stores and indexes, with paging.
-- Cache Storage entries and service workers, with delete and unregister.
-- Storage usage and quota.
+- Cache Storage entries with response previews, and service workers with their state, update and unregister.
+- Storage usage and quota, and a button that clears the site's data.
 
 ## Sources
 
 Files loaded by the page: documents, scripts, styles, images and others.
 
-- View any file with line numbers, syntax highlighting and search.
+- View any file with line numbers, syntax highlighting and search. Type `:120` in the search field to go to line 120.
 - Pretty-print minified code.
 - Copy a file's contents.
 

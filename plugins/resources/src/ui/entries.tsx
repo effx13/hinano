@@ -7,12 +7,16 @@ import { SplitView } from '@hinano/ui/split-view'
 import { FilterInput, Toolbar, ToolbarButton } from '@hinano/ui/toolbar'
 import type { JSX } from 'solid-js'
 import { createEffect, createMemo, createSignal, on, Show, untrack } from 'solid-js'
-import { ConfirmButton, errorMessage, Notice } from './common'
+import { ConfirmButton, createTask, Notice } from './common'
 
 export interface Entry {
   key: string
   value: string
+  /** Identifies the entry when several can share a key. Defaults to the key. */
+  id?: string
 }
+
+const idOf = (entry: Entry | undefined) => entry && (entry.id ?? entry.key)
 
 export interface EntriesViewProps {
   entries: readonly Entry[]
@@ -23,9 +27,18 @@ export interface EntriesViewProps {
   /** Extra form fields shown in the editor, such as cookie attributes. */
   fields?: (entry: Entry | undefined) => JSX.Element
   onRefresh: () => void
-  onSave: (entry: Entry, previousKey: string | undefined) => Promise<void>
-  onDelete: (key: string) => Promise<void>
-  onClear: () => Promise<void>
+  onSave: (entry: Entry, previous: Entry | undefined) => Promise<void>
+  onDelete: (entry: Entry) => Promise<void>
+  /** Removes the entries the filter left, or everything when there is no filter. */
+  onClear: (filtered: readonly Entry[] | undefined) => Promise<void>
+}
+
+function urlDecode(value: string): string {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
 }
 
 function parseJson(value: string): unknown {
@@ -49,16 +62,16 @@ function EntryEditor(props: {
   const [key, setKey] = createSignal('')
   const [value, setValue] = createSignal('')
   const [dirty, setDirty] = createSignal(false)
-  const [error, setError] = createSignal('')
+  const [error, attempt] = createTask()
 
   createEffect(
     on(
-      () => props.entry?.key,
+      () => idOf(props.entry),
       () => {
         setKey(props.entry?.key ?? '')
         setValue(props.entry?.value ?? '')
         setDirty(false)
-        setError('')
+        attempt(() => undefined)
       },
     ),
   )
@@ -72,24 +85,21 @@ function EntryEditor(props: {
     ),
   )
 
-  const json = createMemo(() => parseJson(props.entry?.value ?? ''))
+  const decoded = createMemo(() => urlDecode(props.entry?.value ?? ''))
+  const json = createMemo(() => parseJson(props.entry?.value ?? '') ?? parseJson(decoded()))
 
   const extra = createMemo(
     on(
-      () => props.entry?.key,
+      () => idOf(props.entry),
       () => untrack(() => props.fields?.(props.entry)),
     ),
   )
 
-  const run = async (action: () => Promise<void>) => {
-    try {
-      setError('')
+  const run = (action: () => Promise<void>) =>
+    attempt(async () => {
       await action()
       setDirty(false)
-    } catch (reason) {
-      setError(errorMessage(reason))
-    }
-  }
+    })
 
   const edit =
     (setter: (text: string) => void) => (event: { currentTarget: { value: string } }) => {
@@ -106,9 +116,7 @@ function EntryEditor(props: {
       }}
     >
       <div class="rs-editor-head">
-        <span class="rs-editor-title">
-          {props.entry ? `Edit ${props.noun}` : `New ${props.noun}`}
-        </span>
+        <span class="rs-trail">{props.entry ? `Edit ${props.noun}` : `New ${props.noun}`}</span>
         <button type="button" class="icon-button" aria-label="Close editor" onClick={props.onClose}>
           <CloseIcon />
         </button>
@@ -129,7 +137,7 @@ function EntryEditor(props: {
       <label class="rs-field">
         <span>Value</span>
         <textarea
-          class="rs-input rs-textarea"
+          class="rs-input"
           name="value"
           rows={4}
           value={value()}
@@ -149,7 +157,17 @@ function EntryEditor(props: {
           <ConfirmButton label="Delete" onConfirm={() => run(props.onDelete)} />
         </Show>
       </div>
-      <Show when={json() !== undefined}>
+      <Show
+        when={json() !== undefined}
+        fallback={
+          <Show when={props.entry && decoded() !== props.entry.value}>
+            <div class="rs-json">
+              <div class="muted">URL-decoded</div>
+              {decoded()}
+            </div>
+          </Show>
+        }
+      >
         <div class="rs-json">
           <JsonTree value={json()} expandDepth={2} />
         </div>
@@ -163,19 +181,21 @@ export function EntriesView(props: EntriesViewProps) {
   const [filter, setFilter] = createSignal('')
   const [selected, setSelected] = createSignal<string>()
   const [adding, setAdding] = createSignal(false)
-  const [error, setError] = createSignal('')
+  const [error, run] = createTask()
 
   const visible = createMemo(() => {
     const text = filter().toLowerCase()
-    if (!text) return props.entries
-    return props.entries.filter(
-      (entry) => entry.key.toLowerCase().includes(text) || entry.value.toLowerCase().includes(text),
-    )
+    return props.entries
+      .filter((entry) => `${entry.key}\n${entry.value}`.toLowerCase().includes(text))
+      .sort((a, b) => (a.key > b.key ? 1 : -1))
   })
 
   const current = createMemo(() => {
-    const key = selected()
-    return key === undefined ? undefined : props.entries.find((entry) => entry.key === key)
+    const id = selected()
+    return (
+      props.entries.find((entry) => idOf(entry) === id) ??
+      props.entries.find((entry) => entry.key === id)
+    )
   })
 
   const editing = () => adding() || current() !== undefined
@@ -191,27 +211,23 @@ export function EntriesView(props: EntriesViewProps) {
   }
 
   const save = async (entry: Entry) => {
-    await props.onSave(entry, adding() ? undefined : selected())
+    await props.onSave(entry, adding() ? undefined : current())
     setAdding(false)
-    setSelected(entry.key)
+    if (current()?.key !== entry.key) setSelected(entry.key)
   }
 
   const remove = async () => {
-    const key = selected()
-    if (key === undefined) return
-    await props.onDelete(key)
+    const entry = current()
+    if (!entry) return
+    await props.onDelete(entry)
     close()
   }
 
-  const clear = async () => {
-    try {
-      setError('')
-      await props.onClear()
+  const clear = () =>
+    run(async () => {
+      await props.onClear(filter() ? visible() : undefined)
       close()
-    } catch (reason) {
-      setError(errorMessage(reason))
-    }
-  }
+    })
 
   return (
     <div class="rs-view">
@@ -229,7 +245,11 @@ export function EntriesView(props: EntriesViewProps) {
           <PlusIcon />
         </ToolbarButton>
         <FilterInput value={filter()} onInput={setFilter} />
-        <ConfirmButton label="Clear" confirm="Clear all?" onConfirm={clear} class="rs-clear" />
+        <ConfirmButton
+          label="Clear"
+          confirm={filter() ? `Clear ${visible().length}?` : 'Clear all?'}
+          onConfirm={clear}
+        />
       </Toolbar>
       <Notice text={error()} />
       {props.note}
@@ -240,11 +260,11 @@ export function EntriesView(props: EntriesViewProps) {
             <DataGrid
               columns={columns}
               rows={visible()}
-              rowKey={(entry) => entry.key}
-              selected={adding() ? undefined : selected()}
+              rowKey={(entry) => idOf(entry)!}
+              selected={adding() ? undefined : idOf(current())}
               onSelect={(entry) => {
                 setAdding(false)
-                setSelected(entry.key)
+                setSelected(idOf(entry))
               }}
               empty={
                 <EmptyState
