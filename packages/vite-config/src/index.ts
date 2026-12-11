@@ -48,7 +48,7 @@ export function bundledEntries(dir = process.cwd()) {
     const path = subpath.slice(2)
     const [id = '', ...rest] = path.split('/')
     const name = [`@hinano/plugin-${id}`, `@hinano/${id}`].find((item) => item in devDependencies)
-    if (!name) throw new Error(`${subpath} is in exports but no devDependency provides it`)
+    if (!name) return []
     const source = realpathSync(resolve(dir, 'node_modules', name))
     const entry = readPackage(source).exports?.[['.', ...rest].join('/')]
     if (!entry || typeof entry === 'string') throw new Error(`${name} does not export ${subpath}`)

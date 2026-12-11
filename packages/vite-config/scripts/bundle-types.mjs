@@ -1,5 +1,6 @@
 // Run in a published package after tsc: copies the type declarations it takes from private workspace
-// packages to dist/internal, and points every import of them there. See bundledEntries.
+// packages to dist/internal, and points every import at a file, as moduleResolution nodenext needs.
+// See bundledEntries.
 import {
   existsSync,
   globSync,
@@ -76,9 +77,13 @@ function add(file, dir, output = outputOf(file, dir)) {
   return output
 }
 
-add(join(dist, 'index.d.ts'), process.cwd(), join(dist, 'index.d.ts'))
+const bundled = bundledEntries()
+for (const [subpath, { types }] of Object.entries(own.exports)) {
+  if (!types || bundled.some(({ path }) => subpath === `./${path}`)) continue
+  add(resolve(types), process.cwd(), resolve(types))
+}
 
-const entries = bundledEntries().map(({ path, dir, types }) => {
+const entries = bundled.map(({ path, dir, types }) => {
   const output = join(dist, `${path}.d.ts`)
   const from = importPath(output, add(types, dir))
   const code = DEFAULT_EXPORT.test(readFileSync(types, 'utf8'))

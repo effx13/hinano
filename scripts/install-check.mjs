@@ -19,6 +19,12 @@ import { pathToFileURL } from 'node:url'
 const require = createRequire(resolve('packages/devtools/package.json'))
 const { build } = await import(pathToFileURL(require.resolve('vite')).href)
 
+const { svelte } = await import(
+  pathToFileURL(
+    resolve('examples/frameworks/node_modules/@sveltejs/vite-plugin-svelte/src/index.js'),
+  ).href
+)
+
 const work = mkdtempSync(join(tmpdir(), 'hinano-install-'))
 const app = join(work, 'app')
 const failures = []
@@ -66,14 +72,16 @@ const IMPORT =
   /^(?!\s*(?:\*|\/\/)).*?(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\(\s*|\bmodule\s+)["'](@hinano\/[^"']+)["']/gm
 
 // A chunk for every import, so nothing is dropped, and nothing is minified, so it can be searched.
-async function bundle(name, code) {
+async function bundle(name, code, env = 'production') {
   write(`${name}.ts`, code)
   const { output } = await build({
     root: app,
     configFile: false,
     logLevel: 'error',
-    mode: 'development',
-    define: { 'process.env.NODE_ENV': '"development"' },
+    mode: env,
+    plugins: [svelte({ configFile: false })],
+    resolve: { conditions: ['module', 'browser', 'svelte', env] },
+    define: { 'process.env.NODE_ENV': JSON.stringify(env) },
     build: { minify: false, write: false, rolldownOptions: { input: join(app, `${name}.ts`) } },
   })
   return output.map((chunk) => chunk.code ?? '').join('\n')
@@ -102,7 +110,7 @@ async function main() {
         preact: versionOf('preact', 'packages/preact'),
         react: versionOf('react', 'packages/react'),
         'solid-js': versionOf('solid-js', 'packages/solid'),
-        svelte: '^5.0.0',
+        svelte: versionOf('svelte', 'examples/frameworks'),
         typescript: versionOf('typescript', 'packages/devtools'),
         vite: versionOf('vite', 'packages/devtools'),
         vue: versionOf('vue', 'packages/vue'),
@@ -138,19 +146,12 @@ async function main() {
     check(`${pkg.name} refers to no private package`, bad.length === 0, bad.join('\n'))
   }
 
-  const entries = published
-    .filter((pkg) => pkg.name !== '@hinano/svelte')
-    .flatMap(({ name }) => subpaths(name))
-  // The type declarations of the framework components have always needed a bundler's resolution.
-  const strict = entries.filter((name) =>
-    /^@hinano.(devtools|plugin-kit|bundler-plugin)/.test(name),
-  )
+  const entries = published.flatMap(({ name }) => subpaths(name))
+  write('types.ts', TYPES + entries.map((name, i) => `export * as e${i} from '${name}'`).join('\n'))
   for (const [module, resolution] of [
     ['esnext', 'bundler'],
     ['nodenext', 'nodenext'],
   ]) {
-    const names = resolution === 'bundler' ? entries : strict
-    write('types.ts', TYPES + names.map((name, i) => `export * as e${i} from '${name}'`).join('\n'))
     const args = [
       '--noEmit',
       '--strict',
@@ -223,6 +224,17 @@ console.log(patchMethod, createAgent, createSession)
     agent(plugin).every((times) => times === 1),
     agent(plugin).join(),
   )
+  for (const name of ['react', 'vue', 'svelte', 'solid', 'preact'].map((id) => `@hinano/${id}`)) {
+    const mount = (path) =>
+      `import { HinanoDevtools } from '${path}'\nconsole.log(HinanoDevtools)\n`
+    const bundles = [
+      await bundle('mount', mount(name), 'development'),
+      await bundle('mount', mount(name)),
+      await bundle('mount', mount(`${name}/production`)),
+    ]
+    const found = bundles.map((code) => contains(code, 'index')).join()
+    check(`${name} starts hinano in development, or on purpose`, found === '1,0,1', found)
+  }
   for (const name of entries.filter((entry) => !entry.startsWith('@hinano/bundler-plugin'))) {
     const code = await bundle(
       'entry',
