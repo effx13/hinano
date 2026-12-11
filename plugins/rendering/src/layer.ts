@@ -1,5 +1,5 @@
-// Important inline declarations win over any page stylesheet, even `!important` ones.
-const HOST_STYLE = [
+/** Style of hinano's click-through elements on the page. Inline and important, so it wins. */
+export const HOST_STYLE = [
   'all:initial',
   'display:block',
   'position:fixed',

@@ -91,10 +91,61 @@ describe('sources helpers', () => {
     expect(prettyPrint('var r=/[;{]/g;f()', 'js')).toBe('var r=/[;{]/g;\nf()')
   })
 
+  it('keeps its place after a quote in a regular expression inside a template', () => {
+    const code = 'var h=`<a href="${x.replace(/"/g,"")}">`;function f(){a();b()}'
+    expect(prettyPrint(code, 'js').split('\n').length).toBeGreaterThan(4)
+  })
+
+  it('keeps regular expressions after keywords and templates with nested strings', () => {
+    expect(prettyPrint('function f(){return/["{;]/.test(x)}', 'js')).toBe(
+      ['function f() {', '  return/["{;]/.test(x)', '}'].join('\n'),
+    )
+    expect(prettyPrint('a=`${b?`{;`:"}"};`;c()', 'js')).toBe('a=`${b?`{;`:"}"};`;\nc()')
+    expect(prettyPrint('a=b/c;d="/{"', 'js')).toBe('a=b/c;\nd="/{"')
+  })
+
+  it('breaks statements inside callbacks and wrappers', () => {
+    expect(prettyPrint('(()=>{a();on(x,function(){b();c()})})()', 'js')).toBe(
+      ['(()=> {', '  a();', '  on(x,function() {', '    b();', '    c()', '  })', '})()'].join(
+        '\n',
+      ),
+    )
+    expect(prettyPrint('if(a){b()}else{c=1,d={e:1,f:[2,3]}}', 'js')).toBe(
+      [
+        'if(a) {',
+        '  b()',
+        '} else {',
+        '  c=1,',
+        '  d= {',
+        '    e:1,',
+        '    f:[2,3]',
+        '  }',
+        '}',
+      ].join('\n'),
+    )
+  })
+
+  it('keeps line breaks, so a line comment ends where it did', () => {
+    expect(prettyPrint('f( // note\na,\nb\n)', 'js')).toBe('f( // note\n  a,\n  b\n)')
+    expect(prettyPrint('a{b:url(//c)}', 'css')).toBe('a {\n  b:url(//c)\n}')
+  })
+
+  it('labels files whose name is not valid percent-encoding', () => {
+    const url = 'https://app.test/100%.js'
+    expect(resourceLabel({ id: `url:${url}`, url, type: 'Script', mimeType: '' })).toBe('100%.js')
+  })
+
   it('finds every match case-insensitively', () => {
     expect(findAll('Foo foo FOO', 'foo')).toEqual([0, 4, 8])
     expect(findAll('aaaa', 'aa')).toEqual([0, 2])
     expect(findAll('abc', '')).toEqual([])
+  })
+
+  it('finds a line by its number', () => {
+    expect(findAll('a\nbc\nd', ':1')).toEqual([0])
+    expect(findAll('a\nbc\nd', ':3')).toEqual([5])
+    expect(findAll('a\nbc\nd', ':99')).toEqual([5])
+    expect(findAll('a\nbc\nd', ':0')).toEqual([])
   })
 
   it('groups resources with the page origin first', () => {

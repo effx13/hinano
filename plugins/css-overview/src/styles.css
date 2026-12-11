@@ -1,0 +1,358 @@
+.cssov,
+.cssov-view,
+.cssov-detail {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.cssov-view,
+.cssov-body,
+.cssov-scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+.cssov-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cssov-body .split .cssov-scroll {
+  height: 100%;
+}
+
+.cssov .section-body {
+  padding: 0 8px 12px;
+}
+
+.cssov .toolbar .icon-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.cssov .icon-button[aria-label='Stop recording'] {
+  color: var(--hinano-error-text);
+}
+
+.cssov .icon-button[aria-label='Stop recording'] circle {
+  fill: currentColor;
+}
+
+.cssov-status {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 6px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cssov-foot {
+  padding: 4px 8px;
+  border-top: 1px solid var(--hinano-border);
+}
+
+.cssov-foot:empty {
+  display: none;
+}
+
+.cssov-source {
+  display: block;
+}
+
+.cssov-progress {
+  flex: 1;
+  min-width: 60px;
+  height: 6px;
+  accent-color: var(--hinano-accent);
+}
+
+.cssov-mono {
+  font-family: var(--hinano-font-mono);
+}
+
+.cssov-grow {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cssov-line {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cssov-node {
+  color: var(--hinano-name);
+}
+
+.cssov-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 2px 16px;
+  margin: 0;
+}
+
+.cssov-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cssov-summary dt {
+  color: var(--hinano-muted);
+}
+
+.cssov-summary dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.cssov-head {
+  margin: 8px 0 4px;
+  color: var(--hinano-muted);
+  font-size: inherit;
+  font-weight: 500;
+}
+
+.cssov-text {
+  overflow-wrap: anywhere;
+}
+
+.cssov-none {
+  padding: 4px 0;
+}
+
+.cssov-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 4px;
+}
+
+.cssov-swatch,
+.cssov-row {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.cssov-row,
+.cssov-swatch {
+  cursor: pointer;
+}
+
+.cssov-swatch {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.cssov-color {
+  grid-row: span 2;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--hinano-border);
+  border-radius: 4px;
+}
+
+.cssov-swatch .muted {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cssov-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--hinano-bg-alt);
+}
+
+.section-body .cssov-row {
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+}
+
+button.cssov-row:hover:not(:disabled),
+.cssov-swatch:hover {
+  background: var(--hinano-bg-hover);
+}
+
+button.cssov-row:disabled {
+  color: var(--hinano-muted);
+  cursor: default;
+}
+
+.cssov-row[aria-pressed='true'],
+.cssov-swatch[aria-pressed='true'] {
+  background: var(--hinano-bg-hover);
+  box-shadow: inset 3px 0 0 var(--hinano-accent);
+}
+
+.cssov-row > .muted {
+  flex: none;
+}
+
+.cssov-sample {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--hinano-border);
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.cssov-bad {
+  color: var(--hinano-error-text);
+}
+
+.cssov-family {
+  padding-top: 6px;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.cssov-font + .cssov-font {
+  margin-top: 8px;
+  border-top: 1px solid var(--hinano-border);
+}
+
+.cssov-tag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid var(--hinano-border);
+  border-radius: 3px;
+  font-size: 11px;
+}
+
+.cssov-detail-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: 32px;
+  padding-left: 8px;
+  border-bottom: 1px solid var(--hinano-border);
+  background: var(--hinano-bg-alt);
+}
+
+.cssov-detail-head h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: inherit;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cssov-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cssov-element {
+  display: flex;
+  border-bottom: 1px solid var(--hinano-bg-alt);
+}
+
+.cssov-element .cssov-row {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+}
+
+.cssov-sheet {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding: 6px 8px;
+}
+
+.cssov-sheet-line {
+  display: flex;
+  gap: 8px;
+}
+
+.cssov-host {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cssov-bar {
+  display: flex;
+  height: 6px;
+}
+
+.cssov-bar-unused {
+  background: var(--hinano-error-text);
+}
+
+.cssov-bar-used {
+  background: var(--hinano-muted);
+  opacity: 0.5;
+}
+
+.cssov-sheet-title {
+  flex: none;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--hinano-border);
+  overflow-wrap: anywhere;
+  background: var(--hinano-bg-alt);
+}
+
+.cssov-rule {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--hinano-bg-alt);
+  border-left: 3px solid var(--hinano-error-text);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60px;
+}
+
+.cssov-rule.cssov-used {
+  border-left-color: var(--hinano-muted);
+}
+
+.cssov-rule pre {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--hinano-font-mono);
+  white-space: pre-wrap;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.cssov-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (pointer: coarse) {
+  .cssov-row {
+    min-height: 36px;
+  }
+}

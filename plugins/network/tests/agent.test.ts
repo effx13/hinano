@@ -308,4 +308,62 @@ describe('network agent', () => {
     const after = await session.send('Network.getCookies', {})
     expect(after.cookies.find((cookie) => cookie.name === 'flavor')).toBeUndefined()
   })
+
+  it('restores what it patched, but keeps wrappers installed later', async () => {
+    const proto = FakeXhr.prototype
+    const { open, send, setRequestHeader } = proto
+    const { target, session, fetchStub } = setup()
+    const { of } = collect(session)
+    await session.send('Network.enable', {})
+
+    const ours = proto.send
+    const later = vi.fn<(body?: unknown) => void>(function (this: FakeXhr, body) {
+      ours.call(this, body)
+    })
+    proto.send = later
+    agent!.dispose()
+    agent = undefined
+
+    expect(proto.open).toBe(open)
+    expect(proto.setRequestHeader).toBe(setRequestHeader)
+    expect(proto.send).toBe(later)
+    expect(target.fetch).toBe(fetchStub)
+    expect(Object.keys(target.history)).toEqual(['pushState'])
+
+    const count = of('Network.requestWillBeSent').length
+    const xhr = new target.XMLHttpRequest() as unknown as FakeXhr
+    xhr.open('GET', '/after')
+    xhr.send('body')
+    await settle()
+    expect(later).toHaveBeenCalledOnce()
+    expect(xhr.sent).toBe('body')
+    expect(of('Network.requestWillBeSent')).toHaveLength(count)
+    proto.send = send
+  })
+
+  it('shows the headers fetch sends when both a Request and init have some', async () => {
+    const { target, session } = setup()
+    const { of } = collect(session)
+    await session.send('Network.enable', {})
+    const request = new Request('http://localhost/a', { headers: { 'x-a': '1' } })
+    await target.fetch(request, { headers: { 'x-b': '2' } })
+    await settle()
+    expect(of('Network.requestWillBeSent')[0]!.request.headers).toEqual({ 'x-b': '2' })
+  })
+
+  it('reports requests aborted with any reason as canceled', async () => {
+    const controller = new AbortController()
+    const { target, session } = setup({
+      fetch: () => Promise.reject(controller.signal.reason),
+    })
+    const { of } = collect(session)
+    await session.send('Network.enable', {})
+    controller.abort(new Error('stale'))
+    await expect(target.fetch('/a', { signal: controller.signal })).rejects.toThrow('stale')
+    await settle()
+    expect(of('Network.loadingFailed')[0]).toMatchObject({
+      errorText: 'net::ERR_ABORTED',
+      canceled: true,
+    })
+  })
 })
