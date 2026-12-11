@@ -6,6 +6,8 @@ import { EmptyState } from '@hinano/ui/layout'
 import { Toolbar, ToolbarButton, ToolbarSpacer } from '@hinano/ui/toolbar'
 import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js'
 import { render } from 'solid-js/web'
+import { extraRows } from './extra'
+import type { ExtraRows } from './extra'
 import { infoGroups, infoText, ms } from './rows'
 import css from './styles.css?inline'
 
@@ -35,26 +37,29 @@ function Timing(props: { phases: TimingPhase[] }) {
   )
 }
 
-function InfoPanel(props: { context: PluginContext }) {
+function InfoPanel(props: { context: PluginContext; container: HTMLElement }) {
   const { session, ui } = props.context
   const [info, setInfo] = createSignal<PageInfo>()
+  const [extra, setExtra] = createSignal<ExtraRows>({})
   const [error, setError] = createSignal('')
   const [status, setStatus] = createSignal('')
   let statusTimer: ReturnType<typeof setTimeout> | undefined
 
   const groups = createMemo(() => {
     const current = info()
-    return current ? infoGroups(current, props.context.version) : []
+    return current ? infoGroups(current, props.context.version, extra()) : []
   })
 
-  const refresh = () =>
-    session.send('Page.getInfo', {}).then(
+  const refresh = () => {
+    extraRows(window, props.container).then(setExtra, () => undefined)
+    return session.send('Page.getInfo', {}).then(
       (result) => {
         setInfo(result.info)
         setError('')
       },
       (reason: Error) => setError(reason.message),
     )
+  }
 
   const flash = (text: string) => {
     setStatus(text)
@@ -123,7 +128,7 @@ function InfoPanel(props: { context: PluginContext }) {
 
 export function mount(container: HTMLElement, context: PluginContext): Cleanup {
   const removeStyle = injectStyle(context.ui.root, css, context.ui.nonce)
-  const dispose = render(() => <InfoPanel context={context} />, container)
+  const dispose = render(() => <InfoPanel context={context} container={container} />, container)
   return () => {
     dispose()
     removeStyle()
