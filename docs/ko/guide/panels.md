@@ -74,10 +74,11 @@ Sources 트리의 **Snippets** 영역에는 반복해서 실행할 코드 조각
 
 에러로 드러나지 않는 페이지의 문제를 모아서 표시하며, Chrome의 Issues 패널과 비슷합니다.
 
-- CSP(Content Security Policy) 위반(차단과 report-only 모두), 혼합 콘텐츠, 로드에 실패한 요소, deprecated API, 브라우저 intervention을 표시합니다.
+- CSP(Content Security Policy) 위반(차단과 report-only 모두), 혼합 콘텐츠, 로드에 실패한 요소, 권한 정책(Permissions Policy) 위반, deprecated API, 브라우저 intervention을 표시합니다.
+- 쿼크 모드, `id`와 `name`이 모두 없는 폼 필드, 연결된 필드가 없는 label도 표시합니다. 이 항목은 패널을 열 때 검사합니다.
 - 스크립트 태그에서는 페이지 시작부터 기록합니다. 패널이 요청할 때까지 `hinano.js`가 CSP 위반과 로드 실패를 처음 100개까지 보관합니다. npm 패키지에서는 `init` 시점부터 기록합니다. 같은 문제는 횟수와 함께 하나로 묶습니다.
 - 패널을 열기 전에도 탭에 서로 다른 문제의 개수가 배지로 표시됩니다. 표시할 문제가 생기면 패널 파일을 백그라운드에서 불러옵니다.
-- deprecation과 intervention 리포트는 Chromium에서만 표시됩니다. CSP 위반, 로드 실패, 혼합 콘텐츠는 모든 브라우저에서 동작합니다. `http://localhost` 같은 루프백 주소의 리소스는 혼합 콘텐츠로 분류하지 않습니다.
+- deprecation, intervention, 권한 정책 리포트는 Chromium에서만 표시됩니다. 나머지는 모든 브라우저에서 동작합니다. `http://localhost` 같은 루프백 주소의 리소스는 혼합 콘텐츠로 분류하지 않습니다.
 
 ## Info
 

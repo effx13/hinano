@@ -74,10 +74,11 @@ The page's Web Vitals and a performance monitor, after Chrome's.
 
 Problems the page has that don't show up as errors, like Chrome's Issues panel.
 
-- Content Security Policy violations (enforced and report-only), mixed content, elements that failed to load, deprecated APIs and browser interventions.
+- Content Security Policy violations (enforced and report-only), mixed content, elements that failed to load, permissions policy violations, deprecated APIs and browser interventions.
+- Quirks mode, form fields without an `id` or `name`, and labels without a field. These are checked when you open the panel.
 - Collected from page start with the script tag, where `hinano.js` keeps the first 100 CSP violations and failed loads until the panel needs them, and from `init` with npm. Identical issues are merged with a count.
 - The tab shows the number of distinct issues as a badge, even before you open the panel. The panel's file loads in the background as soon as there is something to list.
-- Deprecation and intervention reports come from Chromium only; CSP violations, failed loads and mixed content work everywhere. Resources from `http://localhost` and other loopback addresses don't count as mixed content.
+- Deprecation, intervention and permissions policy reports come from Chromium only; the rest works everywhere. Resources from `http://localhost` and other loopback addresses don't count as mixed content.
 
 ## Info
 

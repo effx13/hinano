@@ -74,10 +74,11 @@ Chrome にならった、ページの Web Vitals とパフォーマンスモニ�
 
 Chrome の Issues パネルのように、エラーとしては現れないページの問題を表示します。
 
-- Content Security Policy 違反 (enforce と report-only)、混在コンテンツ、読み込みに失敗した要素、非推奨の API、ブラウザによる介入 (intervention)。
+- Content Security Policy 違反 (enforce と report-only)、混在コンテンツ、読み込みに失敗した要素、Permissions Policy 違反、非推奨の API、ブラウザによる介入 (intervention)。
+- 後方互換モード (Quirks Mode)、`id` も `name` もないフォームフィールド、対応するフィールドのない label。これらはパネルを開いたときに検査します。
 - script タグではページの開始時点から収集されます。`hinano.js` が、パネルが必要とするまで最初の 100 件の CSP 違反と読み込み失敗を保持します。npm では `init` 以降が対象です。同一の問題は件数付きでまとめられます。
 - パネルを開く前でも、タブには重複を除いた問題の件数がバッジで表示されます。表示すべきものが現れると、パネルのファイルがバックグラウンドで読み込まれます。
-- 非推奨と介入のレポートは Chromium でのみ取得できます。CSP 違反、読み込み失敗、混在コンテンツはどのブラウザでも動作します。`http://localhost` などのループバックアドレスからのリソースは、混在コンテンツとして扱われません。
+- 非推奨、介入、Permissions Policy のレポートは Chromium でのみ取得できます。それ以外はどのブラウザでも動作します。`http://localhost` などのループバックアドレスからのリソースは、混在コンテンツとして扱われません。
 
 ## Info {#info}
 

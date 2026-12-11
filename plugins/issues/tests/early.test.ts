@@ -91,7 +91,10 @@ describe('whenIssue', () => {
     whenIssue(early, found)
     expect(found).not.toHaveBeenCalled()
     expect(observers[0]).toMatchObject({
-      options: { types: ['deprecation', 'intervention', 'csp-violation'], buffered: true },
+      options: {
+        types: ['deprecation', 'intervention', 'csp-violation', 'permissions-policy-violation'],
+        buffered: true,
+      },
     })
 
     const notify = early.notify!
