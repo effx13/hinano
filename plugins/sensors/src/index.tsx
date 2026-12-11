@@ -11,7 +11,8 @@ let sensors: Sensors | undefined
  * Sensors panel, like Chrome's: overrides the location and device orientation the page
  * sees, and shows the time zone and locale.
  *
- * - Location: a preset city, custom coordinates and accuracy, or a "Position unavailable" or
+ * - Location: a preset city, custom coordinates (typed, or pasted as
+ *   `latitude, longitude`) and accuracy, or a "Location unavailable" or
  *   "Permission denied" error. `navigator.geolocation.getCurrentPosition` and
  *   `watchPosition` answer with it, and active watches are told when it changes.
  * - Orientation: alpha, beta and gamma, or a preset such as "Landscape left". The page gets
@@ -60,6 +61,7 @@ export {
   createPosition,
   createPositionError,
   overrideGeolocation,
+  parseCoordinates,
   parseOverride,
   PLACES,
 } from './geolocation'
