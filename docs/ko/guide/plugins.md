@@ -48,12 +48,13 @@ React, TanStack Query, TanStack Router 패널은 공식 devtools UI를 iframe �
 
 Chrome DevTools의 **More tools** 메뉴에 있는 도구를 옮겨 온 것입니다.
 
-| id           | 패키지                      | 기능                                                                                                                           |
-| ------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `sensors`    | `@hinano/plugin-sensors`    | 위치(도시 프리셋, 직접 입력한 좌표, 에러)와 기기 방향 오버라이드. 페이지에 보이는 시간대와 로캘 표시                           |
-| `rendering`  | `@hinano/plugin-rendering`  | 터치 표시, 레이아웃 시프트 영역 표시, 요소 외곽선, 인쇄 미디어·`prefers-color-scheme` 등 미디어 기능·시각 이상 에뮬레이션      |
-| `media`      | `@hinano/plugin-media`      | 모든 오디오·비디오 요소의 상태, 버퍼 구간, 드롭된 프레임, 이벤트, 오류 표시. 재생, 음소거, 탐색, 속도 조절                     |
-| `animations` | `@hinano/plugin-animations` | CSS 애니메이션, 트랜지션, Web Animations 목록. 일시정지, 25%·10% 속도, 스크러빙, 다시 재생, 키프레임 확인, 재생 시간·지연 편집 |
+| id                   | 패키지                              | 기능                                                                                                                             |
+| -------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `sensors`            | `@hinano/plugin-sensors`            | 위치(도시 프리셋, 직접 입력한 좌표, 에러)와 기기 방향 오버라이드. 페이지에 보이는 시간대와 로캘 표시                             |
+| `rendering`          | `@hinano/plugin-rendering`          | 터치 표시, 레이아웃 시프트 영역 표시, 요소 외곽선, 인쇄 미디어·`prefers-color-scheme` 등 미디어 기능·시각 이상 에뮬레이션        |
+| `media`              | `@hinano/plugin-media`              | 모든 오디오·비디오 요소의 상태, 버퍼 구간, 드롭된 프레임, 이벤트, 오류 표시. 재생, 음소거, 탐색, 속도 조절                       |
+| `animations`         | `@hinano/plugin-animations`         | CSS 애니메이션, 트랜지션, Web Animations 목록. 일시정지, 25%·10% 속도, 스크러빙, 다시 재생, 키프레임 확인, 재생 시간·지연 편집   |
+| `request-conditions` | `@hinano/plugin-request-conditions` | 네트워크 속도 제한(Fast 4G부터 오프라인, 직접 설정)과 URL별 `fetch`·`XMLHttpRequest` 요청 차단, 속도 제한, 지연, 실패, 모의 응답 |
 
 참고 사항:
 
@@ -61,3 +62,4 @@ Chrome DevTools의 **More tools** 메뉴에 있는 도구를 옮겨 온 것입�
 - **Animations**: 애니메이션의 대상을 누르면 Elements 패널에서 해당 요소가 열립니다. 속도 조절이나 전체 일시정지가 켜져 있는 동안에는 새로 시작하는 애니메이션에도 적용되도록 `Element.prototype.animate`를 패치하고, 정상 속도로 돌아오면 복원합니다.
 - **Media**: 플러그인을 불러온 시점부터 이벤트를 기록합니다. `new Audio()`처럼 페이지에 없는 플레이어는 페이지가 `play()`를 호출하면 목록에 나타납니다. 이를 위해 `HTMLMediaElement.prototype.play`를 패치하고, MediaSource 플레이어를 추적하기 위해 `URL.createObjectURL`, `addSourceBuffer`, `changeType`도 패치하며, 플러그인을 제거하면 모두 복원합니다. iframe 안의 플레이어는 표시하지 않으며, 코덱은 MediaSource 플레이어에서만 표시되고 비트레이트는 추정값이며 브라우저가 지원해야 합니다.
 - **Rendering**: 설정은 저장되어 다음 로드에서 다시 적용됩니다. 미디어 에뮬레이션은 같은 origin 스타일시트의 `@media` 규칙을 수정하고 `matchMedia`를 패치하는 방식이라, 다른 origin의 스타일시트와 shadow root 안의 스타일에는 적용되지 않습니다. 시각 이상 에뮬레이션은 hinano를 포함한 화면 전체에 적용됩니다. 레이아웃 시프트 영역은 Chromium에서만 표시됩니다.
+- **Request conditions**는 페이지가 호출한 `fetch`와 비동기 `XMLHttpRequest`에만 적용됩니다. 페이지 이동, HTML이나 CSS가 불러오는 이미지·스크립트·스타일시트, 워커와 서비스 워커 내부의 요청, WebSocket, EventSource, `sendBeacon`에는 적용되지 않습니다. 차단하거나 모의 응답을 보낸 요청은 Network 패널에 응답 본문 없이 표시됩니다.

@@ -48,12 +48,13 @@ The React, TanStack Query and TanStack Router panels run the official devtools U
 
 These panels mirror tools from Chrome DevTools' **More tools** menu.
 
-| Id           | Package                     | What it does                                                                                                                                               |
-| ------------ | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sensors`    | `@hinano/plugin-sensors`    | Override geolocation (preset cities, custom coordinates, or errors) and device orientation; shows the time zone and locale the page sees.                  |
-| `rendering`  | `@hinano/plugin-rendering`  | Show touches, highlight layout shift regions, outline elements, and emulate print, media features such as `prefers-color-scheme`, and vision deficiencies. |
-| `media`      | `@hinano/plugin-media`      | List every audio and video element with its state, buffered ranges, dropped frames, events and errors; play, mute, seek and change the speed.              |
-| `animations` | `@hinano/plugin-animations` | List CSS animations, transitions and Web Animations; pause, slow to 25% or 10%, scrub and replay them, see keyframes and edit timing.                      |
+| Id                   | Package                             | What it does                                                                                                                                               |
+| -------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sensors`            | `@hinano/plugin-sensors`            | Override geolocation (preset cities, custom coordinates, or errors) and device orientation; shows the time zone and locale the page sees.                  |
+| `rendering`          | `@hinano/plugin-rendering`          | Show touches, highlight layout shift regions, outline elements, and emulate print, media features such as `prefers-color-scheme`, and vision deficiencies. |
+| `media`              | `@hinano/plugin-media`              | List every audio and video element with its state, buffered ranges, dropped frames, events and errors; play, mute, seek and change the speed.              |
+| `animations`         | `@hinano/plugin-animations`         | List CSS animations, transitions and Web Animations; pause, slow to 25% or 10%, scrub and replay them, see keyframes and edit timing.                      |
+| `request-conditions` | `@hinano/plugin-request-conditions` | Throttle the network (Fast 4G to Offline, or custom), and block, throttle, delay, fail or mock `fetch` and `XMLHttpRequest` calls by URL.                  |
 
 A few notes:
 
@@ -61,3 +62,4 @@ A few notes:
 - **Animations** reveals an animation's target in the Elements panel when you tap it. While a slower speed or pause-all is set, it wraps `Element.prototype.animate` so new animations are slowed too, and restores it at normal speed.
 - **Media** records events from the moment it loads. A player outside the page, such as `new Audio()`, shows up once the page calls `play()` on it; to see those calls it wraps `HTMLMediaElement.prototype.play`, and it wraps `URL.createObjectURL`, `addSourceBuffer` and `changeType` to follow MediaSource players. All are restored when the plugin is removed. Players inside iframes are not listed. Codecs are shown only for MediaSource players, and bitrates are estimates that need browser support.
 - **Rendering** settings are saved and reapplied on the next load. Media emulation rewrites `@media` rules in same-origin stylesheets and patches `matchMedia`, so cross-origin stylesheets and styles inside shadow roots keep their real values. Vision deficiencies filter the whole page, hinano included. Layout shift regions are Chromium-only.
+- **Request conditions** only applies to `fetch` and asynchronous `XMLHttpRequest` calls made by the page. Page navigations, images, scripts and stylesheets loaded by HTML or CSS, requests inside workers and service workers, WebSocket, EventSource and `sendBeacon` are not affected. Blocked and mocked requests appear in the Network panel without a response body.
