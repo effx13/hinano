@@ -77,6 +77,11 @@ describe('performancePlugin', () => {
     for (let i = 0; i < 250; i++) host.dispatchEvent(new Event('click'))
     expect(activity.events).toHaveLength(200)
 
+    expect(activity.count).toBe(0)
+    host.dispatchEvent(new Event('pointerup'))
+    host.dispatchEvent(new Event('keyup'))
+    expect(activity.count).toBe(2)
+
     cleanup()
     host.dispatchEvent(new Event('click'))
     expect(activity.events).toHaveLength(200)

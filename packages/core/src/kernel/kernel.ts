@@ -166,6 +166,14 @@ export function createKernel(options: KernelOptions): Kernel {
   const manifestFor = (id: string) => manifests.find((manifest) => manifest.id === id)
 
   const pending = new Map<string, Promise<void>>()
+  const delivered = new Map<string, HinanoPlugin[]>()
+  let arrived: HinanoPlugin[] = []
+
+  // Scripts and modules register while they run, right before their load resolves.
+  const deliver = (plugin: HinanoPlugin) => {
+    add(plugin)
+    arrived.push(plugin)
+  }
 
   const resolveUrl = (idOrUrl: string): { url: string; integrity?: string } => {
     const manifest = manifestFor(idOrUrl)
@@ -199,14 +207,23 @@ export function createKernel(options: KernelOptions): Kernel {
         target.url.endsWith('.mjs'))
 
     const existing = pending.get(target.url)
-    if (existing) return existing
+    if (existing) {
+      delivered.get(target.url)?.forEach((plugin) => isLoaded(plugin?.id) || add(plugin))
+      return existing
+    }
+    arrived = []
 
-    const task = asModule
-      ? loadModule(target.url).then((mod) => {
-          const plugin = (mod.default ?? mod.plugin) as HinanoPlugin | undefined
-          if (plugin && typeof plugin.id === 'string') add(plugin)
-        })
-      : loadScript(target.url, { integrity: target.integrity, nonce: options.nonce })
+    const task = (
+      asModule
+        ? loadModule(target.url).then((mod) => {
+            const plugin = (mod.default ?? mod.plugin) as HinanoPlugin | undefined
+            if (plugin && typeof plugin.id === 'string') deliver(plugin)
+          })
+        : loadScript(target.url, { integrity: target.integrity, nonce: options.nonce })
+    ).then(() => {
+      delivered.set(target.url, arrived)
+      arrived = []
+    })
 
     pending.set(target.url, task)
     task.catch(() => pending.delete(target.url))
@@ -364,7 +381,7 @@ export function createKernel(options: KernelOptions): Kernel {
   if (Array.isArray(queued)) queued.splice(0).forEach((plugin) => add(plugin))
   host[PLUGIN_QUEUE_KEY] = {
     push(...items: HinanoPlugin[]) {
-      items.forEach((plugin) => add(plugin))
+      items.forEach(deliver)
       return entries().length
     },
   }

@@ -155,4 +155,53 @@ describe('AnimationsPanel', () => {
     expect(Object.getOwnPropertyNames(globalThis)).toEqual(before)
     cleanup()
   })
+
+  it('lists transitions that start and end between two polls', () => {
+    const target = document.createElement('section')
+    document.body.append(target)
+    const list: unknown[] = []
+    const { host, cleanup } = mount(list)
+    list.push(fakeAnimation(target, null))
+    target.dispatchEvent(new Event('transitionrun', { bubbles: true }))
+    vi.advanceTimersByTime(20)
+    expect(host.querySelectorAll('.anim-row')).toHaveLength(1)
+    list.length = 0
+    vi.advanceTimersByTime(400)
+    expect(host.querySelectorAll('.anim-gone')).toHaveLength(1)
+    cleanup()
+  })
+
+  it('shows a group that runs again once, and moves the selection to the new run', () => {
+    const target = document.createElement('section')
+    document.body.append(target)
+    const run = (startTime: number) => ({ ...fakeAnimation(target, null), startTime })
+    const list: unknown[] = [run(0)]
+    const { host, cleanup } = mount(list)
+    host.querySelector<HTMLButtonElement>('.anim-main')!.click()
+    list.splice(0, 1, run(5000))
+    vi.advanceTimersByTime(400)
+    expect(host.querySelectorAll('.anim-row')).toHaveLength(1)
+    expect(host.querySelector('.anim-group h2')!.textContent).toBe('1 animation at 5s')
+    expect(host.querySelector('.anim-main')!.getAttribute('aria-pressed')).toBe('true')
+    cleanup()
+  })
+
+  it('changes the duration and ignores values that are not valid', () => {
+    const target = document.createElement('section')
+    document.body.append(target)
+    const animation = fakeAnimation(target, null)
+    const updateTiming = vi.fn<(timing: object) => void>()
+    Object.assign(animation.effect, { updateTiming })
+    const { host, cleanup } = mount([animation])
+    host.querySelector<HTMLButtonElement>('.anim-main')!.click()
+    const input = host.querySelector<HTMLInputElement>('input[aria-label^="Duration"]')!
+    expect(input.value).toBe('1000')
+    for (const value of ['2000', '-1', '']) {
+      input.value = value
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+    expect(updateTiming.mock.calls).toEqual([[{ duration: 2000 }]])
+    expect(input.value).toBe('1000')
+    cleanup()
+  })
 })

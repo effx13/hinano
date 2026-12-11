@@ -4,7 +4,7 @@ import { Toolbar, ToolbarButton } from '@hinano/ui/toolbar'
 import type { JSX } from 'solid-js'
 import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js'
 import type { IssueEntry, IssueKind, IssueStore } from './issues'
-import { formatSource, groupIssues, KIND_LABELS } from './issues'
+import { formatSource, KIND_LABELS } from './issues'
 
 const KINDS = Object.keys(KIND_LABELS) as IssueKind[]
 
@@ -39,9 +39,7 @@ function IssueItem(props: { entry: IssueEntry; version: number }) {
         <summary>
           <span class="issue-title">{props.entry.title}</span>
           <Show when={count() > 1}>
-            <span class="badge" title={`${count()} times`}>
-              {count()}
-            </span>
+            <span class="badge">{count()}</span>
           </Show>
         </summary>
         <Show when={open()}>
@@ -61,9 +59,8 @@ export function IssuesPanel(props: {
   const [version, setVersion] = createSignal(0)
   onCleanup(props.subscribe(() => setVersion((value) => value + 1)))
 
-  const groups = createMemo(() => (version(), groupIssues(props.store.list())))
-  const groupOf = (kind: IssueKind) => groups().find((group) => group.kind === kind)
-  const total = () => groups().reduce((sum, group) => sum + group.issues.length, 0)
+  const list = createMemo(() => (version(), props.store.list()))
+  const total = () => list().length
 
   return (
     <div class="issues">
@@ -81,28 +78,29 @@ export function IssuesPanel(props: {
           fallback={
             <EmptyState
               title="No issues"
-              description="CSP violations, mixed content, failed resources, deprecations and interventions show up here."
+              description="CSP violations, failed resources, deprecations and other problems show up here."
             />
           }
         >
           <For each={KINDS}>
-            {(kind) => (
-              <Show when={groupOf(kind)}>
-                {(group) => (
+            {(kind) => {
+              const issues = createMemo(() => list().filter((entry) => entry.kind === kind))
+              return (
+                <Show when={issues().length}>
                   <section class="issues-group">
                     <h2>
-                      {group().label}
-                      <span class="badge">{group().issues.length}</span>
+                      {KIND_LABELS[kind]}
+                      <span class="badge">{issues().length}</span>
                     </h2>
                     <ul>
-                      <For each={group().issues}>
+                      <For each={issues()}>
                         {(entry) => <IssueItem entry={entry} version={version()} />}
                       </For>
                     </ul>
                   </section>
-                )}
-              </Show>
-            )}
+                </Show>
+              )
+            }}
           </For>
         </Show>
       </div>
