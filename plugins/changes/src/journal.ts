@@ -64,9 +64,14 @@ export interface Journal {
   editStyles<T>(doc: Document, run: () => Promise<T>): Promise<T>
   /** Runs an edit of a storage area and records what it changed. */
   editStorage<T>(group: string, storage: Storage, run: () => T): T
-  /** Undoes a change and drops it. When its node has left the page, it is only dropped. */
-  revert(change: Change): void
-  revertAll(): void
+  /**
+   * Undoes a change and drops it. When its node has left the page, it is only dropped.
+   *
+   * @returns Whether it worked. A change that could not be undone stays listed.
+   */
+  revert(change: Change): boolean
+  /** Undoes every change, and returns whether all of them worked. */
+  revertAll(): boolean
 }
 
 function attributesOf(element: Element): Map<string, string> {
@@ -116,6 +121,19 @@ export function isGone(change: Change): boolean {
   if (change.kind !== 'markup') return !(change.node as Node).isConnected
   if (!change.parent.isConnected) return true
   return change.inserted.length > 0 && !change.inserted.some((node) => node.isConnected)
+}
+
+// Only the HTML parser accepts some names, such as `@click`.
+function restoreAttribute(element: Element, name: string, value: string): void {
+  try {
+    element.setAttribute(name, value)
+  } catch {
+    const template = element.ownerDocument.createElement('template')
+    template.innerHTML = `<p ${name}></p>`
+    const attribute = template.content.firstElementChild!.attributes[0]!.cloneNode() as Attr
+    attribute.value = value
+    element.setAttributeNode(attribute)
+  }
 }
 
 function undoStyle(change: StyleChange): void {
@@ -216,7 +234,9 @@ export function createJournal(): Journal {
     for (const change of changes.slice().reverse()) {
       if (change.kind === 'storage') continue
       if (contains(node, change.kind === 'markup' ? change.parent : (change.node as Node))) {
-        undo(change)
+        try {
+          undo(change)
+        } catch {}
         drop(change)
       }
     }
@@ -261,18 +281,20 @@ export function createJournal(): Journal {
     else if (change.kind === 'text') change.node.nodeValue = change.before
     else if (change.kind === 'attribute') {
       if (change.before === undefined) change.node.removeAttribute(change.name)
-      else change.node.setAttribute(change.name, change.before)
+      else restoreAttribute(change.node, change.name, change.before)
     } else if (change.before === undefined) change.storage.removeItem(change.key)
     else change.storage.setItem(change.key, change.before)
   }
 
   const revert = (change: Change) => {
-    if (!changes.includes(change)) return
+    if (!changes.includes(change)) return true
     try {
       if (!isGone(change)) undo(change)
-    } finally {
-      drop(change)
+    } catch {
+      return false
     }
+    drop(change)
+    return true
   }
 
   return {
@@ -356,12 +378,17 @@ export function createJournal(): Journal {
     },
 
     revert(change) {
-      revert(change)
+      const done = revert(change)
       notify()
+      return done
     },
     revertAll() {
-      for (const change of changes.slice().reverse()) revert(change)
+      const done = changes
+        .slice()
+        .reverse()
+        .map((change) => revert(change))
       notify()
+      return !done.includes(false)
     },
   }
 }

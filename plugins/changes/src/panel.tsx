@@ -110,8 +110,15 @@ export function ChangesPanel(props: {
     }
   }
 
+  const reportRevert = (done: boolean) => {
+    if (done) return
+    setStatus('Could not revert')
+    clearTimeout(statusTimer)
+    statusTimer = setTimeout(() => setStatus(''), 2000)
+  }
+
   const revertAll = () => {
-    if (confirming()) return props.journal.revertAll()
+    if (confirming()) return reportRevert(props.journal.revertAll())
     setConfirming(true)
     clearTimeout(confirmTimer)
     confirmTimer = setTimeout(() => setConfirming(false), 4000)
@@ -198,7 +205,7 @@ export function ChangesPanel(props: {
                             </span>
                             <ToolbarButton
                               label={`${gone() ? 'Dismiss' : 'Revert'} ${title()} of ${label()}`}
-                              onClick={() => props.journal.revert(change)}
+                              onClick={() => reportRevert(props.journal.revert(change))}
                             >
                               <Show when={gone()} fallback={<UndoIcon />}>
                                 <CloseIcon />
