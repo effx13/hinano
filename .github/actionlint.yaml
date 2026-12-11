@@ -3,3 +3,4 @@ paths:
     ignore:
       # actionlint 1.7.12 predates the self-repository syntax (`uses: $/path`).
       - 'specifying action "\$/.+" in invalid format'
+      - 'reusable workflow call "\$/.+" at "uses" is not following the format'
