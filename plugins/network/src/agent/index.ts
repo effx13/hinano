@@ -1,4 +1,4 @@
-import { defineDomain, disguise } from '@hinano/agent'
+import { defineDomain, replaceProperty } from '@hinano/agent'
 import type { Cookie } from '@hinano/protocol'
 import { decodeBody } from './body'
 import { patchBeacon, patchFetch, patchXhr } from './http'
@@ -45,19 +45,22 @@ function watchNavigation(target: Win, onChange: (url: string) => void): () => vo
   }
 
   const pushState = history?.pushState
-  if (pushState) {
-    history.pushState = function (this: History, ...args: Parameters<History['pushState']>) {
-      const result = pushState.apply(this, args)
-      check()
-      return result
-    }
-    disguise(history.pushState, pushState)
-  }
+  const restore =
+    pushState &&
+    replaceProperty(
+      history,
+      'pushState',
+      function (this: History, ...args: Parameters<History['pushState']>) {
+        const result = pushState.apply(this, args)
+        check()
+        return result
+      },
+    )
   target.addEventListener?.('popstate', check)
 
   return () => {
     target.removeEventListener?.('popstate', check)
-    if (pushState && history.pushState !== pushState) history.pushState = pushState
+    restore?.()
   }
 }
 
@@ -78,7 +81,8 @@ function watchNavigation(target: Win, onChange: (url: string) => void): () => vo
  * Requests that happened earlier still appear from Resource Timing, but with less detail. The
  * agent keeps at most 500 requests, 500 messages per socket, 1 MB of text and 256 KB of binary
  * data per body. Lazily loaded hinano plugin bundles are left out of the list. Uninstalling
- * restores the original globals.
+ * restores the original globals, except those another script has wrapped since: putting the
+ * original back would remove that wrapper too, so hinano's stays underneath and records nothing.
  */
 export const networkDomain = defineDomain(({ target, emit }) => {
   const recorder = createRecorder(emit)
@@ -111,7 +115,7 @@ export const networkDomain = defineDomain(({ target, emit }) => {
 
       return () => {
         cleanups.forEach((cleanup) => cleanup?.())
-        recorder.clear()
+        recorder.stop()
       }
     },
 

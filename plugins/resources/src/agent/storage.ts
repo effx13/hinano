@@ -44,7 +44,7 @@ export function cookieDomains(hostname: string): Array<string | undefined> {
 }
 
 function encodeCookieValue(value: string): string {
-  return value.replace(/[;,\s"\\]/g, (char) => encodeURIComponent(char))
+  return value.trim().replace(/[;\0\n\r]/g, encodeURIComponent)
 }
 
 function scopeOf(registration: ServiceWorkerRegistration): ServiceWorkerRegistrationInfo {
@@ -103,7 +103,7 @@ export const storageDomain = defineDomain(({ target }) => {
         const count = () => read().filter((item) => item.name === name).length
         const before = count()
         const paths = path ? [path] : cookiePaths(target.location.pathname)
-        const domains = domain ? [domain] : cookieDomains(target.location.hostname)
+        const domains = domain === undefined ? cookieDomains(target.location.hostname) : [domain]
         const suffix = secure() ? '; secure' : ''
 
         for (const cookiePath of paths) {

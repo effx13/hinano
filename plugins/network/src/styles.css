@@ -1,15 +1,17 @@
-.network {
+.network,
+.details {
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
 }
 
-.network .record.active {
+.network .record[aria-pressed='true'] {
   color: var(--hinano-error-text);
 }
 
-.chips {
+.chips,
+.actions {
   display: flex;
   flex: none;
   gap: 4px;
@@ -21,10 +23,10 @@
 
 .chip {
   flex: none;
-  height: 22px;
+  height: 24px;
   padding: 0 8px;
   border: 0;
-  border-radius: 11px;
+  border-radius: 12px;
   background: none;
   color: var(--hinano-muted);
   cursor: pointer;
@@ -43,11 +45,8 @@
 .network-summary {
   flex: none;
   padding: 3px 8px;
-  overflow: hidden;
   border-top: 1px solid var(--hinano-border);
   color: var(--hinano-muted);
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .network .grid tbody tr.failed {
@@ -69,10 +68,6 @@
 }
 
 .details {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
   background: var(--hinano-bg);
 }
 
@@ -98,16 +93,6 @@
   flex: none;
   padding: 0 8px;
   color: var(--hinano-accent);
-}
-
-.actions {
-  display: flex;
-  flex: none;
-  gap: 4px;
-  padding: 4px;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--hinano-border);
-  scrollbar-width: none;
 }
 
 .action {
@@ -185,6 +170,7 @@
 
 .timing-bar span {
   display: block;
+  min-width: 2px;
   height: 100%;
   background: var(--hinano-accent);
 }

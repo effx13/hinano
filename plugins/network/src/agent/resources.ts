@@ -39,7 +39,6 @@ const INITIATOR_TYPES: Record<string, ResourceType> = {
   beacon: 'Beacon',
 }
 
-const CAPTURED = new Set(['fetch', 'xmlhttprequest', 'beacon'])
 const CAPTURED_TYPES = new Set<ResourceType>(['Fetch', 'XHR', 'Beacon', 'EventSource'])
 
 export function classify(url: string, initiatorType: string): { type: ResourceType; mime: string } {
@@ -133,7 +132,8 @@ export function observeResources(
     const timing = entryTiming(entry)
     recorder.finish(match, {
       timestamp: match.finished.timestamp,
-      encodedDataLength: entry.transferSize || match.finished.encodedDataLength,
+      encodedDataLength:
+        entry.transferSize || (entry.decodedBodySize ? 0 : match.finished.encodedDataLength),
       timing,
     })
   }
@@ -170,7 +170,7 @@ export function observeResources(
     )
     recorder.finish(record, {
       timestamp: origin + (entry.responseEnd || entry.startTime),
-      encodedDataLength: entry.transferSize || entry.encodedBodySize || 0,
+      encodedDataLength: entry.transferSize || 0,
       decodedBodySize: entry.decodedBodySize || undefined,
       timing: entryTiming(entry),
     })
@@ -182,9 +182,10 @@ export function observeResources(
   const handle = (entry: PerformanceEntry) => {
     const resource = entry as PerformanceResourceTiming
     const initiatorType = resource.initiatorType || 'other'
+    const known = INITIATOR_TYPES[initiatorType]
     const late = entry.startTime + origin >= options.installedAt
     try {
-      if (late && (CAPTURED.has(initiatorType) || isCaptured(entry.name))) enrich(resource)
+      if (late && (known ? CAPTURED_TYPES.has(known) : isCaptured(entry.name))) enrich(resource)
       else add(resource, initiatorType)
     } catch {}
   }

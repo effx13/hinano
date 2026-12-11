@@ -76,6 +76,7 @@
     "@hinano/plugin-angular": "workspace:*",
     "@hinano/plugin-animations": "workspace:*",
     "@hinano/plugin-graphql": "workspace:*",
+    "@hinano/plugin-media": "workspace:*",
     "@hinano/plugin-performance-monitor": "workspace:*",
     "@hinano/plugin-preact": "workspace:*",
     "@hinano/plugin-react": "workspace:*",
