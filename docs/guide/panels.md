@@ -7,9 +7,10 @@ These panels are always there, in this order. Console and Settings ship with the
 Logs, warnings and errors from page start, including uncaught exceptions and unhandled promise rejections.
 
 - Objects, arrays, DOM nodes, maps and sets render as expandable trees.
-- Filter by text and by level (errors, warnings, default levels or all).
+- Each message shows where it was logged; tap the place for the stack trace. Repeated messages are merged with a count, and `console.group` folds.
+- Filter by text and by level (errors, warnings, default levels or all). Put `-` before a word to exclude it.
 - `%c` styling works. Only declarations that change how the text looks are applied; anything that could load a URL is dropped.
-- A prompt at the bottom runs JavaScript in the page, with autocomplete and a history that is kept across reloads.
+- A prompt at the bottom runs JavaScript in the page, with top-level `await`, autocomplete and a history that is kept across reloads.
 - The tab shows an error count badge even before you open the panel.
 
 ## Elements
