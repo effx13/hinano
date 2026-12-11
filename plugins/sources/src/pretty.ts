@@ -16,7 +16,9 @@ function skipString(code: string, start: number): number {
     } else if (code[index] === '$' && code[index + 1] === '{') {
       for (let depth = 0; index < code.length; index++) {
         const char = code[index]!
-        if ('"\'`'.includes(char)) index = skipString(code, index) - 1
+        const end = char === '/' && (skip(COMMENT, code, index) || skipRegex(code, index))
+        if (end) index = end - 1
+        else if ('"\'`'.includes(char)) index = skipString(code, index) - 1
         else if (char === '{') depth++
         else if (char === '}' && !--depth) break
       }
@@ -28,6 +30,11 @@ function skipString(code: string, start: number): number {
 function skip(pattern: RegExp, code: string, index: number): number {
   pattern.lastIndex = index
   return pattern.test(code) ? pattern.lastIndex : 0
+}
+
+function skipRegex(code: string, index: number): number {
+  const before = code.slice(Math.max(0, index - 12), index)
+  return BEFORE_REGEX.test(before) ? skip(REGEX, code, index) : 0
 }
 
 /**
@@ -54,9 +61,7 @@ export function prettyCode(code: string, language: 'js' | 'css'): string {
     let end = 0
     if (char === '"' || char === "'" || (js && char === '`')) end = skipString(code, index)
     else if (char === '/') {
-      end =
-        (js || !parens ? skip(COMMENT, code, index) : 0) ||
-        (js && BEFORE_REGEX.test(line.slice(-12)) ? skip(REGEX, code, index) : 0)
+      end = (js || !parens ? skip(COMMENT, code, index) : 0) || (js ? skipRegex(code, index) : 0)
     }
     if (end) {
       line += code.slice(index, end)

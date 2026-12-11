@@ -91,6 +91,11 @@ describe('sources helpers', () => {
     expect(prettyPrint('var r=/[;{]/g;f()', 'js')).toBe('var r=/[;{]/g;\nf()')
   })
 
+  it('keeps its place after a quote in a regular expression inside a template', () => {
+    const code = 'var h=`<a href="${x.replace(/"/g,"")}">`;function f(){a();b()}'
+    expect(prettyPrint(code, 'js').split('\n').length).toBeGreaterThan(4)
+  })
+
   it('keeps regular expressions after keywords and templates with nested strings', () => {
     expect(prettyPrint('function f(){return/["{;]/.test(x)}', 'js')).toBe(
       ['function f() {', '  return/["{;]/.test(x)', '}'].join('\n'),
