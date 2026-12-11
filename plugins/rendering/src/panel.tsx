@@ -1,7 +1,9 @@
 import type { JSX } from 'solid-js'
 import { For, Show } from 'solid-js'
 import type { Rendering, Toggle } from './controller'
+import { MEDIA_FEATURES, MEDIA_TYPES } from './media'
 import type { MediaEmulation } from './media'
+import { VISIONS } from './vision'
 
 function Check(props: {
   rendering: Rendering
@@ -32,38 +34,45 @@ function Check(props: {
   )
 }
 
-function MediaSelect(props: {
-  rendering: Rendering
-  feature: keyof MediaEmulation
+function Field(props: {
   label: string
-  options: readonly string[]
+  mono?: boolean
+  value: string | undefined
+  options: ReadonlyArray<{ value: string; label: string }>
+  onChange(value: string | undefined): void
 }) {
   return (
     <label class="rendering-field">
-      <span class="rendering-mono">{props.label}</span>
+      <span class="rendering-label" classList={{ 'rendering-mono': props.mono }}>
+        {props.label}
+      </span>
       <select
         class="rendering-select"
-        value={props.rendering.media()[props.feature] ?? ''}
-        onChange={(event) =>
-          props.rendering.setMedia({
-            ...props.rendering.media(),
-            [props.feature]: event.currentTarget.value || undefined,
-          })
-        }
+        value={props.value ?? ''}
+        onChange={(event) => props.onChange(event.currentTarget.value || undefined)}
       >
         <option value="">No emulation</option>
         <For each={props.options}>
-          {(option) => <option value={option}>{`${props.label}: ${option}`}</option>}
+          {(option) => <option value={option.value}>{option.label}</option>}
         </For>
       </select>
     </label>
   )
 }
 
+const FIELDS = Object.entries(MEDIA_FEATURES).map(([key, { name, values }]) => ({
+  key: key as keyof MediaEmulation,
+  label: name,
+  options: values.map((value) => ({ value, label: `${name}: ${value}` })),
+}))
+
 /** The Rendering panel: paint aids and media feature emulation. */
 export function RenderingPanel(props: { rendering: Rendering }) {
   const r = props.rendering
-  const active = () => !!(r.media().colorScheme || r.media().reducedMotion)
+  const active = () => Object.keys(r.media()).length > 0
+
+  const change = (key: keyof MediaEmulation, value: string | undefined) =>
+    r.setMedia({ ...r.media(), [key]: value })
 
   return (
     <div class="rendering" role="region" aria-label="Rendering" tabindex="0">
@@ -98,30 +107,45 @@ export function RenderingPanel(props: { rendering: Rendering }) {
         />
       </section>
       <section class="rendering-section" aria-labelledby="rendering-media">
-        <h2 id="rendering-media">Emulate CSS media features</h2>
-        <MediaSelect
-          rendering={r}
-          feature="colorScheme"
-          label="prefers-color-scheme"
-          options={['light', 'dark']}
+        <h2 id="rendering-media">Emulate CSS media</h2>
+        <Field
+          label="Emulate CSS media type"
+          value={r.media().mediaType}
+          options={MEDIA_TYPES.map((value) => ({ value, label: value }))}
+          onChange={(value) => change('mediaType', value)}
         />
-        <MediaSelect
-          rendering={r}
-          feature="reducedMotion"
-          label="prefers-reduced-motion"
-          options={['reduce', 'no-preference']}
-        />
+        <For each={FIELDS}>
+          {(field) => (
+            <Field
+              mono
+              label={field.label}
+              value={r.media()[field.key]}
+              options={field.options}
+              onChange={(value) => change(field.key, value)}
+            />
+          )}
+        </For>
         <p class="rendering-note" role="status">
           <Show
             when={active()}
             fallback="Rewrites matching @media rules in the page's stylesheets and the results of matchMedia."
           >
-            {`${r.stats().rules} media ${r.stats().rules === 1 ? 'rule' : 'rules'} changed in ${r.stats().sheets} ${r.stats().sheets === 1 ? 'stylesheet' : 'stylesheets'}.`}
+            {`${r.stats().rules} media ${r.stats().rules === 1 ? 'rule' : 'rules'} changed.`}
             <Show when={r.stats().blocked}>
               {` ${r.stats().blocked} cross-origin ${r.stats().blocked === 1 ? 'stylesheet' : 'stylesheets'} cannot be changed.`}
             </Show>
           </Show>
         </p>
+      </section>
+      <section class="rendering-section" aria-labelledby="rendering-vision">
+        <h2 id="rendering-vision">Emulate vision deficiencies</h2>
+        <Field
+          label="Vision"
+          value={r.vision()}
+          options={VISIONS}
+          onChange={(value) => r.setVision(value)}
+        />
+        <p class="rendering-note">Filters the whole page, hinano included.</p>
       </section>
     </div>
   )
