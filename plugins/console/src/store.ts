@@ -117,7 +117,9 @@ export function createConsoleStore(session: Session, onErrorCount?: (count: numb
         else next.push(entry)
         lastKey = key
       }
-      return next.slice(-MAX_ENTRIES)
+      // Nothing could open a dropped group again.
+      next.splice(0, Math.max(0, next.length - MAX_ENTRIES)).forEach((entry) => entry.open[1](true))
+      return next
     })
   }
 
@@ -128,7 +130,7 @@ export function createConsoleStore(session: Session, onErrorCount?: (count: numb
       args: [],
       ...event,
       id: nextId++,
-      parent: group,
+      parent: event.kind === 'log' ? group : undefined,
       source: sourceName(event.stackTrace),
       open: createSignal(event.type !== 'startGroupCollapsed'),
       count: createSignal(1),

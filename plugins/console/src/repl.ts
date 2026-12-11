@@ -43,6 +43,7 @@ const STRING = /(['"`])(?:\\[^]|(?!\1)[^\\])*\1/g
  * isIncomplete('f("{")') // false
  */
 export function isIncomplete(code: string): boolean {
+  if (compiles(AsyncFunction, code)) return false
   const rest = code.replace(STRING, '')
   return rest.includes('`') || rest.split(/[([{]/).length > rest.split(/[)\]}]/).length
 }

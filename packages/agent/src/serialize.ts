@@ -110,7 +110,8 @@ function describe(value: object, subtype: RemoteObjectSubtype | undefined, class
     case 'error': {
       const { message, stack, cause } = value as Error & { cause?: unknown }
       // Only V8 puts the message in the stack.
-      const text = stack?.includes(message) ? stack : `${value}\n${stack ?? ''}`.trim()
+      const complete = stack?.includes(message) && (/^\s*at /m.test(stack) || stack === `${value}`)
+      const text = complete ? stack! : `${value}\n${stack ?? ''}`.trim()
       return truncate(
         cause instanceof Error ? `${text}\nCaused by: ${describeObject(cause, 'error')}` : text,
         4000,

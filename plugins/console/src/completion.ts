@@ -13,9 +13,10 @@ const KEYWORDS =
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/
 const GROUP = 'completion'
 
-export function parseCompletionQuery(text: string): CompletionQuery | null {
+export function parseCompletionQuery(typed: string): CompletionQuery | null {
+  const text = typed.replace(/\?\./g, '.')
   const match = /([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*|\[\d+\])*\.)?([A-Za-z_$][\w$]*)?$/.exec(
-    text.replace(/\?\./g, '.'),
+    text,
   )
   if (!match || (!match[1] && !match[2])) return null
   if (/[\w$.'"`\])]$/.test(text.slice(0, match.index))) return null
