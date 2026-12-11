@@ -4,6 +4,10 @@ import type { Accessor, Setter } from 'solid-js'
 
 const MORE_STEP = 500
 
+export function errorText(reason: unknown): string {
+  return String((reason as Error)?.message ?? reason)
+}
+
 export interface ModelNode {
   id: NodeId
   parentId?: NodeId
@@ -249,7 +253,7 @@ export function createDomModel(session: Session): DomModel {
           }
         }
       } catch (reason) {
-        setError(String((reason as Error)?.message ?? reason))
+        setError(errorText(reason))
       }
     })()
     return loading

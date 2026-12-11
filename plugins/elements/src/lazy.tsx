@@ -6,6 +6,7 @@ import { ElementsPanel } from './panel'
 import css from './styles.css?inline'
 
 export { createDomModel } from './model'
+export { searchNodes } from './page/search'
 
 export function mount(container: HTMLElement, context: PluginContext, model: DomModel): Cleanup {
   const removeStyle = injectStyle(context.ui.root, css, context.ui.nonce)

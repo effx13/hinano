@@ -13,7 +13,12 @@ function fakeContext() {
   const root = document.createElement('div').attachShadow({ mode: 'open' })
   injectStyle(root, '')
   const setBadge = vi.fn<(value?: number) => void>()
-  return { context: { ui: { root, setBadge } } as unknown as PluginContext, setBadge }
+  return {
+    context: {
+      ui: { root, setBadge, onVisibilityChange: () => () => {} },
+    } as unknown as PluginContext,
+    setBadge,
+  }
 }
 
 function failImage(src: string) {

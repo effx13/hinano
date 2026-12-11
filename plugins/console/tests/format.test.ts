@@ -22,6 +22,19 @@ describe('formatArgs', () => {
     ])
   })
 
+  it('converts numbers like the console does', () => {
+    const parts = formatArgs([
+      str('%d %i %f %d %s %s'),
+      str('12px'),
+      num(1.9),
+      str('1.5'),
+      { type: 'object', description: 'Object', objectId: '1' },
+      { type: 'undefined' },
+      { type: 'object', subtype: 'null', value: null },
+    ])
+    expect(parts).toEqual([{ kind: 'text', text: '12 1 1.5 NaN undefined null' }])
+  })
+
   it('joins non-string first args with spaces', () => {
     expect(formatArgs([num(1), str('a')])).toEqual([
       { kind: 'value', value: num(1) },
@@ -99,6 +112,11 @@ describe('parseCompletionQuery', () => {
     expect(parseCompletionQuery('document.bo')).toEqual({ base: 'document', prefix: 'bo' })
     expect(parseCompletionQuery('x = window.')).toEqual({ base: 'window', prefix: '' })
     expect(parseCompletionQuery('cons')).toEqual({ base: '', prefix: 'cons' })
+  })
+
+  it('parses optional chaining and array items', () => {
+    expect(parseCompletionQuery('a?.b.c')).toEqual({ base: 'a.b', prefix: 'c' })
+    expect(parseCompletionQuery('list[0].na')).toEqual({ base: 'list[0]', prefix: 'na' })
   })
 
   it('ignores literals and calls', () => {

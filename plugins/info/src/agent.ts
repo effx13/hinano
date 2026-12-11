@@ -1,5 +1,6 @@
 import { defineDomain } from '@hinano/agent'
 import type { PageInfo, TimingPhase } from '@hinano/protocol'
+import { matches } from './media'
 
 interface NavigatorExtras {
   deviceMemory?: number
@@ -20,20 +21,6 @@ interface PerformanceMemory {
   jsHeapSizeLimit: number
 }
 
-interface MediaHost {
-  __HINANO_MEDIA__?: { matchMedia?: Window['matchMedia'] }
-}
-
-function matches(win: Window, query: string): boolean {
-  try {
-    // The Rendering plugin keeps the page's own matchMedia here while it emulates media features.
-    const real = (win as MediaHost).__HINANO_MEDIA__?.matchMedia ?? win.matchMedia
-    return !!real?.call(win, query).matches
-  } catch {
-    return false
-  }
-}
-
 function timezone(): string {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone ?? ''
@@ -45,6 +32,9 @@ function timezone(): string {
 function round(value: number): number {
   return Math.round(value * 10) / 10
 }
+
+// Where the phases that take no time when they were skipped end: redirect, DNS, connect and TLS.
+const CONNECTED = 4
 
 /**
  * Turns a navigation timing entry into the phases drawn in the Info panel waterfall: Redirect,
@@ -76,7 +66,9 @@ export function navigationPhases(entry: PerformanceNavigationTiming): TimingPhas
   ]
 
   return phases
-    .filter(([, start, end]) => start > 0 && end > 0 && end >= start)
+    .filter(
+      ([, start, end], index) => start > 0 && end >= start && (end > start || index >= CONNECTED),
+    )
     .map(([name, start, end]) => ({ name, start: round(start), end: round(end) }))
 }
 

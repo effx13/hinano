@@ -1,70 +1,72 @@
-import type { Session, StorageId } from '@hinano/protocol'
-import type { Accessor } from 'solid-js'
+import type { ProtocolEvents, Session } from '@hinano/protocol'
 import { createSignal, onCleanup } from 'solid-js'
-import { Notice } from './common'
+import { createTask, Notice } from './common'
 import { EntriesView } from './entries'
 import type { Entry } from './entries'
 
-export interface WebStorageModel {
-  entries: Accessor<Entry[]>
-  error: Accessor<string>
-  load(): Promise<void>
-}
+type StorageEvents = Pick<
+  ProtocolEvents,
+  | 'DOMStorage.domStorageItemAdded'
+  | 'DOMStorage.domStorageItemUpdated'
+  | 'DOMStorage.domStorageItemRemoved'
+  | 'DOMStorage.domStorageItemsCleared'
+>
+
+export type WebStorageModel = ReturnType<typeof createWebStorage>
 
 /** Live list of one storage area, kept in sync by `DOMStorage` events. */
-export function createWebStorage(session: Session, isLocalStorage: boolean): WebStorageModel {
-  const storageId: StorageId = { isLocalStorage }
+export function createWebStorage(session: Session, isLocalStorage: boolean) {
+  const storageId = { isLocalStorage }
   const [entries, setEntries] = createSignal<Entry[]>([])
-  const [error, setError] = createSignal('')
-  const mine = (id: StorageId) => id.isLocalStorage === isLocalStorage
+  const [error, run] = createTask()
 
-  const put = (key: string, value: string) =>
-    setEntries((list) => {
-      const index = list.findIndex((entry) => entry.key === key)
-      if (index < 0) return [...list, { key, value }]
-      const next = list.slice()
-      next[index] = { key, value }
-      return next
-    })
+  const follow = <K extends keyof StorageEvents>(
+    name: K,
+    apply: (event: StorageEvents[K]) => void,
+  ) =>
+    onCleanup(
+      session.on(name, (event: StorageEvents[K]) => {
+        if (event.storageId.isLocalStorage === isLocalStorage) apply(event)
+      }),
+    )
+  const without = (key: string) => entries().filter((entry) => entry.key !== key)
+  const put = ({ key, newValue }: { key: string; newValue: string }) =>
+    setEntries([...without(key), { key, value: newValue }])
 
-  const offs = [
-    session.on('DOMStorage.domStorageItemAdded', (event) => {
-      if (mine(event.storageId)) put(event.key, event.newValue)
-    }),
-    session.on('DOMStorage.domStorageItemUpdated', (event) => {
-      if (mine(event.storageId)) put(event.key, event.newValue)
-    }),
-    session.on('DOMStorage.domStorageItemRemoved', (event) => {
-      if (mine(event.storageId))
-        setEntries((list) => list.filter((entry) => entry.key !== event.key))
-    }),
-    session.on('DOMStorage.domStorageItemsCleared', (event) => {
-      if (mine(event.storageId)) setEntries([])
-    }),
-  ]
-  onCleanup(() => offs.forEach((off) => off()))
+  follow('DOMStorage.domStorageItemAdded', put)
+  follow('DOMStorage.domStorageItemUpdated', put)
+  follow('DOMStorage.domStorageItemRemoved', ({ key }) => setEntries(without(key)))
+  follow('DOMStorage.domStorageItemsCleared', () => setEntries([]))
 
-  const load = async () => {
-    try {
+  const load = () =>
+    run(async () => {
       const result = await session.send('DOMStorage.getDOMStorageItems', { storageId })
       setEntries(result.entries.map(([key, value]) => ({ key, value })))
-      setError('')
-    } catch (reason) {
-      setError(String((reason as Error).message ?? reason))
-    }
+    })
+
+  const remove = async ({ key }: Entry) => {
+    await session.send('DOMStorage.removeDOMStorageItem', { storageId, key })
   }
 
-  return { entries, error, load }
+  return {
+    entries,
+    error,
+    load,
+    remove,
+    async save(entry: Entry, previous: Entry | undefined) {
+      const { key, value } = entry
+      await session.send('DOMStorage.setDOMStorageItem', { storageId, key, value })
+      if (previous && previous.key !== key) await remove(previous)
+    },
+    async clear(filtered?: readonly Entry[]) {
+      if (filtered) await Promise.all(filtered.map(remove))
+      else await session.send('DOMStorage.clear', { storageId })
+    },
+  }
 }
 
 /** Local or session storage view. Changes arrive as events, so writes never refetch. */
-export function WebStorageView(props: {
-  session: Session
-  model: WebStorageModel
-  isLocalStorage: boolean
-}) {
-  const storageId = () => ({ isLocalStorage: props.isLocalStorage })
-
+export function WebStorageView(props: { model: WebStorageModel }) {
   return (
     <EntriesView
       entries={props.model.entries()}
@@ -72,25 +74,9 @@ export function WebStorageView(props: {
       keyLabel="Key"
       note={<Notice text={props.model.error()} />}
       onRefresh={props.model.load}
-      onSave={async (entry, previousKey) => {
-        await props.session.send('DOMStorage.setDOMStorageItem', {
-          storageId: storageId(),
-          key: entry.key,
-          value: entry.value,
-        })
-        if (previousKey !== undefined && previousKey !== entry.key) {
-          await props.session.send('DOMStorage.removeDOMStorageItem', {
-            storageId: storageId(),
-            key: previousKey,
-          })
-        }
-      }}
-      onDelete={async (key) => {
-        await props.session.send('DOMStorage.removeDOMStorageItem', { storageId: storageId(), key })
-      }}
-      onClear={async () => {
-        await props.session.send('DOMStorage.clear', { storageId: storageId() })
-      }}
+      onSave={props.model.save}
+      onDelete={props.model.remove}
+      onClear={props.model.clear}
     />
   )
 }
