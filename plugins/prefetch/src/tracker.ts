@@ -127,8 +127,8 @@ const unquote = (text: string) => text.replace(/["']/g, '')
 
 /**
  * Starts watching prefetches on the page of `win`. Reads the DOM, Resource Timing and the
- * Navigation API without patching anything, and keeps the prefetches and visited pages of
- * the tab in `sessionStorage` under `hinano:prefetch:`.
+ * Navigation API without patching anything, and keeps the prefetches of the tab in
+ * `sessionStorage` under `hinano:prefetch:`.
  *
  * @param win - Window of the page.
  */
@@ -187,8 +187,6 @@ export function createTracker(win: Window & typeof globalThis): Tracker {
     win.performance.getEntriesByType?.('navigation')?.[0] as NavigationTiming | undefined
 
   const load = () => {
-    const storedVisits = storage.get<unknown>('visits', [])
-    visits = Array.isArray(storedVisits) ? storedVisits : []
     const stored = storage.get<unknown>('hints', [])
     if (!Array.isArray(stored)) return
     for (const hint of stored as Hint[]) {
@@ -203,12 +201,11 @@ export function createTracker(win: Window & typeof globalThis): Tracker {
       (hint) => hint.url && !isPreload(hint.kind) && !isConnect(hint.kind),
     )
     visits = visits.slice(-MAX_HISTORY)
-    const next = { hints: kept.slice(-MAX_HISTORY), visits }
-    const text = JSON.stringify(next)
+    const recent = kept.slice(-MAX_HISTORY)
+    const text = JSON.stringify(recent)
     if (!current || text === saved) return
     saved = text
-    storage.set('hints', next.hints)
-    storage.set('visits', visits)
+    storage.set('hints', recent)
   }
 
   const add = (kind: PrefetchKind, url: string, extra: Partial<Hint> = {}): Hint => {
@@ -319,7 +316,9 @@ export function createTracker(win: Window & typeof globalThis): Tracker {
         const isFont = rule.cssText.startsWith('@font-face')
         if (styleSheet) readSheet(styleSheet)
         else if (cssRules?.length) walk(cssRules, base)
-        for (const match of styleSheet ? [] : rule.cssText.matchAll(/url\(\s*["']?([^"')]+)/g)) {
+        for (const match of styleSheet
+          ? []
+          : (style?.cssText ?? '').matchAll(/url\(\s*["']?([^"')]+)/g)) {
           const url = absolute(match[1], base)?.href
           if (!url) continue
           if (!isFont) styleUrls.add(url)
