@@ -1,11 +1,12 @@
-import type { BoxModel, CSSProperty, CSSRuleMatch, NodeId, Session } from '@hinano/protocol'
+import type { Session } from '@hinano/protocol'
 import { ChevronDownIcon } from '@hinano/ui/icons'
 import { EmptyState, Tabs } from '@hinano/ui/layout'
-import { createEffect, createMemo, createSignal, For, Match, on, Show, Switch } from 'solid-js'
+import { createEffect, createMemo, createSignal, For, on, Show } from 'solid-js'
 import type { JSX } from 'solid-js'
+import { errorText } from './model'
 import type { DomModel } from './model'
-
-type Tab = 'styles' | 'computed' | 'layout'
+import { Styles, Value } from './styles'
+import type { PaneProps } from './styles'
 
 const TABS = [
   { id: 'styles', label: 'Styles' },
@@ -13,224 +14,38 @@ const TABS = [
   { id: 'layout', label: 'Layout' },
 ] as const
 
-interface StyleBlock {
-  key: string
-  selector: string
-  source?: string
-  media?: string[]
-  properties: Array<CSSProperty & { overridden: boolean }>
-}
-
-/**
- * Marks declarations that lose the cascade: the first `!important` one wins, otherwise the
- * first one in order (inline style, then rules from most to least specific).
- */
-export function markOverridden(blocks: CSSProperty[][]): boolean[][] {
-  const winners = new Map<string, { block: number; index: number; important: boolean }>()
-  blocks.forEach((properties, block) =>
-    properties.forEach((property, index) => {
-      const current = winners.get(property.name)
-      if (!current || (property.important && !current.important)) {
-        winners.set(property.name, { block, index, important: !!property.important })
-      }
-    }),
-  )
-  return blocks.map((properties, block) =>
-    properties.map((property, index) => {
-      const winner = winners.get(property.name)!
-      return winner.block !== block || winner.index !== index
-    }),
-  )
-}
-
-function sourceName(url: string | undefined): string {
-  if (!url) return '<style>'
-  try {
-    const path = new URL(url).pathname
-    return path.slice(path.lastIndexOf('/') + 1) || url
-  } catch {
-    return url
-  }
-}
-
-function toBlocks(inline: CSSProperty[] | undefined, rules: CSSRuleMatch[]): StyleBlock[] {
-  const lists = [inline ?? [], ...rules.map((rule) => rule.properties)]
-  const overridden = markOverridden(lists)
-  const decorate = (properties: CSSProperty[], block: number) =>
-    properties.map((property, index) => ({ ...property, overridden: overridden[block]![index]! }))
-
-  return [
-    { key: 'inline', selector: 'element.style', properties: decorate(lists[0]!, 0) },
-    ...rules.map((rule, index) => ({
-      key: `rule-${index}`,
-      selector: rule.selector,
-      source: sourceName(rule.styleSheetUrl),
-      media: rule.media,
-      properties: decorate(rule.properties, index + 1),
-    })),
-  ]
-}
-
-function Declarations(props: { properties: StyleBlock['properties'] }) {
-  return (
-    <For each={props.properties}>
-      {(property) => (
-        <div class="el-decl" classList={{ overridden: property.overridden }}>
-          <span class="el-prop-name">{property.name}</span>:{' '}
-          <span class="el-prop-value">{property.value}</span>
-          <Show when={property.important}> !important</Show>;
-        </div>
-      )}
-    </For>
-  )
-}
-
-function InlineEditor(props: { text: string; onApply(text: string): Promise<void> }) {
-  const [value, setValue] = createSignal(props.text)
+function useLoaded<T extends object>(props: PaneProps, load: (props: PaneProps) => Promise<T>) {
+  const [value, setValue] = createSignal<T>()
   const [error, setError] = createSignal<string>()
-  createEffect(
-    on(
-      () => props.text,
-      (text) => setValue(text),
-    ),
-  )
-
-  const apply = async () => {
-    if (value() === props.text) return
-    try {
-      setError(undefined)
-      await props.onApply(value())
-    } catch (reason) {
-      setError(String((reason as Error)?.message ?? reason))
-    }
-  }
-
-  return (
-    <>
-      <textarea
-        class="el-inline-style"
-        aria-label="Inline style"
-        placeholder="color: red;"
-        autocapitalize="off"
-        autocomplete="off"
-        spellcheck={false}
-        value={value()}
-        onInput={(event) => setValue(event.currentTarget.value)}
-        onBlur={apply}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) void apply()
-        }}
-      />
-      <Show when={value() !== props.text}>
-        <button type="button" class="button el-apply" onClick={apply}>
-          Apply
-        </button>
-      </Show>
-      <Show when={error()}>
-        <div class="v-error">{error()}</div>
-      </Show>
-    </>
-  )
-}
-
-function Styles(props: { session: Session; nodeId: NodeId; revision: number }) {
-  const [blocks, setBlocks] = createSignal<StyleBlock[]>()
-  const [error, setError] = createSignal<string>()
-
-  const load = async () => {
-    try {
-      const result = await props.session.send('CSS.getMatchedStylesForNode', {
-        nodeId: props.nodeId,
-      })
-      setError(undefined)
-      setBlocks(toBlocks(result.inlineStyle, result.matchedCSSRules))
-    } catch (reason) {
-      setError(String((reason as Error)?.message ?? reason))
-    }
-  }
-  createEffect(on(() => [props.nodeId, props.revision], load))
-
-  const inlineText = () =>
-    (blocks()?.[0]?.properties ?? [])
-      .map(
-        (property) =>
-          `${property.name}: ${property.value}${property.important ? ' !important' : ''};`,
-      )
-      .join('\n')
-
-  return (
-    <div class="el-styles">
-      <Show when={error()}>
-        <div class="v-error el-pad">{error()}</div>
-      </Show>
-      <Show when={blocks()}>
-        {(list) => (
-          <>
-            <div class="el-rule">
-              <div class="el-selector">element.style {'{'}</div>
-              <InlineEditor
-                text={inlineText()}
-                onApply={async (text) => {
-                  await props.session.send('CSS.setInlineStyle', { nodeId: props.nodeId, text })
-                  await load()
-                }}
-              />
-              <div>{'}'}</div>
-            </div>
-            <For each={list().slice(1)}>
-              {(block) => (
-                <div class="el-rule">
-                  <div class="el-rule-head">
-                    <span class="el-selector">
-                      {block.selector} {'{'}
-                    </span>
-                    <span class="el-source">{block.source}</span>
-                  </div>
-                  <Show when={block.media?.length}>
-                    <div class="el-media">@{block.media!.join(' and ')}</div>
-                  </Show>
-                  <Declarations properties={block.properties} />
-                  <div>{'}'}</div>
-                </div>
-              )}
-            </For>
-            <Show when={list().length === 1}>
-              <div class="el-muted el-pad">No matching rules in readable stylesheets.</div>
-            </Show>
-          </>
-        )}
-      </Show>
-    </div>
-  )
-}
-
-function Computed(props: { session: Session; nodeId: NodeId; revision: number }) {
-  const [properties, setProperties] = createSignal<CSSProperty[]>([])
-  const [filter, setFilter] = createSignal('')
-
   createEffect(
     on(
       () => [props.nodeId, props.revision],
       async () => {
         try {
-          const { computedStyle } = await props.session.send('CSS.getComputedStyleForNode', {
-            nodeId: props.nodeId,
-          })
-          setProperties(computedStyle)
-        } catch {
-          setProperties([])
+          const next = await load(props)
+          setValue(() => next)
+        } catch (reason) {
+          setValue()
+          setError(errorText(reason))
         }
       },
     ),
   )
+  return [value, error] as const
+}
+
+function Computed(props: PaneProps) {
+  const [filter, setFilter] = createSignal('')
+  const properties = useLoaded(props, async ({ session, nodeId }) => {
+    const { computedStyle } = await session.send('CSS.getComputedStyleForNode', { nodeId })
+    return computedStyle
+  })[0]
 
   const visible = createMemo(() => {
     const text = filter().toLowerCase()
-    return text
-      ? properties().filter(
-          (property) => property.name.includes(text) || property.value.toLowerCase().includes(text),
-        )
-      : properties()
+    return properties()?.filter(
+      ({ name, value }) => name.includes(text) || value.toLowerCase().includes(text),
+    )
   })
 
   return (
@@ -248,8 +63,7 @@ function Computed(props: { session: Session; nodeId: NodeId; revision: number })
       <For each={visible()}>
         {(property) => (
           <div class="el-decl">
-            <span class="el-prop-name">{property.name}</span>:{' '}
-            <span class="el-prop-value">{property.value}</span>
+            <Value property={property} />
           </div>
         )}
       </For>
@@ -286,24 +100,10 @@ function BoxLayer(props: { name: string; sides: ReturnType<typeof edges>; childr
   )
 }
 
-function Layout(props: { session: Session; nodeId: NodeId; revision: number }) {
-  const [model, setModel] = createSignal<BoxModel>()
-  const [error, setError] = createSignal<string>()
-
-  createEffect(
-    on(
-      () => [props.nodeId, props.revision],
-      async () => {
-        try {
-          const result = await props.session.send('DOM.getBoxModel', { nodeId: props.nodeId })
-          setError(undefined)
-          setModel(result.model)
-        } catch (reason) {
-          setModel(undefined)
-          setError(String((reason as Error)?.message ?? reason))
-        }
-      },
-    ),
+function Layout(props: PaneProps) {
+  const [model, error] = useLoaded(
+    props,
+    async ({ session, nodeId }) => (await session.send('DOM.getBoxModel', { nodeId })).model,
   )
 
   return (
@@ -328,6 +128,8 @@ function Layout(props: { session: Session; nodeId: NodeId; revision: number }) {
   )
 }
 
+const PANES = { styles: Styles, computed: Computed, layout: Layout }
+
 /** Styles, computed values and the box model of the selected element. */
 export function Details(props: {
   session: Session
@@ -335,7 +137,7 @@ export function Details(props: {
   collapsed: boolean
   onCollapse: (collapsed: boolean) => void
 }) {
-  const [tab, setTab] = createSignal<Tab>('styles')
+  const [tab, setTab] = createSignal<keyof typeof PANES>('styles')
   const element = createMemo(() => {
     const node = props.model.get(props.model.selected())
     return node?.nodeType === 1 ? node.id : undefined
@@ -358,7 +160,7 @@ export function Details(props: {
           tabs={TABS}
           active={tab()}
           onChange={(id) => {
-            setTab(id as Tab)
+            setTab(id as keyof typeof PANES)
             props.onCollapse(false)
           }}
         />
@@ -373,20 +175,19 @@ export function Details(props: {
         </button>
       </div>
       <Show when={!props.collapsed}>
-        <div class="el-details-body">
+        <div class="el-details-body" tabindex={0}>
           <Show when={element()} keyed fallback={<EmptyState title="Select an element" />}>
             {(nodeId) => (
-              <Switch>
-                <Match when={tab() === 'styles'}>
-                  <Styles session={props.session} nodeId={nodeId} revision={revision()} />
-                </Match>
-                <Match when={tab() === 'computed'}>
-                  <Computed session={props.session} nodeId={nodeId} revision={revision()} />
-                </Match>
-                <Match when={tab() === 'layout'}>
-                  <Layout session={props.session} nodeId={nodeId} revision={revision()} />
-                </Match>
-              </Switch>
+              <Show when={PANES[tab()]} keyed>
+                {(Pane) => (
+                  <Pane
+                    session={props.session}
+                    model={props.model}
+                    nodeId={nodeId}
+                    revision={revision()}
+                  />
+                )}
+              </Show>
             )}
           </Show>
         </div>

@@ -2,7 +2,7 @@ import type { WebSocketFrame } from '@hinano/protocol'
 import { absoluteUrl, scriptInitiator } from './http'
 import { now, truncatePayload } from './recorder'
 import type { Recorder, RequestRecord } from './recorder'
-import { disguise } from '@hinano/agent'
+import { replaceProperty } from '@hinano/agent'
 
 type Win = typeof globalThis
 
@@ -53,17 +53,20 @@ export function patchWebSocket(target: Win, recorder: Recorder): (() => void) | 
   const proto = Socket.prototype
   const send = proto.send
 
-  proto.send = function (this: WebSocket, data: Parameters<WebSocket['send']>[0]) {
-    const result = send.call(this, data)
-    const record = records.get(this)
-    if (record && this.readyState === 1) {
-      try {
-        recorder.frame(record, true, payload(data))
-      } catch {}
-    }
-    return result
-  }
-  disguise(proto.send, send)
+  const restoreSend = replaceProperty(
+    proto,
+    'send',
+    function (this: WebSocket, data: Parameters<WebSocket['send']>[0]) {
+      const result = send.call(this, data)
+      const record = records.get(this)
+      if (record && this.readyState === 1) {
+        try {
+          recorder.frame(record, true, payload(data))
+        } catch {}
+      }
+      return result
+    },
+  )
 
   const restore = replaceConstructor<WebSocket>(target, 'WebSocket', (socket, args) => {
     const record = recorder.begin({
@@ -99,7 +102,7 @@ export function patchWebSocket(target: Win, recorder: Recorder): (() => void) | 
   })
 
   return () => {
-    proto.send = send
+    restoreSend()
     restore?.()
   }
 }
@@ -132,15 +135,18 @@ export function patchEventSource(target: Win, recorder: Recorder): (() => void) 
   }
 
   // Named events only reach listeners for their own type, so follow the types the page uses.
-  proto.addEventListener = function (this: EventSource, type: string, ...rest: unknown[]) {
-    if (type !== 'open' && type !== 'error') {
-      try {
-        listen(this, type)
-      } catch {}
-    }
-    return (addEventListener as (...args: unknown[]) => void).call(this, type, ...rest)
-  } as typeof proto.addEventListener
-  disguise(proto.addEventListener, addEventListener)
+  const restoreListen = replaceProperty(
+    proto,
+    'addEventListener',
+    function (this: EventSource, type: string, ...rest: unknown[]) {
+      if (type !== 'open' && type !== 'error') {
+        try {
+          listen(this, type)
+        } catch {}
+      }
+      return (addEventListener as (...args: unknown[]) => void).call(this, type, ...rest)
+    },
+  )
 
   const restore = replaceConstructor<EventSource>(target, 'EventSource', (source, args) => {
     const record = recorder.begin({
@@ -173,18 +179,17 @@ export function patchEventSource(target: Win, recorder: Recorder): (() => void) 
   })
 
   const close = proto.close
-  proto.close = function (this: EventSource) {
+  const restoreClose = replaceProperty(proto, 'close', function (this: EventSource) {
     const entry = records.get(this)
     if (entry && !entry.record.finished && !entry.record.failed) {
       recorder.finish(entry.record, { timestamp: now() })
     }
     return close.call(this)
-  }
-  disguise(proto.close, close)
+  })
 
   return () => {
-    proto.addEventListener = addEventListener
-    proto.close = close
+    restoreListen()
+    restoreClose()
     restore?.()
   }
 }

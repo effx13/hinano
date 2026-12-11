@@ -1,0 +1,151 @@
+.swr,
+.swr-detail {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.swr-main,
+.swr-body {
+  flex: 1;
+  min-height: 0;
+}
+
+.swr-body {
+  padding: 6px 8px 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.swr-list,
+.swr-history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swr-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 2px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--hinano-bg-alt);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.swr-row[aria-current='true'] {
+  background: var(--hinano-bg-hover);
+  box-shadow: inset 3px 0 0 var(--hinano-accent);
+}
+
+.swr-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.swr-dot-fresh {
+  background: var(--hinano-success-text);
+}
+
+.swr-dot-validating {
+  background: var(--hinano-accent);
+}
+
+.swr-dot-error {
+  background: var(--hinano-error-text);
+}
+
+.swr-dot-idle {
+  border: 2px solid var(--hinano-muted);
+}
+
+.swr-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--hinano-font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.swr-tag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid var(--hinano-border);
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.swr-meta {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--hinano-muted);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.swr-row[aria-current='true'] .swr-meta {
+  color: inherit;
+}
+
+.swr-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.swr-head {
+  display: flex;
+  flex: none;
+  border-bottom: 1px solid var(--hinano-border);
+}
+
+.swr-head .subtabs {
+  min-width: 0;
+  border-bottom: 0;
+}
+
+.swr-note:not(:empty) {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--hinano-border);
+  background: var(--hinano-bg-alt);
+}
+
+.swr-error {
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--hinano-error-border);
+  border-radius: 4px;
+  background: var(--hinano-error-bg);
+  font-family: var(--hinano-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.swr-arguments {
+  margin: 8px -8px 0;
+}
+
+.swr-history li {
+  display: flex;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--hinano-bg-alt);
+}
+
+.swr-kind {
+  flex: 1;
+}
+
+.swr-failed .swr-kind {
+  color: var(--hinano-error-text);
+}

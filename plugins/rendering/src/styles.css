@@ -46,8 +46,11 @@
   flex-wrap: wrap;
 }
 
-.rendering-mono {
+.rendering-label {
   flex: 1 1 160px;
+}
+
+.rendering-mono {
   font-family: var(--hinano-font-mono);
 }
 

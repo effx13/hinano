@@ -1,5 +1,10 @@
 /** The `ReportingObserver` report types that become issues. */
-export const REPORT_TYPES: string[] = ['deprecation', 'intervention', 'csp-violation']
+export const REPORT_TYPES: string[] = [
+  'deprecation',
+  'intervention',
+  'csp-violation',
+  'permissions-policy-violation',
+]
 
 /**
  * A buffer of `securitypolicyviolation` and resource `error` events, which browsers do not
@@ -53,8 +58,8 @@ export function createEarlyIssues(limit = 100): EarlyIssues {
 
 /**
  * Waits for the first sign that the page has something for the Issues panel: an event in
- * `early`, a buffered or new `deprecation`, `intervention` or `csp-violation` report, or, on
- * an `https:` page, a resource loaded over `http:`. It only detects; it keeps nothing.
+ * `early`, a buffered or new report of one of the {@link REPORT_TYPES}, or, on an `https:`
+ * page, a resource loaded over `http:`. It only detects; it keeps nothing.
  *
  * @param early - The event buffer to watch. Its `notify` is taken over until the wait ends.
  * @param found - Called once, possibly before this function returns.

@@ -96,6 +96,11 @@ export interface NetworkEntry {
   mimeType?: string
   /** Bytes over the network when known, otherwise the body size. */
   size?: number
+  /**
+   * The response came from a cache (or, in some browsers, a service worker) without any network
+   * transfer, as far as Resource Timing tells. {@link NetworkEntry.size} is then the body size.
+   */
+  cached?: boolean
   /** Size of the decoded response body in bytes, when the browser reports it. */
   decodedSize?: number
   /** The captured response body is incomplete because it went over the size limit. */
@@ -148,6 +153,7 @@ export function createNetworkStore(session: Session, options: NetworkStoreOption
     order: [],
   })
   const [recording, setRecording] = createSignal(true)
+  const [selected, select] = createSignal<RequestId>()
   const listeners = new Set<() => void>()
   const bodies = new Map<string, Promise<ResponseBody>>()
   let queue: Array<(draft: Draft) => void> = []
@@ -217,6 +223,7 @@ export function createNetworkStore(session: Session, options: NetworkStoreOption
       entry.finished = true
       entry.end = event.timestamp
       entry.size = event.encodedDataLength || event.decodedBodySize || entry.size
+      entry.cached = !event.encodedDataLength && !!event.decodedBodySize
       if (event.decodedBodySize !== undefined) entry.decodedSize = event.decodedBodySize
       if (event.bodyTruncated) entry.truncated = true
       if (event.timing) entry.timing = event.timing
@@ -301,6 +308,8 @@ export function createNetworkStore(session: Session, options: NetworkStoreOption
     get: (id: RequestId): NetworkEntry | undefined => state.byId[id],
     recording,
     setRecording,
+    selected,
+    select,
     clear,
     getResponseBody,
     getRequestPostData: (id: RequestId) =>

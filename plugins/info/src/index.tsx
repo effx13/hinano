@@ -6,9 +6,10 @@ const loadPanel = lazy(() => import('./lazy'))
 
 /**
  * Creates the Info panel: page URL and title, browser and user agent, screen, viewport and
- * device pixel ratio, connection, memory, preferences such as dark mode and reduced motion,
- * and a navigation timing waterfall. "Copy all" copies everything as text for bug reports, and
- * "Reload page" reloads the inspected page.
+ * device pixel ratio, safe area insets, connection, memory, preferences such as dark mode and
+ * reduced motion, and a navigation timing waterfall. In Chromium it adds the full browser
+ * version, operating system and device model, which the user agent no longer tells. "Copy all"
+ * copies everything as text for bug reports, and "Reload page" reloads the inspected page.
  *
  * It is one of the default panels, so `init()` already adds it. Call the factory yourself only
  * when starting with `init({ defaults: false })` or composing hinano with `createHinano`.

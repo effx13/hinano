@@ -4,6 +4,8 @@ import { reactHook } from './react'
 import { reduxHook } from './redux'
 import { solidHook } from './solid'
 import { svelteHook } from './svelte'
+import { tanstackFormHook } from './tanstack'
+import { swrHook } from './swr'
 import { threeHook } from './three'
 import type { HookDefinition, HookHandle } from './types'
 import { vueHook } from './vue'
@@ -14,7 +16,9 @@ export type { VueHookHandle } from './vue'
 export type { PreactHookHandle, PreactRenderer } from './preact'
 export type { SolidDev, SolidHookHandle, SolidOwner } from './solid'
 export type { SvelteHookHandle, SvelteLegacyComponent } from './svelte'
+export type { TanstackFormEvent, TanstackFormHookHandle } from './tanstack'
 export type { ReduxEntry, ReduxHookHandle, ReduxStore } from './redux'
+export type { SwrCache, SwrHookHandle, SwrMutate } from './swr'
 export type { ReactFiberRoot, ReactHookHandle, ReactHookTarget, ReactStubHook } from './react'
 
 /**
@@ -29,6 +33,8 @@ export const hookDefinitions: readonly HookDefinition[] = [
   svelteHook,
   threeHook,
   solidHook,
+  tanstackFormHook,
+  swrHook,
 ]
 
 /**

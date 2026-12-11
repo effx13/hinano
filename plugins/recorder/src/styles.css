@@ -1,0 +1,220 @@
+.rec {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.rec-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rec-status {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 6px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rec-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rec-item {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--hinano-bg-alt);
+}
+
+.rec-open,
+.rec-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.rec-open {
+  flex: 1;
+  cursor: pointer;
+}
+
+.rec-name,
+.rec-target {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rec-row {
+  padding-left: 4px;
+  border-bottom: 1px solid var(--hinano-bg-alt);
+}
+
+button.rec-row {
+  cursor: pointer;
+}
+
+button.rec-row:hover,
+.rec-open:hover,
+.rec-row[aria-expanded='true'] {
+  background: var(--hinano-bg-hover);
+}
+
+.rec-mark {
+  flex: none;
+  width: 14px;
+  text-align: center;
+}
+
+.rec-done {
+  color: var(--hinano-success-text);
+}
+
+.rec-failed {
+  color: var(--hinano-error-text);
+}
+
+.rec-current {
+  color: var(--hinano-accent);
+}
+
+.rec-type {
+  position: relative;
+  flex: none;
+}
+
+.rec-target {
+  color: var(--hinano-name);
+  font-family: var(--hinano-font-mono);
+}
+
+.rec-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.rec-error {
+  padding: 6px 8px 6px 26px;
+  border-bottom: 1px solid var(--hinano-error-border);
+  background: var(--hinano-error-bg);
+  color: var(--hinano-error-text);
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.rec > .rec-error,
+.rec-form .rec-error {
+  padding-left: 8px;
+}
+
+.rec-editor,
+.rec-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 1px solid var(--hinano-border);
+}
+
+.rec-form {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.rec-editor {
+  padding-left: 26px;
+}
+
+.rec-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--hinano-muted);
+}
+
+.rec-input {
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 6px;
+  border: 1px solid var(--hinano-border);
+  border-radius: 4px;
+  background: var(--hinano-bg);
+  color: var(--hinano-text);
+  resize: vertical;
+}
+
+textarea.rec-input {
+  height: 84px;
+}
+
+.rec-field .rec-input {
+  font-family: var(--hinano-font-mono);
+}
+
+.rec-title {
+  flex: none;
+  padding: 4px 8px;
+}
+
+.rec-title .rec-input {
+  font-weight: 600;
+}
+
+.rec-file {
+  width: 100%;
+  min-height: 28px;
+}
+
+.rec-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rec-code .code {
+  width: max-content;
+  min-width: 100%;
+  padding: 4px 8px 4px 0;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.rec-code .code-number {
+  width: 3em;
+}
+
+@media (pointer: coarse) {
+  .rec-open,
+  .rec-row {
+    min-height: 40px;
+  }
+
+  .rec-input,
+  .rec-file {
+    min-height: 34px;
+  }
+}

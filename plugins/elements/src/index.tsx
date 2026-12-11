@@ -1,10 +1,9 @@
-import { definePlugin, lazy, mountLazy } from '@hinano/plugin-kit'
+import { definePlugin, mountLazy } from '@hinano/plugin-kit'
 import type { HinanoPlugin } from '@hinano/plugin-kit'
 import type { RemoteObjectId, Session } from '@hinano/protocol'
 import { elementsDomain } from './agent'
+import { loadPanel } from './load'
 import type { DomModel } from './model'
-
-const loadPanel = lazy(() => import('./lazy'))
 
 declare module '@hinano/plugin-kit' {
   interface HinanoCommands {
@@ -30,8 +29,8 @@ declare module '@hinano/plugin-kit' {
 }
 
 /**
- * Creates the Elements panel: a live DOM tree with search and editing, computed and matched
- * styles, the box model, and an on-page element picker with highlight overlay.
+ * Creates the Elements panel: a live DOM tree with search and editing, matched styles that can be
+ * edited, computed styles, the box model, and an on-page element picker with highlight overlay.
  *
  * It is one of the default panels, so `init()` already adds it. Call the factory yourself only
  * when starting with `init({ defaults: false })` or composing hinano with `createHinano`.
@@ -43,7 +42,9 @@ declare module '@hinano/plugin-kit' {
  * @remarks
  * hinano's own UI (`<hinano-devtools>` and the highlight overlay) is hidden from the tree. Matched
  * rules from cross-origin stylesheets without CORS headers cannot be read, so they are missing
- * from the Styles view; computed styles are always complete.
+ * from the Styles view; computed styles are always complete. Rules
+ * are edited through the CSSOM, which keeps no source text: edits last until the page reloads, and
+ * after a shorthand that uses `var()` its longhands are listed without values.
  *
  * @returns A new plugin instance with id `elements`. Create one per hinano instance.
  *

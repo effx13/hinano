@@ -5,10 +5,10 @@ export type Part =
   | { kind: 'value'; value: RemoteObject }
 
 const ALLOWED_STYLE =
-  /^(?:color|background(?:-color)?|font(?:-[a-z]+)?|text-[a-z-]+|padding(?:-[a-z]+)?|margin(?:-[a-z]+)?|border(?:-[a-z-]+)?|line-height|letter-spacing|word-spacing|white-space|display)$/
+  /^(?:color|background(?:-color)?|(?:font|text|padding|margin|border)(?:-[a-z-]+)?|(?:letter|word)-spacing|line-height|white-space|display)$/
 
 const SAFE_CALL =
-  /(^|[\s(,*/+])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|var|calc|(?:linear|radial)-gradient)(?=\()/gi
+  /(^|[\s(,*/+])(?:(?:rgb|hsl)a?|hwb|(?:ok)?l(?:ab|ch)|color|var|calc|(?:linear|radial)-gradient)(?=\()/gi
 
 // Once the allowed calls are reduced to bare parentheses, a name left in front of one is unsafe.
 const isSafeValue = (value: string): boolean =>
@@ -45,18 +45,9 @@ export function sanitizeStyle(css: string): string {
 }
 
 export function plainText(value: RemoteObject): string {
-  if (value.type === 'string') return String(value.value)
-  if (value.type === 'undefined') return 'undefined'
-  if (value.subtype === 'null') return 'null'
-  if ('value' in value && value.value !== undefined) return String(value.value)
-  return value.unserializableValue ?? value.description ?? ''
-}
-
-function numeric(value: RemoteObject, parse: (text: string) => number): string {
-  if (value.type === 'number' || value.type === 'string' || value.type === 'boolean') {
-    return String(parse(String(value.value ?? value.unserializableValue)))
-  }
-  return 'NaN'
+  return String(
+    value.unserializableValue ?? value.value ?? value.description ?? value.subtype ?? value.type,
+  )
 }
 
 export function formatArgs(args: RemoteObject[]): Part[] {
@@ -73,8 +64,7 @@ export function formatArgs(args: RemoteObject[]): Part[] {
   let index = 0
 
   const flush = () => {
-    if (buffer)
-      parts.push(style ? { kind: 'text', text: buffer, style } : { kind: 'text', text: buffer })
+    if (buffer) parts.push({ kind: 'text', text: buffer, style })
     buffer = ''
   }
 
@@ -93,8 +83,8 @@ export function formatArgs(args: RemoteObject[]): Part[] {
     }
     index++
     if (spec === 's') buffer += plainText(arg)
-    else if (spec === 'd' || spec === 'i') buffer += numeric(arg, (text) => parseInt(text, 10))
-    else if (spec === 'f') buffer += numeric(arg, parseFloat)
+    else if (spec === 'd' || spec === 'i') buffer += parseInt(plainText(arg), 10)
+    else if (spec === 'f') buffer += parseFloat(plainText(arg))
     else if (spec === 'c') {
       flush()
       style = arg.type === 'string' ? sanitizeStyle(String(arg.value)) : undefined

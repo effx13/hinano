@@ -47,6 +47,24 @@ describe('format', () => {
     )
   })
 
+  it('escapes what curl and the shell would interpret', () => {
+    const curl = toCurl(
+      entry({
+        method: 'GET',
+        postData: undefined,
+        url: 'https://example.com/?filter[name]={a}',
+        requestHeaders: { 'x-empty': '', 'accept-encoding': 'br', 'x-bang': 'hi!\u0007' },
+      }),
+    )
+    expect(curl).toBe(
+      [
+        "curl -g 'https://example.com/?filter[name]={a}'",
+        "-H 'x-empty;'",
+        "-H $'x-bang: hi\\u0021\\u0007'",
+      ].join(' \\\n  '),
+    )
+  })
+
   it('builds a fetch call', () => {
     expect(toFetch(entry({ requestHeaders: {} }))).toBe(
       'fetch("https://api.example.com/users?page=2", {\n  "method": "POST",\n  "body": "{\\"name\\":\\"Ada\\"}"\n});',
@@ -56,8 +74,8 @@ describe('format', () => {
   it('names, classifies and parses', () => {
     expect(nameOf('https://example.com/')).toBe('example.com')
     expect(nameOf('https://example.com/a/b%20c.js?v=1')).toBe('b c.js?v=1')
-    expect(categoryOf('XHR')).toBe('fetch')
-    expect(categoryOf('Beacon')).toBe('other')
+    expect(categoryOf('XHR')).toBe('Fetch/XHR')
+    expect(categoryOf('Beacon')).toBe('Other')
     expect(parseForm('a=1&b=two')).toEqual([
       ['a', '1'],
       ['b', 'two'],
