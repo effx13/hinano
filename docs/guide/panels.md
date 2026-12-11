@@ -7,9 +7,10 @@ These panels are always there, in this order. Console and Settings ship with the
 Logs, warnings and errors from page start, including uncaught exceptions and unhandled promise rejections.
 
 - Objects, arrays, DOM nodes, maps and sets render as expandable trees.
-- Filter by text and by level (errors, warnings, default levels or all).
+- Each message shows where it was logged; tap the place for the stack trace. Repeated messages are merged with a count, and `console.group` folds.
+- Filter by text and by level (errors, warnings, default levels or all). Put `-` before a word to exclude it.
 - `%c` styling works. Only declarations that change how the text looks are applied; anything that could load a URL is dropped.
-- A prompt at the bottom runs JavaScript in the page, with autocomplete and a history that is kept across reloads.
+- A prompt at the bottom runs JavaScript in the page, with top-level `await`, autocomplete and a history that is kept across reloads.
 - The tab shows an error count badge even before you open the panel.
 
 ## Elements
@@ -18,7 +19,7 @@ A live DOM tree, much like Chrome's.
 
 - Tap the picker, then tap anything on the page to select it. The selected node is highlighted on the page.
 - Edit attributes, text and whole nodes as HTML; add attributes, delete nodes, copy `outerHTML`, scroll into view, or store a node as a global variable for the Console.
-- **Styles** shows matched rules and the inline style, **Computed** the final values with a filter, and **Layout** the box model.
+- **Styles** shows the inline style, matched rules and inherited styles. Tap a declaration to edit it, clear its checkbox to switch it off, or tap **+** to add one. **Computed** shows the final values with a filter, and **Layout** the box model.
 - Find nodes by text or CSS selector.
 
 ## Network
@@ -61,10 +62,11 @@ The **Snippets** section of the Sources tree holds bits of code you want to run 
 
 ## Performance
 
-A performance monitor and the page's Web Vitals, after Chrome's.
+The page's Web Vitals and a performance monitor, after Chrome's.
 
-- Live charts of frames per second, JS heap, DOM nodes and long-task blocking time over the last minute. Tick a metric off to hide its chart.
-- LCP, INP, CLS, FCP and TTFB, each rated good, needs improvement or poor.
+- Live charts of frames per second, JS heap, DOM nodes and long-task blocking time over the last minute. Tap a metric to fold its chart.
+- LCP, INP, CLS, FCP and TTFB, each rated good, needs improvement or poor. Open one to see what it is made of: the LCP element and where its time went, the latest interactions, or the latest layout shifts. Tap an element to find it in Elements.
+- A page restored from the back/forward cache starts over, as in Chrome.
 - Nothing is measured until you open the tab, and the charts sample only while the panel is on screen. Load metrics are still there when you open it late, because the browser keeps them. INP is the exception: browsers only keep interactions of 104 ms and longer, so faster ones count from the moment you first open the tab.
 - Taps, layout shifts and paints of hinano's own UI are left out of the vitals.
 - What you see depends on the browser: the JS heap, CLS and long tasks are Chromium-only.
@@ -73,10 +75,11 @@ A performance monitor and the page's Web Vitals, after Chrome's.
 
 Problems the page has that don't show up as errors, like Chrome's Issues panel.
 
-- Content Security Policy violations (enforced and report-only), mixed content, elements that failed to load, deprecated APIs and browser interventions.
+- Content Security Policy violations (enforced and report-only), mixed content, elements that failed to load, permissions policy violations, deprecated APIs and browser interventions.
+- Quirks mode, form fields without an `id` or `name`, and labels without a field. These are checked when you open the panel.
 - Collected from page start with the script tag, where `hinano.js` keeps the first 100 CSP violations and failed loads until the panel needs them, and from `init` with npm. Identical issues are merged with a count.
 - The tab shows the number of distinct issues as a badge, even before you open the panel. The panel's file loads in the background as soon as there is something to list.
-- Deprecation and intervention reports come from Chromium only; CSP violations, failed loads and mixed content work everywhere. Resources from `http://localhost` and other loopback addresses don't count as mixed content.
+- Deprecation, intervention and permissions policy reports come from Chromium only; the rest works everywhere. Resources from `http://localhost` and other loopback addresses don't count as mixed content.
 
 ## Info
 

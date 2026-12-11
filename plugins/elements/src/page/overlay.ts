@@ -1,73 +1,47 @@
 import type { BoxModel } from '@hinano/protocol'
 import { isIgnored } from './nodes'
 
-interface Rect {
-  x: number
-  y: number
-  width: number
-  height: number
-}
-
-interface Sides {
-  top: number
-  right: number
-  bottom: number
-  left: number
-}
+/** Left, top, right and bottom edges, or the widths of something along them. */
+type Edges = number[]
 
 interface Boxes {
-  margin: Rect
-  border: Rect
-  padding: Rect
-  content: Rect
+  margin: Edges
+  border: Edges
+  padding: Edges
+  content: Edges
 }
 
-const COLORS = {
+const COLORS: Record<keyof Boxes, string> = {
   margin: 'rgba(246, 178, 107, 0.66)',
   border: 'rgba(255, 229, 153, 0.66)',
   padding: 'rgba(147, 196, 125, 0.55)',
   content: 'rgba(111, 168, 220, 0.66)',
 }
 
+const LAYERS = Object.keys(COLORS) as Array<keyof Boxes>
+
 const TAP_SLOP = 10
 
-type Layer = keyof typeof COLORS
+const EVENTS =
+  'touchstart touchmove touchend pointerdown pointerup pointermove mousedown mouseup mousemove click dblclick contextmenu keydown'.split(
+    ' ',
+  )
 
-function px(value: string): number {
-  return parseFloat(value) || 0
+function inset(box: Edges, by: Edges): Edges {
+  const [left = 0, top = 0, right = 0, bottom = 0] = box.map((edge, index) =>
+    index < 2 ? edge + by[index]! : edge - by[index]!,
+  )
+  return [left, top, Math.max(left, right), Math.max(top, bottom)]
 }
 
-function inset(rect: Rect, by: Sides): Rect {
-  return {
-    x: rect.x + by.left,
-    y: rect.y + by.top,
-    width: Math.max(0, rect.width - by.left - by.right),
-    height: Math.max(0, rect.height - by.top - by.bottom),
-  }
+function sides(style: CSSStyleDeclaration, prefix: string, suffix = ''): Edges {
+  return ['left', 'top', 'right', 'bottom'].map(
+    (side) => parseFloat(style.getPropertyValue(`${prefix}-${side}${suffix}`)) || 0,
+  )
 }
 
-function outset(rect: Rect, by: Sides): Rect {
-  return inset(rect, {
-    top: -by.top,
-    right: -by.right,
-    bottom: -by.bottom,
-    left: -by.left,
-  })
-}
-
-function sides(style: CSSStyleDeclaration, prefix: string, suffix = ''): Sides {
-  return {
-    top: px(style.getPropertyValue(`${prefix}-top${suffix}`)),
-    right: px(style.getPropertyValue(`${prefix}-right${suffix}`)),
-    bottom: px(style.getPropertyValue(`${prefix}-bottom${suffix}`)),
-    left: px(style.getPropertyValue(`${prefix}-left${suffix}`)),
-  }
-}
-
-function quad(rect: Rect): number[] {
-  const right = rect.x + rect.width
-  const bottom = rect.y + rect.height
-  return [rect.x, rect.y, right, rect.y, right, bottom, rect.x, bottom]
+function quad([left = 0, top = 0, right = 0, bottom = 0]: Edges): number[] {
+  return [left, top, right, top, right, bottom, left, bottom]
 }
 
 // Offsets of the frames a node lives in, so iframe content lines up with the top viewport.
@@ -94,12 +68,12 @@ function frameOffset(node: Node): { x: number; y: number } {
 /** Margin, border, padding and content boxes of a node in top-level viewport coordinates. */
 export function measure(node: Node): Boxes | undefined {
   const offset = frameOffset(node)
-  const shift = (rect: DOMRect): Rect => ({
-    x: rect.left + offset.x,
-    y: rect.top + offset.y,
-    width: rect.width,
-    height: rect.height,
-  })
+  const shift = (rect: DOMRect): Edges => [
+    rect.left + offset.x,
+    rect.top + offset.y,
+    rect.right + offset.x,
+    rect.bottom + offset.y,
+  ]
 
   if (node.nodeType === 3) {
     const range = node.ownerDocument!.createRange()
@@ -116,7 +90,10 @@ export function measure(node: Node): Boxes | undefined {
   if (style.display === 'contents' || !element.getClientRects().length) return undefined
 
   const border = shift(element.getBoundingClientRect())
-  const margin = outset(border, sides(style, 'margin'))
+  const margin = inset(
+    border,
+    sides(style, 'margin').map((side) => -side),
+  )
   const padding = inset(border, sides(style, 'border', '-width'))
   const content = inset(padding, sides(style, 'padding'))
   return { margin, border, padding, content }
@@ -126,13 +103,14 @@ export function measure(node: Node): Boxes | undefined {
 export function boxModel(node: Node): BoxModel {
   const boxes = measure(node)
   if (!boxes) throw new Error('Could not compute box model')
+  const [left = 0, top = 0, right = 0, bottom = 0] = boxes.border
   return {
     margin: quad(boxes.margin),
     border: quad(boxes.border),
     padding: quad(boxes.padding),
     content: quad(boxes.content),
-    width: boxes.border.width,
-    height: boxes.border.height,
+    width: right - left,
+    height: bottom - top,
   }
 }
 
@@ -187,20 +165,6 @@ export function elementAt(doc: Document, x: number, y: number): Element | undefi
   return undefined
 }
 
-function place(box: HTMLElement, outer: Rect, inner: Rect | undefined) {
-  Object.assign(box.style, {
-    left: `${outer.x}px`,
-    top: `${outer.y}px`,
-    width: `${outer.width}px`,
-    height: `${outer.height}px`,
-  })
-  if (!inner) return
-  box.style.borderTopWidth = `${Math.max(0, inner.y - outer.y)}px`
-  box.style.borderLeftWidth = `${Math.max(0, inner.x - outer.x)}px`
-  box.style.borderRightWidth = `${Math.max(0, outer.x + outer.width - inner.x - inner.width)}px`
-  box.style.borderBottomWidth = `${Math.max(0, outer.y + outer.height - inner.y - inner.height)}px`
-}
-
 function swallow(event: Event) {
   event.preventDefault()
   event.stopImmediatePropagation()
@@ -219,24 +183,14 @@ export interface OverlayOptions {
 }
 
 // Important inline declarations win over any page stylesheet, even `!important` ones.
-const HOST_STYLE = [
-  'all:initial',
-  'display:block',
-  'position:fixed',
-  'top:0',
-  'left:0',
-  'width:0',
-  'height:0',
-  'overflow:visible',
-  'visibility:visible',
-  'opacity:1',
-  'transform:none',
-  'filter:none',
-  'pointer-events:none',
-  'z-index:2147483646',
-]
-  .map((rule) => `${rule}!important`)
-  .join(';')
+const HOST_STYLE =
+  'all:initial;display:block;position:fixed;top:0;left:0;width:0;height:0;overflow:visible;visibility:visible;opacity:1;transform:none;filter:none;pointer-events:none;z-index:2147483646;'.replace(
+    /;/g,
+    '!important;',
+  )
+
+const BOX_STYLE = 'position:fixed;pointer-events:none;'
+const LABEL_STYLE = `${BOX_STYLE}padding:2px 6px;border-radius:3px;background:#202124;color:#e8eaed;font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;`
 
 /**
  * Draws highlight boxes in a fixed, click-through shadow DOM host and runs the tap-to-inspect
@@ -245,79 +199,44 @@ const HOST_STYLE = [
 export function createOverlay(win: Window & typeof globalThis, options: OverlayOptions): Overlay {
   const doc = win.document
   let host: HTMLElement | undefined
-  let layers: Record<Layer, HTMLElement> | undefined
-  let label: HTMLElement | undefined
   let current: Node | undefined
   let frame = 0
   let inspecting = false
-  let touchStart: { x: number; y: number; moved: boolean } | undefined
+  let touchStart: Pick<Touch, 'clientX' | 'clientY'> | undefined
   let swallowUntil = 0
-
-  const create = () => {
-    host = doc.createElement('hinano-overlay')
-    host.style.cssText = HOST_STYLE
-    const shadow = host.attachShadow({ mode: 'open' })
-
-    const make = (layer: Layer) => {
-      const box = doc.createElement('div')
-      Object.assign(box.style, {
-        position: 'fixed',
-        boxSizing: 'border-box',
-        borderStyle: 'solid',
-        borderColor: COLORS[layer],
-        borderWidth: '0',
-        pointerEvents: 'none',
-      })
-      if (layer === 'content') box.style.background = COLORS.content
-      shadow.append(box)
-      return box
-    }
-    layers = {
-      margin: make('margin'),
-      border: make('border'),
-      padding: make('padding'),
-      content: make('content'),
-    }
-
-    label = doc.createElement('div')
-    Object.assign(label.style, {
-      position: 'fixed',
-      padding: '2px 6px',
-      borderRadius: '3px',
-      background: '#202124',
-      color: '#e8eaed',
-      font: '11px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-      whiteSpace: 'nowrap',
-      maxWidth: '90vw',
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      pointerEvents: 'none',
-    })
-    shadow.append(label)
-  }
 
   const draw = () => {
     frame = 0
     if (!current) return
     const boxes = measure(current)
-    if (!host || !host.isConnected) {
-      if (!host) create()
-      doc.documentElement.append(host!)
+    if (!host) {
+      host = doc.createElement('hinano-overlay')
+      host.style.cssText = HOST_STYLE
+      const shadow = host.attachShadow({ mode: 'open' })
+      for (let index = 0; index <= LAYERS.length; index++) shadow.append(doc.createElement('div'))
     }
-    host!.style.display = boxes ? 'block' : 'none'
-    if (!boxes || !layers || !label) return
+    if (!host.isConnected) doc.documentElement.append(host)
+    host.style.display = boxes ? 'block' : 'none'
+    if (!boxes) return
 
-    place(layers.margin, boxes.margin, boxes.border)
-    place(layers.border, boxes.border, boxes.padding)
-    place(layers.padding, boxes.padding, boxes.content)
-    place(layers.content, boxes.content, undefined)
+    const [left = 0, top = 0, right = 0, bottom = 0] = boxes.border
+    const parts = Array.from(host.shadowRoot!.children) as HTMLElement[]
+    LAYERS.forEach((layer, index) => {
+      const [x = 0, y = 0, endX = 0, endY = 0] = boxes[layer]
+      const inner = boxes[LAYERS[index + 1]!]
+      const widths = inner
+        ? [inner[1]! - y, endX - inner[2]!, endY - inner[3]!, inner[0]! - x]
+        : [0]
+      const borders = widths.map((width) => `${Math.max(0, width)}px`).join(' ')
+      parts[index]!.style.cssText =
+        `${BOX_STYLE}box-sizing:border-box;left:${x}px;top:${y}px;width:${endX - x}px;height:${endY - y}px;border:0 solid ${COLORS[layer]};border-width:${borders};${inner ? '' : `background:${COLORS[layer]}`}`
+    })
 
-    const { width, height } = boxes.border
-    label.textContent = `${describe(current)}  ${Math.round(width)} × ${Math.round(height)}`
-    const below = boxes.margin.y < 28
-    const top = below ? boxes.margin.y + boxes.margin.height + 4 : boxes.margin.y - 24
-    label.style.top = `${Math.min(Math.max(0, top), win.innerHeight - 24)}px`
-    label.style.left = `${Math.min(Math.max(0, boxes.border.x), Math.max(0, win.innerWidth - 160))}px`
+    const label = parts[LAYERS.length]!
+    label.textContent = `${describe(current)}  ${Math.round(right - left)} × ${Math.round(bottom - top)}`
+    const marginTop = boxes.margin[1]!
+    const labelTop = marginTop < 28 ? boxes.margin[3]! + 4 : marginTop - 24
+    label.style.cssText = `${LABEL_STYLE}top:${Math.min(Math.max(0, labelTop), win.innerHeight - 24)}px;left:${Math.min(Math.max(0, left), Math.max(0, win.innerWidth - 160))}px`
   }
 
   const schedule = () => {
@@ -366,78 +285,35 @@ export function createOverlay(win: Window & typeof globalThis, options: OverlayO
       return
     }
 
-    switch (event.type) {
-      case 'touchstart': {
-        const touch = (event as TouchEvent).touches[0]
-        if (touch) {
-          touchStart = { x: touch.clientX, y: touch.clientY, moved: false }
-          const element = elementAt(doc, touch.clientX, touch.clientY)
-          if (element) highlight(element)
-        }
-        event.stopImmediatePropagation()
-        return
-      }
-      case 'touchmove': {
-        const touch = (event as TouchEvent).touches[0]
-        if (touch && touchStart) {
-          const distance = Math.hypot(touch.clientX - touchStart.x, touch.clientY - touchStart.y)
-          if (distance > TAP_SLOP) touchStart.moved = true
-        }
-        event.stopImmediatePropagation()
-        return
-      }
-      case 'touchend': {
-        const touch = (event as TouchEvent).changedTouches[0]
-        const start = touchStart
+    const { type } = event
+    const point = (event as TouchEvent).changedTouches?.[0] ?? (event as PointerEvent)
+    const { clientX: x, clientY: y } = point
+    const hover = () => {
+      const element = elementAt(doc, x, y)
+      if (element) highlight(element)
+    }
+    if (type === 'keydown' && (event as KeyboardEvent).key !== 'Escape') return
+    if (/start|move/.test(type)) event.stopImmediatePropagation()
+    else swallow(event)
+
+    if (type === 'touchstart') {
+      touchStart = point
+      hover()
+    } else if (type === 'touchmove') {
+      if (touchStart && Math.hypot(x - touchStart.clientX, y - touchStart.clientY) > TAP_SLOP) {
         touchStart = undefined
-        swallow(event)
-        if (touch && start && !start.moved) pick(touch.clientX, touch.clientY)
-        return
       }
-      case 'mousemove':
-      case 'pointermove': {
-        const pointer = event as PointerEvent
-        if (event.type === 'pointermove' && pointer.pointerType === 'mouse') {
-          const element = elementAt(doc, pointer.clientX, pointer.clientY)
-          if (element) highlight(element)
-        }
-        event.stopImmediatePropagation()
-        return
-      }
-      case 'click': {
-        swallow(event)
-        const mouse = event as MouseEvent
-        pick(mouse.clientX, mouse.clientY)
-        return
-      }
-      case 'keydown':
-        if ((event as KeyboardEvent).key === 'Escape') {
-          swallow(event)
-          setInspecting(false)
-          hide()
-          options.onCancel()
-        }
-        return
-      default:
-        swallow(event)
+    } else if (type === 'click' || (type === 'touchend' && touchStart)) {
+      pick(x, y)
+    } else if (type === 'pointermove' && (event as PointerEvent).pointerType === 'mouse') {
+      hover()
+    } else if (type === 'keydown') {
+      setInspecting(false)
+      hide()
+      options.onCancel()
     }
   }
 
-  const EVENTS = [
-    'touchstart',
-    'touchmove',
-    'touchend',
-    'pointerdown',
-    'pointerup',
-    'pointermove',
-    'mousedown',
-    'mouseup',
-    'mousemove',
-    'click',
-    'dblclick',
-    'contextmenu',
-    'keydown',
-  ]
   let listening = false
 
   const listen = (enabled: boolean) => {

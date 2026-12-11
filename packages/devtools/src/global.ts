@@ -69,6 +69,7 @@ function loadUi(): Promise<UiModule> {
     const element = document.createElement('script')
     element.src = trustedScriptUrl(url)
     element.async = true
+    element.charset = 'utf-8'
     element.integrity = __HINANO_UI_INTEGRITY__
     element.crossOrigin = 'anonymous'
     if (nonce) element.setAttribute('nonce', nonce)
