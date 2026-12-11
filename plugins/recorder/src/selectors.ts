@@ -288,11 +288,15 @@ function testId(element: Element): string | undefined {
   return undefined
 }
 
+// A form's `id` property is the field named `id`, if there is one.
+export const idOf = (element: Element): string => element.getAttribute('id') ?? ''
+
 function anchor(root: Root, element: Element): string | undefined {
   const test = testId(element)
   if (test && only(root, test, element)) return test
-  const id = `#${escapeId(element.id)}`
-  return stable(element.id) && only(root, id, element) ? id : undefined
+  const own = idOf(element)
+  const id = `#${escapeId(own)}`
+  return stable(own) && only(root, id, element) ? id : undefined
 }
 
 function cssPath(root: Root, element: Element): string {
@@ -327,7 +331,8 @@ function inRoot(root: Root, element: Element): string[] {
   const name = role && nameOf(element)
   if (name && name.length <= 80) add(`aria/${name}[role="${role}"]`)
   add(testId(element))
-  if (stable(element.id)) add(`#${escapeId(element.id)}`)
+  const id = idOf(element)
+  if (stable(id)) add(`#${escapeId(id)}`)
   if (!found.some((selector) => !isSpecial(selector))) found.push(cssPath(root, element))
   const editable =
     /^(input|select|textarea)$/.test(element.localName) ||

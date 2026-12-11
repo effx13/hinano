@@ -1,4 +1,4 @@
-import { isOwn, selectorsFor } from './selectors'
+import { idOf, isOwn, selectorsFor } from './selectors'
 import { appendNavigation, appendStep, canNavigate, MAX_STEPS } from './steps'
 import type { Selectors, Step } from './types'
 
@@ -17,6 +17,7 @@ const NOT_TEXT = /^(checkbox|radio|file|button|submit|reset|image|hidden)$/
 const SECRET = /(^|\s)(cc-\S+|one-time-code|current-password|new-password)(\s|$)/i
 const SECRET_NAME =
   /pass-?_?(word|wd|code|phrase)|pwd|secret|cvv|cvc|card-?_?(number|num|no\b)|(^|[-_])(pin|otp|ssn|csc)($|[-_])/i
+const SECRET_PARAM = /token|^code$|api[-_]?key|signature|^sig$|session|^auth/i
 const RECENT_MS = 2000
 const POLL_MS = 200
 
@@ -28,7 +29,7 @@ const POLL_MS = 200
 export function isSecret(element: Element): boolean {
   if ((element as HTMLInputElement).type === 'password') return true
   if (SECRET.test(element.getAttribute('autocomplete') ?? '')) return true
-  if (SECRET_NAME.test(element.getAttribute('name') ?? '') || SECRET_NAME.test(element.id)) {
+  if (SECRET_NAME.test(element.getAttribute('name') ?? '') || SECRET_NAME.test(idOf(element))) {
     return true
   }
   const style = element.ownerDocument.defaultView?.getComputedStyle(element) as
@@ -46,7 +47,7 @@ const decode = (text: string) => {
 }
 
 /**
- * Hides the values of secret parameters in a URL, which a form sent with `GET` puts there.
+ * Hides the values of secret parameters in a URL: fields of a form sent with `GET`, and tokens.
  *
  * @param url - The URL.
  * @param names - Names of the secret fields on the page the URL came from.
@@ -55,7 +56,9 @@ const decode = (text: string) => {
 export const hideSecrets = (url: string, names?: ReadonlySet<string>): string =>
   url.replace(/([?&#])([^=&#?]+)=[^&#]*/g, (text, start: string, key: string) => {
     const name = decode(key)
-    return names?.has(name) || SECRET_NAME.test(name) ? `${start}${key}=***` : text
+    return names?.has(name) || SECRET_NAME.test(name) || SECRET_PARAM.test(name)
+      ? `${start}${key}=***`
+      : text
   })
 
 /** The `setViewport` step for the current window. */
@@ -155,7 +158,12 @@ export function recordEvents(
     const listener = (event: Event) => {
       if (trustedOnly && !event.isTrusted) return
       if (isOwn(event.composedPath()[0])) return
-      handler(event as E)
+      try {
+        handler(event as E)
+      } catch (error) {
+        // An uncaught error here would reach the page's error tracking.
+        console.warn('[hinano] Could not record a step', error)
+      }
     }
     const options = { capture: true, passive: true }
     win.addEventListener(type, listener, options)
