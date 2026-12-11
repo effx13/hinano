@@ -187,10 +187,10 @@ await check('$0 points at the selection', async () => (await ev(`$0 && $0.id`)) 
 await tapOn('.el-row.selected .el-attr', 'type')
 await check(
   'attribute editor opens',
-  async () => !!(await ev(`${root}.querySelector('.el-editor input')`)),
+  async () => !!(await ev(`${root}.querySelector('.el-editor textarea')`)),
 )
 await ev(
-  `(() => { const input = ${root}.querySelector('.el-editor input'); input.focus(); input.setSelectionRange(input.value.length, input.value.length) })()`,
+  `(() => { const input = ${root}.querySelector('.el-editor textarea'); input.focus(); input.setSelectionRange(input.value.length, input.value.length) })()`,
 )
 await send('Input.insertText', { text: ' data-e2e="yes"' })
 await tapOn('.el-editor button[type=submit]')
@@ -324,7 +324,99 @@ await check(
 )
 await shot('07-revealed')
 
-// 9. Strict CSP page: picker and overlay still work.
+// 9. Cascade, and editing the declarations of rules.
+await send('Page.navigate', { url: `${origin}/styles.html` })
+await showElements()
+await tapOn('.el-row', 'id="box"')
+const blocks = () =>
+  ev(`[...${root}.querySelectorAll('.el-rule')].map((rule) => ({
+    text: rule.textContent,
+    lost: [...rule.querySelectorAll('.overridden')].map((e) => e.textContent),
+  }))`)
+const boxStyle = (name) => ev(`getComputedStyle(document.getElementById('box')).${name}`)
+let list = []
+const lostIn = (text) => list[ruleAt(text)].lost.join()
+const ruleAt = (text) => list.findIndex((block) => block.text.includes(text))
+await check('rules follow layers and specificity', async () => {
+  list = await blocks()
+  const order = [':is(div', 'max-width', 'rgb(0, 128, 0)', '@layer theme', '@layer base']
+  const found = order.map(ruleAt)
+  return found.every((index, i) => index > (found[i - 1] ?? -1))
+})
+await check(
+  'overridden declarations are struck through',
+  () => {
+    return (
+      lostIn('rgb(0, 128, 0)') === 'letter-spacing: 2px !important;' &&
+      lostIn('@layer theme') === 'color: rgb(1, 1, 1);' &&
+      lostIn('@layer base') === 'color: rgb(2, 2, 2);'
+    )
+  },
+  () => JSON.stringify(list.map((block) => block.lost)),
+)
+await check('nested rules are listed', () => ruleAt('&.on') >= 0 && ruleAt('opacity: 0.9') >= 0)
+await check(
+  'pseudo-elements and inherited styles have their own sections',
+  async () =>
+    (await ev(`[...${root}.querySelectorAll('.el-heading')].map((e) => e.textContent).join()`)) ===
+    'Pseudo ::before element,Inherited from body,Inherited from html',
+)
+await shot('08-rules')
+
+const bring = async (selector, text) => {
+  await ev(
+    `[...${root}.querySelectorAll('${selector}')].find((e) => e.textContent.includes('${text}'))?.scrollIntoView({ block: 'center' })`,
+  )
+  await settle(100)
+}
+const enter = async () => {
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter' })
+  await settle(400)
+}
+await bring('.el-prop', 'rgb(0, 128, 0)')
+await tapOn('.el-prop', 'rgb(0, 128, 0)')
+await send('Input.insertText', { text: 'rgb(200, 0, 0)' })
+await enter()
+await check(
+  'a declaration of a rule can be edited',
+  async () => (await boxStyle('color')) === 'rgb(200, 0, 0)',
+)
+await check(
+  'the rest of the rule is kept',
+  async () =>
+    (await boxStyle('borderTopWidth')) === '2px' && (await boxStyle('borderBottomWidth')) === '0px',
+)
+const toggleWidth = async () => {
+  await bring('.el-decl', 'width: 120px')
+  await ev(
+    `[...${root}.querySelectorAll('.el-decl')].find((e) => e.textContent.includes('width: 120px')).querySelector('.el-toggle').id = 'toggle'`,
+  )
+  await tapOn('#toggle')
+  await settle(200)
+}
+await toggleWidth()
+await check(
+  'a declaration in an adopted stylesheet can be switched off',
+  async () =>
+    (await boxStyle('width')) !== '120px' &&
+    (await blocks()).some((block) => block.lost.includes('width: 120px;')),
+)
+await toggleWidth()
+await check('and on again', async () => (await boxStyle('width')) === '120px')
+await ev(`${root}.querySelector('.el-details-body').scrollTop = 0`)
+await tapOn('.el-add')
+await send('Input.insertText', { text: 'padding-left: 33px; colr: nope' })
+await enter()
+await check(
+  'properties can be added to element.style',
+  async () => (await boxStyle('paddingLeft')) === '33px',
+)
+await check('an invalid property is marked', async () =>
+  (await blocks())[0].lost.some((text) => text.includes('colr') && text.includes('Invalid')),
+)
+await shot('09-edited')
+
+// 10. Strict CSP page: picker and overlay still work.
 await send('Page.navigate', { url: `${origin}/csp.html` })
 await showElements()
 await tapOn('[aria-label="Select an element in the page"]')
@@ -347,7 +439,7 @@ await check(
   async () =>
     (await ev(`getComputedStyle(${root}.querySelector('.el-toolbar')).display`)) === 'flex',
 )
-await shot('08-csp')
+await shot('10-csp')
 
 await check('no page errors', consoleErrors.length === 0, consoleErrors.join(' | '))
 const failed = results.filter((result) => !result.ok)
