@@ -1,6 +1,6 @@
 {
   "name": "@hinano/plugin-tanstack-form",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "TanStack Form panel for hinano",
   "keywords": [
     "debug",

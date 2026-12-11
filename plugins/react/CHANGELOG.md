@@ -1,5 +1,13 @@
 # @hinano/plugin-react
 
+## 1.1.0
+
+### Patch Changes
+
+- Updated dependencies [[`d4891fd`](https://github.com/effx13/hinano/commit/d4891fd8f7481ad804f596e5aae960c2e9ea0b70), [`1103c4b`](https://github.com/effx13/hinano/commit/1103c4bfb9b798f3c0f3ff1e6e847a2a5d203188), [`d232ecf`](https://github.com/effx13/hinano/commit/d232ecfe5befdc2ef06dd151d26f99a85c86e7c9)]:
+  - @hinano/plugin-kit@1.1.0
+  - @hinano/hooks@1.1.0
+
 ## 1.0.1
 
 ### Patch Changes

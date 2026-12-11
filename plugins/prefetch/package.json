@@ -1,6 +1,6 @@
 {
   "name": "@hinano/plugin-prefetch",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Prefetch panel for hinano",
   "keywords": [
     "debug",

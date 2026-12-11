@@ -1,6 +1,6 @@
 {
   "name": "@hinano/react",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Drop-in <HinanoDevtools /> for React apps, removed from production builds",
   "keywords": [
     "debug",
