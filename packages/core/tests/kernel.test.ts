@@ -1,5 +1,5 @@
 import { defineDomain } from '@hinano/agent'
-import { definePlugin } from '@hinano/plugin-kit'
+import { definePlugin, PLUGIN_QUEUE_KEY, registerPlugin } from '@hinano/plugin-kit'
 import type { PluginContext } from '@hinano/plugin-kit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createHinano } from '../src'
@@ -119,6 +119,73 @@ describe('kernel', () => {
 
     expect(appended).toEqual(['https://cdn.example/plugins/known.js'])
     append.mockRestore()
+  })
+
+  describe('loading a removed plugin again', () => {
+    const fakeScripts = (run: (src: string) => void) =>
+      vi.spyOn(document.head, 'appendChild').mockImplementation((node) => {
+        queueMicrotask(() => {
+          run((node as HTMLScriptElement).src)
+          ;(node as HTMLScriptElement).dispatchEvent(new Event('load'))
+        })
+        return node
+      })
+
+    it('adds what a script registered, and leaves the plugins of other scripts alone', async () => {
+      const setup = vi.fn<(id: string) => void>()
+      const append = fakeScripts((src) => {
+        const id = src.includes('one') ? 'one' : 'two'
+        registerPlugin(definePlugin({ id, name: id, setup: () => setup(id) }))
+      })
+      hinano = createHinano('test', { hooks: false })
+      const one = 'https://cdn.example/one.js'
+      await Promise.all([hinano.load(one), hinano.load('https://cdn.example/two.js')])
+      await hinano.load(one)
+      expect(setup.mock.calls).toEqual([['one'], ['two']])
+
+      hinano.remove('one')
+      await hinano.load(one)
+      expect(hinano.plugins.isLoaded('one')).toBe(true)
+      expect(setup.mock.calls).toEqual([['one'], ['two'], ['one']])
+      expect(append).toHaveBeenCalledTimes(2)
+      append.mockRestore()
+    })
+
+    it('loads a bundled plugin by id again with its integrity hash', async () => {
+      const hashes: string[] = []
+      const append = fakeScripts(() => registerPlugin(definePlugin({ id: 'known', name: 'Known' })))
+      hinano = createHinano('test', {
+        hooks: false,
+        manifests: [{ id: 'known', name: 'Known', integrity: 'sha384-abc' }],
+        pluginBaseUrl: 'https://cdn.example/plugins/',
+      })
+      for (let round = 0; round < 2; round++) {
+        await hinano.load('known')
+        expect(hinano.plugins.isLoaded('known')).toBe(true)
+        hinano.remove('known')
+      }
+      for (const [node] of append.mock.calls) hashes.push((node as HTMLScriptElement).integrity)
+      expect(hashes).toEqual(['sha384-abc', 'sha384-abc'])
+      append.mockRestore()
+    })
+
+    it('adds what a module exported or registered, which runs only once', async () => {
+      hinano = createHinano('test', { hooks: false })
+      const module = (code: string) => `data:text/javascript,${encodeURIComponent(code)}`
+      const urls = {
+        exported: module(`export default { id: 'exported', name: 'Exported' }`),
+        registered: module(
+          `globalThis.${PLUGIN_QUEUE_KEY}.push({ id: 'registered', name: 'Registered' })`,
+        ),
+      }
+      for (const [id, url] of Object.entries(urls)) {
+        await hinano.load(url, { type: 'module' })
+        expect(hinano.plugins.isLoaded(id)).toBe(true)
+        hinano.remove(id)
+        await hinano.load(url, { type: 'module' })
+        expect(hinano.plugins.isLoaded(id)).toBe(true)
+      }
+    })
   })
 
   it('shows badges and panels in order', () => {
