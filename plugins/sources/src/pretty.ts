@@ -1,7 +1,7 @@
 import type { CodeLanguage } from '@hinano/ui/code-highlight'
 
 const COMMENT = /\/\*[^]*?(?:\*\/|$)|\/\/.*/y
-const REGEX = /\/(?:\\.|\[(?:\\.|[^\]\\\n])*]|[^/\\[\n])+\/\w*/y
+const REGEX = /\/(?:\\.|\[(?:\\.|[^\]\\\n]){0,500}]|[^/\\[\n]){1,2000}\/\w*/y
 const BEFORE_REGEX =
   /(?:^|[(,=:[!&|?{};+\-*%<>~^]|\b(?:return|typeof|case|in|of|else|do|void|throw|yield|await))\s*$/
 const JOINED = /^[ \t]*(?:[,;.)\]]|else\b|catch\b|finally\b)/
