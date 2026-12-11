@@ -22,6 +22,12 @@ function entry(id: string, start: number, extra: Partial<NetworkEntry> = {}): Ne
   } as NetworkEntry
 }
 
+const message = (kind: 'sent' | 'received', timestamp: number, data: object) => ({
+  kind,
+  timestamp,
+  data: JSON.stringify(data),
+})
+
 function fakeNetwork(entries: NetworkEntry[], bodies: Record<string, string> = {}) {
   const listeners = new Set<() => void>()
   const unsubscribe = vi.fn<() => void>()
@@ -54,6 +60,7 @@ function fakeContext(service: NetworkService) {
   const wait = vi.fn<(id: string) => Promise<unknown>>(async () => service)
   return {
     context: {
+      commands: { has: () => false },
       services: { wait },
       ui: { isActive: () => true },
     } as unknown as PluginContext,
@@ -166,6 +173,47 @@ describe('GraphQLPanel operations', () => {
     expect(names()).toEqual(['Third'])
   })
 
+  it('lists subscriptions of GraphQL sockets and updates them in place', async () => {
+    const payload = { query: 'subscription Ticks { tick }' }
+    const socket = entry('1', 1, {
+      type: 'WebSocket',
+      responseHeaders: { 'sec-websocket-protocol': 'graphql-transport-ws' },
+      messages: [message('sent', 2, { id: 'a', type: 'subscribe', payload })],
+    })
+    const { service, emit } = fakeNetwork([socket])
+    await mount(service)
+    expect(names()).toEqual(['Ticks'])
+
+    const row = rows()[0]!
+    row.click()
+    ;[...host.querySelectorAll<HTMLElement>('.subtab')]
+      .find((tab) => tab.textContent!.startsWith('Response'))!
+      .click()
+    expect(host.querySelector('.gql-body')!.textContent).toBe('Waiting for the response…')
+
+    socket.messages.push(
+      message('received', 9, { id: 'a', type: 'next', payload: { data: { tick: 41 } } }),
+    )
+    emit()
+    expect(rows()[0]).toBe(row)
+    expect(row.querySelector('.gql-meta')!.textContent).toBe('1 msg')
+    expect(host.querySelector('.gql-body')!.textContent).toContain('41')
+  })
+
+  it('shows responses that are not JSON', async () => {
+    const { service } = fakeNetwork(
+      [entry('1', 1, { postData: gql('query Html { x }'), finished: true, status: 502 })],
+      { 'response:1': '<h1>Bad gateway</h1>' },
+    )
+    await mount(service)
+    await flush()
+    rows()[0]!.click()
+    ;[...host.querySelectorAll<HTMLElement>('.subtab')]
+      .find((tab) => tab.textContent!.startsWith('Response'))!
+      .click()
+    expect(host.querySelector('.gql-body')!.textContent).toContain('<h1>Bad gateway</h1>')
+  })
+
   it('removes its network listener on unmount', async () => {
     const { service, listeners, unsubscribe } = fakeNetwork([])
     await mount(service)
@@ -181,6 +229,7 @@ describe('GraphQLPanel operations', () => {
     const { service, listeners } = fakeNetwork([])
     let resolve!: (value: unknown) => void
     const context = {
+      commands: { has: () => false },
       services: { wait: () => new Promise((done) => (resolve = done)) },
       ui: { isActive: () => true },
     } as unknown as PluginContext
