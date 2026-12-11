@@ -116,3 +116,105 @@ export function inp(longest: readonly Interaction[], count: number): number | un
   if (!longest.length) return undefined
   return longest[Math.min(longest.length - 1, Math.floor(count / 50))]!.duration
 }
+
+/** The load of an LCP image, from its resource timing entry. All times in milliseconds. */
+export interface LcpResource {
+  startTime: number
+  requestStart: number
+  responseEnd: number
+}
+
+/**
+ * Splits LCP into the parts Chrome shows, which add up to it: time to first byte, resource load
+ * delay, resource load duration and element render delay. Without a resource, as for text, the
+ * two resource parts are left out.
+ *
+ * @param lcp - The LCP in milliseconds.
+ * @param ttfb - The TTFB in milliseconds.
+ * @param resource - Resource timing of the LCP image, if it was loaded over the network.
+ * @param activation - When a prerendered page was activated, else `0`. `lcp` and `ttfb` already
+ * count from it; the resource times do not.
+ * @returns Label and duration pairs, in order.
+ *
+ * @example
+ * lcpSubparts(900, 200) // [['Time to first byte', 200], ['Element render delay', 700]]
+ */
+export function lcpSubparts(
+  lcp: number,
+  ttfb: number,
+  resource?: LcpResource,
+  activation = 0,
+): Array<[string, number]> {
+  const parts: Array<[string, number]> = [['Time to first byte', Math.min(ttfb, lcp)]]
+  let end = parts[0]![1]
+  const add = (label: string, time: number) => {
+    const next = Math.min(Math.max(time, end), lcp)
+    parts.push([label, next - end])
+    end = next
+  }
+  if (resource) {
+    add('Resource load delay', (resource.requestStart || resource.startTime) - activation)
+    add('Resource load duration', resource.responseEnd - activation)
+  }
+  add('Element render delay', lcp)
+  return parts
+}
+
+/** When an interaction's events ran and painted. All times in milliseconds. */
+export interface InteractionTiming {
+  startTime: number
+  processingStart: number
+  processingEnd: number
+  /** When the frame after the events was painted. */
+  paint: number
+}
+
+/** The fields of an event timing entry an interaction is made of. */
+export type EventTiming = Pick<
+  PerformanceEventTiming,
+  'startTime' | 'duration' | 'processingStart' | 'processingEnd'
+>
+
+/**
+ * Combines the events of one interaction. The slowest counts, and events painted in the same
+ * frame, such as `pointerup` and `click`, count as one whose processing spans both. Browsers
+ * round `duration` to 8 ms, so paints closer than that are taken to be the same.
+ *
+ * @param known - The timing so far, if this is not the interaction's first event.
+ * @param entry - Event timing entry of the next event.
+ * @returns The combined timing.
+ */
+export function mergeEvent(
+  known: InteractionTiming | undefined,
+  entry: EventTiming,
+): InteractionTiming {
+  const { startTime, duration, processingStart, processingEnd } = entry
+  const next = { startTime, processingStart, processingEnd, paint: startTime + duration }
+  if (!known) return next
+  if (Math.abs(known.paint - next.paint) >= 8) {
+    return duration > known.paint - known.startTime ? next : known
+  }
+  return {
+    startTime: Math.min(known.startTime, startTime),
+    processingStart: Math.min(known.processingStart, processingStart),
+    processingEnd: Math.max(known.processingEnd, processingEnd),
+    paint: Math.max(known.paint, next.paint),
+  }
+}
+
+/**
+ * Splits an interaction into the parts Chrome shows: input delay, processing duration and
+ * presentation delay.
+ *
+ * @param timing - The interaction, from {@link mergeEvent}.
+ * @returns Label and duration pairs, in order.
+ */
+export function interactionSubparts(timing: InteractionTiming): Array<[string, number]> {
+  const { startTime, processingStart, paint } = timing
+  const end = Math.max(Math.min(timing.processingEnd, paint), processingStart)
+  return [
+    ['Input delay', processingStart - startTime],
+    ['Processing duration', end - processingStart],
+    ['Presentation delay', Math.max(paint - end, 0)],
+  ]
+}

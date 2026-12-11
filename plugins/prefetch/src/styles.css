@@ -1,0 +1,157 @@
+.prefetch {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.prefetch .toolbar-check {
+  align-self: stretch;
+  padding: 0 4px;
+}
+
+.prefetch-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prefetch-body:focus-visible,
+.prefetch-row:focus-visible {
+  outline: 2px solid var(--hinano-accent);
+  outline-offset: -2px;
+}
+
+.prefetch-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 8px;
+  border-bottom: 1px solid var(--hinano-border);
+  background: var(--hinano-bg-alt);
+}
+
+.prefetch-summary dt {
+  font-size: 11px;
+}
+
+.prefetch-summary dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.prefetch-note,
+.prefetch-status {
+  margin: 0;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--hinano-bg-alt);
+  color: var(--hinano-muted);
+}
+
+.prefetch-status:empty {
+  padding: 0;
+  border: 0;
+}
+
+.prefetch-legend,
+.prefetch-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prefetch-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 8px;
+  border-bottom: 1px solid var(--hinano-border);
+  background: var(--hinano-bg-alt);
+}
+
+.prefetch-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.prefetch-swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid;
+  border-radius: 3px;
+}
+
+.prefetch-dashed {
+  border-style: dashed;
+}
+
+.prefetch-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--hinano-bg-alt);
+  background: none;
+  text-align: left;
+}
+
+button.prefetch-row {
+  cursor: pointer;
+}
+
+button.prefetch-row:hover {
+  background: var(--hinano-bg-hover);
+}
+
+.prefetch-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.prefetch-url {
+  overflow-wrap: anywhere;
+  font-family: var(--hinano-font-mono);
+}
+
+.prefetch-meta {
+  overflow-wrap: anywhere;
+  color: var(--hinano-muted);
+  font-size: 11px;
+}
+
+button.prefetch-row:hover .prefetch-meta {
+  color: var(--hinano-text);
+}
+
+.prefetch-warning {
+  color: var(--hinano-warning-text);
+  font-size: 11px;
+}
+
+.prefetch-state {
+  flex: none;
+  color: var(--hinano-muted);
+}
+
+.prefetch-used {
+  color: var(--hinano-success-text);
+}
+
+.prefetch-failed {
+  color: var(--hinano-error-text);
+}
+
+.prefetch-unused {
+  color: var(--hinano-warning-text);
+}

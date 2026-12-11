@@ -1,14 +1,24 @@
-import { formatBytes, formatDuration } from '@hinano/plugin-kit'
+import { formatBytes } from '@hinano/plugin-kit'
 import { DataGrid } from '@hinano/ui/data-grid'
 import type { DataGridColumn } from '@hinano/ui/data-grid'
-import { ClearIcon, RecordIcon } from '@hinano/ui/icons'
+import { ClearIcon, DownloadIcon, RecordIcon } from '@hinano/ui/icons'
 import { EmptyState } from '@hinano/ui/layout'
 import { SplitView } from '@hinano/ui/split-view'
 import { FilterInput, Toolbar, ToolbarButton } from '@hinano/ui/toolbar'
 import { createMemo, createSignal, For, onCleanup, onMount, Show } from 'solid-js'
 import { Details } from './details'
-import { CATEGORIES, categoryOf, duration, isFailed, statusLabel, typeLabel } from './format'
+import {
+  CATEGORIES,
+  categoryOf,
+  duration,
+  isFailed,
+  statusLabel,
+  timeLabel,
+  typeLabel,
+} from './format'
+import { parseFilter } from './filter'
 import type { Category } from './format'
+import { toHar } from './har'
 import type { NetworkEntry, NetworkStore } from './store'
 
 const NARROW = 600
@@ -17,39 +27,45 @@ function sizeLabel(entry: NetworkEntry): string {
   if (entry.type === 'WebSocket' || entry.type === 'EventSource')
     return `${entry.messages.length} msg`
   if (!entry.finished) return '–'
+  if (entry.cached) return '(cache)'
   return entry.size ? formatBytes(entry.size) : '–'
 }
 
-function timeLabel(entry: NetworkEntry): string {
-  const ms = duration(entry)
-  return ms === undefined ? (entry.finished ? '–' : 'pending') : formatDuration(ms)
+const column = (
+  title: string,
+  width: string,
+  value: DataGridColumn<NetworkEntry>['value'],
+  render?: DataGridColumn<NetworkEntry>['render'],
+  align?: 'end',
+): DataGridColumn<NetworkEntry> => ({ id: title, title, width, value, render, align })
+
+function sum(entries: NetworkEntry[], size: (entry: NetworkEntry) => number | undefined): string {
+  return formatBytes(entries.reduce((total, entry) => total + (size(entry) ?? 0), 0))
 }
 
-function matches(entry: NetworkEntry, text: string): boolean {
-  if (!text) return true
-  const negate = text.startsWith('-') && text.length > 1
-  const needle = negate ? text.slice(1) : text
-  const hit =
-    entry.url.toLowerCase().includes(needle) ||
-    entry.method.toLowerCase() === needle ||
-    String(entry.status ?? '') === needle
-  return negate ? !hit : hit
+async function exportHar(entries: NetworkEntry[], store: NetworkStore) {
+  const har = JSON.stringify(await toHar(entries, store), null, 2)
+  const url = URL.createObjectURL(new Blob([har], { type: 'application/json' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `${location.hostname}.har`
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 export function NetworkPanel(props: { store: NetworkStore }) {
   const store = props.store
   const [filter, setFilter] = createSignal('')
-  const [category, setCategory] = createSignal<Category>('all')
-  const [selectedId, setSelectedId] = createSignal<string>()
+  const [category, setCategory] = createSignal<Category>('All')
+  const { selected: selectedId, select: setSelectedId } = store
   const [width, setWidth] = createSignal(1000)
   let root!: HTMLDivElement
 
   onMount(() => {
-    const win = root.ownerDocument.defaultView ?? window
     const update = () => setWidth(root.clientWidth || 1000)
     update()
-    if (typeof win.ResizeObserver !== 'function') return
-    const observer = new win.ResizeObserver(update)
+    if (typeof ResizeObserver !== 'function') return
+    const observer = new ResizeObserver(update)
     observer.observe(root)
     onCleanup(() => observer.disconnect())
   })
@@ -57,26 +73,28 @@ export function NetworkPanel(props: { store: NetworkStore }) {
   const narrow = () => width() < NARROW
   const selected = () => {
     const id = selectedId()
-    return id === undefined ? undefined : store.get(id)
+    return id ? store.get(id) : undefined
   }
 
   const visible = createMemo(() => {
-    const text = filter().trim().toLowerCase()
+    const matches = parseFilter(filter())
     const current = category()
     return store
       .entries()
       .filter(
-        (entry) =>
-          (current === 'all' || categoryOf(entry.type) === current) && matches(entry, text),
+        (entry) => (current === 'All' || categoryOf(entry.type) === current) && matches(entry),
       )
   })
 
   const summary = createMemo(() => {
     const all = store.entries()
     const shown = visible()
-    const bytes = shown.reduce((total, entry) => total + (entry.size ?? 0), 0)
     const count = shown.length === all.length ? `${all.length}` : `${shown.length} / ${all.length}`
-    return `${count} requests · ${formatBytes(bytes)} transferred`
+    return [
+      `${count} requests`,
+      `${sum(shown, (entry) => (entry.cached ? 0 : entry.size))} transferred`,
+      `${sum(shown, (entry) => entry.decodedSize ?? entry.size)} resources`,
+    ].join(' · ')
   })
 
   const nameColumn: DataGridColumn<NetworkEntry> = {
@@ -95,39 +113,19 @@ export function NetworkPanel(props: { store: NetworkStore }) {
 
   const columns = createMemo((): Array<DataGridColumn<NetworkEntry>> => {
     if (selected() && !narrow()) return [nameColumn]
-    const all: Array<DataGridColumn<NetworkEntry>> = [
+    const all = [
       nameColumn,
-      {
-        id: 'status',
-        title: 'Status',
-        width: '64px',
-        value: (entry) => entry.status ?? (entry.failed ? -1 : undefined),
-        render: (entry) => statusLabel(entry),
-      },
-      {
-        id: 'type',
-        title: 'Type',
-        width: '72px',
-        value: (entry) => typeLabel(entry.type),
-      },
-      {
-        id: 'size',
-        title: 'Size',
-        width: '76px',
-        align: 'end',
-        value: (entry) => entry.size,
-        render: (entry) => sizeLabel(entry),
-      },
-      {
-        id: 'time',
-        title: 'Time',
-        width: '64px',
-        align: 'end',
-        value: (entry) => duration(entry),
-        render: (entry) => timeLabel(entry),
-      },
+      column(
+        'Status',
+        '64px',
+        (entry) => entry.status ?? (entry.failed ? -1 : undefined),
+        statusLabel,
+      ),
+      column('Type', '72px', (entry) => typeLabel(entry.type)),
+      column('Size', '76px', (entry) => entry.size, sizeLabel, 'end'),
+      column('Time', '64px', duration, timeLabel, 'end'),
     ]
-    return width() < 460 ? all.filter((column) => column.id !== 'type') : all
+    return width() < 460 ? all.filter(({ id }) => id !== 'Type') : all
   })
 
   const list = (
@@ -163,7 +161,7 @@ export function NetworkPanel(props: { store: NetworkStore }) {
 
   return (
     <div class="network" ref={root}>
-      <Show when={!(narrow() && selected())}>
+      <Show when={!narrow() || !selected()} fallback={<div class="network-body">{details()}</div>}>
         <Toolbar>
           <ToolbarButton
             label={store.recording() ? 'Stop recording' : 'Record network log'}
@@ -182,6 +180,13 @@ export function NetworkPanel(props: { store: NetworkStore }) {
             placeholder="Filter"
             label="Filter requests"
           />
+          <ToolbarButton
+            label="Export HAR (sanitized)"
+            disabled={!visible().length}
+            onClick={() => void exportHar(visible(), store)}
+          >
+            <DownloadIcon />
+          </ToolbarButton>
         </Toolbar>
         <div class="chips" role="radiogroup" aria-label="Request types">
           <For each={CATEGORIES}>
@@ -190,24 +195,17 @@ export function NetworkPanel(props: { store: NetworkStore }) {
                 type="button"
                 role="radio"
                 class="chip"
-                aria-checked={category() === item.id}
-                onClick={() => setCategory(item.id)}
+                aria-checked={category() === item}
+                onClick={() => setCategory(item)}
               >
-                {item.label}
+                {item}
               </button>
             )}
           </For>
         </div>
-      </Show>
-      <div class="network-body">
-        <Show
-          when={narrow() && selected()}
-          fallback={<SplitView direction="auto" first={list} second={details()} initial={0.62} />}
-        >
-          {details()}
-        </Show>
-      </div>
-      <Show when={!(narrow() && selected())}>
+        <div class="network-body">
+          <SplitView direction="auto" first={list} second={details()} initial={0.62} />
+        </div>
         <div class="network-summary">
           {summary()}
           <Show when={!store.recording()}>

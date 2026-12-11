@@ -88,6 +88,21 @@ export interface NetworkService {
 }
 
 declare module '@hinano/plugin-kit' {
+  interface HinanoCommands {
+    /**
+     * Opens the Network panel with a captured request selected.
+     *
+     * Registered by {@link networkPlugin} during `setup`. Nothing is selected when the request is
+     * no longer in the list.
+     *
+     * @param requestId - {@link NetworkEntry.id} of the request.
+     *
+     * @example
+     * const [request] = context.services.get('network')?.list() ?? []
+     * if (request) await context.commands.execute('network.reveal', request.id)
+     */
+    'network.reveal': (requestId: RequestId) => void
+  }
   interface HinanoServices {
     /**
      * Captured requests from the Network panel, provided by {@link networkPlugin}.
@@ -111,7 +126,8 @@ const PRESERVE_LOG = 'preserveLog'
  * Besides the tab, the plugin:
  * - installs {@link networkDomain} in the page agent, which captures requests even while the
  *   panel is closed;
- * - provides the {@link NetworkService} as the `network` service during `setup`;
+ * - provides the {@link NetworkService} as the `network` service and registers the `network.reveal`
+ *   command during `setup`;
  * - shows the number of failed requests (network errors and HTTP 4xx/5xx) as the tab badge;
  * - adds a "Preserve log" switch to the Settings panel, saved in the plugin storage under
  *   `preserveLog` (`localStorage` key `hinano:plugin:network:preserveLog`). It is off by default,
@@ -149,6 +165,10 @@ export function networkPlugin(): HinanoPlugin {
           subscribe: current.subscribe,
           getResponseBody: current.getResponseBody,
           getRequestPostData: current.getRequestPostData,
+        }),
+        context.commands.register('network.reveal', (requestId) => {
+          current.select(requestId)
+          context.ui.show('network')
         }),
         context.extensions.contribute('settings.section', {
           id: 'network',

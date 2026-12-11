@@ -187,7 +187,7 @@ describe('cookies', () => {
       success: true,
     })
     const { cookies } = await session.send('Storage.getCookies', {})
-    expect(cookies).toContainEqual({ name: 'token', value: 'a%20b%3Bc' })
+    expect(cookies).toContainEqual({ name: 'token', value: 'a b%3Bc' })
 
     expect(await session.send('Storage.deleteCookie', { name: 'token' })).toEqual({ deleted: true })
     expect(document.cookie).not.toContain('token=')

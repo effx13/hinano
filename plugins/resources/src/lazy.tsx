@@ -2,14 +2,15 @@ import { injectStyle } from '@hinano/plugin-kit'
 import type { Cleanup, PluginContext } from '@hinano/plugin-kit'
 import { Tabs } from '@hinano/ui/layout'
 import { SessionContext } from '@hinano/ui/remote-object'
-import { createSignal, Match, onCleanup, Switch } from 'solid-js'
+import { createSignal, onCleanup } from 'solid-js'
+import type { JSX } from 'solid-js'
 import { render } from 'solid-js/web'
 import css from './styles.css?inline'
 import { CacheStorageView } from './ui/cache-storage'
 import { CookiesView } from './ui/cookies'
 import { IndexedDbView } from './ui/indexed-db'
 import { createWebStorage, WebStorageView } from './ui/web-storage'
-import { WorkersView } from './ui/workers'
+import { StorageView } from './ui/storage'
 
 const TABS = [
   { id: 'local', label: 'Local' },
@@ -17,7 +18,7 @@ const TABS = [
   { id: 'cookies', label: 'Cookies' },
   { id: 'indexeddb', label: 'IndexedDB' },
   { id: 'cache', label: 'Cache' },
-  { id: 'workers', label: 'Workers' },
+  { id: 'workers', label: 'Storage' },
 ] as const
 
 type TabId = (typeof TABS)[number]['id']
@@ -50,32 +51,20 @@ function ResourcesPanel(props: { context: PluginContext }) {
     storage.set('tab', id)
   }
 
+  const views: Record<TabId, () => JSX.Element> = {
+    local: () => <WebStorageView model={local} />,
+    session: () => <WebStorageView model={sessionStorage} />,
+    cookies: () => <CookiesView session={session} active={active} />,
+    indexeddb: () => <IndexedDbView session={session} />,
+    cache: () => <CacheStorageView session={session} />,
+    workers: () => <StorageView session={session} active={active} />,
+  }
+
   return (
     <SessionContext.Provider value={session}>
       <div class="rs">
         <Tabs tabs={TABS} active={tab()} onChange={select} />
-        <div class="rs-content">
-          <Switch>
-            <Match when={tab() === 'local'}>
-              <WebStorageView session={session} model={local} isLocalStorage />
-            </Match>
-            <Match when={tab() === 'session'}>
-              <WebStorageView session={session} model={sessionStorage} isLocalStorage={false} />
-            </Match>
-            <Match when={tab() === 'cookies'}>
-              <CookiesView session={session} active={active} />
-            </Match>
-            <Match when={tab() === 'indexeddb'}>
-              <IndexedDbView session={session} />
-            </Match>
-            <Match when={tab() === 'cache'}>
-              <CacheStorageView session={session} />
-            </Match>
-            <Match when={tab() === 'workers'}>
-              <WorkersView session={session} />
-            </Match>
-          </Switch>
-        </div>
+        <div class="rs-content">{(views[tab()] ?? views.local)()}</div>
       </div>
     </SessionContext.Provider>
   )

@@ -5,9 +5,11 @@ import { codeViewerStyles } from '@hinano/ui/code-highlight'
 import { RefreshIcon } from '@hinano/ui/icons'
 import { SplitView } from '@hinano/ui/split-view'
 import { FilterInput, Toolbar, ToolbarButton, ToolbarSelect } from '@hinano/ui/toolbar'
-import { createMemo, createSignal, onCleanup, onMount, Show } from 'solid-js'
+import { createEffect, createMemo, createSignal, onCleanup, onMount, Show } from 'solid-js'
+import type { Signal } from 'solid-js'
 import { render } from 'solid-js/web'
 import { FileView } from './file-view'
+import type { SourceLocation } from './file-view'
 import { SnippetEditor, SnippetTree } from './snippet-view'
 import { createSnippetStore } from './snippets'
 import css from './styles.css?inline'
@@ -26,7 +28,10 @@ const MAIN_TYPES = new Set(['Script', 'Stylesheet', 'Document', 'Image'])
 
 const NARROW = 600
 
-function SourcesPanel(props: { context: PluginContext }) {
+function SourcesPanel(props: {
+  context: PluginContext
+  location: Signal<SourceLocation | undefined>
+}) {
   const { session, ui } = props.context
   let container!: HTMLDivElement
   const [resources, setResources] = createSignal<FrameResource[]>([])
@@ -43,6 +48,11 @@ function SourcesPanel(props: { context: PluginContext }) {
     setSnippetId()
     setSelected(resource)
   }
+  createEffect(() => {
+    const id = props.location[0]()?.id
+    const resource = id && resources().find((item) => item.id === id)
+    if (resource) select(resource)
+  })
   const openSnippet = (id?: string) => {
     setSelected()
     setSnippetId(id)
@@ -133,7 +143,14 @@ function SourcesPanel(props: { context: PluginContext }) {
       keyed
       fallback={
         <Show when={selected()} keyed>
-          {(resource) => <FileView session={session} resource={resource} onBack={back} />}
+          {(resource) => (
+            <FileView
+              session={session}
+              resource={resource}
+              location={props.location}
+              onBack={back}
+            />
+          )}
         </Show>
       }
     >
@@ -178,9 +195,13 @@ function SourcesPanel(props: { context: PluginContext }) {
   )
 }
 
-export function mount(container: HTMLElement, context: PluginContext): Cleanup {
+export function mount(
+  container: HTMLElement,
+  context: PluginContext,
+  location: Signal<SourceLocation | undefined>,
+): Cleanup {
   const removeStyle = injectStyle(context.ui.root, codeViewerStyles + css, context.ui.nonce)
-  const dispose = render(() => <SourcesPanel context={context} />, container)
+  const dispose = render(() => <SourcesPanel context={context} location={location} />, container)
   return () => {
     dispose()
     removeStyle()
