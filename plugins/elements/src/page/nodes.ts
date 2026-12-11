@@ -80,10 +80,12 @@ export interface NodeTracker {
   reset(): void
 }
 
-interface Pending {
-  parents: Set<Node>
-  attributes: Map<Element, Set<string>>
-  text: Set<Node>
+function createPending() {
+  return {
+    parents: new Set<Node>(),
+    attributes: new Map<Element, Set<string>>(),
+    text: new Set<Node>(),
+  }
 }
 
 /**
@@ -100,7 +102,7 @@ export function createNodeTracker(emit: Emit): NodeTracker {
   const counts = new Map<NodeId, number>()
   const extras = new Map<NodeId, NodeId[]>()
   let observed = new WeakSet<Node>()
-  let pending: Pending = { parents: new Set(), attributes: new Map(), text: new Set() }
+  let pending = createPending()
   let timer: ReturnType<typeof setTimeout> | undefined
   let observer: MutationObserver | undefined
 
@@ -111,20 +113,23 @@ export function createNodeTracker(emit: Emit): NodeTracker {
     return id
   }
 
-  const isKnown = (node: Node) => {
+  /** Id of a node the frontend has seen, or `0`. */
+  const isKnown = (node: Node): NodeId => {
     const id = ids.get(node)
-    return id !== undefined && known.has(id)
+    return id && known.has(id) ? id : 0
+  }
+
+  const setCount = (id: NodeId, count: number) => {
+    if (counts.get(id) === count) return
+    counts.set(id, count)
+    emit('DOM.childNodeCountUpdated', { nodeId: id, childNodeCount: count })
   }
 
   const forget = (id: NodeId) => {
     if (!known.delete(id)) return
     listed.get(id)?.forEach(forget)
     extras.get(id)?.forEach(forget)
-    listed.delete(id)
-    extras.delete(id)
-    limits.delete(id)
-    counts.delete(id)
-    nodes.delete(id)
+    for (const map of [listed, extras, limits, counts, nodes]) map.delete(id)
   }
 
   // Handlers
@@ -249,20 +254,17 @@ export function createNodeTracker(emit: Emit): NodeTracker {
     clearTimeout(timer)
     timer = undefined
     const { parents, attributes, text } = pending
-    pending = { parents: new Set(), attributes: new Map(), text: new Set() }
+    pending = createPending()
 
     const diffs: Array<{ id: NodeId; parent: Node; next: Node[]; reorder: boolean }> = []
     for (const parent of parents) {
-      const id = ids.get(parent)
-      if (id === undefined || !known.has(id)) continue
+      const id = isKnown(parent)
+      if (!id) continue
       const all = visibleChildren(parent)
       const old = listed.get(id)
 
       if (!old) {
-        if (counts.get(id) !== all.length) {
-          counts.set(id, all.length)
-          emit('DOM.childNodeCountUpdated', { nodeId: id, childNodeCount: all.length })
-        }
+        setCount(id, all.length)
         continue
       }
 
@@ -303,15 +305,12 @@ export function createNodeTracker(emit: Emit): NodeTracker {
         }
         listed.set(id, next.map(idOf))
       }
-      if (counts.get(id) !== all.length) {
-        counts.set(id, all.length)
-        emit('DOM.childNodeCountUpdated', { nodeId: id, childNodeCount: all.length })
-      }
+      setCount(id, all.length)
     }
 
     for (const [element, names] of attributes) {
-      const id = ids.get(element)
-      if (id === undefined || !known.has(id)) continue
+      const id = isKnown(element)
+      if (!id) continue
       for (const name of names) {
         const value = element.getAttribute(name)
         if (value === null) emit('DOM.attributeRemoved', { nodeId: id, name })
@@ -320,8 +319,8 @@ export function createNodeTracker(emit: Emit): NodeTracker {
     }
 
     for (const node of text) {
-      const id = ids.get(node)
-      if (id === undefined || !known.has(id)) continue
+      const id = isKnown(node)
+      if (!id) continue
       emit('DOM.characterDataModified', { nodeId: id, characterData: cap(node.nodeValue ?? '') })
     }
   }
@@ -377,13 +376,8 @@ export function createNodeTracker(emit: Emit): NodeTracker {
     observer?.disconnect()
     observer = undefined
     observed = new WeakSet()
-    pending = { parents: new Set(), attributes: new Map(), text: new Set() }
-    known.clear()
-    listed.clear()
-    limits.clear()
-    counts.clear()
-    extras.clear()
-    nodes.clear()
+    pending = createPending()
+    for (const map of [known, listed, limits, counts, extras, nodes]) map.clear()
   }
 
   return {

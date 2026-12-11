@@ -1,7 +1,7 @@
 import { formatBytes } from '@hinano/plugin-kit'
 import type { FrameResource } from '@hinano/protocol'
 import { EmptyState } from '@hinano/ui/layout'
-import { createMemo, createSignal, For, Show } from 'solid-js'
+import { createSignal, For, Show } from 'solid-js'
 import type { JSX } from 'solid-js'
 
 export interface ResourceGroup {
@@ -39,7 +39,12 @@ export function resourceLabel(resource: FrameResource): string {
   const url = parse(resource.url)
   if (!url) return resource.url
   const name = url.pathname.split('/').filter(Boolean).pop()
-  return decodeURIComponent(name ?? '') || (resource.type === 'Document' ? '(index)' : url.host)
+  if (!name) return resource.type === 'Document' ? '(index)' : url.host
+  try {
+    return decodeURIComponent(name)
+  } catch {
+    return name
+  }
 }
 
 function directory(resource: FrameResource): string {
@@ -88,62 +93,58 @@ export function ResourceTree(props: {
     setCollapsed(next)
   }
 
-  const total = createMemo(() => props.groups.reduce((sum, group) => sum + group.items.length, 0))
-
   return (
     <div class="src-tree" role="tree">
-      <Show when={total()} fallback={<EmptyState title="No files" />}>
-        <For each={props.groups}>
-          {(group) => (
-            <div role="none">
-              <button
-                type="button"
-                role="treeitem"
-                aria-level={1}
-                class="src-origin"
-                aria-expanded={!collapsed().has(group.origin)}
-                onClick={() => toggle(group.origin)}
-              >
-                <span class="src-caret" />
-                <span class="src-origin-name">{group.origin}</span>
-                <span class="src-origin-count">{group.items.length}</span>
-              </button>
-              <Show when={!collapsed().has(group.origin)}>
-                <div role="group">
-                  <For each={group.items}>
-                    {(resource) => (
-                      <button
-                        type="button"
-                        role="treeitem"
-                        aria-level={2}
-                        class="src-item"
-                        aria-selected={props.selected === resource.id}
-                        title={resource.url}
-                        onClick={() => props.onSelect(resource)}
+      <For each={props.groups} fallback={<EmptyState title="No files" />}>
+        {(group) => (
+          <div role="none">
+            <button
+              type="button"
+              role="treeitem"
+              aria-level={1}
+              class="src-origin"
+              aria-expanded={!collapsed().has(group.origin)}
+              onClick={() => toggle(group.origin)}
+            >
+              <span class="src-caret" />
+              <span class="src-origin-name">{group.origin}</span>
+              <span class="src-origin-count">{group.items.length}</span>
+            </button>
+            <Show when={!collapsed().has(group.origin)}>
+              <div role="group">
+                <For each={group.items}>
+                  {(resource) => (
+                    <button
+                      type="button"
+                      role="treeitem"
+                      aria-level={2}
+                      class="src-item"
+                      aria-selected={props.selected === resource.id}
+                      title={resource.url}
+                      onClick={() => props.onSelect(resource)}
+                    >
+                      <span
+                        class={`src-badge src-badge-${(BADGES[resource.type] ?? 'other').toLowerCase()}`}
                       >
-                        <span
-                          class={`src-badge src-badge-${(BADGES[resource.type] ?? 'other').toLowerCase()}`}
-                        >
-                          {BADGES[resource.type] ?? '…'}
-                        </span>
-                        <span class="src-item-main">
-                          <span class="src-item-name">{resourceLabel(resource)}</span>
-                          <Show when={directory(resource)}>
-                            <span class="src-item-dir">{directory(resource)}</span>
-                          </Show>
-                        </span>
-                        <Show when={resource.contentSize}>
-                          <span class="src-item-size">{formatBytes(resource.contentSize!)}</span>
+                        {BADGES[resource.type] ?? '…'}
+                      </span>
+                      <span class="src-item-main">
+                        <span class="src-item-name">{resourceLabel(resource)}</span>
+                        <Show when={directory(resource)}>
+                          <span class="src-item-dir">{directory(resource)}</span>
                         </Show>
-                      </button>
-                    )}
-                  </For>
-                </div>
-              </Show>
-            </div>
-          )}
-        </For>
-      </Show>
+                      </span>
+                      <Show when={resource.contentSize}>
+                        <span class="src-item-size">{formatBytes(resource.contentSize!)}</span>
+                      </Show>
+                    </button>
+                  )}
+                </For>
+              </div>
+            </Show>
+          </div>
+        )}
+      </For>
       {props.children}
     </div>
   )

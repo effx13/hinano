@@ -1,4 +1,5 @@
 import { createSignal, For, onMount, Show } from 'solid-js'
+import { errorText } from './model'
 
 export interface SheetAction {
   label: string
@@ -56,7 +57,7 @@ export function EditorSheet(props: { request: EditorRequest; onClose(): void }) 
   )
   const [error, setError] = createSignal<string>()
   const [busy, setBusy] = createSignal(typeof props.request.value !== 'string')
-  let field: HTMLTextAreaElement | HTMLInputElement | undefined
+  let field: HTMLTextAreaElement | undefined
 
   onMount(async () => {
     const initial = props.request.value
@@ -64,7 +65,7 @@ export function EditorSheet(props: { request: EditorRequest; onClose(): void }) 
       try {
         setValue(await initial())
       } catch (reason) {
-        setError(String((reason as Error)?.message ?? reason))
+        setError(errorText(reason))
       }
       setBusy(false)
     }
@@ -79,7 +80,7 @@ export function EditorSheet(props: { request: EditorRequest; onClose(): void }) 
       await props.request.save(field?.value ?? value())
       props.onClose()
     } catch (reason) {
-      setError(String((reason as Error)?.message ?? reason))
+      setError(errorText(reason))
       setBusy(false)
     }
   }
@@ -91,30 +92,21 @@ export function EditorSheet(props: { request: EditorRequest; onClose(): void }) 
     >
       <form class="el-sheet el-editor" onSubmit={save}>
         <div class="el-sheet-title">{props.request.title}</div>
-        <Show
-          when={props.request.multiline}
-          fallback={
-            <input
-              ref={(element) => (field = element)}
-              class="el-editor-field"
-              value={value()}
-              autocapitalize="off"
-              autocomplete="off"
-              spellcheck={false}
-              aria-label={props.request.title}
-            />
-          }
-        >
-          <textarea
-            ref={(element) => (field = element)}
-            class="el-editor-field el-editor-area"
-            value={value()}
-            autocapitalize="off"
-            autocomplete="off"
-            spellcheck={false}
-            aria-label={props.request.title}
-          />
-        </Show>
+        <textarea
+          ref={field}
+          class="el-editor-field"
+          classList={{ 'el-editor-area': props.request.multiline }}
+          rows={1}
+          value={value()}
+          autocapitalize="off"
+          autocomplete="off"
+          spellcheck={false}
+          aria-label={props.request.title}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && !event.isComposing && !props.request.multiline)
+              void save(event)
+          }}
+        />
         <Show when={error()}>
           <div class="v-error el-editor-error">{error()}</div>
         </Show>
