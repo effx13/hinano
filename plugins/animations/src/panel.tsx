@@ -69,7 +69,7 @@ const time = (info: AnimationInfo, value: number) => formatTime(value, info.unit
 const percent = (value: number) => `${Number((value * 100).toFixed(2))}%`
 
 function Timing(props: { animation: Animation; info: AnimationInfo; key: 'duration' | 'delay' }) {
-  const value = () => Number(props.info[props.key].toFixed(2))
+  const value = createMemo(() => Number(props.info[props.key].toFixed(2)))
   return (
     <span class="anim-timing">
       <input
@@ -242,7 +242,10 @@ export function AnimationsPanel(props: {
   const keyOf = (animation: Animation) => {
     const { kind, name, pseudo, target } = describe(animation)
     if (target && !targetIds.has(target)) targetIds.set(target, ++targetId)
-    return [kind, target && targetIds.get(target), pseudo, name].join('|')
+    const properties =
+      kind === 'web' &&
+      keyframesOf(animation).flatMap((frame) => frame.properties.map(([key]) => key))
+    return [kind, target && targetIds.get(target), pseudo, name, properties].join('|')
   }
 
   const groups = createMemo<AnimationGroup<Animation>[]>((previous) =>
@@ -431,7 +434,12 @@ export function AnimationsPanel(props: {
     const timed = () => items().filter((item) => timelineOf(item) === 'document')
     const infos = createMemo(() => timed().map(infoOf))
     const total = () => groupEnd(infos())
-    const at = () => Math.min(total(), Math.max(0, ...infos().map((info) => info.time)))
+    // Infinite animations report the time in the current iteration, which the scale counts several of.
+    const at = () => {
+      infos()
+      const times = timed().map((item) => Number(item.currentTime ?? 0))
+      return Math.min(total(), Math.max(0, ...times))
+    }
     const playing = () => infos().some((info) => info.playState === 'running')
     const pausedItems = () => timed().filter((item) => item.playState === 'paused')
 
