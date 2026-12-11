@@ -1,5 +1,16 @@
 # @hinano/devtools
 
+## 2.0.0
+
+### Major Changes
+
+- [#45](https://github.com/effx13/hinano/pull/45) [`501c3d5`](https://github.com/effx13/hinano/commit/501c3d587e2bc2ab01b04ec01789cf291426cd3f) Thanks [@effx13](https://github.com/effx13)! - Publish 8 packages instead of 50. The panels now come with `@hinano/devtools`: import `@hinano/plugin-<id>` from `@hinano/devtools/<id>`, and `@hinano/hooks` from `@hinano/devtools/hooks`. `@hinano/agent` and `@hinano/protocol` are now `@hinano/plugin-kit/agent` and `@hinano/plugin-kit/protocol`. `@hinano/core`, `@hinano/ui` and `@hinano/inspector` are internal. The script tag, the bookmarklet and the bundler plugin work as before. See the [migration guide](https://effx13.github.io/hinano/guide/migration).
+
+### Patch Changes
+
+- Updated dependencies [[`501c3d5`](https://github.com/effx13/hinano/commit/501c3d587e2bc2ab01b04ec01789cf291426cd3f)]:
+  - @hinano/plugin-kit@2.0.0
+
 ## 1.1.0
 
 ### Minor Changes
