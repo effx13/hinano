@@ -26,10 +26,10 @@ Chrome のものによく似た、ライブの DOM ツリー。
 
 ページが送信するすべてのリクエストを、最初の 1 件から記録します。`fetch`、`XMLHttpRequest`、ビーコン、WebSocket、EventSource のほか、スクリプト、スタイル、画像、フォントなどのリソースも対象です。
 
-- 種類 (Fetch/XHR、Doc、CSS、JS、Img、Font、Media など) またはテキストで絞り込めます。
+- 種類 (Fetch/XHR、Doc、CSS、JS、Img、Font、Media など) またはテキストで絞り込めます。Chrome と同様に複数の語を組み合わせることができ、`-` は除外、`/…/` は正規表現を表し、`domain:`、`method:`、`status-code:`、`mime-type:`、`larger-than:`、`has-response-header:`、`is:running` でプロパティを指定します。
 - リクエストの詳細: ヘッダー、クエリ文字列とペイロード、JSON・画像・HTML のプレビュー、生のレスポンス、イニシエーター、タイミング。HTML のプレビューはサンドボックス化されており、スクリプトは実行されず、何も取得されません。
 - WebSocket と EventSource のメッセージ。
-- cURL または `fetch` としてコピーでき、リクエストの再送信もできます。
+- cURL または `fetch` としてコピーでき、リクエストの再送信や、一覧のリクエストを `Authorization` ヘッダーを除いた HAR ファイルとして書き出すこともできます。
 - Settings の **Preserve log** を有効にすると、ナビゲーションをまたいでエントリーを保持します。
 
 ## Resources {#resources}
