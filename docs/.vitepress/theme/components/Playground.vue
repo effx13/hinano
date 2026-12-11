@@ -1,18 +1,10 @@
 <script setup lang="ts">
-import type { HinanoInstance, HinanoOptions } from '@hinano/devtools'
+import type { HinanoInstance } from '@hinano/devtools'
 import { useData, withBase } from 'vitepress'
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { startDevtools } from '../devtools'
 import { messages } from './playground-messages'
 import type { ActionKey, CardKey } from './playground-messages'
-
-declare global {
-  interface Window {
-    Hinano?: {
-      init(options?: HinanoOptions): Promise<HinanoInstance>
-      destroy(): void
-    }
-  }
-}
 
 interface Action {
   key: ActionKey
@@ -82,19 +74,6 @@ function later(task: () => void, ms: number) {
 
 function asset(path: string) {
   return withBase(`/playground/${path}`)
-}
-
-// The script-tag build, so that Settings › Integrations works as it does on a real page.
-function loadHinano() {
-  if (window.Hinano) return Promise.resolve()
-  return new Promise<void>((resolve, reject) => {
-    const script = document.createElement('script')
-    script.src = withBase('/devtools/hinano.js')
-    script.dataset.auto = 'false'
-    script.addEventListener('load', () => resolve())
-    script.addEventListener('error', () => reject(new Error(`Failed to load ${script.src}`)))
-    document.head.append(script)
-  })
 }
 
 function open(panel?: string) {
@@ -475,10 +454,8 @@ const cards: Card[] = [
 
 onMounted(async () => {
   alive = true
-  await loadHinano()
+  hinano = await startDevtools(isDark.value)
   if (!alive) return
-  hinano = await window.Hinano!.init({ theme: isDark.value ? 'dark' : 'light' })
-  if (!alive) return window.Hinano!.destroy()
   await Promise.all(PLUGINS.map((id) => hinano!.load(id)))
   if (!alive) return
   ready.value = true
@@ -493,7 +470,6 @@ onUnmounted(() => {
   database = undefined
   if (listening) window.removeEventListener('deviceorientation', onOrientation)
   hinano = undefined
-  window.Hinano?.destroy()
 })
 </script>
 

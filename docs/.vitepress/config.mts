@@ -15,8 +15,10 @@ const tagline: Record<Locale, string> = {
 }
 const ogLocale: Record<Locale, string> = { en: 'en_US', ko: 'ko_KR', ja: 'ja_JP' }
 
-// The playground runs the script-tag build, served next to the docs.
+// Every page runs the script-tag build, served next to the docs.
 const devtools = fileURLToPath(new URL('../../packages/devtools/dist/', import.meta.url))
+// Not deferred, so that it runs before the app and records page startup.
+const devtoolsScript = { src: '/hinano/devtools/hinano.js', 'data-auto': 'false' }
 const isScript = (path: string) => /^(plugins\/)?[\w.-]+\.js$/.test(path)
 
 function localeOf(relativePath: string): Locale {
@@ -124,7 +126,11 @@ export default defineConfig({
   vite: {
     plugins: [
       {
-        name: 'hinano-playground',
+        name: 'hinano-devtools',
+        // The dev server ignores transformHead.
+        transformIndexHtml: () => [
+          { tag: 'script', attrs: devtoolsScript, injectTo: 'head-prepend' },
+        ],
         configureServer(server) {
           server.middlewares.use('/hinano/devtools', (request, response, next) => {
             const path = (request.url ?? '').slice(1).replace(/\?.*$/, '')
@@ -174,6 +180,7 @@ export default defineConfig({
       pageData.description || siteData.locales[locale === 'en' ? 'root' : locale]?.description || ''
     const alternate = path.replace(/^(ko|ja)\//, '')
     return [
+      ['script', devtoolsScript],
       ['link', { rel: 'canonical', href: url }],
       ['link', { rel: 'alternate', hreflang: 'en', href: `${site}${alternate}` }],
       ['link', { rel: 'alternate', hreflang: 'ko', href: `${site}ko/${alternate}` }],

@@ -4,6 +4,10 @@ hinano is an in-page devtools for mobile browsers. Add one script to a page and 
 
 Use it when attaching DevTools is hard: a bug that only reproduces on a customer's iPhone, a page inside an in-app browser, a QA build on an Android tablet, or a quick look at a site you don't manage.
 
+::: tip Try it now
+hinano runs on every page of this site: tap the floating button. The [playground](/playground) has logs, requests and more for you to inspect.
+:::
+
 ## Why hinano?
 
 There are already two common ways to debug a page on a phone. hinano does not replace either of them; it fills the gap between them.
