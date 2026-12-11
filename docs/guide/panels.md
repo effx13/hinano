@@ -37,10 +37,10 @@ Every request the page makes from the first one: `fetch`, `XMLHttpRequest`, beac
 Everything the page stores.
 
 - Local storage and session storage, with editing.
-- Cookies visible to scripts.
+- Cookies visible to scripts. Where the browser supports the Cookie Store API, you can also edit their path, domain, expiry, SameSite and Secure attributes.
 - IndexedDB databases, object stores and indexes, with paging.
-- Cache Storage entries and service workers, with delete and unregister.
-- Storage usage and quota.
+- Cache Storage entries with response previews, and service workers with their state, update and unregister.
+- Storage usage and quota, and a button that clears the site's data.
 
 ## Sources
 
