@@ -674,6 +674,9 @@ importers:
       '@hinano/plugin-react':
         specifier: workspace:*
         version: link:../../plugins/react
+      '@hinano/plugin-react-hook-form':
+        specifier: workspace:*
+        version: link:../../plugins/react-hook-form
       '@hinano/plugin-redux':
         specifier: workspace:*
         version: link:../../plugins/redux
@@ -1606,6 +1609,40 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.6)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
+  plugins/react-hook-form:
+    dependencies:
+      '@hinano/hooks':
+        specifier: workspace:*
+        version: link:../../packages/hooks
+      '@hinano/plugin-kit':
+        specifier: workspace:*
+        version: link:../../packages/plugin-kit
+      '@hinano/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      solid-js:
+        specifier: 'catalog:'
+        version: 1.9.19
+    devDependencies:
+      '@hinano/vite-config':
+        specifier: workspace:*
+        version: link:../../packages/vite-config
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite-plugin-solid:
+        specifier: 'catalog:'
+        version: 2.11.17(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
   plugins/redux:
     dependencies:
