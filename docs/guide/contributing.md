@@ -105,6 +105,7 @@ A plugin in `plugins/` needs:
   ```
 
 - An entry in the `devDependencies` of `@hinano/devtools`. The build copies the bundle to `dist/plugins/<id>.js`, computes its SRI hash and lists it under **Settings › Integrations**.
+- Its id in `PLUGIN_GROUPS` in `packages/devtools/vite.config.ts`, which sets the group and order there.
 - A small bundle. Don't copy modules that `hinano.js` already contains (`@hinano/agent`, `@hinano/protocol`, `@hinano/hooks`) into it; read them from the shared runtime, which `shared: true` in the bundle build config does.
 - Unit tests (`vitest`) and a `README.md`.
 - A row in the tables in `docs/guide/plugins.md`, `docs/ko/guide/plugins.md` and `docs/ja/guide/plugins.md`.

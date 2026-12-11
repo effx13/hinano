@@ -88,7 +88,7 @@ Device, browser, display, network, page and performance details at a glance. **C
 ## Settings
 
 - **Appearance:** light, dark or system theme, the size of the panel's content, and a button that resets the launcher's position. Your choices are saved per origin, and the theme you pick wins over the theme the page configured.
-- **Integrations:** the [optional plugins](./plugins) bundled with hinano, with the ones whose framework was found on the page listed first. Load one now, or tick **Load automatically** to load it on every page of the origin. Not shown with the npm package, which bundles no integrations.
+- **Integrations:** the [optional plugins](./plugins) bundled with hinano, grouped into developer tools, frameworks and libraries. The ones found on the page are marked **detected**. Load one now, or tick **Load automatically** to load it on every page of the origin. Not shown with the npm package, which bundles no integrations.
 - **Early hooks:** a checkbox for each [early framework hook](./plugins#framework-and-library-panels) (React, Vue, Preact, Solid, Svelte, Redux, three.js). Turn one off if it conflicts with your app. Hooks are installed before the page's frameworks load, so a change applies on the next reload.
 - **Load script:** load a plugin, or any other script, from an `http:` or `https:` URL. The script runs with full access to the page, so only load code you trust.
 - Sections added by panels, such as Network's **Preserve log**.

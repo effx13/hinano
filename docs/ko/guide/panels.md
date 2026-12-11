@@ -88,7 +88,7 @@ Sources 트리의 **Snippets** 영역에는 반복해서 실행할 코드 조각
 ## Settings
 
 - **Appearance**: 라이트, 다크, 시스템 테마와 패널 크기를 선택하고 런처 위치를 초기화합니다. 설정은 origin별로 저장되며, 고른 테마는 페이지에서 설정한 테마보다 우선합니다.
-- **Integrations**: Hinano에 포함된 [추가 플러그인](./plugins) 목록입니다. 페이지에서 프레임워크가 감지된 항목이 먼저 표시됩니다. 바로 불러오거나, **Load automatically**를 체크해 같은 origin의 모든 페이지에서 불러오게 할 수 있습니다. 연동을 번들에 포함하지 않는 npm 패키지에서는 표시되지 않습니다.
+- **Integrations**: Hinano에 포함된 [추가 플러그인](./plugins) 목록으로, 개발자 도구, 프레임워크, 라이브러리로 나뉘어 있습니다. 페이지에서 감지된 항목에는 **detected**가 표시됩니다. 바로 불러오거나, **Load automatically**를 체크해 같은 origin의 모든 페이지에서 불러오게 할 수 있습니다. 연동을 번들에 포함하지 않는 npm 패키지에서는 표시되지 않습니다.
 - **Early hooks**: [프레임워크용 초기 훅](./plugins#framework-and-library-panels)(React, Vue, Preact, Solid, Svelte, Redux, three.js)별 체크박스이며, 앱과 충돌하는 훅만 골라서 끌 수 있습니다. 훅은 페이지의 프레임워크가 로드되기 전에 설치되므로 변경 사항은 다음 새로고침부터 적용됩니다.
 - **Load script**: `http:` 또는 `https:` URL로 플러그인이나 다른 스크립트를 불러옵니다. 스크립트는 페이지 전체에 접근할 수 있으므로 신뢰할 수 있는 코드만 불러오세요.
 - 패널이 추가한 섹션도 여기에 표시됩니다. Network의 **Preserve log**가 그 예입니다.

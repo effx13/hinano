@@ -105,6 +105,7 @@ hinano/
   ```
 
 - `@hinano/devtools`의 `devDependencies`에 추가합니다. 그러면 빌드 과정에서 번들이 `dist/plugins/<id>.js`로 복사되고 SRI 해시가 계산되며, **Settings › Integrations**에 표시됩니다.
+- `packages/devtools/vite.config.ts`의 `PLUGIN_GROUPS`에 id를 추가합니다. 목록에서의 그룹과 순서가 여기서 정해집니다.
 - 번들은 작아야 합니다. `hinano.js`에 이미 들어 있는 모듈(`@hinano/agent`, `@hinano/protocol`, `@hinano/hooks`)은 번들에 복사하지 말고 공유 런타임에서 가져오세요. 번들 빌드 설정에 `shared: true`를 지정하면 이렇게 처리됩니다.
 - 단위 테스트(`vitest`)와 `README.md`를 포함합니다.
 - `docs/guide/plugins.md`, `docs/ko/guide/plugins.md`, `docs/ja/guide/plugins.md`의 표에 항목을 추가합니다.

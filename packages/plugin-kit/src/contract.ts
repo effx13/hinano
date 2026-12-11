@@ -463,6 +463,11 @@ export interface PluginManifest {
   /** Short explanation shown under the name in the Settings panel. */
   description?: string
   /**
+   * Starts a group with this heading in the Settings panel, such as `Frameworks`. The manifests
+   * that follow belong to it until one starts another group.
+   */
+  group?: string
+  /**
    * Id of the early framework hook whose detection suggests this plugin, such as `react`.
    * The Settings panel highlights the integration when {@link PluginsApi.detectedHooks}
    * contains it.
