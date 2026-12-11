@@ -16,9 +16,14 @@ let rendering: Rendering | undefined
  * - Layout shift regions: flashes the areas that moved in each `layout-shift` entry, where
  *   the browser reports them (Chromium).
  * - Outline all elements, colored by depth.
- * - Emulate `prefers-color-scheme` and `prefers-reduced-motion`: matching `@media` rules in
- *   same-origin stylesheets are rewritten and `matchMedia` answers accordingly, firing
- *   `change` on lists created through it. Stylesheets added later are covered too.
+ * - Emulate a CSS media type (`print` or `screen`) and `prefers-color-scheme`,
+ *   `forced-colors`, `prefers-contrast`, `prefers-reduced-motion` and
+ *   `prefers-reduced-transparency`: matching `@media` rules in same-origin stylesheets are
+ *   rewritten and `matchMedia` answers accordingly, firing `change` on lists created through
+ *   it. Stylesheets added later are covered too. On pages with `color-scheme: light dark`, the
+ *   emulated scheme also decides `light-dark()` values and default colors.
+ * - Emulate vision deficiencies: blurred vision, reduced contrast and color blindness, as a
+ *   filter over the whole page, hinano's UI included.
  *
  * Settings are saved in `localStorage` under `hinano:rendering:` and applied again as soon
  * as the plugin loads. Turning a feature off or removing the plugin restores the page.
@@ -27,7 +32,8 @@ let rendering: Rendering | undefined
  * Cross-origin stylesheets cannot be read, so their rules keep the real preference (the
  * panel counts them). Styles inside shadow roots and rules added with `insertRule` after
  * the scan are not changed, and `MediaQueryList`s the page created before emulation
- * started keep reporting the real value.
+ * started keep reporting the real value. `forced-colors` only switches the page's own rules;
+ * the browser does not replace any colors.
  *
  * @example
  * import { init } from '@hinano/devtools'

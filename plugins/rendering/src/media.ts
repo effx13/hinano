@@ -1,11 +1,32 @@
 import { replaceProperty, weakRef } from '@hinano/agent'
 import type { WeakReference } from '@hinano/agent'
 
-/** Media feature values to emulate. Leave one out to use the real value. */
+/** Media type and feature values to emulate. Leave one out to use the real value. */
 export interface MediaEmulation {
+  mediaType?: 'print' | 'screen'
   colorScheme?: 'light' | 'dark'
   reducedMotion?: 'reduce' | 'no-preference'
+  contrast?: 'more' | 'less' | 'custom'
+  forcedColors?: 'active' | 'none'
+  reducedTransparency?: 'reduce' | 'no-preference'
 }
+
+type Feature = Exclude<keyof MediaEmulation, 'mediaType'>
+
+/** The media feature each option of {@link MediaEmulation} stands for, and its values. */
+export const MEDIA_FEATURES: Record<Feature, { name: string; values: readonly string[] }> = {
+  colorScheme: { name: 'prefers-color-scheme', values: ['light', 'dark'] },
+  forcedColors: { name: 'forced-colors', values: ['active', 'none'] },
+  contrast: { name: 'prefers-contrast', values: ['more', 'less', 'custom'] },
+  reducedMotion: { name: 'prefers-reduced-motion', values: ['reduce', 'no-preference'] },
+  reducedTransparency: {
+    name: 'prefers-reduced-transparency',
+    values: ['reduce', 'no-preference'],
+  },
+}
+
+/** The media types that can be emulated. */
+export const MEDIA_TYPES: readonly string[] = ['print', 'screen']
 
 /** What the last stylesheet scan found. */
 export interface MediaStats {
@@ -41,7 +62,11 @@ export interface MediaRegistry {
 
 const TRUE = '(min-width: 0px)'
 const FALSE = '(max-width: 0px)'
-const FEATURE = /\(\s*(prefers-color-scheme|prefers-reduced-motion)\s*(?::\s*([a-z-]+)\s*)?\)/gi
+const FEATURE =
+  /\(\s*(prefers-color-scheme|prefers-reduced-motion|prefers-contrast|forced-colors|prefers-reduced-transparency)\s*(?::\s*([a-z-]+)\s*)?\)/gi
+const TYPE = /^\s*(?:(not|only)\s+)?(print|screen)\b/i
+const TYPE_ANYWHERE = /\b(?:print|screen)\b/i
+const NEGATIVE = ['no-preference', 'none']
 const RESCAN_MS = 50
 const PRUNE_AT = 64
 
@@ -56,30 +81,44 @@ const isStyle = (node: Node | null) =>
 
 const mayHoldStyles = (node: Node) => isStyle(node) || !!(node as Element).firstElementChild
 
+function rewriteType(query: string, wanted: string): string {
+  return query.replace(/[^,(]*(?:\([^)]*\)?[^,(]*)*/g, (part) => {
+    const match = TYPE.exec(part)
+    if (!match) return part
+    const negated = match[1]?.toLowerCase() === 'not'
+    if (match[2]!.toLowerCase() !== wanted) return negated ? ' all' : ' not all'
+    return `${negated ? ' not' : ''} all${part.slice(match[0].length)}`
+  })
+}
+
 /**
- * Rewrites a media query list so the emulated features always or never match, keeping the
- * rest of each query. `(prefers-color-scheme: dark)` becomes a condition that is always true
- * while dark is emulated and never true while light is.
+ * Rewrites a media query list so the emulated media type and features always or never match,
+ * keeping the rest of each query. `(prefers-color-scheme: dark)` becomes a condition that is
+ * always true while dark is emulated and never true while light is.
  *
  * @param text - Media query text, such as `screen and (prefers-color-scheme: dark)`.
- * @param emulation - Features to emulate.
+ * @param emulation - What to emulate.
  * @returns The rewritten text, or `text` itself when nothing applies.
+ *
+ * @example
+ * rewriteMedia('print', { mediaType: 'print' }) // 'all'
  */
 export function rewriteMedia(text: string, emulation: MediaEmulation): string {
-  return text.replace(FEATURE, (match, feature: string, value: string | undefined) => {
-    const wanted =
-      feature.toLowerCase() === 'prefers-color-scheme'
-        ? emulation.colorScheme
-        : emulation.reducedMotion
+  const { mediaType } = emulation
+  const typed = mediaType ? rewriteType(text, mediaType).trim() : text
+  return typed.replace(FEATURE, (match, feature: string, value: string | undefined) => {
+    const name = feature.toLowerCase()
+    const key = (Object.keys(MEDIA_FEATURES) as Feature[]).find(
+      (item) => MEDIA_FEATURES[item].name === name,
+    )!
+    const wanted = emulation[key]
     if (!wanted) return match
-    const on = value ? value.toLowerCase() === wanted : wanted !== 'no-preference'
+    const on = value ? value.toLowerCase() === wanted : !NEGATIVE.includes(wanted)
     return on ? TRUE : FALSE
   })
 }
 
-function isActive(emulation: MediaEmulation) {
-  return !!(emulation.colorScheme || emulation.reducedMotion)
-}
+const isActive = (emulation: MediaEmulation) => Object.values(emulation).some(Boolean)
 
 function changeEvent(win: Window & typeof globalThis, matches: boolean, media: string): Event {
   try {
@@ -92,8 +131,8 @@ function changeEvent(win: Window & typeof globalThis, matches: boolean, media: s
 }
 
 /**
- * Emulates `prefers-color-scheme` and `prefers-reduced-motion` for a page by rewriting the
- * conditions of matching CSSOM media rules (originals are kept for restoring), and by making
+ * Emulates a CSS media type and features such as `prefers-color-scheme` for a page by
+ * rewriting the conditions of matching CSSOM media rules (originals are kept for restoring), and by making
  * `MediaQueryList`s created through `matchMedia` report the emulated result and fire
  * `change` when it flips. Stylesheets added later are picked up while emulation is on, and
  * only those are read again.
@@ -326,7 +365,8 @@ export function emulateMedia(
         function (this: Window, query: string) {
           const list = realMatchMedia.call(this, query)
           FEATURE.lastIndex = 0
-          if (FEATURE.test(String(query))) track(list, String(query))
+          if (FEATURE.test(String(query)) || TYPE_ANYWHERE.test(String(query)))
+            track(list, String(query))
           return list
         },
       )

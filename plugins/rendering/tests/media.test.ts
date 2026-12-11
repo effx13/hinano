@@ -38,6 +38,37 @@ describe('rewriteMedia', () => {
   })
 })
 
+describe('rewriteMedia for media types', () => {
+  it('turns the type into all or nothing, keeping the rest of each query', () => {
+    const print = { mediaType: 'print' } as const
+    expect(rewriteMedia('print', print)).toBe('all')
+    expect(rewriteMedia('only print and (min-width: 1px)', print)).toBe('all and (min-width: 1px)')
+    expect(rewriteMedia('screen and (min-width: 1px)', print)).toBe('not all')
+    expect(rewriteMedia('not screen and (color)', print)).toBe('all')
+    expect(rewriteMedia('not print', print)).toBe('not all')
+    expect(rewriteMedia('screen, print and (max-width: min(1px, 2px))', print)).toBe(
+      'not all, all and (max-width: min(1px, 2px))',
+    )
+    expect(rewriteMedia('(min-width: 600px)', print)).toBe('(min-width: 600px)')
+    expect(rewriteMedia('print', { colorScheme: 'dark' })).toBe('print')
+    expect(
+      rewriteMedia('screen and (prefers-color-scheme: dark)', {
+        mediaType: 'screen',
+        colorScheme: 'dark',
+      }),
+    ).toBe('all and (min-width: 0px)')
+  })
+
+  it('handles the other features and their boolean forms', () => {
+    expect(rewriteMedia('(prefers-contrast: more)', { contrast: 'less' })).toBe('(max-width: 0px)')
+    expect(rewriteMedia('(forced-colors)', { forcedColors: 'active' })).toBe('(min-width: 0px)')
+    expect(rewriteMedia('(forced-colors)', { forcedColors: 'none' })).toBe('(max-width: 0px)')
+    expect(
+      rewriteMedia('(prefers-reduced-transparency: reduce)', { reducedTransparency: 'reduce' }),
+    ).toBe('(min-width: 0px)')
+  })
+})
+
 describe('emulateMedia', () => {
   it('rewrites media rules and restores them', () => {
     const style = document.createElement('style')

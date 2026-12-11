@@ -1,0 +1,142 @@
+.changes {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.changes-count {
+  padding: 0 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.changes .button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.changes .changes-confirm {
+  border-color: var(--hinano-error-text);
+}
+
+.changes-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.changes-group {
+  border-bottom: 1px solid var(--hinano-border);
+}
+
+.changes-head,
+.changes-title {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding-left: 8px;
+}
+
+.changes-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--hinano-bg-alt);
+}
+
+.changes-label,
+.changes-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.changes-label {
+  font-family: var(--hinano-font-mono);
+  font-weight: 600;
+}
+
+.changes-link {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.changes-name {
+  color: var(--hinano-muted);
+}
+
+.changes-diff {
+  padding-bottom: 6px;
+  font-family: var(--hinano-font-mono);
+  line-height: 1.5;
+}
+
+.changes-line {
+  position: relative;
+  display: flex;
+  padding: 1px 8px 1px 0;
+}
+
+.changes-sign {
+  flex: none;
+  width: 24px;
+  text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.changes-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.changes-spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.changes-remove {
+  background: #fce8e6;
+  color: #a50e0e;
+}
+
+.changes-add {
+  background: #e6f4ea;
+  color: #0d652d;
+}
+
+.changes-gap {
+  color: var(--hinano-muted);
+}
+
+[data-theme='dark'] .changes-remove {
+  background: #452422;
+  color: #f6aea9;
+}
+
+[data-theme='dark'] .changes-add {
+  background: #1e3a29;
+  color: #a8dab5;
+}
