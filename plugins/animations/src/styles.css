@@ -37,10 +37,19 @@
 }
 
 .anim-group-head h2 {
-  flex: 1;
+  flex: 1 0 auto;
   margin: 0;
   font-size: inherit;
   font-weight: 600;
+}
+
+.anim-group-scrub {
+  flex: 1 1 60px;
+  min-width: 0;
+  max-width: 200px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--hinano-accent);
 }
 
 .anim-rows {
@@ -120,15 +129,26 @@
 }
 
 .anim-bar {
+  position: relative;
   display: block;
   width: 100%;
-  height: 3px;
+  height: 4px;
   overflow: hidden;
   border-radius: 2px;
   background: var(--hinano-bg-alt);
 }
 
 .anim-bar > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--hinano-muted);
+}
+
+.anim-bar > span > span {
   display: block;
   height: 100%;
   background: var(--hinano-accent);
@@ -193,7 +213,66 @@
   accent-color: var(--hinano-accent);
 }
 
+.anim-timing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.anim-timing input {
+  width: 88px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--hinano-border);
+  border-radius: 4px;
+  background: var(--hinano-bg);
+  color: var(--hinano-text);
+  font: inherit;
+}
+
+.anim-subtitle {
+  margin: 4px 0 0;
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.anim-frames {
+  margin: 0;
+  padding: 0;
+  border-left: 2px solid var(--hinano-border);
+  list-style: none;
+  font-family: var(--hinano-font-mono);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.anim-frames li {
+  padding: 2px 0 4px 8px;
+}
+
+.anim-frame-head {
+  display: flex;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.anim-frame-head .muted {
+  font-weight: normal;
+}
+
+.anim-decl {
+  overflow-wrap: anywhere;
+}
+
+.anim-prop {
+  color: var(--hinano-name);
+}
+
 @media (pointer: coarse) {
+  .anim-group-scrub {
+    height: 36px;
+  }
+
   .anim-main,
   .anim-target {
     min-height: 36px;

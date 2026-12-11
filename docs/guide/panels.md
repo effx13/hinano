@@ -7,9 +7,10 @@ These panels are always there, in this order. Console and Settings ship with the
 Logs, warnings and errors from page start, including uncaught exceptions and unhandled promise rejections.
 
 - Objects, arrays, DOM nodes, maps and sets render as expandable trees.
-- Filter by text and by level (errors, warnings, default levels or all).
+- Each message shows where it was logged; tap the place for the stack trace. Repeated messages are merged with a count, and `console.group` folds.
+- Filter by text and by level (errors, warnings, default levels or all). Put `-` before a word to exclude it.
 - `%c` styling works. Only declarations that change how the text looks are applied; anything that could load a URL is dropped.
-- A prompt at the bottom runs JavaScript in the page, with autocomplete and a history that is kept across reloads.
+- A prompt at the bottom runs JavaScript in the page, with top-level `await`, autocomplete and a history that is kept across reloads.
 - The tab shows an error count badge even before you open the panel.
 
 ## Elements
@@ -18,7 +19,7 @@ A live DOM tree, much like Chrome's.
 
 - Tap the picker, then tap anything on the page to select it. The selected node is highlighted on the page.
 - Edit attributes, text and whole nodes as HTML; add attributes, delete nodes, copy `outerHTML`, scroll into view, or store a node as a global variable for the Console.
-- **Styles** shows matched rules and the inline style, **Computed** the final values with a filter, and **Layout** the box model.
+- **Styles** shows the inline style, matched rules and inherited styles. Tap a declaration to edit it, clear its checkbox to switch it off, or tap **+** to add one. **Computed** shows the final values with a filter, and **Layout** the box model.
 - Find nodes by text or CSS selector.
 
 ## Network
@@ -74,10 +75,11 @@ The page's Web Vitals and a performance monitor, after Chrome's.
 
 Problems the page has that don't show up as errors, like Chrome's Issues panel.
 
-- Content Security Policy violations (enforced and report-only), mixed content, elements that failed to load, deprecated APIs and browser interventions.
+- Content Security Policy violations (enforced and report-only), mixed content, elements that failed to load, permissions policy violations, deprecated APIs and browser interventions.
+- Quirks mode, form fields without an `id` or `name`, and labels without a field. These are checked when you open the panel.
 - Collected from page start with the script tag, where `hinano.js` keeps the first 100 CSP violations and failed loads until the panel needs them, and from `init` with npm. Identical issues are merged with a count.
 - The tab shows the number of distinct issues as a badge, even before you open the panel. The panel's file loads in the background as soon as there is something to list.
-- Deprecation and intervention reports come from Chromium only; CSP violations, failed loads and mixed content work everywhere. Resources from `http://localhost` and other loopback addresses don't count as mixed content.
+- Deprecation, intervention and permissions policy reports come from Chromium only; the rest works everywhere. Resources from `http://localhost` and other loopback addresses don't count as mixed content.
 
 ## Info
 

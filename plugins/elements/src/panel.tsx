@@ -7,6 +7,7 @@ import { SplitView } from '@hinano/ui/split-view'
 import { Toolbar, ToolbarButton } from '@hinano/ui/toolbar'
 import { createEffect, createMemo, createSignal, For, on, onCleanup, Show } from 'solid-js'
 import { Details } from './details'
+import { errorText } from './model'
 import type { DomModel } from './model'
 import { ActionSheet, EditorSheet } from './sheet'
 import type { EditorRequest, SheetAction } from './sheet'
@@ -24,10 +25,6 @@ interface Search {
   id: string
   count: number
   index: number
-}
-
-function message(reason: unknown): string {
-  return String((reason as Error)?.message ?? reason)
 }
 
 function Breadcrumbs(props: { model: DomModel }) {
@@ -77,7 +74,7 @@ export function ElementsPanel(props: { context: PluginContext; model: DomModel }
     toastTimer = setTimeout(() => setToast(undefined), 2500)
   }
 
-  const run = (task: Promise<unknown>) => task.catch((reason) => notify(message(reason)))
+  const run = (task: Promise<unknown>) => task.catch((reason) => notify(errorText(reason)))
 
   const collapse = (value: boolean) => {
     setCollapsed(value)
