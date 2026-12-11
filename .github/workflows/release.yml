@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
-      released: ${{ steps.github-release.outputs.released }}
+      version-pr: ${{ steps.changesets.outputs.pr-number }}
     permissions:
       contents: write # push the version branch, tags and GitHub releases
       pull-requests: write # open or update the version pull request
@@ -45,8 +45,7 @@ jobs:
           # Only for the first release of a package. Without it, scripts/publish.mjs publishes through OIDC.
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
-      - id: github-release
-        if: steps.changesets.outputs.has-changesets == 'false'
+      - if: steps.changesets.outputs.has-changesets == 'false'
         run: node scripts/github-release.mjs
         env:
           GH_TOKEN: ${{ github.token }}
@@ -54,7 +53,8 @@ jobs:
   docs:
     name: docs
     needs: release
-    if: needs.release.outputs.released == 'true'
+    # An open version pull request means main has changes that are not on npm yet, so the docs wait for it.
+    if: needs.release.outputs.version-pr == ''
     permissions:
       contents: read
       pages: write # deploy to GitHub Pages
