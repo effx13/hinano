@@ -73,6 +73,7 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
+    "@hinano/plugin-accessibility": "workspace:*",
     "@hinano/plugin-angular": "workspace:*",
     "@hinano/plugin-animations": "workspace:*",
     "@hinano/plugin-graphql": "workspace:*",

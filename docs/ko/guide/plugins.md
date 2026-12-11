@@ -48,14 +48,15 @@ React, TanStack Query, TanStack Router 패널은 공식 devtools UI를 iframe �
 
 Chrome DevTools의 **More tools** 메뉴에 있는 도구를 옮겨 온 것입니다.
 
-| id                    | 패키지                               | 기능                                                                                                                                                             |
-| --------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sensors`             | `@hinano/plugin-sensors`             | 위치(도시 프리셋, 직접 입력한 좌표, 에러)와 기기 방향 오버라이드. 페이지에 보이는 시간대와 로캘 표시                                                             |
-| `rendering`           | `@hinano/plugin-rendering`           | 터치 표시, 레이아웃 시프트 영역 표시, 요소 외곽선, 인쇄 미디어·`prefers-color-scheme` 등 미디어 기능·시각 이상 에뮬레이션                                        |
-| `media`               | `@hinano/plugin-media`               | 모든 오디오·비디오 요소의 상태, 버퍼 구간, 드롭된 프레임, 이벤트, 오류 표시. 재생, 음소거, 탐색, 속도 조절                                                       |
-| `animations`          | `@hinano/plugin-animations`          | CSS 애니메이션, 트랜지션, Web Animations 목록. 일시정지, 25%·10% 속도, 스크러빙, 다시 재생, 키프레임 확인, 재생 시간·지연 편집                                   |
-| `performance-monitor` | `@hinano/plugin-performance-monitor` | 프레임 속도, 메인 스레드 부하, JS 힙, DOM 요소 수, 요청, 레이아웃 이동을 실시간 그래프로 표시합니다. hinano를 닫아도 페이지에 남는 작은 그래프를 켤 수 있습니다. |
-| `request-conditions`  | `@hinano/plugin-request-conditions`  | 네트워크 속도 제한(Fast 4G부터 오프라인, 직접 설정)과 URL별 `fetch`·`XMLHttpRequest` 요청 차단, 속도 제한, 지연, 실패, 모의 응답                                 |
+| id                    | 패키지                               | 기능                                                                                                                                                                                                        |
+| --------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sensors`             | `@hinano/plugin-sensors`             | 위치(도시 프리셋, 직접 입력한 좌표, 에러)와 기기 방향 오버라이드. 페이지에 보이는 시간대와 로캘 표시                                                                                                        |
+| `rendering`           | `@hinano/plugin-rendering`           | 터치 표시, 레이아웃 시프트 영역 표시, 요소 외곽선, 인쇄 미디어·`prefers-color-scheme` 등 미디어 기능·시각 이상 에뮬레이션                                                                                   |
+| `media`               | `@hinano/plugin-media`               | 모든 오디오·비디오 요소의 상태, 버퍼 구간, 드롭된 프레임, 이벤트, 오류 표시. 재생, 음소거, 탐색, 속도 조절                                                                                                  |
+| `animations`          | `@hinano/plugin-animations`          | CSS 애니메이션, 트랜지션, Web Animations 목록. 일시정지, 25%·10% 속도, 스크러빙, 다시 재생, 키프레임 확인, 재생 시간·지연 편집                                                                              |
+| `accessibility`       | `@hinano/plugin-accessibility`       | axe-core로 페이지의 WCAG 2.2 A/AA 및 모범 사례 문제를 검사하고, 문제가 있는 요소를 강조 표시하며, 제목 구조와 랜드마크, 접근 가능한 이름이 포함된 탭 순서를 보여 줍니다. 결과를 보고서로 복사할 수 있습니다 |
+| `performance-monitor` | `@hinano/plugin-performance-monitor` | 프레임 속도, 메인 스레드 부하, JS 힙, DOM 요소 수, 요청, 레이아웃 이동을 실시간 그래프로 표시합니다. hinano를 닫아도 페이지에 남는 작은 그래프를 켤 수 있습니다.                                            |
+| `request-conditions`  | `@hinano/plugin-request-conditions`  | 네트워크 속도 제한(Fast 4G부터 오프라인, 직접 설정)과 URL별 `fetch`·`XMLHttpRequest` 요청 차단, 속도 제한, 지연, 실패, 모의 응답                                                                            |
 
 참고 사항:
 
@@ -65,3 +66,4 @@ Chrome DevTools의 **More tools** 메뉴에 있는 도구를 옮겨 온 것입�
 - **Rendering**: 설정은 저장되어 다음 로드에서 다시 적용됩니다. 미디어 에뮬레이션은 같은 origin 스타일시트의 `@media` 규칙을 수정하고 `matchMedia`를 패치하는 방식이라, 다른 origin의 스타일시트와 shadow root 안의 스타일에는 적용되지 않습니다. 시각 이상 에뮬레이션은 hinano를 포함한 화면 전체에 적용됩니다. 레이아웃 시프트 영역은 Chromium에서만 표시됩니다.
 - **Request conditions**는 페이지가 호출한 `fetch`와 비동기 `XMLHttpRequest`에만 적용됩니다. 페이지 이동, HTML이나 CSS가 불러오는 이미지·스크립트·스타일시트, 워커와 서비스 워커 내부의 요청, WebSocket, EventSource, `sendBeacon`에는 적용되지 않습니다. 차단하거나 모의 응답을 보낸 요청은 Network 패널에 응답 본문 없이 표시됩니다.
 - **Performance monitor**: 메인 스레드 부하는 Chromium에서 50ms가 넘는 작업을 집계한 값입니다. Safari와 Firefox는 이 정보를 제공하지 않으므로 지연된 타이머로 추정합니다. JS 힙과 레이아웃 이동은 Chromium에서만 지원합니다.
+- **Accessibility** 패널은 최상위 문서와 열린 섀도 루트를 검사하며, iframe과 닫힌 섀도 루트의 내부는 검사하지 않습니다. 검사는 메인 스레드에서 실행되므로 큰 페이지는 잠시 멈출 수 있습니다. 자동 검사로는 접근성 문제의 일부만 찾을 수 있습니다.

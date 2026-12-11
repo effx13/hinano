@@ -48,14 +48,15 @@ The React, TanStack Query and TanStack Router panels run the official devtools U
 
 These panels mirror tools from Chrome DevTools' **More tools** menu.
 
-| Id                    | Package                              | What it does                                                                                                                                                               |
-| --------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sensors`             | `@hinano/plugin-sensors`             | Override geolocation (preset cities, custom coordinates, or errors) and device orientation; shows the time zone and locale the page sees.                                  |
-| `rendering`           | `@hinano/plugin-rendering`           | Show touches, highlight layout shift regions, outline elements, and emulate print, media features such as `prefers-color-scheme`, and vision deficiencies.                 |
-| `media`               | `@hinano/plugin-media`               | List every audio and video element with its state, buffered ranges, dropped frames, events and errors; play, mute, seek and change the speed.                              |
-| `animations`          | `@hinano/plugin-animations`          | List CSS animations, transitions and Web Animations; pause, slow to 25% or 10%, scrub and replay them, see keyframes and edit timing.                                      |
-| `performance-monitor` | `@hinano/plugin-performance-monitor` | Live graphs of frame rate, main-thread load, JS heap, DOM elements, requests and layout shifts, with an optional mini graph that stays on the page while hinano is closed. |
-| `request-conditions`  | `@hinano/plugin-request-conditions`  | Throttle the network (Fast 4G to Offline, or custom), and block, throttle, delay, fail or mock `fetch` and `XMLHttpRequest` calls by URL.                                  |
+| Id                    | Package                              | What it does                                                                                                                                                                                    |
+| --------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sensors`             | `@hinano/plugin-sensors`             | Override geolocation (preset cities, custom coordinates, or errors) and device orientation; shows the time zone and locale the page sees.                                                       |
+| `rendering`           | `@hinano/plugin-rendering`           | Show touches, highlight layout shift regions, outline elements, and emulate print, media features such as `prefers-color-scheme`, and vision deficiencies.                                      |
+| `media`               | `@hinano/plugin-media`               | List every audio and video element with its state, buffered ranges, dropped frames, events and errors; play, mute, seek and change the speed.                                                   |
+| `animations`          | `@hinano/plugin-animations`          | List CSS animations, transitions and Web Animations; pause, slow to 25% or 10%, scrub and replay them, see keyframes and edit timing.                                                           |
+| `accessibility`       | `@hinano/plugin-accessibility`       | Scan the page with axe-core for WCAG 2.2 A/AA and best-practice problems, highlight failing elements, see the heading outline, landmarks and tab order with accessible names, and copy a report |
+| `performance-monitor` | `@hinano/plugin-performance-monitor` | Live graphs of frame rate, main-thread load, JS heap, DOM elements, requests and layout shifts, with an optional mini graph that stays on the page while hinano is closed.                      |
+| `request-conditions`  | `@hinano/plugin-request-conditions`  | Throttle the network (Fast 4G to Offline, or custom), and block, throttle, delay, fail or mock `fetch` and `XMLHttpRequest` calls by URL.                                                       |
 
 A few notes:
 
@@ -65,3 +66,4 @@ A few notes:
 - **Rendering** settings are saved and reapplied on the next load. Media emulation rewrites `@media` rules in same-origin stylesheets and patches `matchMedia`, so cross-origin stylesheets and styles inside shadow roots keep their real values. Vision deficiencies filter the whole page, hinano included. Layout shift regions are Chromium-only.
 - **Request conditions** only applies to `fetch` and asynchronous `XMLHttpRequest` calls made by the page. Page navigations, images, scripts and stylesheets loaded by HTML or CSS, requests inside workers and service workers, WebSocket, EventSource and `sendBeacon` are not affected. Blocked and mocked requests appear in the Network panel without a response body.
 - **Performance monitor**: Main-thread load counts tasks over 50 ms in Chromium; Safari and Firefox do not report them, so there it is estimated from late timers. JS heap and layout shifts are Chromium-only.
+- **Accessibility**: The Accessibility panel checks the top document and open shadow roots; it does not look inside iframes or closed shadow roots. A scan runs on the main thread, so a large page pauses briefly. Automatic checks find only part of a page's accessibility problems.

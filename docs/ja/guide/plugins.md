@@ -48,14 +48,15 @@ React、TanStack Query、TanStack Router のパネルは、公式の DevTools UI
 
 以下のパネルは、Chrome DevTools の **More tools** メニューにあるツールにならったものです。
 
-| Id                    | パッケージ                           | 機能                                                                                                                                                                               |
-| --------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sensors`             | `@hinano/plugin-sensors`             | 位置情報 (プリセットの都市、任意の座標、またはエラー) と端末の向きを上書き。ページから見えるタイムゾーンとロケールも表示。                                                         |
-| `rendering`           | `@hinano/plugin-rendering`           | タッチの表示、レイアウトシフト領域のハイライト、要素のアウトライン表示、印刷メディア、`prefers-color-scheme` などのメディア特性、視覚障害のエミュレーション。                      |
-| `media`               | `@hinano/plugin-media`               | すべての audio / video 要素の状態、バッファ範囲、ドロップフレーム、イベント、エラーを一覧表示。再生、ミュート、シーク、速度変更が可能。                                            |
-| `animations`          | `@hinano/plugin-animations`          | CSS アニメーション、トランジション、Web Animations を一覧表示。一時停止、25% または 10% へのスロー再生、スクラブ、リプレイに加え、キーフレームの確認と再生時間・遅延の編集が可能。 |
-| `performance-monitor` | `@hinano/plugin-performance-monitor` | フレームレート、メインスレッドの負荷、JS ヒープ、DOM 要素数、リクエスト、レイアウトシフトをリアルタイムのグラフで表示します。hinano を閉じてもページに残る小さなグラフも使えます。 |
-| `request-conditions`  | `@hinano/plugin-request-conditions`  | ネットワークの速度制限 (Fast 4G からオフライン、カスタムまで) と、URL ごとの `fetch`・`XMLHttpRequest` のブロック、速度制限、遅延、失敗、モックレスポンス。                        |
+| Id                    | パッケージ                           | 機能                                                                                                                                                                                                         |
+| --------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `sensors`             | `@hinano/plugin-sensors`             | 位置情報 (プリセットの都市、任意の座標、またはエラー) と端末の向きを上書き。ページから見えるタイムゾーンとロケールも表示。                                                                                   |
+| `rendering`           | `@hinano/plugin-rendering`           | タッチの表示、レイアウトシフト領域のハイライト、要素のアウトライン表示、印刷メディア、`prefers-color-scheme` などのメディア特性、視覚障害のエミュレーション。                                                |
+| `media`               | `@hinano/plugin-media`               | すべての audio / video 要素の状態、バッファ範囲、ドロップフレーム、イベント、エラーを一覧表示。再生、ミュート、シーク、速度変更が可能。                                                                      |
+| `animations`          | `@hinano/plugin-animations`          | CSS アニメーション、トランジション、Web Animations を一覧表示。一時停止、25% または 10% へのスロー再生、スクラブ、リプレイに加え、キーフレームの確認と再生時間・遅延の編集が可能。                           |
+| `accessibility`       | `@hinano/plugin-accessibility`       | axe-core でページの WCAG 2.2 A/AA とベストプラクティスの問題を検査し、該当する要素をハイライトし、見出し構造、ランドマーク、アクセシブルな名前付きのタブ順序を表示します。結果はレポートとしてコピーできます |
+| `performance-monitor` | `@hinano/plugin-performance-monitor` | フレームレート、メインスレッドの負荷、JS ヒープ、DOM 要素数、リクエスト、レイアウトシフトをリアルタイムのグラフで表示します。hinano を閉じてもページに残る小さなグラフも使えます。                           |
+| `request-conditions`  | `@hinano/plugin-request-conditions`  | ネットワークの速度制限 (Fast 4G からオフライン、カスタムまで) と、URL ごとの `fetch`・`XMLHttpRequest` のブロック、速度制限、遅延、失敗、モックレスポンス。                                                  |
 
 いくつか補足します。
 
@@ -65,3 +66,4 @@ React、TanStack Query、TanStack Router のパネルは、公式の DevTools UI
 - **Rendering** の設定は保存され、次回の読み込みで再適用されます。メディアのエミュレーションは、同一オリジンのスタイルシートにある `@media` ルールを書き換え、`matchMedia` にパッチを当てます。そのため、クロスオリジンのスタイルシートや shadow root 内のスタイルは実際の値のままになります。視覚障害のエミュレーションは hinano を含む画面全体に適用されます。レイアウトシフト領域は Chromium のみです。
 - **Request conditions** が適用されるのは、ページが呼び出した `fetch` と非同期の `XMLHttpRequest` だけです。ページ遷移、HTML や CSS が読み込む画像・スクリプト・スタイルシート、ワーカーや Service Worker 内のリクエスト、WebSocket、EventSource、`sendBeacon` には影響しません。ブロックまたはモックしたリクエストは、Network パネルにレスポンスボディなしで表示されます。
 - **Performance monitor**: メインスレッドの負荷は、Chromium では 50 ms を超えるタスクを集計した値です。Safari と Firefox はこの情報を提供しないため、タイマーの遅れから推定します。JS ヒープとレイアウトシフトは Chromium のみの対応です。
+- **Accessibility** パネルは最上位のドキュメントと open の shadow root を検査し、iframe と closed の shadow root の中は検査しません。検査はメインスレッドで実行されるため、大きなページでは一時的に操作できなくなることがあります。自動検査で見つかるのはアクセシビリティの問題の一部だけです。
