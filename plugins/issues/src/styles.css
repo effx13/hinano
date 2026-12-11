@@ -48,6 +48,10 @@
   cursor: pointer;
 }
 
+.issue ::-webkit-details-marker {
+  display: none;
+}
+
 .issue summary::before {
   content: '▸';
   flex: none;
@@ -81,8 +85,4 @@
   padding: 4px 8px 8px 22px;
   overflow-wrap: anywhere;
   user-select: text;
-}
-
-.issue summary:hover {
-  background: var(--hinano-bg-hover);
 }

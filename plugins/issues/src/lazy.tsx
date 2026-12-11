@@ -35,7 +35,11 @@ export function collect(context: PluginContext, early: EarlyIssues): IssuesState
   const stop = collectIssues(window, add, early.events.splice(0))
   return {
     store,
-    audit: () => auditDocument(document).forEach((issue) => add(issue)),
+    audit() {
+      store.clear('improvement')
+      auditDocument(document).forEach((issue) => store.add(issue))
+      notify()
+    },
     subscribe(listener) {
       listeners.add(listener)
       return () => listeners.delete(listener)

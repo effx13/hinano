@@ -140,12 +140,12 @@ export interface CspViolation {
  * characters.
  */
 export function fromViolation(violation: CspViolation): Issue {
-  const directive = text(violation.effectiveDirective) ?? text(violation.violatedDirective)
-  const url = shortUrl(violation.blockedURI) ?? shortUrl(violation.blockedURL)
+  const directive = text(violation.effectiveDirective) || text(violation.violatedDirective)
+  const url = shortUrl(violation.blockedURI) || shortUrl(violation.blockedURL)
   const reportOnly = violation.disposition === 'report'
   return {
     kind: 'csp',
-    title: `${reportOnly ? '[Report only] ' : ''}${directive ?? 'CSP'} blocked ${url ?? 'a resource'}`,
+    title: `${reportOnly ? '[Report only] ' : ''}${directive || 'CSP'} blocked ${url || 'a resource'}`,
     url,
     directive,
     disposition: text(violation.disposition),
@@ -178,16 +178,16 @@ interface MessageBody {
  * `csp-violation` and `permissions-policy-violation`.
  */
 export function fromReport(report: ReportLike): Issue | undefined {
-  const body = (report.body ?? {}) as MessageBody & CspViolation
+  const body = (report.body || {}) as MessageBody & CspViolation
   if (report.type === 'csp-violation') return fromViolation(body)
   const { type } = report
   const permissions = type === 'permissions-policy-violation'
   if (!permissions && type !== 'deprecation' && type !== 'intervention') return undefined
   const removal = body.anticipatedRemoval
-  const id = text(body.id) ?? text(body.featureId)
+  const id = text(body.id) || text(body.featureId)
   return {
     kind: permissions ? 'permissions' : type,
-    title: text(body.message) ?? id ?? type,
+    title: text(body.message) || id || type,
     id,
     disposition: permissions ? text(body.disposition) : undefined,
     source: shortUrl(body.sourceFile),
@@ -283,7 +283,8 @@ export interface IssueStore {
   list(): IssueEntry[]
   /** Number of distinct entries. */
   size(): number
-  clear(): void
+  /** Removes every entry, or only those of one kind. */
+  clear(kind?: IssueKind): void
 }
 
 /**
@@ -313,7 +314,9 @@ export function createIssueStore(limit = 300, now: () => number = Date.now): Iss
     },
     list: () => Array.from(entries.values()),
     size: () => entries.size,
-    clear: () => entries.clear(),
+    clear(kind) {
+      entries.forEach((entry) => kind === (kind && entry.kind) && entries.delete(entry.key))
+    },
   }
 }
 
