@@ -38,7 +38,7 @@ function parseFrame(line: string): CallFrame | undefined {
  * ```
  */
 export function parseStack(stack: string | undefined, skip = 0): StackTrace | undefined {
-  if (!stack) return undefined
+  if (!stack || !stack.split) return undefined
   const callFrames: CallFrame[] = []
   for (const line of stack.split('\n')) {
     const frame = parseFrame(line)

@@ -71,11 +71,11 @@ hinano/
 
 ### `plugins/`
 
-| 플러그인                                                                                                                                                                                                   | 종류                                   |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `console`, `elements`, `network`, `resources`, `sources`, `info`, `settings`                                                                                                                               | 기본 패널. `@hinano/devtools`의 의존성 |
-| `react`, `vue`, `preact`, `solid`, `svelte`, `angular`, `redux`, `tanstack-query`, `tanstack-router`, `graphql`, `three`, `performance`, `sensors`, `rendering`, `animations`, `react-hook-form`, `issues` | 추가 플러그인. 지연 번들로 배포        |
-| `hello`                                                                                                                                                                                                    | 비공개 예제 플러그인                   |
+| 플러그인                                                                                                                                                                                                                                                                                                                 | 종류                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| `console`, `elements`, `network`, `resources`, `sources`, `info`, `settings`                                                                                                                                                                                                                                             | 기본 패널. `@hinano/devtools`의 의존성 |
+| `react`, `vue`, `preact`, `solid`, `svelte`, `angular`, `redux`, `tanstack-query`, `tanstack-router`, `graphql`, `three`, `performance`, `sensors`, `rendering`, `animations`, `media`, `request-conditions`, `performance-monitor`, `accessibility`, `changes`, `css-overview`, `prefetch`, `react-hook-form`, `issues` | 추가 플러그인. 지연 번들로 배포        |
+| `hello`                                                                                                                                                                                                                                                                                                                  | 비공개 예제 플러그인                   |
 
 ### `examples/`
 

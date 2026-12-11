@@ -225,7 +225,7 @@ export interface ConsoleAPICalledEvent {
   args: RemoteObject[]
   /** Epoch milliseconds (`Date.now()`) when the call happened. */
   timestamp: number
-  /** Stack of the call site. Present for `console.trace` and `console.error`. */
+  /** Stack of the call site, when the browser reports one. */
   stackTrace?: StackTrace
 }
 

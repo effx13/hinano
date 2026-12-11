@@ -47,6 +47,45 @@ describe('createRendering', () => {
     expect(window.matchMedia).toBe(real)
   })
 
+  it('emulates vision deficiencies until removed, also after a reload', () => {
+    const first = createRendering(window)
+    first.setVision('protanopia')
+    expect(host()!.querySelector('filter')!.id).toBe('hinano-vision-filter')
+    first.setVision('blurredVision')
+    expect(host()).toBeNull()
+    first.setVision('tritanopia')
+    first.dispose()
+    expect(host()).toBeNull()
+
+    const second = createRendering(window)
+    expect(second.vision()).toBe('tritanopia')
+    second.setVision('nonsense')
+    expect(second.vision()).toBeUndefined()
+    expect(host()).toBeNull()
+    second.dispose()
+  })
+
+  it('picks the color scheme only for pages that support both', () => {
+    const sheets = () => document.adoptedStyleSheets.map((sheet) => sheet.cssRules[0]!.cssText)
+    const before = sheets().length
+    const rendering = createRendering(window)
+    rendering.setMedia({ colorScheme: 'dark' })
+    expect(sheets()).toHaveLength(before)
+
+    const meta = document.createElement('meta')
+    meta.name = 'color-scheme'
+    meta.content = 'light dark'
+    document.head.append(meta)
+    rendering.setMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
+    expect(sheets()).toHaveLength(before + 1)
+    expect(sheets().pop()).toContain('color-scheme: dark')
+    rendering.setMedia({ colorScheme: 'light' })
+    expect(sheets().pop()).toContain('color-scheme: light')
+    rendering.dispose()
+    expect(sheets()).toHaveLength(before)
+    meta.remove()
+  })
+
   it('outlines everything except hinano elements', () => {
     expect(OUTLINE_CSS).toContain(':not(hinano-devtools)')
     expect(OUTLINE_CSS.split('\n')).toHaveLength(6)

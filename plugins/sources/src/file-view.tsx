@@ -17,9 +17,18 @@ const TYPE_LANGUAGE: Partial<Record<FrameResource['type'], CodeLanguage>> = {
   Document: 'html',
 }
 
-/** Start offsets of case-insensitive hits of `query` in `text`. */
+/** Start offsets of case-insensitive hits of `query` in `text`, or of line n for a `:n` query. */
 export function findAll(text: string, query: string, limit = MAX_MATCHES): number[] {
   if (!query) return []
+  const line = /^:(\d+)$/.exec(query)
+  if (line) {
+    const before = +line[1]! - 1
+    return before
+      ? findAll(text, '\n', before)
+          .slice(-1)
+          .map((end) => end + 1)
+      : [0]
+  }
   const haystack = text.toLowerCase()
   const needle = query.toLowerCase()
   const hits: number[] = []
@@ -53,7 +62,7 @@ export function FileView(props: {
   })
 
   const isImage = () => props.resource.type === 'Image' && isSafeUrl(props.resource.url)
-  const canPretty = () => ['js', 'css', 'json'].includes(language())
+  const canPretty = () => /js|css/.test(language())
 
   createEffect(
     on(
@@ -152,7 +161,7 @@ export function FileView(props: {
           <input
             class="filter"
             type="search"
-            placeholder="Find in file"
+            placeholder="Find or :line"
             aria-label="Find in file"
             autocapitalize="off"
             autocomplete="off"

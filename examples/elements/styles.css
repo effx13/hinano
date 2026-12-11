@@ -1,0 +1,53 @@
+@layer base, theme;
+
+@layer theme {
+  #box {
+    color: rgb(1 1 1);
+  }
+}
+
+@layer base {
+  #box {
+    color: rgb(2 2 2);
+    letter-spacing: 1px !important;
+  }
+}
+
+:root {
+  --edge: 2px;
+  font-size: 18px;
+}
+
+body {
+  padding: 8px;
+  line-height: 24px;
+}
+
+.box {
+  color: rgb(0 128 0);
+  letter-spacing: 2px !important;
+  margin: 4px;
+  border: var(--edge) solid rgb(255 0 0);
+  border-bottom: none;
+
+  &.on {
+    background: rgb(255 255 0);
+
+    @media (min-width: 1px) {
+      opacity: 0.9;
+    }
+  }
+}
+
+.box::before {
+  content: 'before ';
+  color: rgb(0 0 255);
+}
+
+.box::after {
+  color: red;
+}
+
+:is(div, #missing) {
+  margin-top: 8px;
+}

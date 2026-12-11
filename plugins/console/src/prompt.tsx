@@ -4,6 +4,7 @@ import { PlayIcon } from '@hinano/ui/icons'
 import { createCompleter, parseCompletionQuery } from './completion'
 import type { CompletionQuery } from './completion'
 import { readHistory, writeHistory } from './history'
+import { isIncomplete } from './repl'
 
 const MAX_SUGGESTIONS = 50
 export function Prompt(props: { session: Session; onRun(code: string): Promise<void> }) {
@@ -18,6 +19,7 @@ export function Prompt(props: { session: Session; onRun(code: string): Promise<v
   let query: CompletionQuery | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
   let request = 0
+  let picked = false
 
   onCleanup(() => clearTimeout(timer))
 
@@ -34,13 +36,14 @@ export function Prompt(props: { session: Session; onRun(code: string): Promise<v
   const suggest = () => {
     clearTimeout(timer)
     timer = setTimeout(async () => {
-      const caret = input.selectionStart ?? input.value.length
+      const caret = input.selectionStart
       const current = parseCompletionQuery(input.value.slice(0, caret))
-      if (!current || (!current.base && !current.prefix)) return closeSuggestions()
+      if (!current) return closeSuggestions()
       const id = ++request
       const items = await completer.complete(current)
       if (id !== request) return
       query = current
+      picked = false
       setSelected(0)
       setSuggestions(items.slice(0, MAX_SUGGESTIONS))
     }, 80)
@@ -54,7 +57,7 @@ export function Prompt(props: { session: Session; onRun(code: string): Promise<v
 
   const accept = (name: string) => {
     if (!query) return
-    const caret = input.selectionStart ?? input.value.length
+    const caret = input.selectionStart
     const before = input.value.slice(0, caret - query.prefix.length) + name
     setValue(before + input.value.slice(caret), before.length)
     closeSuggestions()
@@ -91,10 +94,11 @@ export function Prompt(props: { session: Session; onRun(code: string): Promise<v
         const step = event.key === 'ArrowDown' ? 1 : -1
         const next = (selected() + step + items.length) % items.length
         setSelected(next)
-        list?.children[next]?.scrollIntoView?.({ block: 'nearest' })
+        picked = true
+        list?.children[next]?.scrollIntoView({ block: 'nearest' })
         return
       }
-      if (event.key === 'Tab' || (event.key === 'Enter' && !event.shiftKey)) {
+      if (event.key === 'Tab' || (event.key === 'Enter' && picked)) {
         event.preventDefault()
         accept(items[selected()] ?? '')
         return
@@ -106,11 +110,12 @@ export function Prompt(props: { session: Session; onRun(code: string): Promise<v
       }
     }
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      if (isIncomplete(input.value)) return
       event.preventDefault()
       void run()
       return
     }
-    const caret = input.selectionStart ?? 0
+    const caret = input.selectionStart
     if (event.key === 'ArrowUp' && !input.value.slice(0, caret).includes('\n')) {
       if (navigateHistory(-1)) event.preventDefault()
     } else if (event.key === 'ArrowDown' && !input.value.slice(caret).includes('\n')) {
