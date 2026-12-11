@@ -55,6 +55,15 @@ function safeArea(container: HTMLElement): string {
   return insets.join(' ')
 }
 
+// Reading it throws in a sandboxed frame.
+function serviceWorker(nav: Navigator): ServiceWorker | null | undefined {
+  try {
+    return nav.serviceWorker?.controller
+  } catch {
+    return undefined
+  }
+}
+
 /**
  * Reads details `Page.getInfo` has no fields for: the HTTP status and protocol of the page, its
  * rendering mode, viewport meta tag and service worker, safe area insets, color gamut, pointer
@@ -71,7 +80,7 @@ export async function extraRows(win: Window, container: HTMLElement): Promise<Ex
     PerformanceNavigationTiming & { responseStatus?: number }
   >
   const viewport = doc.querySelector<HTMLMetaElement>('meta[name=viewport]')
-  const worker = nav.serviceWorker?.controller
+  const worker = serviceWorker(nav)
   const gamut = ['rec2020', 'p3', 'srgb'].find((name) => matches(win, `(color-gamut: ${name})`))
   const groups: ExtraRows = {
     Page: [
