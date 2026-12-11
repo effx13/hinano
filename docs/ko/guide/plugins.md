@@ -69,6 +69,7 @@ Chrome DevTools의 **More tools** 메뉴에 있는 도구를 옮겨 온 것입�
 | `recorder`            | `@hinano/plugin-recorder`            | 클릭, 입력, 키, 스크롤, 페이지 이동을 기록하고 재생합니다. Chrome Recorder JSON, Playwright 테스트, Puppeteer 스크립트로 내보낼 수 있습니다.                                                                |
 | `request-conditions`  | `@hinano/plugin-request-conditions`  | 네트워크 속도 제한(Fast 4G부터 오프라인, 직접 설정)과 URL별 `fetch`·`XMLHttpRequest` 요청 차단, 속도 제한, 지연, 실패, 모의 응답                                                                            |
 | `search`              | `@hinano/plugin-search`              | 페이지의 HTML, 스크립트, 스타일시트, 요청과 기록된 응답에서 텍스트 검색. 대소문자 구분과 정규식 지원                                                                                                        |
+| `webaudio`            | `@hinano/plugin-webaudio`            | 오디오 컨텍스트의 상태, 시간, 지연을 보여 주고 재개하거나 일시 중단합니다. 소리가 나지 않는 이유, 노드 그래프와 실시간 파라미터 값, 출력 레벨도 확인할 수 있습니다.                                         |
 
 참고 사항:
 
@@ -84,3 +85,4 @@ Chrome DevTools의 **More tools** 메뉴에 있는 도구를 옮겨 온 것입�
 - **Prefetch** 패널은 브라우저가 공개하는 정보만 표시합니다. 다른 출처의 크기를 보려면 `Timing-Allow-Origin`이 필요하고, `Speculation-Rules` 헤더로 보낸 규칙은 볼 수 없으며, Safari는 `rel=prefetch`를 무시합니다. 전체 페이지 이동 후의 사용 여부를 확인하려면 이동한 페이지에서도 플러그인이 로드되어야 하므로 **Load automatically**를 켜 주십시오.
 - **Recorder**는 비밀번호, 일회용 코드, 카드 입력란의 값을 기록하지 않으며 재생할 때 입력을 요청합니다. 페이지를 다시 불러온 뒤에도 이어서 기록하거나 재생하려면 페이지와 함께 로드되어야 하므로 **Load automatically**를 켜 주세요. 재생 이벤트는 스크립트가 만들기 때문에 파일 선택, 권한 요청 응답, 팝업 열기, `:hover`는 동작하지 않습니다. 프레임, 드래그, 길게 누르기는 기록하지 않습니다.
 - **Search**: 다른 출처의 파일 중 CORS가 허용되지 않은 파일은 검색하지 못하며, 검색하지 못한 파일 목록에 표시됩니다. 응답 본문은 Network 패널이 기록한 `fetch`와 `XMLHttpRequest` 요청만 검색합니다. Shadow root와 소스 맵은 검색하지 않습니다. 검색어에 `file:이름`을 넣으면 해당 이름의 파일만 검색하고, `-file:이름`을 넣으면 제외합니다.
+- **WebAudio**는 로드된 시점부터 컨텍스트와 노드를 추적하므로 자동으로 로드하거나 `data-plugins`에 지정하십시오. 그 전에 만든 컨텍스트는 다음에 노드를 만들거나 연결하거나 재개할 때 나타나며, 이전 노드와 연결은 보이지 않습니다. 로드되어 있는 동안 Web Audio 생성자와 메서드를 감싸며, iOS 14.5 이상이 필요합니다.

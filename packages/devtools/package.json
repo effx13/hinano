@@ -99,6 +99,7 @@
     "@hinano/plugin-tanstack-router": "workspace:*",
     "@hinano/plugin-three": "workspace:*",
     "@hinano/plugin-vue": "workspace:*",
+    "@hinano/plugin-webaudio": "workspace:*",
     "@hinano/vite-config": "workspace:*",
     "@types/node": "catalog:",
     "happy-dom": "catalog:",
