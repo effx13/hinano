@@ -1,5 +1,13 @@
 # @hinano/solid
 
+## 2.0.1
+
+### Patch Changes
+
+- [#50](https://github.com/effx13/hinano/pull/50) [`61cad57`](https://github.com/effx13/hinano/commit/61cad577a339e47aae1e365f1581d1c647ad3a60) Thanks [@effx13](https://github.com/effx13)! - The documentation moved to https://docs.hinano.dev/. Links to the old address redirect there.
+- Updated dependencies [[`61cad57`](https://github.com/effx13/hinano/commit/61cad577a339e47aae1e365f1581d1c647ad3a60)]:
+  - @hinano/devtools@2.0.1
+
 ## 2.0.0
 
 ### Major Changes

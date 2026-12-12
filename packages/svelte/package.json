@@ -1,6 +1,6 @@
 {
   "name": "@hinano/svelte",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Drop-in <HinanoDevtools /> for Svelte 4 and 5 apps, removed from production builds",
   "keywords": [
     "debug",
