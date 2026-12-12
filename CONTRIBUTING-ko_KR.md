@@ -2,7 +2,7 @@
 
 [English](./CONTRIBUTING.md) | 한국어
 
-버그 제보, 패널 아이디어, PR 모두 환영합니다. 이 문서의 요약본과 저장소 폴더 구조는 문서 사이트의 [기여하기](https://effx13.github.io/hinano/ko/guide/contributing)에 있습니다.
+버그 제보, 패널 아이디어, PR 모두 환영합니다. 이 문서의 요약본과 저장소 폴더 구조는 문서 사이트의 [기여하기](https://docs.hinano.dev/ko/guide/contributing)에 있습니다.
 
 ## 준비
 
@@ -63,7 +63,7 @@ node examples/basic/e2e/a11y.mjs
 - `docs/guide/plugins.md`, `docs/ko/guide/plugins.md`, `docs/ja/guide/plugins.md` 표의 항목
 - changeset
 
-사내 전용처럼 공개할 수 없는 플러그인은 저장소 밖에서 만들어 쓰면 됩니다. 어느 쪽이든 API는 [플러그인 만들기](https://effx13.github.io/hinano/ko/reference/writing-plugins)에, 매니페스트 예시는 [기여하기](https://effx13.github.io/hinano/ko/guide/contributing#in-tree-plugins)에 있습니다.
+사내 전용처럼 공개할 수 없는 플러그인은 저장소 밖에서 만들어 쓰면 됩니다. 어느 쪽이든 API는 [플러그인 만들기](https://docs.hinano.dev/ko/reference/writing-plugins)에, 매니페스트 예시는 [기여하기](https://docs.hinano.dev/ko/guide/contributing#in-tree-plugins)에 있습니다.
 
 ## AI를 활용한 기여
 

@@ -12,7 +12,7 @@ for (const file of files) {
   const pkg = JSON.parse(readFileSync(file, 'utf8'))
   if (pkg.private) continue
   const meta = {
-    homepage: 'https://effx13.github.io/hinano/',
+    homepage: 'https://docs.hinano.dev/',
     bugs: `${repo}/issues`,
     repository: {
       type: 'git',

@@ -57,6 +57,9 @@ jobs:
     if: needs.release.outputs.version-pr == ''
     permissions:
       contents: read
-      pages: write # deploy to GitHub Pages
+      pages: write # redirect the old GitHub Pages address
       id-token: write # prove the deployment comes from this workflow
     uses: $/.github/workflows/docs.yml
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

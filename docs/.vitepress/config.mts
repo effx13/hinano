@@ -5,7 +5,7 @@ import { defineConfig } from 'vitepress'
 import type { DefaultTheme } from 'vitepress'
 
 const repo = 'https://github.com/effx13/hinano'
-const site = 'https://effx13.github.io/hinano/'
+const site = 'https://docs.hinano.dev/'
 type Locale = 'en' | 'ko' | 'ja'
 
 const tagline: Record<Locale, string> = {
@@ -18,7 +18,7 @@ const ogLocale: Record<Locale, string> = { en: 'en_US', ko: 'ko_KR', ja: 'ja_JP'
 // Every page runs the script-tag build, served next to the docs.
 const devtools = fileURLToPath(new URL('../../packages/devtools/dist/', import.meta.url))
 // Not deferred, so that it runs before the app and records page startup.
-const devtoolsScript = { src: '/hinano/devtools/hinano.js', 'data-auto': 'false' }
+const devtoolsScript = { src: '/devtools/hinano.js', 'data-auto': 'false' }
 const isScript = (path: string) => /^(plugins\/)?[\w.-]+\.js$/.test(path)
 
 function localeOf(relativePath: string): Locale {
@@ -117,7 +117,6 @@ function nav(prefix: string, locale: Locale): DefaultTheme.NavItem[] {
 }
 
 export default defineConfig({
-  base: '/hinano/',
   title: 'Hinano',
   titleTemplate: ':title | Hinano',
   cleanUrls: true,
@@ -132,7 +131,7 @@ export default defineConfig({
           { tag: 'script', attrs: devtoolsScript, injectTo: 'head-prepend' },
         ],
         configureServer(server) {
-          server.middlewares.use('/hinano/devtools', (request, response, next) => {
+          server.middlewares.use('/devtools', (request, response, next) => {
             const path = (request.url ?? '').slice(1).replace(/\?.*$/, '')
             if (!isScript(path) || !existsSync(join(devtools, path))) return next()
             response.setHeader('content-type', 'text/javascript')
@@ -149,8 +148,8 @@ export default defineConfig({
     })
   },
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/hinano/logo.svg' }],
-    ['link', { rel: 'apple-touch-icon', href: '/hinano/apple-touch-icon.png' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
+    ['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }],
     ['meta', { name: 'theme-color', content: '#fa96c8' }],
     ['meta', { name: 'author', content: 'hinano contributors' }],
     [
