@@ -2,6 +2,11 @@ name: Docs
 
 on:
   workflow_call: # from release.yml, so the site matches what is on npm
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
   workflow_dispatch:
 
 concurrency:
