@@ -21,7 +21,7 @@ pnpm workspace (`pnpm-workspace.yaml`), Turborepo for tasks, Node 24 (`.nvmrc`),
   - `vite-config`: private shared Vite config (`library`, `bundle`, `sharedRuntimeProvider`, `bundledEntries`).
 - `plugins/`: one package per panel, `@hinano/plugin-<id>`. Built-in panels (console, elements, network, resources, sources, performance, issues, info, settings) are always loaded; optional ones (react, vue, preact, solid, svelte, angular, redux, tanstack-query, tanstack-router, graphql, three, sensors, rendering, animations) ship as lazy bundles. All of them are private devDependencies of `@hinano/devtools`. `plugins/hello` is the private example plugin.
 - `examples/`: Vite demo apps used for manual testing and end-to-end suites (`examples/*/e2e`). `examples/bundlers/*` are real fixtures for each bundler integration.
-- `docs/`: VitePress site (`@hinano/docs`), English at the root, Korean under `docs/ko/` and Japanese under `docs/ja/`. Keep all three languages in sync. The site deploys on every push to main, except while changes wait for a release: then it deploys with the release. Run the Docs workflow by hand to deploy sooner.
+- `docs/`: VitePress site (`@hinano/docs`), English at the root, Korean under `docs/ko/` and Japanese under `docs/ja/`. Keep all three languages in sync. The site is https://docs.hinano.dev/ on Cloudflare Pages (project `hinano-docs`), and the old GitHub Pages address redirects there. It deploys on every push to main, except while changes wait for a release: then it deploys with the release. Run the Docs workflow by hand to deploy sooner.
 
 ## Commands
 

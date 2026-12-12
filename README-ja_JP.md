@@ -20,7 +20,7 @@ Hinano は、[eruda](https://github.com/liriliri/eruda) にインスパイアさ
 <script src="https://cdn.jsdelivr.net/npm/@hinano/devtools@2/dist/hinano.js"></script>
 ```
 
-**ブックマークレット。** これをブックマークのアドレスとして保存し、デバッグしたいページでそのブックマークをタップしてください。自分が管理していないページでも使えます。iOS Safari ではアドレスバーに貼り付けても実行されず、GitHub のように CSP が厳しいサイトではブロックされます ([設定方法](https://effx13.github.io/hinano/ja/guide/bookmarklet))。
+**ブックマークレット。** これをブックマークのアドレスとして保存し、デバッグしたいページでそのブックマークをタップしてください。自分が管理していないページでも使えます。iOS Safari ではアドレスバーに貼り付けても実行されず、GitHub のように CSP が厳しいサイトではブロックされます ([設定方法](https://docs.hinano.dev/ja/guide/bookmarklet))。
 
 ```text
 javascript:(function(){if(window.Hinano){Hinano.init().then(function(h){h.show()});return}var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@hinano/devtools@2/dist/hinano.js';s.setAttribute('data-open','true');document.documentElement.appendChild(s)})()
@@ -68,7 +68,7 @@ export const Root = () => (
 
 ## ドキュメント
 
-iOS でのブックマーク設定から独自パネルの作り方まで、その他の内容はすべて **[effx13.github.io/hinano/ja](https://effx13.github.io/hinano/ja/)** にあります。
+iOS でのブックマーク設定から独自パネルの作り方まで、その他の内容はすべて **[docs.hinano.dev/ja](https://docs.hinano.dev/ja/)** にあります。
 
 ## コントリビューション
 

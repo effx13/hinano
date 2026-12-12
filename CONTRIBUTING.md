@@ -2,7 +2,7 @@
 
 English | [한국어](./CONTRIBUTING-ko_KR.md)
 
-Bug reports, panel ideas and pull requests are welcome. The docs site has a shorter version of this page, with a map of the repository: [Contributing](https://effx13.github.io/hinano/guide/contributing).
+Bug reports, panel ideas and pull requests are welcome. The docs site has a shorter version of this page, with a map of the repository: [Contributing](https://docs.hinano.dev/guide/contributing).
 
 ## Setup
 
@@ -63,7 +63,7 @@ A plugin in `plugins/` needs:
 - A row in the tables in `docs/guide/plugins.md`, `docs/ko/guide/plugins.md` and `docs/ja/guide/plugins.md`.
 - A changeset.
 
-Plugins that can't be public, such as company-internal ones, can stay outside the repository. [Writing a plugin](https://effx13.github.io/hinano/reference/writing-plugins) covers the API for both, and [Contributing](https://effx13.github.io/hinano/guide/contributing#in-tree-plugins) shows the manifest in detail.
+Plugins that can't be public, such as company-internal ones, can stay outside the repository. [Writing a plugin](https://docs.hinano.dev/reference/writing-plugins) covers the API for both, and [Contributing](https://docs.hinano.dev/guide/contributing#in-tree-plugins) shows the manifest in detail.
 
 ## AI-assisted contributions
 

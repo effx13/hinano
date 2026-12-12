@@ -4,4 +4,4 @@ The React Hook Form panel for [hinano](https://github.com/effx13/hinano): form v
 
 It is an optional plugin. With the script tag, the bookmarklet or the bundler plugin, turn it on under Settings › Integrations. From npm, import `reactHookFormPlugin` from `@hinano/devtools/react-hook-form` and pass `reactHookFormPlugin()` to `init({ plugins })`.
 
-See the [documentation](https://effx13.github.io/hinano/) for how to use it.
+See the [documentation](https://docs.hinano.dev/) for how to use it.

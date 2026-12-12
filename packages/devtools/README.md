@@ -68,7 +68,7 @@ export const Root = () => (
 
 ## Documentation
 
-Everything else, from iOS bookmark setup to writing your own panel, is at **[effx13.github.io/hinano](https://effx13.github.io/hinano/)**.
+Everything else, from iOS bookmark setup to writing your own panel, is at **[docs.hinano.dev](https://docs.hinano.dev/)**.
 
 ## Contributing
 
