@@ -21,7 +21,7 @@
     "vue": "3.5.46"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "7.3.2",
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
     "typescript": "catalog:",
     "vite": "catalog:"
   }

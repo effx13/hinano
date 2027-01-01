@@ -50,7 +50,7 @@
     "@hinano/protocol": "workspace:*",
     "@hinano/vite-config": "workspace:*",
     "happy-dom": "catalog:",
-    "react-devtools-inline": "8.0.0",
+    "react-devtools-inline": "8.0.1",
     "react-dom-exp": "npm:react-dom@0.0.0-experimental-df6aa4ec-20261112",
     "react-exp": "npm:react@0.0.0-experimental-df6aa4ec-20261112",
     "react-is": "19.3.1",
