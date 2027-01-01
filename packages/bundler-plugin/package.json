@@ -187,7 +187,7 @@
   "devDependencies": {
     "@hinano/vite-config": "workspace:*",
     "@types/node": "catalog:",
-    "@types/react": "^19.2.7",
+    "@types/react": "^19.3.4",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
