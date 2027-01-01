@@ -9,16 +9,16 @@
     "preview": "vite preview --host"
   },
   "dependencies": {
-    "@apollo/client": "4.3.8",
+    "@apollo/client": "4.3.12",
     "@hinano/devtools": "workspace:*",
     "@hinano/solid": "workspace:*",
     "graphql": "16.11.0",
-    "pinia": "4.1.0",
+    "pinia": "4.1.1",
     "preact": "11.3.0",
     "rxjs": "7.8.2",
     "solid-js": "catalog:",
-    "svelte": "5.60.0",
-    "vue": "3.5.46"
+    "svelte": "5.63.0",
+    "vue": "3.5.48"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "7.3.2",

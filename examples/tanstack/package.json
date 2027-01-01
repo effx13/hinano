@@ -11,9 +11,9 @@
   },
   "dependencies": {
     "@hinano/devtools": "workspace:*",
-    "@tanstack/history": "1.162.5",
-    "@tanstack/query-core": "5.107.1",
-    "@tanstack/router-core": "1.171.39"
+    "@tanstack/history": "1.162.6",
+    "@tanstack/query-core": "5.108.9",
+    "@tanstack/router-core": "1.173.1"
   },
   "devDependencies": {
     "typescript": "catalog:",
