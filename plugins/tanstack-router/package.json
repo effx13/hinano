@@ -46,7 +46,7 @@
   "devDependencies": {
     "@hinano/protocol": "workspace:*",
     "@hinano/vite-config": "workspace:*",
-    "@tanstack/router-core": "1.171.39",
+    "@tanstack/router-core": "1.173.1",
     "@tanstack/router-devtools-core": "1.168.3",
     "happy-dom": "catalog:",
     "typescript": "catalog:",

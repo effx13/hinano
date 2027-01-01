@@ -49,7 +49,7 @@
     "@hinano/vite-config": "workspace:*",
     "@types/node": "catalog:",
     "happy-dom": "catalog:",
-    "svelte": "5.60.0",
+    "svelte": "5.63.0",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

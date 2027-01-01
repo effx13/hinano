@@ -48,7 +48,7 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@apollo/client": "4.3.8",
+    "@apollo/client": "4.3.12",
     "@hinano/vite-config": "workspace:*",
     "apollo3": "npm:@apollo/client@3.14.0",
     "graphql": "16.11.0",

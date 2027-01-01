@@ -48,9 +48,9 @@
   },
   "devDependencies": {
     "@hinano/vite-config": "workspace:*",
-    "@types/three": "0.187.0",
+    "@types/three": "0.188.0",
     "happy-dom": "catalog:",
-    "three": "0.187.0",
+    "three": "0.188.0",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plugin-solid": "catalog:",
